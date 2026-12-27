@@ -93,6 +93,13 @@ As linhas estão na ordem de execução.
 | CE4 | **Encerrar programas abertos antes da transmissão**, com confirmação. Decisão do João (2026-12-23); a regra passa por ele antes do código | — | 0.2 | Controle | testado no PC | REF9 | 0016, 0021 | — |
 | CE5 | **Modo desktop, só para corrigir erros**: Playnite minimizado, aviso e volta pelo overlay. Decisão do João (2026-12-23); a regra e a tela passam por ele antes do código | — | 0.2 | Controle | testado no PC | REF9, CE4 | 0062, 0034, 0066 | — |
 | E6 | Rotina por versão (SS3; M20): conferir a assinatura, quando houver; WDSI e aviso nas notas **só se o Defender alertar** (adendo do ADR 0047, 2026-12-20) | E | 0.2 | Candidata | feito | — | 0047 | — |
+| NM1 | **Troca de nome (ADR 0071):** o nome do app num lugar só do código | — | 0.2 | Candidata | a fazer | — | 0071 | — |
+| NM2 | Dados da pasta antiga levados para a nova na primeira abertura; iniciar com o Windows | — | 0.2 | Candidata | a fazer | NM1 | 0071 | — |
+| NM3 | Auxiliar de administrador com nome novo; retira a tarefa e a pasta antigas (adendo do ADR 0017) | — | 0.2 | Candidata | a fazer | NM1 | 0071 | — |
+| NM4 | A virada: programas, pacote, telas, textos, extensão, aviso no Painel, logo e favicon | — | 0.2 | Candidata | a fazer | NM2, NM3 | 0071 | — |
+| NM5 | Nome por dentro do código (pastas, projetos, espaços de nomes), sem mudar comportamento | — | 0.2 | Candidata | a fazer | NM4 | 0071 | — |
+| NM6 | README, guia, regras, skills, inscrição da SignPath e nome do repositório | — | 0.2 | Candidata | a fazer | NM5 | 0071 | — |
+| NM7 | Portão da `v0.2.0-rc.2` e atualização do PC do João | — | 0.2 | Candidata | a fazer | NM6 | 0071 | — |
 | T10 | **Aparelhos de referência AP1 a AP6 e a matriz** (`docs/matriz-dispositivos.md`, criada no A5): bateria BT-A e BT-B **só no AP4** (tablet Redmi; adendo 2 do ADR 0053); os outros aparelhos são uso do dia a dia e complementam a matriz (seção 31) | — | 0.2 | contínuo | em andamento | — | 0053 | — |
 | PF7 | **Comparação com e sem o app** por aparelho (mesma resolução, HDR e FPS; Prep Command desligado): prova de que o app não piora a latência nem a fluidez (P13); feita no AP4 (adendo 2 do ADR 0053) | — | 0.2 | contínuo | em andamento | — | 0043 | — |
 | S4 | Teste dos controles do autor (Xbox Series e Elite 2): todos os botões, traseiros, Share, vibração e resposta, pelo ViGEmBus como Xbox 360; resultado na matriz. **Estendido (ADR 0053):** o caminho do controle no AP4; AP1 e AP3 viram uso do dia a dia (adendo 2); e o possível conflito dos combos com **View** com o Menu rápido do Moonlight Xbox (seção 31.7). **Só teste, sem código** (ADR 0042) | — | 0.2 | contínuo | em andamento | — | 0042, 0053 | — |
@@ -247,7 +254,7 @@ matriz AP1 a AP6 coberta; nenhum interruptor vencido; E14 feito ou ViGEmBus aind
 | ID | O quê | Quando |
 |---|---|---|
 | NB1 | Números de corte de `docs/validacao/hipotese-e-criterios.md` (decisão do João) | antes da `v0.2.0` pública |
-| NB4 | Uso do nome "Sunshine": conferir a orientação de marca. O repositório oficial aparece hoje como `SunshineStream/Sunshine`; descobrir de quem é a regra (decisão do João) | antes da `v0.2.0` pública |
+| NB4 | Uso do nome "Sunshine": sem regra publicada (a lista oficial aceita nomes de terceiros). O João decidiu trocar o nome do app: ADR 0071, itens NM1 a NM7 | decidido em 2026-12-27 |
 | NB5 | Frase de valor do README no que só o app faz | antes da `v0.2.0` pública |
 | RV1 | Congelar o plano até a rc.1: revisão só por defeito ou fato novo do Sunshine, Moonlight ou Playnite (decisão do João) | agora |
 | RV2 | 3 a 5 testadores externos antes da `v0.2.0` (decisão do João) | até a rc.1 |

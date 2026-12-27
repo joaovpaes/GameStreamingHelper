@@ -49,6 +49,12 @@ class Colher(unittest.TestCase):
         self.assertEqual(medidas, [])
         self.assertEqual(sem_id, {"programa 'secreto'"})
 
+    def test_jogo_so_do_roteiro_do_tablet_fica_fora_sem_travar(self):
+        local = {"perfis": {"Tablet": "AP4"}, "jogos": {"jogo-a": "JR1", "jogo-e": "JR5"}}
+        medidas, sem_id = g.colher([VERSAO, INICIO, abertura("10:02:00.000"), abertura("10:03:00.000", antes="jogo-e")], local)
+        self.assertEqual([m["jogo"] for m in medidas], ["JR1"])
+        self.assertEqual((sem_id, g.erros(medidas)), (set(), []))
+
 
 class Juntar(unittest.TestCase):
     def medida(self, n):

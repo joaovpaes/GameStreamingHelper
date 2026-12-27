@@ -59,9 +59,9 @@ function Reset-PlayniteList {
 $listSettings = Join-Path $env:APPDATA 'Playnite\fullscreenConfig.json'
 function Test-RowView { (Read-Shared $listSettings | ConvertFrom-Json).HorizontalLayout -ne $false }
 
-# About 1 s after its library update ends, Playnite opens and closes a window of its own, in less than 0.1 s. The A that unlocks its list,
-# pressed in that instant, leaves it deaf to the controller until it is closed (D-PLAYNITE-SURDO-DESBLOQUEIO, 2026-12-27). It is Playnite's
-# defect, and rare: here the press only waits for that window to be gone.
+# About 1 s after its library update ends, Playnite opens and closes a window of its own, in less than 0.1 s. The A that unlocks its list or
+# opens a game, pressed in that instant, leaves it deaf to the controller until it is closed (D-PLAYNITE-SURDO-DESBLOQUEIO, 2026-12-27).
+# It is Playnite's defect, and rare: here the press only waits for that window to be gone.
 function Wait-PlayniteUpdateWindow {
     Wait-Until {
         $log = Get-PlayniteLog
@@ -145,7 +145,8 @@ function Open-Game([string]$Jr, [int]$Right, [string[]]$Programs) {
     $mark = Get-LogMark
     if (-not (Find-Game $Jr $Right)) { return $false }
     $before = Get-LastGameStart
-    Press a; Start-Sleep 2; Press a
+    Wait-PlayniteUpdateWindow; Press a; Start-Sleep 2
+    Wait-PlayniteUpdateWindow; Press a
     if ((Wait-Until { (Get-LastGameStart) -ne $before } 20) -and -not (Test-LastStart @($jrMap.$Jr.id))) {
         Check "the game Playnite started is $Jr" $false 'it is another one: the test stops here; see whether it is still open'
         throw 'CANCELLED'

@@ -147,6 +147,8 @@ tem de ser igual ao do arquivo).
   Atenção: o Windows abre o app a partir da pasta em que ele está; se você mover a pasta, abra o `.exe` de lá
   uma vez e o app corrige o caminho sozinho.
 - **Só o monitor principal** é tratado: resolução, HDR e telas de espera.
+- **A imagem pode ficar menos nítida com alguns jogos da loja da Microsoft:** a tela cai para a resolução do PC e fica assim até a
+  próxima transmissão. O PC volta ao normal no fim.
 - Testado até agora só em Windows 11 com o Sunshine para Windows, RTSS 7.3.x e Playnite.
 
 ## Configurar (uma vez)
