@@ -4,7 +4,7 @@
 #   time;longest pause between looks since the last line (ms);program=share of the screen (%),program=share...
 # Only what a person would see counts: a window behind another one, minimized, hidden by Windows or left out of the
 # capture (the test's own box) does not. Windows' own program is told apart: explorer(desktop), explorer(taskbar)... The
-# app's are SunshineHelper (curtain, overlay, notices) and backdrop (the black behind everything). "~program" is a drawing
+# app's are GameStreamingHelper (curtain, overlay, notices) and backdrop (the black behind everything). "~program" is a drawing
 # that the mouse goes through, such as another tool's counter: told, but not a window. "?" is a look that failed.
 # With no -OutFile it only loads the types (test_tablet_screen.py). It only reads; it changes nothing on the PC.
 param([string]$OutFile, [string]$StopFile, [int]$MaxSeconds = 900)
@@ -98,7 +98,7 @@ public static class ShFront {
         GetWindowThreadProcessId(handle, out pid);
         string program = Program(pid), name = program;
         int style = GetWindowLongW(handle, -20);
-        bool ours = program == "SunshineHelper", covers = true;
+        bool ours = program == "GameStreamingHelper", covers = true;
         if ((style & Layered) != 0) {
             uint key, flags; byte alpha;
             if (GetLayeredWindowAttributes(handle, out key, out alpha, out flags)) {
@@ -110,7 +110,7 @@ public static class ShFront {
                 if (!ours && (style & ClickThrough) != 0) name = "~" + program;
             }
         }
-        if (ours && (style & Topmost) == 0) name = (style & NoActivate) != 0 ? "backdrop" : "SunshineHelper(window)";
+        if (ours && (style & Topmost) == 0) name = (style & NoActivate) != 0 ? "backdrop" : "GameStreamingHelper(window)";
         if (program == "explorer") {
             var text = new StringBuilder(128);
             GetClassNameW(handle, text, text.Capacity);

@@ -274,7 +274,7 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
         Desktop.Foreground = PlayniteWindow;
         PlayniteOverlayQuiet quiet = NewQuiet(() => new ForegroundWindow(
             ForegroundStatus.Found,
-            new ProcessIdentity(100, Desktop.Foreground == PlayniteWindow ? "Playnite.FullscreenApp" : "SunshineHelper", DateTimeOffset.UnixEpoch),
+            new ProcessIdentity(100, Desktop.Foreground == PlayniteWindow ? "Playnite.FullscreenApp" : "GameStreamingHelper", DateTimeOffset.UnixEpoch),
             Desktop.Foreground));
         Services.PlayniteQuiet = quiet;
         Host.Open();

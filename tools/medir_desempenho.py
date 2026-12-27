@@ -4,7 +4,7 @@
 
 Uso (na raiz do repositório):
     python tools/medir_desempenho.py [caminho-do-app.log] [--versao 0.1.0-preview.20]
-Sem caminho, lê %LOCALAPPDATA%/SunshineHelper/logs/app.log. Só lê, e só imprime números e a versão (P11).
+Sem caminho, lê %LOCALAPPDATA%/GameStreamingHelper/logs/app.log. Só lê, e só imprime números e a versão (P11).
 Abrir o overlay = da linha "combo 'overlay' fired" até "overlay: opened" (aproxima "janela visível").
 Código: 0 mediu; 1 sem dados; 2 log não encontrado.
 """
@@ -56,7 +56,7 @@ def resumir(valores):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    padrao = os.path.join(os.environ.get("LOCALAPPDATA", ""), "SunshineHelper", "logs", "app.log")
+    padrao = os.path.join(os.environ.get("LOCALAPPDATA", ""), "GameStreamingHelper", "logs", "app.log")
     ap.add_argument("log", nargs="?", default=padrao)
     ap.add_argument("--versao", help="só as medidas desta versão do app")
     args = ap.parse_args(argv)

@@ -209,6 +209,7 @@ public sealed partial class PauseTargetResolverTests
 
     [Theory]
     [InlineData("explorer")]
+    [InlineData("GameStreamingHelper")]
     [InlineData("SunshineHelper")]
     [InlineData("sunshine")]
     [InlineData("EasyAntiCheat")]

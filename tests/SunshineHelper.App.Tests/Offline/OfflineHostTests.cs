@@ -58,7 +58,7 @@ public sealed class OfflineHostTests : IDisposable
     public async Task The_default_paths_are_still_the_users_own()
     {
         // The offline start must not move the app's real paths: they stay under the user's LocalAppData.
-        AppHost.SettingsPath.ShouldEndWith(Path.Combine("SunshineHelper", "settings.json"));
+        AppHost.SettingsPath.ShouldEndWith(Path.Combine("GameStreamingHelper", "settings.json"));
         await using var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
         host.SettingsFile.ShouldNotBe(AppHost.SettingsPath);
     }

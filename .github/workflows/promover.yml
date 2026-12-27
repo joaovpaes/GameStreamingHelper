@@ -103,5 +103,5 @@ jobs:
             --repo "$REPO" \
             --target "$SHA" \
             --draft \
-            --title "SunshineHelper $TAG" \
+            --title "Game Streaming Helper $TAG" \
             --notes-file "docs/releases/$TAG.md"

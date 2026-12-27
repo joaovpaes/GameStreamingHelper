@@ -10,7 +10,7 @@ namespace SunshineHelper.Application.Tests.Launcher;
 /// <summary>PV14: the apps.json read sits next to the Sunshine log the person pointed the app at.</summary>
 public class GatedAppCheckTests
 {
-    private const string Apps = """{ "apps": [ { "name": "Playnite", "cmd": "C:\\SH\\SunshineHelper.LaunchWait.exe" } ] }""";
+    private const string Apps = """{ "apps": [ { "name": "Playnite", "cmd": "C:\\SH\\GameStreamingHelper.LaunchWait.exe" } ] }""";
 
     private readonly FakeFiles _files = new() { Apps = Apps };
 

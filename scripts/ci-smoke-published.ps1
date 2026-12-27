@@ -5,7 +5,7 @@
 #   3. "--diagnose" on a sample Sunshine log: writes the package, hides user, PC and IP, stays small.
 #   4. TA4b: with a Playnite folder of pretend, a Windows event and a frozen game record, the package has the
 #      Playnite, state and Windows sections (replaces t9b and t9d). Needs an administrator for the event.
-# It writes under %LOCALAPPDATA%\SunshineHelper: only run it on a disposable machine (the CI runner).
+# It writes under %LOCALAPPDATA%\GameStreamingHelper: only run it on a disposable machine (the CI runner).
 param(
     [string]$TriggerExe,
     [string]$AppExe,
@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $env:CI -and -not $Force) { throw 'Only on the CI runner (it writes the app data). Use -Force on a throwaway machine.' }
 
-$data = Join-Path $env:LOCALAPPDATA 'SunshineHelper'
+$data = Join-Path $env:LOCALAPPDATA 'GameStreamingHelper'
 $appLog = Join-Path $data 'logs\app.log'
 $packages = Join-Path $data 'diagnosticos'
 $settingsPath = Join-Path $data 'settings.json'
@@ -41,7 +41,7 @@ function Get-AppLog { if (Test-Path $appLog) { Get-Content $appLog -Raw } else {
 
 # Lists the pipe names without opening one: Test-Path on \\.\pipe\<name> connects to the app's listening
 # instance and closes it, which can make the next trigger miss it (D-CI-START-SEM-RESPOSTA).
-function Test-AppPipe { [System.IO.Directory]::GetFiles('\\.\pipe\') -contains '\\.\pipe\SunshineHelper.v1' }
+function Test-AppPipe { [System.IO.Directory]::GetFiles('\\.\pipe\') -contains '\\.\pipe\GameStreamingHelper.v1' }
 
 # On a failure, the channel lines of the app log say whether the request arrived at all.
 function Show-ChannelLog {
@@ -55,6 +55,22 @@ foreach ($verb in 'start', 'end') {
     Assert-That ($run.Seconds -lt 8) "trigger '$verb' with the app closed gives up fast ($([int]$run.Seconds) s, limit 8)"
 }
 
+# --- 1b. The app with the old name is open (ADR 0071): the new one says so and does not go on -----
+# The old app is only its single-instance name here; the notice stays for 10 s and the app leaves by itself.
+$logStart = "$(Get-AppLog)".Length
+$oldName = New-Object System.Threading.Mutex $true, 'Local\SunshineHelper.SingleInstance'
+try {
+    $refused = Start-Process $AppExe -ArgumentList '--minimized' -PassThru
+    $null = $refused.Handle
+    if (-not $refused.WaitForExit(40000)) { Stop-Process -Id $refused.Id -Force; throw 'The app stayed open next to the old one.' }
+}
+finally { $oldName.ReleaseMutex(); $oldName.Dispose() }
+$log = "$(Get-AppLog)"
+$log = $log.Substring([Math]::Min($logStart, $log.Length))
+Assert-That ($refused.ExitCode -eq 0) 'with the old app open, the app leaves with 0'
+Assert-That ($log.Contains('the app with the old name is open')) 'the log says why it did not start'
+Assert-That (-not $log.Contains('[INFO] channel')) 'it opened nothing on the way'
+
 # --- 2. The app is open --------------------------------------------------------------------------
 # The log may already hold lines of earlier scenarios: only what this run writes counts (D-CI-START-SEM-RESPOSTA).
 $logStart = "$(Get-AppLog)".Length
@@ -63,7 +79,7 @@ $null = $app.Handle
 try {
     $deadline = (Get-Date).AddSeconds(40)
     while (-not (Test-AppPipe)) {
-        if ((Get-Date) -gt $deadline) { throw 'The app never opened its pipe (SunshineHelper.v1).' }
+        if ((Get-Date) -gt $deadline) { throw 'The app never opened its pipe (GameStreamingHelper.v1).' }
         if ($app.HasExited) { throw "The app exited with code $($app.ExitCode) before opening its pipe." }
         Start-Sleep -Milliseconds 500
     }
@@ -106,7 +122,7 @@ try {
     $stamp = (Get-Date).AddSeconds(-20).ToString('yyyy-MM-dd HH:mm:ss.fff')
     @(
         "[$stamp]: Info: CLIENT CONNECTED",
-        "[$stamp]: Info: Executing Do Cmd: [C:\Users\$user\AppData\Local\SunshineHelper\SunshineHelper.Trigger.exe start]",
+        "[$stamp]: Info: Executing Do Cmd: [C:\Users\$user\AppData\Local\GameStreamingHelper\GameStreamingHelper.Trigger.exe start]",
         "[$stamp]: Info: Client at 192.168.1.77:47998 asked for 1920x1080 on $machine",
         "[$stamp]: Info: Configuration: min_log_level = 2"
     ) | Set-Content (Join-Path $sunshineFolder 'sunshine.log') -Encoding utf8
@@ -184,7 +200,7 @@ try {
     # The system facts (t9b): the lines that are always there, and nothing the package failed to read.
     Assert-That ($text.Contains('XInput controllers connected now:')) 'section 2 has the controller line'
     Assert-That ($text.Contains('ViGEmBus driver:')) 'section 2 has the virtual gamepad driver line'
-    Assert-That ($text.Contains('process: SunshineHelper (PID')) 'section 5 lists the app in the tray among the processes'
+    Assert-That ($text.Contains('process: GameStreamingHelper (PID')) 'section 5 lists the app in the tray among the processes'
     Assert-That (-not ($text -match 'monitors could not be read|GPU could not be read|ViGEmBus driver could not be read|processes could not be read')) 'the system facts were all read'
     Assert-That ($text.Contains('Application Error 1000')) 'the Windows event reaches the timeline'
     Assert-That (-not ($text -match 'event log could not be read')) 'no Windows event log failed to be read'

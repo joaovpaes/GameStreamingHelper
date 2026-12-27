@@ -54,7 +54,7 @@ class Autorizacao(unittest.TestCase):
         """Com o João digitando noutro programa, o Windows deixou a janela atrás dele (2026-12-27): ela precisa nascer por cima."""
         for resposta, autorizado in (("Yes", "True"), ("No", "False")):
             self.assertEqual(rodar(JANELA.replace("ANSWER", resposta)),
-                             f"{autorizado}|SunshineHelper · teste no tablet|YesNo|Button2|on top")
+                             f"{autorizado}|Game Streaming Helper · teste no tablet|YesNo|Button2|on top")
 
 
 @unittest.skipUnless(SHELL, "sem PowerShell")

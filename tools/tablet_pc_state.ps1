@@ -57,7 +57,7 @@ public static class ShPc {
 }
 [ShPc]::SetProcessDPIAware() | Out-Null
 
-$appData = Join-Path $env:LOCALAPPDATA 'SunshineHelper'
+$appData = Join-Path $env:LOCALAPPDATA 'GameStreamingHelper'
 $rtssProfile = Join-Path ${env:ProgramFiles(x86)} 'RivaTuner Statistics Server\Profiles\Global'
 
 function Get-RtssLimit {

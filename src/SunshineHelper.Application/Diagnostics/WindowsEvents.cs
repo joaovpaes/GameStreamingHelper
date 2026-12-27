@@ -1,4 +1,5 @@
 using System.Globalization;
+using SunshineHelper.Domain;
 
 namespace SunshineHelper.Application.Diagnostics;
 
@@ -26,7 +27,7 @@ public static class WindowsEventRules
     public const string ApplicationLog = "Application";
     public const string SystemLog = "System";
 
-    private static readonly string[] _processes = ["sunshine", "playnite", "rtss"];
+    private static readonly string[] _processes = ["sunshine", "playnite", "rtss", ProductName.Id];
     private static readonly string[] _crashProviders = ["Application Error", "Application Hang", ".NET Runtime"];
     private static readonly string[] _videoDrivers = ["nvlddmkm", "amdkmdag", "amdwddmg", "igfx"];
     private const int DisplayDriverReset = 4101;

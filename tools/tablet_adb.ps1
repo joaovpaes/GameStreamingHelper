@@ -63,7 +63,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 # Not a parameter default: the CI runs redact and pclog on Linux, where LOCALAPPDATA does not exist.
-if (-not $AppLog) { $AppLog = "$env:LOCALAPPDATA\SunshineHelper\logs\app.log" }
+if (-not $AppLog) { $AppLog = "$env:LOCALAPPDATA\GameStreamingHelper\logs\app.log" }
 $moonlight = 'com.limelight'
 $stateDir = Join-Path ([System.IO.Path]::GetTempPath()) 'sunshinehelper-tablet'
 $sessionMark = Join-Path $stateDir 'session-start.txt'   # the tablet's clock when the last stream started

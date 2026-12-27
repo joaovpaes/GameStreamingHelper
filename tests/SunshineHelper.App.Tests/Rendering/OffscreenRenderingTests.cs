@@ -17,7 +17,7 @@ namespace SunshineHelper.App.Tests.Rendering;
 [Collection(Sta.Collection)]
 public sealed class OffscreenRenderingTests
 {
-    private const string ThemeFolder = "pack://application:,,,/SunshineHelper;component/Themes/";
+    private const string ThemeFolder = "pack://application:,,,/GameStreamingHelper;component/Themes/";
 
     [Fact]
     public void Fonts_of_the_design_are_installed()

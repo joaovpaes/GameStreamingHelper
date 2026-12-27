@@ -29,10 +29,10 @@ internal static class Sta
             }
 
             var app = WpfApplication.Current ?? new WpfApplication { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-            string root = "pack://application:,,,/SunshineHelper;component/Themes/";
+            string root = "pack://application:,,,/GameStreamingHelper;component/Themes/";
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(root + "Metrics.xaml") });
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(root + "Controls.xaml") });
-            app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/SunshineHelper;component/Localization/Strings.en.xaml") });
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/GameStreamingHelper;component/Localization/Strings.en.xaml") });
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(root + "Colors.Dark.xaml") });
             _app = app;
             return app;
@@ -43,7 +43,7 @@ internal static class Sta
     public static void UseTheme(string theme) =>
         EnsureApplication().Resources.MergedDictionaries[^1] = new ResourceDictionary
         {
-            Source = new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{theme}.xaml"),
+            Source = new Uri($"pack://application:,,,/GameStreamingHelper;component/Themes/Colors.{theme}.xaml"),
         };
 
     /// <summary>The texts of a language (English by default), or the same texts 40% longer (a stand-in for the longest
@@ -51,7 +51,7 @@ internal static class Sta
     public static void UseTexts(bool longer, string language = "en")
     {
         var app = EnsureApplication();
-        var texts = new ResourceDictionary { Source = new Uri($"pack://application:,,,/SunshineHelper;component/Localization/Strings.{language}.xaml") };
+        var texts = new ResourceDictionary { Source = new Uri($"pack://application:,,,/GameStreamingHelper;component/Localization/Strings.{language}.xaml") };
         if (longer)
         {
             var stretched = new ResourceDictionary();

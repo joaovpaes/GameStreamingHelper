@@ -87,7 +87,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         Devices = devices;
         Pause = pause;
         _gameWindows = gameWindows;
-        MissingTrigger = new MissingTriggerWatch(new TriggerFiles(), settings, TimeProvider.System, diagnosticLog);
+        MissingTrigger = new MissingTriggerWatch(new TriggerFiles(), settings, AppContext.BaseDirectory, TimeProvider.System, diagnosticLog);
         VirtualGamepad = new VirtualGamepadCheck(new TriggerFiles(), new WindowsSystemFactsReader(), settings, TimeProvider.System, diagnosticLog);
         GameNames = gameNames;
         GameTargets = gameTargets;

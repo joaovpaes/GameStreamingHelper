@@ -6,7 +6,7 @@ namespace SunshineHelper.Application.Tests.Overlay;
 
 public class OverlayOpenReportTests
 {
-    private static readonly FrontSample _overlay = new("SunshineHelper", IsOverlay: true, Closed: false);
+    private static readonly FrontSample _overlay = new("GameStreamingHelper", IsOverlay: true, Closed: false);
     private static readonly FrontSample _game = new("game", IsOverlay: false, Closed: false);
     private static readonly FrontSample _closed = new("game", IsOverlay: false, Closed: true);
 

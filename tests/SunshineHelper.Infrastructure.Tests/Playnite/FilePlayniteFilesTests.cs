@@ -1,4 +1,5 @@
 using Shouldly;
+using SunshineHelper.Application.Playnite;
 using SunshineHelper.Infrastructure.Playnite;
 using Xunit;
 
@@ -49,6 +50,44 @@ public sealed class FilePlayniteFilesTests : IDisposable
         File.ReadAllText(Path.Combine(Target, "extension.yaml")).ShouldBe("Version: 1");
         File.ReadAllText(Path.Combine(Target, "Bridge.dll")).ShouldBe("1");
         Directory.Exists(Target + ".old").ShouldBeFalse();
+    }
+
+    // ADR 0071, item 7, on a real disk: the extension of the old name leaves and nothing else of Playnite is touched.
+    [Fact]
+    public void Updating_swaps_the_extension_of_the_old_name_for_the_new_one()
+    {
+        var service = PlayniteWithTheOldExtension(out string extensions);
+
+        service.GetState(_root).ShouldBe(PlayniteExtensionState.Outdated);
+        service.Install(_root).ShouldBe(new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, PlayniteExtensionState.Installed));
+
+        Directory.GetDirectories(extensions).Select(Path.GetFileName).ShouldBe(["GameStreamingHelper.PlayniteBridge", "SomebodyElse"], ignoreOrder: true);
+        File.ReadAllText(Path.Combine(extensions, "GameStreamingHelper.PlayniteBridge", "extension.yaml")).ShouldContain("Id: " + PlayniteExtensionService.ExtensionId);
+    }
+
+    [Fact]
+    public void With_Playnite_open_the_swap_changes_nothing()
+    {
+        var service = PlayniteWithTheOldExtension(out string extensions);
+
+        using (new FileStream(Path.Combine(extensions, "SunshineHelper.PlayniteBridge", "Bridge.dll"), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var result = service.Install(_root);
+            (result.Outcome, result.State).ShouldBe((PlayniteExtensionOutcome.Failed, PlayniteExtensionState.Outdated));
+        }
+
+        Directory.GetDirectories(extensions).Select(Path.GetFileName).ShouldBe(["SomebodyElse", "SunshineHelper.PlayniteBridge"], ignoreOrder: true);
+        File.Exists(Path.Combine(extensions, "SunshineHelper.PlayniteBridge", "extension.yaml")).ShouldBeTrue();
+    }
+
+    private PlayniteExtensionService PlayniteWithTheOldExtension(out string extensions)
+    {
+        extensions = Path.Combine(_root, "Extensions");
+        File.WriteAllText(Path.Combine(_root, "config.json"), "{}");
+        Make(Source, "1.7.0\nId: " + PlayniteExtensionService.ExtensionId);
+        Make(Path.Combine(extensions, "SunshineHelper.PlayniteBridge"), "1.6.0\nId: SunshineHelper_PlayniteBridge");
+        Make(Path.Combine(extensions, "SomebodyElse"), "3\nId: SomebodyElse");
+        return new PlayniteExtensionService(_files, Source);
     }
 
     [Fact]

@@ -9,7 +9,7 @@
 #   3. Exit (E48f): the app (--ui-test --ui-test-stop exit) leaves through the tray's Exit with the overlay open
 #      and the game frozen; the closing app lets the game go (adr0019-pr-i1-pausa-2 passo 5; q3 passo 3).
 # The stream asks for nothing (a profile that leaves the screen alone): the runner's display is never touched.
-# It writes under %LOCALAPPDATA%\SunshineHelper: only run it on a disposable machine (the CI runner).
+# It writes under %LOCALAPPDATA%\GameStreamingHelper: only run it on a disposable machine (the CI runner).
 param(
     [string]$AppExe,
     [string]$GameExe,
@@ -19,7 +19,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $env:CI -and -not $Force) { throw 'Only on the CI runner (it writes the app data). Use -Force on a throwaway machine.' }
 
-$data = Join-Path $env:LOCALAPPDATA 'SunshineHelper'
+$data = Join-Path $env:LOCALAPPDATA 'GameStreamingHelper'
 $appLog = Join-Path $data 'logs\app.log'
 $result = Join-Path $data 'diagnosticos\ui-test.json'
 $snapshot = Join-Path $data 'state\current-session.json'
@@ -75,7 +75,7 @@ function Start-FrozenStream([string]$Stop) {
 }
 
 function Stop-Leftovers {
-    Get-Process SunshineHelper, $gameName -ErrorAction SilentlyContinue | Stop-Process -Force
+    Get-Process GameStreamingHelper, $gameName -ErrorAction SilentlyContinue | Stop-Process -Force
     Remove-Item $snapshot, $paused -ErrorAction SilentlyContinue
 }
 
@@ -83,10 +83,17 @@ function Stop-Leftovers {
 function Start-AppNormally {
     $app = Start-Process $AppExe -ArgumentList '--minimized' -PassThru
     $null = $app.Handle
-    $open = Wait-Until { Test-Path '\\.\pipe\SunshineHelper.v1' } 40
+    $open = Wait-Until { Test-Path '\\.\pipe\GameStreamingHelper.v1' } 40
     Assert-That $open 'the app opened again and is listening'
     $app
 }
+
+# D-CI-FATAL-NAO-SAI-20S: Windows' error report (WerFault) held the process that went down for up to 37 s on the
+# runner, with the PC already put back. What is measured here is the app, so the report is off while this runs.
+$werKey = 'HKCU:\Software\Microsoft\Windows\Windows Error Reporting'
+$werBefore = (Get-ItemProperty $werKey -Name Disabled -ErrorAction SilentlyContinue).Disabled
+if (-not (Test-Path $werKey)) { New-Item $werKey -Force | Out-Null }
+Set-ItemProperty $werKey -Name Disabled -Value 1 -Type DWord
 
 Stop-Leftovers
 try {
@@ -171,4 +178,5 @@ catch {
 }
 finally {
     Stop-Leftovers
+    if ($null -eq $werBefore) { Remove-ItemProperty $werKey -Name Disabled } else { Set-ItemProperty $werKey -Name Disabled -Value $werBefore }
 }

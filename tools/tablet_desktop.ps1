@@ -52,7 +52,7 @@ function Test-PointerDrawn {
 # What the session hides, in one line: 'taskbar shown, backdrop off, pointer shown' is Windows as it is.
 function Get-Covers {
     $w, $h = [ShPc]::Resolution() -split 'x' | ForEach-Object { [int]$_ }
-    $app = (Get-Process SunshineHelper | Select-Object -First 1).Id
+    $app = (Get-Process GameStreamingHelper | Select-Object -First 1).Id
     'taskbar {0}, backdrop {1}, pointer {2}' -f $(if ([ShDesk]::TaskbarHides()) { 'hidden' } else { 'shown' }),
         $(if ([ShDesk]::Covers($app, $w, $h)) { 'on' } else { 'off' }), $(if (Test-PointerDrawn) { 'shown' } else { 'hidden' })
 }
@@ -65,7 +65,7 @@ function Test-Covers([string]$Name, [string]$Wanted) {
 
 # The middle of a button of the card on the PC's screen; nothing when the card is not there.
 function Get-CardButton([string]$Id) {
-    $app = (Get-Process SunshineHelper | Select-Object -First 1).Id
+    $app = (Get-Process GameStreamingHelper | Select-Object -First 1).Id
     $own = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ProcessIdProperty), $app
     $named = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::AutomationIdProperty), $Id
     foreach ($window in [System.Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $own)) {
@@ -132,7 +132,7 @@ function Open-DesktopMode([string]$Wanted = 'on \(') {
 }
 
 function Test-DesktopShown([string]$When) {
-    Check "nothing of the stream is in front $When" (Wait-Until { (Get-ForegroundName) -notmatch 'Playnite|SunshineHelper' } 5) (Get-ForegroundName)
+    Check "nothing of the stream is in front $When" (Wait-Until { (Get-ForegroundName) -notmatch 'Playnite|GameStreamingHelper' } 5) (Get-ForegroundName)
     Test-Covers "Windows is on the screen $When" $windowsShown
     Start-Sleep 8
     Check "nobody comes back by itself $When" ((Get-LogSince $script:modeMark) -notmatch 'desktop mode: off|curtain#\d+: shown')

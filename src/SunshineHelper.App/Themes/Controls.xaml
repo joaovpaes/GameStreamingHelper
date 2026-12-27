@@ -630,7 +630,10 @@
         </Setter>
     </Style>
 
+    <!-- The app's name beside its mark, in two lines: the capitals start at the top of the mark and end at its foot. -->
     <Style x:Key="Text.Brand" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+        <Setter Property="LineHeight" Value="{StaticResource Size.BrandLine}" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
         <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.Subtitle}" />
     </Style>
@@ -920,8 +923,57 @@
     <Geometry x:Key="Pad.View">M 5,5 H 15 V 9 H 9 V 15 H 5 Z M 9,9 H 19 V 19 H 9 Z</Geometry>
     <Geometry x:Key="Pad.Menu">M 5,8 H 19 M 5,12 H 19 M 5,16 H 19</Geometry>
 
-    <!-- The brand (docs of the icon): rising sun, white on a green block with 22% corners; 256 x 256 grid. -->
-    <Geometry x:Key="Brand.Block">M 56,0 H 200 A 56,56 0 0 1 256,56 V 200 A 56,56 0 0 1 200,256 H 56 A 56,56 0 0 1 0,200 V 56 A 56,56 0 0 1 56,0 Z</Geometry>
-    <Geometry x:Key="Brand.Sun">M 78,146 A 50,50 0 1 1 178,146 A 50,50 0 1 1 78,146 Z</Geometry>
-    <Geometry x:Key="Brand.Rays">M 128,67 V 95 M 77.1,95.1 L 61.5,79.5 M 178.9,95.1 L 194.5,79.5 M 32,146 H 56 M 200,146 H 224</Geometry>
+    <!-- The brand (docs/marca, ADR 0060): a controller sending waves, white on a green block with 1/16 corners; 256 x 256 grid.
+         Two drawings of the same mark: the simple one up to 63 px and the one with every detail from 64 px on. -->
+    <Geometry x:Key="Brand.Block">M 16,0 H 240 A 16,16 0 0 1 256,16 V 240 A 16,16 0 0 1 240,256 H 16 A 16,16 0 0 1 0,240 V 16 A 16,16 0 0 1 16,0 Z</Geometry>
+    <Geometry x:Key="Brand.Pad">M 98.3,118.1 H 157.7 C 177.5,118.1 187.4,129.8 191.9,150.5 L 199.1,184.7 C 202.7,206.3 180.2,214.4 169.4,198.2 L 158.6,182.9 H 97.4 L 86.6,198.2 C 75.8,214.4 53.3,206.3 56.9,184.7 L 64.1,150.5 C 68.6,129.8 78.5,118.1 98.3,118.1 Z</Geometry>
+    <Geometry x:Key="Brand.Buttons">F1 M 86.2,132.5 H 99.7 V 169.4 H 86.2 Z M 74.5,144.2 H 111.3 V 157.7 H 74.5 Z M 152.3,151 A 11.7,11.7 0 1 1 175.7,151 A 11.7,11.7 0 1 1 152.3,151 Z</Geometry>
+    <Geometry x:Key="Brand.Waves">M 147.1,94.5 A 27,27 0 0 0 108.9,94.5 M 168.8,72.8 A 57.6,57.6 0 0 0 87.2,72.8</Geometry>
+    <Geometry x:Key="Brand.Pad.Large">M 100.3,118.8 H 155.7 C 174.2,118.8 183.4,129.7 187.6,149 L 194.4,180.9 C 197.7,201.1 176.7,208.6 166.6,193.5 L 156.6,179.2 H 99.4 L 89.4,193.5 C 79.3,208.6 58.3,201.1 61.6,180.9 L 68.4,149 C 72.6,129.7 81.8,118.8 100.3,118.8 Z</Geometry>
+    <Geometry x:Key="Brand.Buttons.Large">F1 M 89.8,133.9 H 100.7 V 165 H 89.8 Z M 79.7,144 H 110.8 V 154.9 H 79.7 Z M 145.2,142.3 A 7.1,7.1 0 1 1 159.5,142.3 A 7.1,7.1 0 1 1 145.2,142.3 Z M 159.5,156.6 A 7.1,7.1 0 1 1 173.8,156.6 A 7.1,7.1 0 1 1 159.5,156.6 Z</Geometry>
+    <Geometry x:Key="Brand.Waves.Large">M 147.3,95.5 A 26,26 0 0 0 108.7,95.5 M 166.7,78 A 52.1,52.1 0 0 0 89.3,78</Geometry>
+    <Style x:Key="Brand.Mark" TargetType="ContentControl">
+        <Setter Property="Width" Value="{StaticResource Size.Mark}" />
+        <Setter Property="Height" Value="{StaticResource Size.Mark}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Viewbox>
+                        <Grid>
+                            <Path Data="{StaticResource Brand.Block}" Fill="{DynamicResource Brush.Accent}" />
+                            <Path Data="{StaticResource Brand.Pad}" Fill="{DynamicResource Brush.OnAccent}" />
+                            <Path Data="{StaticResource Brand.Buttons}" Fill="{DynamicResource Brush.Accent}" />
+                            <Path Data="{StaticResource Brand.Waves}" Stroke="{DynamicResource Brush.OnAccent}"
+                                  StrokeThickness="{StaticResource Brand.WaveThickness}"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Grid>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Brand.Mark.Large" TargetType="ContentControl">
+        <Setter Property="Width" Value="{StaticResource Size.HeroMark}" />
+        <Setter Property="Height" Value="{StaticResource Size.HeroMark}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Viewbox>
+                        <Grid>
+                            <Path Data="{StaticResource Brand.Block}" Fill="{DynamicResource Brush.Accent}" />
+                            <Path Data="{StaticResource Brand.Pad.Large}" Fill="{DynamicResource Brush.OnAccent}" />
+                            <Path Data="{StaticResource Brand.Buttons.Large}" Fill="{DynamicResource Brush.Accent}" />
+                            <Path Data="{StaticResource Brand.Waves.Large}" Stroke="{DynamicResource Brush.OnAccent}"
+                                  StrokeThickness="{StaticResource Brand.WaveThickness.Large}"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Grid>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

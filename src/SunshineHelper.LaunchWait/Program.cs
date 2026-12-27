@@ -5,7 +5,7 @@ using SunshineHelper.Infrastructure.Launcher;
 
 // SunshineHelper.LaunchWait: the command of a Sunshine app, in place of the program itself
 // (docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).
-//   SunshineHelper.LaunchWait.exe "<path>\Playnite.FullscreenApp.exe" [arguments of the program]
+//   GameStreamingHelper.LaunchWait.exe "<path>\Playnite.FullscreenApp.exe" [arguments of the program]
 // Sunshine ends the stream when this process exits. It always exits 0.
 
 // Disposed on the way out: the queue is written before the process ends.

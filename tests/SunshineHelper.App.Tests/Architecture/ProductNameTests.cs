@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Shouldly;
 using SunshineHelper.App.Services;
@@ -39,8 +40,9 @@ public sealed partial class ProductNameTests
     public void The_programs_agree_on_the_name()
     {
         ChannelPipe.Name.ShouldBe(ProductName.Id + ".v1");
-        // The helper has the new name before the app (NM3); in NM4 this becomes ProductName.Id.
-        (ElevatedCloseContract.InstallFolderName + ".Elevated").ShouldBe(ProductName.ElevatedProgram);
+        ElevatedCloseContract.InstallFolderName.ShouldBe(ProductName.Id);
+        // Windows writes this one on every notification.
+        typeof(AppHost).Assembly.GetCustomAttribute<AssemblyTitleAttribute>()!.Title.ShouldBe(ProductName.Display);
         ElevatedCloseContract.OldInstallFolderName.ShouldBe(ProductName.OldId);
         ElevatedCloseContract.ExecutableName.ShouldBe(ProductName.ElevatedProgram + ".exe");
 
@@ -48,6 +50,18 @@ public sealed partial class ProductNameTests
         AssemblyNameOf("src", "SunshineHelper.Trigger", "SunshineHelper.Trigger.csproj").ShouldBe(ProductName.TriggerProgram);
         AssemblyNameOf("src", "SunshineHelper.Elevated", "SunshineHelper.Elevated.csproj").ShouldBe(ProductName.ElevatedProgram);
         AssemblyNameOf("src", "SunshineHelper.LaunchWait", "SunshineHelper.LaunchWait.csproj").ShouldBe(ProductName.LaunchWaitProgram);
+    }
+
+    /// <summary>The proofs of the CI speak to the programs by the same names; a wrong one only shows up there, after minutes.</summary>
+    [Fact]
+    public void The_scripts_of_the_CI_agree_on_the_name()
+    {
+        Read("scripts", "ci-smoke-launchwait.ps1").ShouldContain($"'{LaunchWaitRelease.DefaultName}.LeaveLast'");
+        Read("scripts", "ci-smoke-launchwait.ps1").ShouldContain($"'{LaunchWaitRelease.DefaultName}.PlayniteClosed'");
+        foreach (string script in new[] { "ci-smoke-published.ps1", "ci-smoke-restore.ps1" })
+        {
+            Read("scripts", script).ShouldContain($@"\\.\pipe\{ChannelPipe.Name}'");
+        }
     }
 
     [Fact]

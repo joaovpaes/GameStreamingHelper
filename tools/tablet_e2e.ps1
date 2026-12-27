@@ -40,7 +40,7 @@
 # "listReset":{"press":["ls","a"]},"rescueMenu":{"press":["view","down","a"]}}: presses of "right" from the list's first
 # game, and the id that must be the selected one before A opens it (Select-Game); the buttons that pick another filter preset and back, which puts Playnite's selection on the first game (it remembers the last one) and
 # leaves the person's preset chosen; and the buttons to "Restore the PC" in Playnite's menu)
-# and %LOCALAPPDATA%\SunshineHelper\matriz-local.json (program -> JRn). Game names never enter the repository.
+# and %LOCALAPPDATA%\GameStreamingHelper\matriz-local.json (program -> JRn). Game names never enter the repository.
 param([string[]]$Only = @('controle', 'animacao', 'lista', 'sessao', 'janela', 'JR1', 'JR2', 'JR3', 'JR4', 'JR5', 'JR6'), [int]$Rounds = 10, [switch]$List, [switch]$DesktopFirst)
 
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { if ($_ -eq 'cortina') { 1..4 | ForEach-Object { "cortina-JR$_" } } else { $_ } })
@@ -91,7 +91,7 @@ function Request-Authorization {
         "Não use o PC, o tablet nem outro controle.`n`nPara cancelar: segure Ctrl + Shift + Q por 1 segundo."
     # Born above every window (MB_TOPMOST): with the person typing somewhere else, Windows leaves a new window behind.
     $onTop = [Enum]::ToObject([System.Windows.Forms.MessageBoxOptions], 0x40000)
-    return [System.Windows.Forms.MessageBox]::Show($text, 'SunshineHelper · teste no tablet', 'YesNo', 'Warning', 'Button2', $onTop) -eq 'Yes'
+    return [System.Windows.Forms.MessageBox]::Show($text, 'Game Streaming Helper · teste no tablet', 'YesNo', 'Warning', 'Button2', $onTop) -eq 'Yes'
 }
 
 # ---- Report -----------------------------------------------------------------------------------------------------------
@@ -279,7 +279,7 @@ function Test-ControllerWait {
         $card = @(Watch-Screen 'wait-card' { Start-Sleep -Seconds 6 })
         $grows = @($card | ForEach-Object Accent | Select-Object -Unique).Count
         Check 'the ring of the card fills' ($grows -ge 8) "$grows different sizes in 6 s"
-        Check 'the card does not take the front' ((Get-ForegroundName) -notmatch 'SunshineHelper') (Get-ForegroundName)
+        Check 'the card does not take the front' ((Get-ForegroundName) -notmatch 'GameStreamingHelper') (Get-ForegroundName)
         Check 'card turns into the icon after 30 s' (Wait-Until { (Get-LogSince $mark) -match 'gave way to the disconnected icon' } 40)
         Start-Sleep 2
         Keep-Shot 'wait-icon'
@@ -427,7 +427,7 @@ function Invoke-Block([scriptblock]$Body) {
 Remove-Item $cancelFile -ErrorAction SilentlyContinue
 Get-Device
 $problems = @()
-if (-not (Get-Process SunshineHelper -ErrorAction SilentlyContinue)) { $problems += 'the app is not running' }
+if (-not (Get-Process GameStreamingHelper -ErrorAction SilentlyContinue)) { $problems += 'the app is not running' }
 $playniteOpen = if ($DesktopFirst) { 'Playnite.FullscreenApp' } else { 'Playnite.*' }
 if (Get-Process $playniteOpen -ErrorAction SilentlyContinue) { $problems += 'close Playnite first (D-STREAM-NAO-PARA)' }
 $playniteDesktop = Join-Path $env:LOCALAPPDATA 'Playnite\Playnite.DesktopApp.exe'
@@ -449,7 +449,7 @@ $jrMapFile = Join-Path $stateDir 'jr-map.json'
 $jrMap = if (Test-Path $jrMapFile) { Get-Content $jrMapFile -Raw | ConvertFrom-Json }
 $games = (Read-Shared (Join-Path $appData 'matriz-local.json') | ConvertFrom-Json).jogos
 $startMark = Get-LogMark
-$appVersion = (Get-Process SunshineHelper | Select-Object -First 1).MainModule.FileVersionInfo.ProductVersion
+$appVersion = (Get-Process GameStreamingHelper | Select-Object -First 1).MainModule.FileVersionInfo.ProductVersion
 Write-Host "before: $(Format-PcState $baseline) · report in $runDir"
 
 $watcher = Start-CancelWatcher

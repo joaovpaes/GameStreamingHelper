@@ -6,9 +6,13 @@ namespace SunshineHelper.Application.Tests.Playnite;
 
 public sealed class PlayniteExtensionServiceTests
 {
-    private const string Source = "C:\\App\\playnite-extension\\SunshineHelper.PlayniteBridge";
+    private const string Source = "C:\\App\\playnite-extension\\GameStreamingHelper.PlayniteBridge";
     private const string Folder = "C:\\Users\\me\\AppData\\Roaming\\Playnite";
-    private const string Target = Folder + "\\Extensions\\SunshineHelper.PlayniteBridge";
+    private const string Target = Folder + "\\Extensions\\GameStreamingHelper.PlayniteBridge";
+
+    // The folder and the Id of the versions up to v0.2.0-rc.1 (ADR 0071, item 7).
+    private const string OldTarget = Folder + "\\Extensions\\SunshineHelper.PlayniteBridge";
+    private const string OldId = "SunshineHelper_PlayniteBridge";
 
     private readonly FakeFiles _files = new();
     private readonly PlayniteExtensionService _service;
@@ -22,7 +26,7 @@ public sealed class PlayniteExtensionServiceTests
     }
 
     private static string Manifest(string version, string id = PlayniteExtensionService.ExtensionId) =>
-        "Id: " + id + "\nName: SunshineHelper bridge\nVersion: " + version + "\nType: Script\n";
+        "Id: " + id + "\nName: bridge\nVersion: " + version + "\nType: Script\n";
 
     [Fact]
     public void Sem_pasta_nao_ha_o_que_fazer()
@@ -194,6 +198,106 @@ public sealed class PlayniteExtensionServiceTests
         _files.Files[Target + "\\extension.yaml"] = "Id: \"" + PlayniteExtensionService.ExtensionId + "\"\r\nVersion:   '0.1.0'  \r\n";
 
         _service.GetState(Folder).ShouldBe(PlayniteExtensionState.Installed);
+    }
+
+    [Fact]
+    public void So_a_extensao_antiga_pede_atualizar_e_atualizar_troca_uma_pela_outra()
+    {
+        AddOld();
+
+        _service.GetState(Folder).ShouldBe(PlayniteExtensionState.Outdated);
+        var result = _service.Install(Folder);
+
+        result.ShouldBe(new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, PlayniteExtensionState.Installed));
+        _files.Deleted.ShouldBe([OldTarget]);
+        _files.Replaced.ShouldBe([(Source, Target)]);
+    }
+
+    [Fact]
+    public void As_duas_juntas_pedem_atualizar_porque_avisariam_cada_jogo_duas_vezes()
+    {
+        AddNew();
+        AddOld();
+
+        _service.GetState(Folder).ShouldBe(PlayniteExtensionState.Outdated);
+        _service.Install(Folder).State.ShouldBe(PlayniteExtensionState.Installed);
+
+        _files.Deleted.ShouldBe([OldTarget]);
+    }
+
+    [Fact]
+    public void Remover_tira_as_duas()
+    {
+        AddNew();
+        AddOld();
+
+        _service.Remove(Folder).State.ShouldBe(PlayniteExtensionState.NotInstalled);
+
+        _files.Deleted.ShouldBe([OldTarget, Target]);
+    }
+
+    [Fact]
+    public void Remover_so_com_a_antiga_tira_a_antiga()
+    {
+        AddOld();
+
+        _service.Remove(Folder).ShouldBe(new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, PlayniteExtensionState.NotInstalled));
+
+        _files.Deleted.ShouldBe([OldTarget]);
+    }
+
+    [Theory]
+    [InlineData("OutraCoisa")]
+    [InlineData(PlayniteExtensionService.ExtensionId)]
+    [InlineData(null)]
+    public void Pasta_com_o_nome_antigo_que_nao_e_a_extensao_antiga_nunca_e_tocada(string? id)
+    {
+        _files.Directories.Add(OldTarget);
+        if (id is not null)
+        {
+            _files.Files[OldTarget + "\\extension.yaml"] = Manifest("1.6.0", id);
+        }
+
+        _service.GetState(Folder).ShouldBe(PlayniteExtensionState.NotInstalled);
+        _service.Install(Folder).State.ShouldBe(PlayniteExtensionState.Installed);
+        _service.Remove(Folder).State.ShouldBe(PlayniteExtensionState.NotInstalled);
+
+        _files.Deleted.ShouldBe([Target]);
+    }
+
+    [Fact]
+    public void Antiga_em_uso_pelo_Playnite_nao_deixa_a_troca_pela_metade()
+    {
+        AddOld();
+        _files.Throw = new IOException("em uso");
+
+        _service.Install(Folder).Outcome.ShouldBe(PlayniteExtensionOutcome.Failed);
+
+        _files.Replaced.ShouldBeEmpty();
+        _service.GetState(Folder).ShouldBe(PlayniteExtensionState.Outdated);
+    }
+
+    [Fact]
+    public void Antiga_sem_os_arquivos_da_nova_no_app_diz_que_faltam()
+    {
+        AddOld();
+        _files.Files.Remove(Source + "\\extension.yaml");
+
+        _service.GetState(Folder).ShouldBe(PlayniteExtensionState.SourceMissing);
+        _service.Install(Folder).Outcome.ShouldBe(PlayniteExtensionOutcome.Refused);
+        _files.Deleted.ShouldBeEmpty();
+    }
+
+    private void AddNew()
+    {
+        _files.Directories.Add(Target);
+        _files.Files[Target + "\\extension.yaml"] = Manifest("0.1.0");
+    }
+
+    private void AddOld()
+    {
+        _files.Directories.Add(OldTarget);
+        _files.Files[OldTarget + "\\extension.yaml"] = Manifest("1.6.0", OldId);
     }
 
     private sealed class FakeFiles : IPlayniteFiles

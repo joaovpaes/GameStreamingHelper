@@ -8,7 +8,7 @@ namespace SunshineHelper.Infrastructure.Tests.Startup;
 // Uses a throwaway key under HKCU, never the real Run key, and removes it afterwards.
 public sealed class WindowsStartupRegistrationTests : IDisposable
 {
-    private const string ExePath = @"C:\Program Files\SunshineHelper\SunshineHelper.exe";
+    private const string ExePath = @"C:\Program Files\GameStreamingHelper\GameStreamingHelper.exe";
 
     private readonly string _keyPath = string.Concat(@"Software\SunshineHelper.Tests\", Guid.NewGuid().ToString("N"));
 
@@ -46,7 +46,7 @@ public sealed class WindowsStartupRegistrationTests : IDisposable
     public void O_comando_tem_o_caminho_entre_aspas_e_pede_minimizado()
     {
         WindowsStartupRegistration.BuildCommand(ExePath)
-            .ShouldBe("\"C:\\Program Files\\SunshineHelper\\SunshineHelper.exe\" --minimized");
+            .ShouldBe("\"C:\\Program Files\\GameStreamingHelper\\GameStreamingHelper.exe\" --minimized");
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class WindowsStartupRegistrationTests : IDisposable
     public void Corrige_o_caminho_quando_a_pasta_mudou()
     {
         var registration = Create();
-        registration.Enable(@"C:\Old\SunshineHelper.exe");
+        registration.Enable(@"C:\Old\GameStreamingHelper.exe");
 
         registration.RefreshIfStale(ExePath).ShouldBeTrue();
 
@@ -141,11 +141,11 @@ public sealed class WindowsStartupRegistrationTests : IDisposable
     [Fact]
     public void Enquanto_o_nome_for_o_mesmo_a_entrada_fica_como_esta()
     {
-        Create().Enable(@"C:\Old\SunshineHelper.exe");
+        Create().Enable(@"C:\Old\GameStreamingHelper.exe");
 
         Create().TakeOver("sunshinehelperTEST", ExePath).ShouldBeFalse();
 
-        ReadValue(_keyPath, "SunshineHelperTest").ShouldBe(WindowsStartupRegistration.BuildCommand(@"C:\Old\SunshineHelper.exe"));
+        ReadValue(_keyPath, "SunshineHelperTest").ShouldBe(WindowsStartupRegistration.BuildCommand(@"C:\Old\GameStreamingHelper.exe"));
     }
 
     private static void SetValue(string keyPath, string name, object value)

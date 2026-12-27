@@ -4,8 +4,7 @@
     <!-- English. Same keys as Strings.pt-BR.xaml; the localization test fails if they
          drift. Tone: a tool, not an assistant — direct, no exclamation marks. -->
 
-    <sys:String x:Key="App.Title">SunshineHelper</sys:String>
-    <sys:String x:Key="App.Tagline">Sunshine companion</sys:String>
+    <sys:String x:Key="App.Title">Game Streaming Helper</sys:String>
     <sys:String x:Key="Nav.Foot.Ready">Ready to stream</sys:String>
 
     <sys:String x:Key="Nav.Panel">Dashboard</sys:String>
@@ -135,6 +134,16 @@
     <sys:String x:Key="Panel.Log.On">Log reader running.</sys:String>
     <sys:String x:Key="Panel.Problems">Problems at startup:</sys:String>
     <sys:String x:Key="Panel.TriggerMissing">The Trigger is gone: {0}. Your antivirus may have quarantined it, and without it the stream may not open. Check the antivirus protection history. The app does not restore or reinstall anything by itself.</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Title">Sunshine still calls the app by its old name</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Text">The app is now called Game Streaming Helper. Until you change the commands, the device profile is not applied, and the stream may not open if the old folder is deleted. On the Sunshine page, replace each command with the text below and save. The app does not change Sunshine by itself.</sys:String>
+    <sys:String x:Key="Panel.OldCommands.App">Applications › {0} › {1}</sys:String>
+    <sys:String x:Key="Panel.OldCommands.General">Configuration › General › {0}</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Place.Do">Command Preparations › Do</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Place.Undo">Command Preparations › Undo</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Place.Command">Command</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Place.Detached">Detached Commands</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Copy">Copy the command of {0}</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Copied">Copied. Paste it in Sunshine under {0}.</sys:String>
     <sys:String x:Key="Panel.Gamepad.Title">The overlay may not see your controller. Sunshine needs to create an Xbox 360 controller through ViGEmBus, and right now:</sys:String>
     <sys:String x:Key="Panel.Gamepad.DriverMissing">• ViGEmBus (the program that creates the controller on the PC) is not installed. Install version 1.22.0 from its official site.</sys:String>
     <sys:String x:Key="Panel.Gamepad.DriverOption">• Sunshine is not using ViGEmBus. On the Sunshine page, under Configuration › Input, choose ViGEmBus as the controller driver (gamepad_driver = vigembus).</sys:String>
@@ -158,12 +167,16 @@
     <sys:String x:Key="Feature.EventIds.Name">Number the lines of the app log</sys:String>
     <sys:String x:Key="Feature.EventIds.Hint">Each line of the app log gets an event code (such as overlay#2001), so a report or a diagnostic finds an event by its code and not by its wording. Turn it off to write the lines as before.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Something went wrong</sys:String>
-    <sys:String x:Key="Crash.Ui.Text">A SunshineHelper screen had an error. Your stream goes on. If this repeats, make a diagnostic package on the Log screen.</sys:String>
+    <sys:String x:Key="Crash.Ui.Text">A Game Streaming Helper screen had an error. Your stream goes on. If this repeats, make a diagnostic package on the Log screen.</sys:String>
+    <sys:String x:Key="Trigger.OldName.Title">Change the commands in Sunshine</sys:String>
+    <sys:String x:Key="Trigger.OldName.Text">Sunshine still uses the old name of the app, so the profile is not applied. See the new texts on the Panel screen.</sys:String>
+    <sys:String x:Key="OldApp.Open.Title">Close SunshineHelper first</sys:String>
+    <sys:String x:Key="OldApp.Open.Text">The old app is still open. Right-click its icon near the clock and choose Exit. Then open this app again.</sys:String>
     <sys:String x:Key="Trigger.Missing.Title">The Trigger is gone</sys:String>
     <sys:String x:Key="Trigger.Missing.Text">Your antivirus may have quarantined it, and the stream may not open. See the Panel screen.</sys:String>
     <sys:String x:Key="Gamepad.Problem.Title">The overlay may not see your controller</sys:String>
     <sys:String x:Key="Gamepad.Problem.Text">Sunshine is not creating the controller the app reads. See what is missing on the Panel screen.</sys:String>
-    <sys:String x:Key="Crash.Startup.Title">SunshineHelper did not start</sys:String>
+    <sys:String x:Key="Crash.Startup.Title">Game Streaming Helper did not start</sys:String>
     <sys:String x:Key="Crash.Startup.Text">The app closes now. Open it again; if this repeats, make a diagnostic package.</sys:String>
 
 
@@ -176,7 +189,7 @@
     <sys:String x:Key="General.Theme.Light">Light</sys:String>
     <sys:String x:Key="General.Theme.Dark">Dark</sys:String>
     <sys:String x:Key="General.Tuning.Title">Fine tuning is up to you</sys:String>
-    <sys:String x:Key="General.Tuning.Body">SunshineHelper applies the device profile and undoes it at the end. Every game, device and PC needs its own setup and testing.</sys:String>
+    <sys:String x:Key="General.Tuning.Body">Game Streaming Helper applies the device profile and undoes it at the end. Every game, device and PC needs its own setup and testing.</sys:String>
     <sys:String x:Key="General.Tuning.Open">Open the guide</sys:String>
     <sys:String x:Key="General.Tuning.OpenFailed">Could not open the browser. The guide is at {0}</sys:String>
     <sys:String x:Key="General.Updates">Updates</sys:String>
@@ -508,7 +521,7 @@
     <sys:String x:Key="Overlay.Windows.Tag.StartedBeforeSession">Opened before</sys:String>
     <sys:String x:Key="Overlay.Windows.Tag.Unknown">Unknown</sys:String>
     <sys:String x:Key="Overlay.Windows.Block.Unknown">This program could not be identified: it can only be brought to the front.</sys:String>
-    <sys:String x:Key="Overlay.Windows.Block.Fixed">A Windows, Sunshine or SunshineHelper program: it can only be brought to the front.</sys:String>
+    <sys:String x:Key="Overlay.Windows.Block.Fixed">A Windows, Sunshine or Game Streaming Helper program: it can only be brought to the front.</sys:String>
     <sys:String x:Key="Overlay.Windows.Block.Launcher">The launcher is not closed from here (closing it can end the stream).</sys:String>
     <sys:String x:Key="Overlay.Windows.Block.Protected">On your protected list: it can be closed (X), not ended.</sys:String>
     <sys:String x:Key="Overlay.Windows.Block.StartedBeforeSession">Opened before the stream: it can be closed (X), not ended.</sys:String>
@@ -723,9 +736,9 @@
     <sys:String x:Key="Feature.HideTaskbar.Hint">Turns on Windows' "automatically hide the taskbar" while the stream lasts and puts your choice back at the end. If it already hid itself, nothing changes.</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Name">Black screen behind everything during the stream</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Hint">A black window of the app stays behind every other window while the stream lasts, so the wallpaper and the desktop icons never show between the game and Playnite. The wallpaper does not change, and the window goes away at the end.</sys:String>
-    <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restore the PC</sys:String>
+    <sys:String x:Key="PlayniteRescue.Title">Game Streaming Helper · Restore the PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">The PC is back to how it was before the stream.</sys:String>
-    <sys:String x:Key="PlayniteRescue.Failed">Could not restore everything. Open SunshineHelper to see what is left.</sys:String>
+    <sys:String x:Key="PlayniteRescue.Failed">Could not restore everything. Open Game Streaming Helper to see what is left.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Close the game</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Ends the running game</sys:String>
     <sys:String x:Key="Overlay.Now.Streaming">Streaming for {0}</sys:String>
@@ -810,7 +823,7 @@
     <sys:String x:Key="DesktopCard.TaskManager">Task Manager</sys:String>
     <sys:String x:Key="DesktopCard.TaskManager.Failed">Windows did not open the Task Manager. Try again or go back to Playnite.</sys:String>
     <!-- Transition curtain (E23). -->
-    <sys:String x:Key="Curtain.Brand">SunshineHelper · streaming to {0}</sys:String>
+    <sys:String x:Key="Curtain.Brand">Game Streaming Helper · streaming to {0}</sys:String>
     <sys:String x:Key="Curtain.Connect.Eyebrow">Stream · {0}</sys:String>
     <sys:String x:Key="Curtain.Connect.Title">Getting {0} ready</sys:String>
     <sys:String x:Key="Curtain.Connect.Lead">Applying the {0} profile</sys:String>

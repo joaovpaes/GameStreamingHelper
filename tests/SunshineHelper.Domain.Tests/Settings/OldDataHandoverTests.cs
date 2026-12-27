@@ -39,6 +39,16 @@ public class OldDataHandoverTests
         OldDataHandover.FilesToCopy([Backup, Devices], []).ShouldBeEmpty();
     }
 
+    [Fact]
+    public void The_pictures_of_the_device_cards_go_with_the_settings_that_point_at_them()
+    {
+        OldDataHandover.FilesToCopy([Settings, @"cartoes\tv.png", @"cartoes\tv.png.tmp"], []).ShouldBe([@"cartoes\tv.png", Settings]);
+        // Without its picture a card shows its icon: no reason for the app not to open.
+        OldDataHandover.IsEssential(@"cartoes\tv.png").ShouldBeFalse();
+        OldDataHandover.IsEssential(Settings).ShouldBeTrue();
+        OldDataHandover.IsEssential(Devices).ShouldBeTrue();
+    }
+
     [Theory]
     [InlineData("playnite-game.json")]
     [InlineData("stream-group.txt")]

@@ -13,7 +13,7 @@ namespace SunshineHelper.Application.Tests.Overlay;
 public sealed class OverlayFrontServiceTests
 {
     private static readonly DateTimeOffset _started = new(2026, 11, 30, 1, 0, 0, TimeSpan.Zero);
-    private static readonly ProcessIdentity _app = new(4242, "SunshineHelper", _started);
+    private static readonly ProcessIdentity _app = new(4242, "GameStreamingHelper", _started);
     private static readonly ProcessIdentity _game = new(300, "bravo", _started.AddMinutes(5));
 
     private readonly FakeFocusTask _task = new();

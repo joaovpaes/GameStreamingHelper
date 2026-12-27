@@ -432,3 +432,4 @@
 2026-12-27 | - | D-E2E-JANELA-ATRAS | feito | #641 | - | test(tablet): Survive a late tablet, a Wi-Fi drop and Playnite's own window | 598 | 1 | nao
 2026-12-27 | - | NM1 | feito | #644 | - | refactor(name): Write the app's name in one place of the code | 191 | 0 | nao
 2026-12-27 | - | NM2 | feito | #645 | - | feat(settings): Bring the data of the old name to the new folder | 409 | 0 | nao
+2026-12-27 | - | NM3 | feito | #646 | - | feat(elevated): Give the administrator helper its new name and remove the old permission | 550 | 0 | nao

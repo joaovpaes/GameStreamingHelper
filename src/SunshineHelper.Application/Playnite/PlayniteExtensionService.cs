@@ -65,8 +65,9 @@ public interface IPlayniteFiles
 /// <summary>
 /// Installs, updates and removes the Playnite extension in a Playnite folder
 /// (docs/adr/0022-nome-do-jogo-pela-extensao-do-playnite.md, section 3). It only ever writes to
-/// <c>&lt;folder&gt;\Extensions\SunshineHelper.PlayniteBridge</c>, only in a folder that looks like
-/// Playnite's data folder, and never in a folder of that name that is not this extension.
+/// <c>&lt;folder&gt;\Extensions\GameStreamingHelper.PlayniteBridge</c>, only in a folder that looks like
+/// Playnite's data folder, and never in a folder of that name that is not this extension. The extension of the app's
+/// old name goes away on the way, by the same rule: the two together would do everything twice (ADR 0071, item 7).
 /// </summary>
 public sealed class PlayniteExtensionService
 {
@@ -76,6 +77,9 @@ public sealed class PlayniteExtensionService
     /// <summary>The <c>Id</c> in the extension's <c>extension.yaml</c>.</summary>
     public const string ExtensionId = ProductName.Id + "_PlayniteBridge";
 
+    private const string OldFolderName = ProductName.OldId + ".PlayniteBridge";
+    private const string OldExtensionId = ProductName.OldId + "_PlayniteBridge";
+
     private const string ManifestName = "extension.yaml";
 
     private readonly IPlayniteFiles _files;
@@ -83,7 +87,7 @@ public sealed class PlayniteExtensionService
 
     /// <param name="files">The disk.</param>
     /// <param name="sourceFolder">The extension's folder as it comes with the app
-    /// (<c>playnite-extension\SunshineHelper.PlayniteBridge</c> next to the executable).</param>
+    /// (<c>playnite-extension\GameStreamingHelper.PlayniteBridge</c> next to the executable).</param>
     public PlayniteExtensionService(IPlayniteFiles files, string sourceFolder)
     {
         ArgumentNullException.ThrowIfNull(files);
@@ -114,7 +118,12 @@ public sealed class PlayniteExtensionService
         string target = TargetOf(usable);
         if (!_files.DirectoryExists(target))
         {
-            return _files.FileExists(Path.Combine(_sourceFolder, ManifestName)) ? PlayniteExtensionState.NotInstalled : PlayniteExtensionState.SourceMissing;
+            if (!_files.FileExists(Path.Combine(_sourceFolder, ManifestName)))
+            {
+                return PlayniteExtensionState.SourceMissing;
+            }
+
+            return HasOld(usable) ? PlayniteExtensionState.Outdated : PlayniteExtensionState.NotInstalled;
         }
 
         string? installed = _files.ReadText(Path.Combine(target, ManifestName));
@@ -129,12 +138,13 @@ public sealed class PlayniteExtensionService
             return PlayniteExtensionState.SourceMissing;
         }
 
-        return string.Equals(ValueOf(installed, "Version"), ValueOf(bundled, "Version"), StringComparison.Ordinal)
+        return string.Equals(ValueOf(installed, "Version"), ValueOf(bundled, "Version"), StringComparison.Ordinal) && !HasOld(usable)
             ? PlayniteExtensionState.Installed
             : PlayniteExtensionState.Outdated;
     }
 
-    /// <summary>Installs or updates the extension.</summary>
+    /// <summary>Installs or updates the extension. The one of the old name goes first: with Playnite open it does not go,
+    /// and then nothing changed.</summary>
     public PlayniteExtensionResult Install(string? folder)
     {
         PlayniteExtensionState state = GetState(folder);
@@ -145,7 +155,9 @@ public sealed class PlayniteExtensionService
 
         try
         {
-            _files.ReplaceDirectory(_sourceFolder, TargetOf(Check(folder, out _)!));
+            string playnite = Check(folder, out _)!;
+            RemoveOld(playnite);
+            _files.ReplaceDirectory(_sourceFolder, TargetOf(playnite));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -155,7 +167,7 @@ public sealed class PlayniteExtensionService
         return new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, GetState(folder));
     }
 
-    /// <summary>Removes the extension (only when it is this one).</summary>
+    /// <summary>Removes the extension (only when it is this one), and the one of the old name.</summary>
     public PlayniteExtensionResult Remove(string? folder)
     {
         PlayniteExtensionState state = GetState(folder);
@@ -166,7 +178,12 @@ public sealed class PlayniteExtensionService
 
         try
         {
-            _files.DeleteDirectory(TargetOf(Check(folder, out _)!));
+            string playnite = Check(folder, out _)!;
+            RemoveOld(playnite);
+            if (_files.DirectoryExists(TargetOf(playnite)))
+            {
+                _files.DeleteDirectory(TargetOf(playnite));
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -175,6 +192,19 @@ public sealed class PlayniteExtensionService
 
         return new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, GetState(folder));
     }
+
+    private bool HasOld(string folder) =>
+        string.Equals(ValueOf(_files.ReadText(Path.Combine(OldTargetOf(folder), ManifestName)), "Id"), OldExtensionId, StringComparison.Ordinal);
+
+    private void RemoveOld(string folder)
+    {
+        if (HasOld(folder))
+        {
+            _files.DeleteDirectory(OldTargetOf(folder));
+        }
+    }
+
+    private static string OldTargetOf(string folder) => Path.Combine(folder, "Extensions", OldFolderName);
 
     private static string TargetOf(string folder) => Path.Combine(folder, "Extensions", FolderName);
 

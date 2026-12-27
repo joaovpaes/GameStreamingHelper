@@ -163,7 +163,7 @@ $find = @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1116
 try { $all = @(Get-WinEvent -FilterHashtable $find) } catch { if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { $all = @() } else { exit 1 } }
 foreach ($one in $all) {
     $path = (([xml]$one.ToXml()).Event.EventData.Data | Where-Object { $_.Name -eq 'Path' }).'#text'
-    if ($path -match 'SunshineHelper[^\\/:]*\.(exe|dll|zip)' -and $path -notmatch '\\(bin|obj|publish)\\') { $one.TimeCreated.ToString('yyyy-MM-dd') }
+    if ($path -match '(SunshineHelper|GameStreamingHelper)[^\\/:]*\.(exe|dll|zip)' -and $path -notmatch '\\(bin|obj|publish)\\') { $one.TimeCreated.ToString('yyyy-MM-dd') }
 }
 exit 0
 """

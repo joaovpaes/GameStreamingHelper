@@ -29,7 +29,7 @@ public sealed class DiagnosticPackageCollector(IReadOnlyList<IDiagnosticSource> 
 }
 
 /// <summary>
-/// <c>SunshineHelper.exe --diagnose [--horas N]</c>: writes a diagnostic package of the last
+/// <c>GameStreamingHelper.exe --diagnose [--horas N]</c>: writes a diagnostic package of the last
 /// N hours and exits, without opening a window (ADR 0038). <c>--hours</c> works too. Without
 /// it, <see cref="Hours"/> is null and the window is the last session's (<see cref="LastSessionWindow"/>).
 /// </summary>

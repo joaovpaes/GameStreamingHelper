@@ -80,7 +80,7 @@ internal sealed partial class AppHost
 
     /// <summary>The user's own pictures for the profiles' cards: not a cache, never deleted by the app's limits.</summary>
     private static string CardFolder(string settingsFile) =>
-        Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cartoes");
+        Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, OldDataHandover.CardsFolder);
 
     private static string CoverFolder(string settingsFile) =>
         Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cache", "capas");

@@ -38,7 +38,7 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         Pause = new GamePauseService(env, Pauser, PausedStore, Settings, Status, time, Lines, task);
         WindowList = new FakeDesktopWindowList(env);
         WindowActions = new WindowActionService(WindowList, env, env, Settings, Status, task, Lines);
-        var self = new ProcessIdentity(777, "SunshineHelper", time.Now);
+        var self = new ProcessIdentity(777, "GameStreamingHelper", time.Now);
         OverlayFront = new OverlayFrontService(task, () => self, Lines);
         CloseGame = new CloseGameService(env, env, Settings, Status, Live, time, Lines, task);
         GameTargets = new PauseTargetResolver(new GameNameResolver(Playnite.Source, new QuitFakes.FakeLookup()), Playnite.Search);

@@ -99,23 +99,24 @@ public partial class App : System.Windows.Application
         // The window is only hidden when closed; the tray's Exit is the one way out.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-        _singleInstance = InstanceLock.TryTake(_instanceNames, out string? takenBy);
-        if (_singleInstance is null)
-        {
-            if (takenBy != _instanceNames[0])
-            {
-                _log.Write(DiagnosticLevel.Warning, "app", DiagnosticEvents.OldAppOpen, "not started: the app with the old name is open");
-            }
-
-            Shutdown();
-            return;
-        }
-
+        // Before the lock: the notice about the old app needs them.
         _theme = new ThemeManager(new DictionarySlot(Resources));
         _theme.Apply();
 
         _localization = new LocalizationManager(new DictionarySlot(Resources));
         _localization.Apply();
+
+        _singleInstance = InstanceLock.TryTake(_instanceNames, out string? takenBy);
+        if (_singleInstance is null)
+        {
+            if (takenBy != _instanceNames[0])
+            {
+                await SayOldAppIsOpenAsync();
+            }
+
+            Shutdown();
+            return;
+        }
 
         // Windows switching between light and dark while the app is open.
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
@@ -134,6 +135,8 @@ public partial class App : System.Windows.Application
         _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, MarkProblemFromTray, () => _host?.MarkProblemEnabled == true, ExitApp);
         _host.MissingTrigger.Disappeared += () => Post(
             "tray", "warn that the trigger is missing", () => _tray?.ShowWarning("Trigger.Missing.Title", "Trigger.Missing.Text"));
+        _host.MissingTrigger.OldNameFound += () => Post(
+            "tray", "warn about the old commands", () => _tray?.ShowWarning("Trigger.OldName.Title", "Trigger.OldName.Text"));
         _host.VirtualGamepad.ProblemFound += () => Post(
             "tray", "warn about the virtual controller", () => _tray?.ShowWarning("Gamepad.Problem.Title", "Gamepad.Problem.Text"));
         _host.PlayniteRescued += result => Post("tray", "answer Playnite's rescue", () => ShowPlayniteRescue(result));
@@ -378,6 +381,16 @@ public partial class App : System.Windows.Application
         Shutdown();
     }
 
+    /// <summary>The app of the old name is open (ADR 0071): the person has to close it, so they hear about it. Nothing was read or
+    /// started yet; the tray icon is there only to carry the notice.</summary>
+    private async Task SayOldAppIsOpenAsync()
+    {
+        _log.Write(DiagnosticLevel.Warning, "app", DiagnosticEvents.OldAppOpen, "not started: the app with the old name is open");
+        _tray = new TrayIcon(() => { }, () => { }, () => { }, () => false, ExitApp);
+        _tray.ShowWarning("OldApp.Open.Title", "OldApp.Open.Text");
+        await Task.Delay(_startupFailureNoticeTime);
+    }
+
     /// <summary>Logs why, warns in the tray, stops what had started and closes after a short
     /// notice. OnExit releases the rest.</summary>
     private async Task FailStartupAsync(Exception exception)
@@ -484,6 +497,7 @@ public partial class App : System.Windows.Application
         {
             var status = await _host.Status.ReadAsync(CancellationToken.None);
             bool warnings = _host.MissingTrigger.Missing.Count > 0
+                || _host.MissingTrigger.OldCommands.Count > 0
                 || _host.VirtualGamepad.Current.Problems != VirtualGamepadProblems.None
                 || _host.StartupProblems.Count > 0;
             _tray?.SetState(TrayStates.From(status, warnings));

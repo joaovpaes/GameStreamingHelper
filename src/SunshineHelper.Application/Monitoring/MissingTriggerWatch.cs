@@ -9,6 +9,8 @@ namespace SunshineHelper.Application.Monitoring;
 /// Notices when the Trigger that Sunshine is configured to run is gone, typically because the
 /// antivirus quarantined it (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 3).
 /// It only detects and warns (P8): nothing is restored, excluded or reinstalled.
+/// In the same look, the commands that still call the app by its old name (docs/adr/0071-nome-game-streaming-helper.md, item 8):
+/// that Trigger does not reach this app either.
 /// </summary>
 /// <remarks>
 /// Checked when the app starts and then on an interval: with the Trigger gone Sunshine fails to
@@ -20,19 +22,28 @@ public sealed class MissingTriggerWatch
 
     private readonly ITriggerFiles _files;
     private readonly ICurrentSettingsProvider _settingsProvider;
+    private readonly string _appFolder;
     private readonly TimeProvider _timeProvider;
     private readonly IDiagnosticLog _log;
     private readonly HashSet<string> _warned = new(StringComparer.OrdinalIgnoreCase);
     private volatile IReadOnlyList<string> _missing = [];
+    private volatile IReadOnlyList<SunshineCommand> _oldCommands = [];
 
+    /// <param name="files">The files of Sunshine.</param>
+    /// <param name="settingsProvider">Says where Sunshine is.</param>
+    /// <param name="appFolder">Where the programs of this app are, for the commands to paste.</param>
+    /// <param name="timeProvider">The clock.</param>
+    /// <param name="log">The log.</param>
     public MissingTriggerWatch(
         ITriggerFiles files,
         ICurrentSettingsProvider settingsProvider,
+        string appFolder,
         TimeProvider? timeProvider = null,
         IDiagnosticLog? log = null)
     {
         _files = files;
         _settingsProvider = settingsProvider;
+        _appFolder = appFolder;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
     }
@@ -43,6 +54,12 @@ public sealed class MissingTriggerWatch
     /// <summary>Raised, on a background thread, when a Trigger is found gone for the first time
     /// since it was last seen.</summary>
     public event Action? Disappeared;
+
+    /// <summary>The commands of Sunshine with the app's old name at the last check, already with the text to paste.</summary>
+    public IReadOnlyList<SunshineCommand> OldCommands => _oldCommands;
+
+    /// <summary>Raised, on a background thread, when commands with the old name show up.</summary>
+    public event Action? OldNameFound;
 
     public async Task RunAsync(TimeSpan interval, CancellationToken cancellationToken)
     {
@@ -78,12 +95,14 @@ public sealed class MissingTriggerWatch
         if (string.IsNullOrEmpty(folder))
         {
             _missing = [];
+            _oldCommands = [];
             return;
         }
 
-        var referenced = TriggerCommandPaths.Find(
-            _files.ReadText(Path.Combine(folder, "sunshine.conf")),
-            _files.ReadText(Path.Combine(folder, "apps.json")));
+        string? conf = _files.ReadText(Path.Combine(folder, "sunshine.conf"));
+        string? apps = _files.ReadText(Path.Combine(folder, "apps.json"));
+        CheckOldName(conf, apps);
+        var referenced = TriggerCommandPaths.Find(conf, apps);
 
         List<string> missing = [];
         bool isNew = false;
@@ -115,5 +134,28 @@ public sealed class MissingTriggerWatch
                 CultureInfo.InvariantCulture,
                 $"Sunshine runs a Trigger that is gone ({missing.Count} of {referenced.Count} path(s)); the antivirus may have quarantined it"));
         Disappeared?.Invoke();
+    }
+
+    private void CheckOldName(string? conf, string? apps)
+    {
+        var found = OldSunshineCommands.Find(conf, apps, _appFolder);
+        if (conf is null && apps is null)
+        {
+            // Nothing is known now, and what was known stays.
+            return;
+        }
+
+        bool isNew = found.Count > 0 && _oldCommands.Count == 0;
+        _oldCommands = found;
+        if (isNew)
+        {
+            // Only the count: the commands carry folders of the person (P11).
+            _log.Write(
+                DiagnosticLevel.Warning,
+                "trigger",
+                DiagnosticEvents.SunshineOldName,
+                string.Create(CultureInfo.InvariantCulture, $"Sunshine still calls the app by its old name in {found.Count} command(s)"));
+            OldNameFound?.Invoke();
+        }
     }
 }

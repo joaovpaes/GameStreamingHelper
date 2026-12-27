@@ -2,7 +2,7 @@ namespace SunshineHelper.Application.Session;
 
 /// <summary>
 /// Where the session snapshot lives. The store owns its own path — one snapshot per
-/// machine, at <c>%LOCALAPPDATA%\SunshineHelper\state\current-session.json</c> — so
+/// machine, at <c>%LOCALAPPDATA%\GameStreamingHelper\state\current-session.json</c> — so
 /// callers cannot write it somewhere the recovery path will not look.
 /// </summary>
 /// <remarks>

@@ -113,7 +113,7 @@ function Invoke-Shell([string]$Command) {
 }
 function Find-AppTile { New-Node '' 'com.limelight:id/grid_image' }
 function Save-SessionMark { }
-function Get-Process([string]$Name) { if ($Name -eq 'SunshineHelper.LaunchWait' -and $script:open -and $fake.gate) { 'the gate' } }
+function Get-Process([string]$Name) { if ($Name -eq 'GameStreamingHelper.LaunchWait' -and $script:open -and $fake.gate) { 'the gate' } }
 function Wait-StreamShown { if (-not (Wait-MoonlightScreen '^Game$' 30)) { throw 'stream: not on screen after 30 s (is Sunshine running?).' } }
 function Note([string]$Text) { $script:notes += $Text }
 function Hide-Private([string]$Text) { $Text }

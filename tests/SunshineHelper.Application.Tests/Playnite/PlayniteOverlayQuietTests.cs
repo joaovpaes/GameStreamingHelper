@@ -109,7 +109,7 @@ public class PlayniteOverlayQuietTests
         var quiet = NewQuiet();
         quiet.Begin();
         quiet.Quiet("overlay opened");
-        _front = "SunshineHelper";
+        _front = "GameStreamingHelper";
         quiet.Release();
 
         quiet.LauncherReturned();
@@ -123,7 +123,7 @@ public class PlayniteOverlayQuietTests
         var quiet = NewQuiet();
         quiet.Begin();
         quiet.Quiet("overlay opened");
-        _front = "SunshineHelper";
+        _front = "GameStreamingHelper";
         quiet.Release();
 
         quiet.LauncherReturned();

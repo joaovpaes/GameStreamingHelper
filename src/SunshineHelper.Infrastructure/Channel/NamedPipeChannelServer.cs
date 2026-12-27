@@ -286,7 +286,7 @@ public sealed class NamedPipeChannelServer : IAsyncDisposable
             PipeAccessRights.FullControl,
             AccessControlType.Allow));
 
-        // Administrators: an elevated SunshineHelper.exe, or a manual test run from an
+        // Administrators: an elevated GameStreamingHelper.exe, or a manual test run from an
         // elevated prompt (docs/testes-manuais.md).
         security.AddAccessRule(new PipeAccessRule(
             new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, domainSid: null),

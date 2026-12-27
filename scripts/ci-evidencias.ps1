@@ -10,7 +10,7 @@
 #>
 param(
     [string] $ResultsDirectory = 'TestResults',
-    [string] $AppData = (Join-Path $env:LOCALAPPDATA 'SunshineHelper'),
+    [string] $AppData = (Join-Path $env:LOCALAPPDATA 'GameStreamingHelper'),
     [string] $Destination = 'evidencias'
 )
 

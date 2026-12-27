@@ -76,14 +76,19 @@ public sealed class CurtainCoverStoreTests : IDisposable
     [Fact]
     public void A_running_program_gives_its_icon_which_stays_for_next_time()
     {
-        // cmd.exe carries an icon and starts anywhere; it waits for input until the test ends it.
+        // cmd.exe carries an icon and starts anywhere; it waits for input until the test ends it. Its output stays here: on the
+        // shared one it broke the line of another test's result, which was then lost (D-TESTE-RESULTADO-PERDIDO).
         using var program = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"))
         {
             RedirectStandardInput = true,
+            RedirectStandardOutput = true,
             CreateNoWindow = true,
         })!;
         try
         {
+            // For the first milliseconds Windows does not say yet which file a new program came from (CI-CURTAIN-COVER-INSTAVEL).
+            SpinWait.SpinUntil(() => HasFile(program.Id), TimeSpan.FromSeconds(10)).ShouldBeTrue();
+
             CurtainCover running = _store.Pick("Delta", string.Empty, program.Id);
             CurtainCover later = _store.Pick("Delta", string.Empty, 0);
 
@@ -93,6 +98,19 @@ public sealed class CurtainCoverStoreTests : IDisposable
         finally
         {
             program.Kill();
+        }
+    }
+
+    private static bool HasFile(int processId)
+    {
+        using var program = System.Diagnostics.Process.GetProcessById(processId);
+        try
+        {
+            return program.MainModule?.FileName is not null;
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return false;
         }
     }
 

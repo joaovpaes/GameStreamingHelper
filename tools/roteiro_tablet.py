@@ -30,7 +30,7 @@ import threading
 import time
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PASTA = os.path.join(os.environ.get("LOCALAPPDATA", ""), "SunshineHelper")
+PASTA = os.path.join(os.environ.get("LOCALAPPDATA", ""), "GameStreamingHelper")
 ESTILO = os.path.join(RAIZ, ".claude", "skills", "sunrise-ds", "tokens", "tokens.css")
 PORTA = 8917   # a do tablet; no PC é uma livre qualquer
 MOTIVOS = ["Não aconteceu o esperado", "Apareceu algo a mais", "Demorou demais", "Outra coisa"]
@@ -361,7 +361,7 @@ def main():
         sessao = Sessao(roteiro, arquivo, nomes_locais(), a.zerar)
         servidor = criar_servidor(sessao)
         threading.Thread(target=servidor.serve_forever, daemon=True).start()
-        print(f"roteiro no tablet: {ident} · {len(roteiro['itens'])} itens · guardado em %LOCALAPPDATA%\\SunshineHelper\\roteiros", flush=True)
+        print(f"roteiro no tablet: {ident} · {len(roteiro['itens'])} itens · guardado em %LOCALAPPDATA%\\GameStreamingHelper\\roteiros", flush=True)
         try:
             motivo = vigiar(sessao, tablet, servidor.server_address[1], a.parado)
             sessao.fim.set()

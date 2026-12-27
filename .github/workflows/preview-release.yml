@@ -69,7 +69,7 @@ jobs:
             --repo "$REPO" \
             --target "$SHA" \
             --prerelease \
-            --title "SunshineHelper $TAG ($kind)" \
+            --title "Game Streaming Helper $TAG ($kind)" \
             --notes-file "docs/releases/$TAG.md"
 
       # Only the three newest previews stay published; candidates and stable releases all stay

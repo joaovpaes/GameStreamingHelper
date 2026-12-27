@@ -244,7 +244,9 @@ public class WindowActionServiceTests
 
     [Theory]
     [InlineData("sunshine")]
+    [InlineData("GameStreamingHelper")]
     [InlineData("SunshineHelper")]
+    [InlineData("GameStreamingHelper.LaunchWait")]
     [InlineData("SunshineHelper.LaunchWait")]
     [InlineData("Playnite.FullscreenApp")]
     public async Task Y_nao_finaliza_quem_abriu_o_que_a_transmissao_precisa(string child)

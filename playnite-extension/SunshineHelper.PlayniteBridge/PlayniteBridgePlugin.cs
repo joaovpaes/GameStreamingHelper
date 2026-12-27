@@ -48,19 +48,19 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
         Run(StartShield);
     }
 
-    /// <summary>E12d: "SunshineHelper: Restore the PC" in Playnite's main menu. Picking it drops a file; the app does the
+    /// <summary>E12d: "Game Streaming Helper: Restore the PC" in Playnite's main menu. Picking it drops a file; the app does the
     /// restoring.</summary>
     public override IEnumerable<MainMenuItem> GetMainMenuItems(GetMainMenuItemsArgs args)
     {
         bool portuguese = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pt";
         yield return new MainMenuItem
         {
-            MenuSection = "@SunshineHelper",
+            MenuSection = "@Game Streaming Helper",
             Description = portuguese ? "Restaurar o PC" : "Restore the PC",
             Action = _ => Run(() =>
             {
                 bool written = _bridge.RescueRequested();
-                _log.Info(written ? "SunshineHelper bridge: restore requested." : "SunshineHelper bridge: restore request could not be written.");
+                _log.Info(written ? "GameStreamingHelper bridge: restore requested." : "GameStreamingHelper bridge: restore request could not be written.");
             }),
         };
     }
@@ -79,7 +79,7 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
         {
             // The outcome only (no game name): tells an unwritten notice from one the app missed.
             NoticeOutcome outcome = _bridge.GameStarting(args?.Game?.Name, args?.Game?.InstallDirectory, args?.Game?.Source?.Name, CoverOf(args?.Game));
-            _log.Info($"SunshineHelper bridge: start notice {outcome}.");
+            _log.Info($"GameStreamingHelper bridge: start notice {outcome}.");
         });
     }
 
@@ -136,7 +136,7 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
         SessionSync result = _session.Sync(gameRunning: _files.Exists(BridgeFiles.GameFileName));
         if (result != SessionSync.None)
         {
-            _log.Info($"SunshineHelper bridge: session options {result}.");
+            _log.Info($"GameStreamingHelper bridge: session options {result}.");
         }
     }
 
@@ -163,7 +163,7 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
         }
         catch (Exception ex)
         {
-            _log.Error($"SunshineHelper bridge: event failed ({ex.GetType().Name}).");
+            _log.Error($"GameStreamingHelper bridge: event failed ({ex.GetType().Name}).");
         }
     }
 #pragma warning restore CA1031

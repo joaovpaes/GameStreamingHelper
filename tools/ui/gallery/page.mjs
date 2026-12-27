@@ -89,7 +89,7 @@ const sections = {
       <div class="progress" role="progressbar" aria-label="Progresso" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><i style="width:60%"></i></div>
       <div class="hint" data-align><span class="glyphs">${pad('LS', 'n sm')}${pad('RS', 'n sm')}</span><span>solte para cancelar</span></div></div>`),
 
-  'Cortina de transição': tv('', `<div class="curtain on"><div class="curtain-brand" data-align>${icon('lg')}<span>SunshineHelper</span></div>
+  'Cortina de transição': tv('', `<div class="curtain on"><div class="curtain-brand" data-align>${icon('lg')}<span>Game Streaming Helper</span></div>
     <div class="curtain-body"><div class="curtain-cover" style="background:var(--color-accent)">Jogo</div><div class="curtain-text">
       <div class="eyebrow" data-align>${icon()}<span>Playnite</span></div><h2>Iniciando o jogo</h2><p class="lead">Preparando a tela.</p>
       <div class="progress ind" role="progressbar" aria-label="Iniciando"><i></i></div>

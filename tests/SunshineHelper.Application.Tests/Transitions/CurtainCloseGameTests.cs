@@ -239,7 +239,7 @@ public sealed class CurtainCloseGameTests : CurtainServiceTest
     {
         ClosingAGameFromPlaynite();
         _service.CloseSettled(true);
-        _env.Focus(_env.Start(Environment.ProcessId, "SunshineHelper", _start));
+        _env.Focus(_env.Start(Environment.ProcessId, "GameStreamingHelper", _start));
 
         TickFor(TimeSpan.FromSeconds(3));
 

@@ -323,8 +323,8 @@ jobs:
           $published = Join-Path $env:RUNNER_TEMP 'perf-smoke-app'
           dotnet publish src/SunshineHelper.App/SunshineHelper.App.csproj --configuration Release --runtime win-x64 --self-contained true --artifacts-path (Join-Path $env:RUNNER_TEMP 'perf-smoke-build') --output $published -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $exe = Get-Item (Join-Path $published 'SunshineHelper.exe')
-          $result = Join-Path $env:LOCALAPPDATA 'SunshineHelper\diagnosticos\perf-smoke.json'
+          $exe = Get-Item (Join-Path $published 'GameStreamingHelper.exe')
+          $result = Join-Path $env:LOCALAPPDATA 'GameStreamingHelper\diagnosticos\perf-smoke.json'
           Remove-Item $result -ErrorAction SilentlyContinue
           $run = Start-Process $exe.FullName -ArgumentList '--minimized', '--perf-smoke', '60' -PassThru
           $null = $run.Handle
@@ -349,23 +349,23 @@ jobs:
       - name: Overlay end to end (--ui-test, fake controller and fake game)
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
+          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter GameStreamingHelper.exe |
             Select-Object -First 1
           $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe |
             Select-Object -First 1
-          if (-not $exe -or -not $game) { throw 'SunshineHelper.exe or FakeGame.exe (Release) not found.' }
-          $result = Join-Path $env:LOCALAPPDATA 'SunshineHelper\diagnosticos\ui-test.json'
+          if (-not $exe -or -not $game) { throw 'GameStreamingHelper.exe or FakeGame.exe (Release) not found.' }
+          $result = Join-Path $env:LOCALAPPDATA 'GameStreamingHelper\diagnosticos\ui-test.json'
           Remove-Item $result -ErrorAction SilentlyContinue
           # Through coverlet.console (E48a): the app's own lines count only when they run in its own process.
           # coverlet never instruments the file it is given (it takes it for the test assembly), so a sibling DLL
-          # anchors it and the include filter picks SunshineHelper.dll.
+          # anchors it and the include filter picks GameStreamingHelper.dll.
           $dll = Join-Path $exe.DirectoryName 'SunshineHelper.Protocol.dll'
           # The CI build writes /_/ paths in the PDBs (ContinuousIntegrationBuild); this file, written by the build of
           # the App tests, maps them back to the checkout so coverlet finds the sources.
           $map = Get-ChildItem -Path tests/SunshineHelper.App.Tests/bin/Release -Recurse -Filter 'CoverletSourceRootsMapping_*' |
             Select-Object -First 1
           $run = Start-Process dotnet -NoNewWindow -PassThru -ArgumentList 'coverlet', "`"$dll`"", '--target', "`"$($exe.FullName)`"",
-            '--targetargs', "`"--minimized --ui-test $($game.FullName)`"", '--include', '[SunshineHelper]*',
+            '--targetargs', "`"--minimized --ui-test $($game.FullName)`"", '--include', '[GameStreamingHelper]*',
             '--source-mapping-file', "`"$($map.FullName)`"", '--format', 'cobertura', '--output', 'TestResults/app-uitest/'
           $null = $run.Handle
           if (-not $run.WaitForExit(120000)) { $run.Kill(); Get-Process FakeGame -ErrorAction SilentlyContinue | Stop-Process -Force; throw 'The app did not finish the overlay test in 120 s.' }
@@ -375,7 +375,7 @@ jobs:
           Write-Host $json
           "## Overlay end to end`n`n``````json`n$json`n``````" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           if ($run.ExitCode -ne 0) {
-            $log = Join-Path $env:LOCALAPPDATA 'SunshineHelper\logs\app.log'
+            $log = Join-Path $env:LOCALAPPDATA 'GameStreamingHelper\logs\app.log'
             if (Test-Path $log) { Get-Content $log -Tail 40 | Where-Object { $_ -match 'overlay|pause|uitest' } | ForEach-Object { Write-Host $_ } }
           }
           if ($run.ExitCode -ne 0) { throw "A step of the overlay test failed (exit code $($run.ExitCode)). See the result above." }
@@ -392,14 +392,14 @@ jobs:
         shell: pwsh
         run: |
           # Through coverlet.console (E48a), like the step above; the fixture ends the app cleanly so its lines are written.
-          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
+          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter GameStreamingHelper.exe |
             Select-Object -First 1
           $dll = Join-Path $exe.DirectoryName 'SunshineHelper.Protocol.dll'
           $map = Get-ChildItem -Path tests/SunshineHelper.App.Tests/bin/Release -Recurse -Filter 'CoverletSourceRootsMapping_*' |
             Select-Object -First 1
           dotnet coverlet $dll --target dotnet `
             --targetargs 'test tests/SunshineHelper.UiTests --configuration Release --no-build --nologo -v q --logger console;verbosity=normal --logger trx;LogFilePrefix=flaui --results-directory TestResults/flaui --blame-hang-timeout 3m --blame-hang-dump-type none' `
-            --include '[SunshineHelper]*' --source-mapping-file $map.FullName --format cobertura --output TestResults/app-flaui/ 2>&1 | Tee-Object -FilePath ci.log -Append
+            --include '[GameStreamingHelper]*' --source-mapping-file $map.FullName --format cobertura --output TestResults/app-flaui/ 2>&1 | Tee-Object -FilePath ci.log -Append
           if ($LASTEXITCODE -ne 0) { throw "The screen tests failed (exit code $LASTEXITCODE)." }
 
       # E48e (P2): the app killed, and the app going down on a fatal error, in the middle of a stream with the fake
@@ -408,11 +408,11 @@ jobs:
       - name: Way back after a crash or an exit (kill, fatal error and tray exit, fake game)
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
+          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter GameStreamingHelper.exe |
             Select-Object -First 1
           $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe |
             Select-Object -First 1
-          if (-not $exe -or -not $game) { throw 'SunshineHelper.exe or FakeGame.exe (Release) not found.' }
+          if (-not $exe -or -not $game) { throw 'GameStreamingHelper.exe or FakeGame.exe (Release) not found.' }
           ./scripts/ci-smoke-restore.ps1 -AppExe $exe.FullName -GameExe $game.FullName
 
       # After the steps that run the app (E48a): they add its coverage. Domain and Application must stay at 80%
@@ -423,11 +423,11 @@ jobs:
         run: >
           pwsh -NoProfile -Command "./scripts/check-coverage.ps1 -ResultsDirectory TestResults -Minimum 80
           -Baseline scripts/coverage-baseline.json
-          -ReportOnly SunshineHelper.Infrastructure, SunshineHelper.Protocol, SunshineHelper, SunshineHelper.Elevated, SunshineHelper.Trigger, SunshineHelper.LaunchWait;
+          -ReportOnly SunshineHelper.Infrastructure, SunshineHelper.Protocol, GameStreamingHelper, GameStreamingHelper.Elevated, GameStreamingHelper.Trigger, GameStreamingHelper.LaunchWait;
           exit \$LASTEXITCODE" 2>&1 | tee -a ci.log
 
-      - name: Publish SunshineHelper.Trigger with NativeAOT
-        # SunshineHelper.Trigger is meant to publish as a native binary
+      - name: Publish GameStreamingHelper.Trigger with NativeAOT
+        # GameStreamingHelper.Trigger is meant to publish as a native binary
         # (docs/adr/0002-arquitetura-do-nucleo.md). The trimmer/AOT analyzer only runs
         # during an actual publish, so without this step an AOT-incompatible dependency
         # would go unnoticed until someone tried to ship a release.
@@ -452,7 +452,7 @@ jobs:
           --runtime win-x64
           -v q -bl:binlogs/elevated.binlog 2>&1 | tee -a ci.log
 
-      - name: Publish SunshineHelper.LaunchWait with NativeAOT
+      - name: Publish GameStreamingHelper.LaunchWait with NativeAOT
         # The command of the Sunshine app, in place of Playnite (ADR 0062).
         run: >
           dotnet publish src/SunshineHelper.LaunchWait/SunshineHelper.LaunchWait.csproj
@@ -463,9 +463,9 @@ jobs:
       - name: The published gate waits for its program and always exits 0 (ADR 0062)
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path src/SunshineHelper.LaunchWait/bin/Release -Recurse -Filter SunshineHelper.LaunchWait.exe |
+          $exe = Get-ChildItem -Path src/SunshineHelper.LaunchWait/bin/Release -Recurse -Filter GameStreamingHelper.LaunchWait.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
-          if (-not $exe) { throw 'Published SunshineHelper.LaunchWait.exe not found.' }
+          if (-not $exe) { throw 'Published GameStreamingHelper.LaunchWait.exe not found.' }
           # A program without a window: PowerShell only waits for it through Start-Process.
           $program = Join-Path $env:RUNNER_TEMP 'ShGateSmoke.exe'
           Copy-Item "$env:SystemRoot\System32\cmd.exe" $program -Force
@@ -475,7 +475,7 @@ jobs:
             if (-not $run.WaitForExit(60000)) { $run.Kill(); throw "The gate did not exit for: $arguments" }
             if ($run.ExitCode -ne 0) { throw "Expected exit code 0, got $($run.ExitCode)." }
           }
-          $log = Get-Content "$env:LOCALAPPDATA\SunshineHelper\logs\app.log" -Raw
+          $log = Get-Content "$env:LOCALAPPDATA\GameStreamingHelper\logs\app.log" -Raw
           foreach ($expected in "ending ('ShGateSmoke.exe'): closed", "ending ('missing.exe'): failed to start") {
             if (-not $log.Contains($expected)) { throw "Missing log line: $expected" }
           }
@@ -483,9 +483,9 @@ jobs:
       - name: The published trigger always exits 0, also for the elevated verbs (ADR 0061)
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path src/SunshineHelper.Trigger/bin/Release -Recurse -Filter SunshineHelper.Trigger.exe |
+          $exe = Get-ChildItem -Path src/SunshineHelper.Trigger/bin/Release -Recurse -Filter GameStreamingHelper.Trigger.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
-          if (-not $exe) { throw 'Published SunshineHelper.Trigger.exe not found.' }
+          if (-not $exe) { throw 'Published GameStreamingHelper.Trigger.exe not found.' }
           foreach ($verb in 'elevated-close', 'install', 'uninstall') {
             & $exe.FullName $verb
             if ($LASTEXITCODE -ne 0) { throw "Expected exit code 0 for '$verb', got $LASTEXITCODE." }
@@ -497,9 +497,9 @@ jobs:
       - name: The published trigger and the diagnose command against the running app
         shell: pwsh
         run: |
-          $trigger = Get-ChildItem -Path src/SunshineHelper.Trigger/bin/Release -Recurse -Filter SunshineHelper.Trigger.exe |
+          $trigger = Get-ChildItem -Path src/SunshineHelper.Trigger/bin/Release -Recurse -Filter GameStreamingHelper.Trigger.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
-          $app = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
+          $app = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter GameStreamingHelper.exe |
             Select-Object -First 1
           if (-not $trigger -or -not $app) { throw 'Published trigger or app executable not found.' }
           ./scripts/ci-smoke-published.ps1 -TriggerExe $trigger.FullName -AppExe $app.FullName
@@ -510,7 +510,7 @@ jobs:
       - name: The published gate reopens an open Playnite only when it is safe (ADR 0062, addendum 8)
         shell: pwsh
         run: |
-          $gate = Get-ChildItem -Path src/SunshineHelper.LaunchWait/bin/Release -Recurse -Filter SunshineHelper.LaunchWait.exe |
+          $gate = Get-ChildItem -Path src/SunshineHelper.LaunchWait/bin/Release -Recurse -Filter GameStreamingHelper.LaunchWait.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
           $elevated = Get-ChildItem -Path src/SunshineHelper.Elevated/bin/Release -Recurse -Filter GameStreamingHelper.Elevated.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
@@ -523,9 +523,8 @@ jobs:
       - name: The published programs are all unsigned or all signed (ADR 0047)
         shell: pwsh
         run: |
-          # The helper already has the new name (ADR 0071, NM3); the others get it in NM4.
           $programs = foreach ($name in 'Trigger', 'Elevated', 'LaunchWait') {
-            Get-ChildItem -Path "src/SunshineHelper.$name/bin/Release" -Recurse -Filter "*Helper.$name.exe" |
+            Get-ChildItem -Path "src/SunshineHelper.$name/bin/Release" -Recurse -Filter "GameStreamingHelper.$name.exe" |
               Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
           }
           if (@($programs).Count -ne 3) { throw 'A published program was not found.' }
@@ -587,7 +586,7 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           $version = "0.0.0-pr.$env:PR_NUMBER.$env:RUN_NUMBER"
-          $stage = "dist/SunshineHelper-pr$env:PR_NUMBER-win-x64"
+          $stage = "dist/GameStreamingHelper-pr$env:PR_NUMBER-win-x64"
           dotnet publish src/SunshineHelper.App/SunshineHelper.App.csproj --configuration Release --runtime win-x64 --self-contained true --output publish/app -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false "-p:Version=$version" -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet publish src/SunshineHelper.Trigger/SunshineHelper.Trigger.csproj --configuration Release --runtime win-x64 --output publish/trigger "-p:Version=$version" -v q
@@ -598,18 +597,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           # The DLL stays out of the single file so RTSS sees a WPF app (ADR 0024, addendum); the app needs it next to it.
-          Copy-Item 'publish/app/SunshineHelper.exe', 'publish/app/PresentationFramework.dll' $stage
-          Copy-Item 'publish/launchwait/SunshineHelper.LaunchWait.exe' $stage
-          Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
+          Copy-Item 'publish/app/GameStreamingHelper.exe', 'publish/app/PresentationFramework.dll' $stage
+          Copy-Item 'publish/launchwait/GameStreamingHelper.LaunchWait.exe' $stage
+          Copy-Item 'publish/trigger/GameStreamingHelper.Trigger.exe' $stage
           Copy-Item 'publish/elevated/GameStreamingHelper.Elevated.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
           Copy-Item 'LICENSE' $stage
           dotnet build playnite-extension/SunshineHelper.PlayniteBridge/SunshineHelper.PlayniteBridge.csproj --configuration Release --output publish/playnite -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Only the DLL and the manifest: Playnite brings its own Playnite.SDK.dll.
-          $extension = Join-Path $stage 'playnite-extension/SunshineHelper.PlayniteBridge'
+          $extension = Join-Path $stage 'playnite-extension/GameStreamingHelper.PlayniteBridge'
           New-Item -ItemType Directory -Path $extension -Force | Out-Null
-          Copy-Item 'publish/playnite/SunshineHelper.PlayniteBridge.dll', 'publish/playnite/extension.yaml' $extension
+          Copy-Item 'publish/playnite/GameStreamingHelper.PlayniteBridge.dll', 'publish/playnite/extension.yaml' $extension
 
       - name: Upload the pull request package
         if: contains(github.event.pull_request.labels.*.name, 'testar-pr')

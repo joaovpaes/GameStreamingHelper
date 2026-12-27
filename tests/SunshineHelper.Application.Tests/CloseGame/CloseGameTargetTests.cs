@@ -151,6 +151,7 @@ public sealed class CloseGameTargetTests : CloseGameServiceTest
     [Theory]
     [InlineData("explorer")]
     [InlineData("sunshine")]
+    [InlineData("GameStreamingHelper")]
     [InlineData("SunshineHelper")]
     [InlineData("ApplicationFrameHost")]
     public async Task Programas_do_windows_do_sunshine_e_do_app_sao_protegidos(string name)

@@ -35,6 +35,7 @@ public class LauncherSettingsTests
     [Theory]
     [InlineData("explorer.exe")]
     [InlineData("Sunshine")]
+    [InlineData("GameStreamingHelper")]
     [InlineData("SunshineHelper")]
     [InlineData("svchost")]
     [InlineData("winlogon")]

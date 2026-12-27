@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace SunshineHelper.Domain.Launcher;
 
 /// <summary>
-/// Whether the app Sunshine is streaming opens through the gate (<c>SunshineHelper.LaunchWait.exe</c>,
+/// Whether the app Sunshine is streaming opens through the gate (<c>GameStreamingHelper.LaunchWait.exe</c>,
 /// docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md): the Playnite stream. Only that stream hides the mouse
 /// and the taskbar and shows the black backdrop; Desktop and any other app stay as they are (PV14, addendum E25 of
 /// docs/adr/0034-transicoes-sem-windows.md).

@@ -4,8 +4,8 @@ using SunshineHelper.Application.Diagnostics;
 namespace SunshineHelper.App.Services;
 
 /// <summary>
-/// <c>SunshineHelper.exe --diagnose [--horas N]</c> (ADR 0038, T9): writes a v2 diagnostic
-/// package of the last N hours (without it, of the last session) to <c>%LOCALAPPDATA%\SunshineHelper\diagnosticos</c>, prints its
+/// <c>GameStreamingHelper.exe --diagnose [--horas N]</c> (ADR 0038, T9): writes a v2 diagnostic
+/// package of the last N hours (without it, of the last session) to <c>%LOCALAPPDATA%\GameStreamingHelper\diagnosticos</c>, prints its
 /// path on the standard output (seen when the caller redirects it, e.g. <c>| Out-String</c>)
 /// and exits. Read-only: it opens no window, starts no pipe and changes nothing on the PC,
 /// so it also works while the app is running.

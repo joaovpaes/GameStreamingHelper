@@ -4,7 +4,7 @@ using System.Text;
 namespace SunshineHelper.Application.Diagnostics;
 
 /// <summary>
-/// <c>SunshineHelper.exe --ui-test &lt;fake-game.exe&gt;</c> (ROADMAP TA5, docs/regras/testes-automatizados.md):
+/// <c>GameStreamingHelper.exe --ui-test &lt;fake-game.exe&gt;</c> (ROADMAP TA5, docs/regras/testes-automatizados.md):
 /// the CI starts the real app with a scripted controller and a fake game, and the app drives its own
 /// overlay end to end. Without the flag nothing changes.
 /// </summary>

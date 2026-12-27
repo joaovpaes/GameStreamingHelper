@@ -26,7 +26,7 @@ public class DiagnosticReportBuilderTests
             SunshineLogLines = ["sunshine line"],
         });
 
-        report.ShouldContain("# SunshineHelper diagnostic report");
+        report.ShouldContain("# Game Streaming Helper diagnostic report");
         report.ShouldContain("Generated: 2026-11-23 14:30:00 -03:00");
         report.ShouldContain("App version: 1.0.0");
         report.ShouldContain("Windows version: 10.0.26300.0");

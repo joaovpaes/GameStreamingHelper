@@ -149,29 +149,29 @@ jobs:
         shell: pwsh
         run: >
           ./scripts/ci-check-signature.ps1 -Path
-          publish/app/SunshineHelper.exe,
-          publish/trigger/SunshineHelper.Trigger.exe,
+          publish/app/GameStreamingHelper.exe,
+          publish/trigger/GameStreamingHelper.Trigger.exe,
           publish/elevated/GameStreamingHelper.Elevated.exe,
-          publish/launchwait/SunshineHelper.LaunchWait.exe,
-          publish/playnite/SunshineHelper.PlayniteBridge.dll
+          publish/launchwait/GameStreamingHelper.LaunchWait.exe,
+          publish/playnite/GameStreamingHelper.PlayniteBridge.dll
 
       - name: Make the zip and the checksums
         shell: pwsh
         run: |
-          $name = "SunshineHelper-$env:TAG-win-x64"
+          $name = "GameStreamingHelper-$env:TAG-win-x64"
           $stage = Join-Path 'dist' $name
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           # The DLL stays out of the single file so RTSS sees a WPF app (ADR 0024, addendum); the app needs it next to it.
-          Copy-Item 'publish/app/SunshineHelper.exe', 'publish/app/PresentationFramework.dll' $stage
-          Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
+          Copy-Item 'publish/app/GameStreamingHelper.exe', 'publish/app/PresentationFramework.dll' $stage
+          Copy-Item 'publish/trigger/GameStreamingHelper.Trigger.exe' $stage
           Copy-Item 'publish/elevated/GameStreamingHelper.Elevated.exe' $stage
-          Copy-Item 'publish/launchwait/SunshineHelper.LaunchWait.exe' $stage
+          Copy-Item 'publish/launchwait/GameStreamingHelper.LaunchWait.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
           Copy-Item 'LICENSE' $stage
           # Only the DLL and the manifest: Playnite brings its own Playnite.SDK.dll.
-          $extension = Join-Path $stage 'playnite-extension/SunshineHelper.PlayniteBridge'
+          $extension = Join-Path $stage 'playnite-extension/GameStreamingHelper.PlayniteBridge'
           New-Item -ItemType Directory -Path $extension -Force | Out-Null
-          Copy-Item 'publish/playnite/SunshineHelper.PlayniteBridge.dll', 'publish/playnite/extension.yaml' $extension
+          Copy-Item 'publish/playnite/GameStreamingHelper.PlayniteBridge.dll', 'publish/playnite/extension.yaml' $extension
           Compress-Archive -Path $stage -DestinationPath "dist/$name.zip"
           Remove-Item $stage -Recurse -Force
           $sums = Get-ChildItem 'dist/*.zip' | ForEach-Object {
