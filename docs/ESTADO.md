@@ -2,11 +2,12 @@
 Última atualização: 2026-12-27 · estável `v0.1.0` · candidata `v0.2.0-rc.1` (teste: #642)
 
 ## Agora
-- **Próximo: publicar a `v0.2.0`:** mesclar o PR de `docs/rc1-records` (registros e notas), decidir NB4 e NB1, rodar
-  `checar_publicacao.py v0.2.0` e pedir "pode promover" (`promover.yml`; sai do commit da `rc.1`, 7b4fdd55)
+- **Próximo: trocar o nome para Game Streaming Helper (GSH) antes da `v0.2.0`** (decisão do João, 2026-12-27; ADR 0071 e
+  `docs/plano/plano-troca-de-nome.md`): aceite do alcance, mesclar o PR de `docs/rc1-records`, depois NM1
+- **A `rc.1` não vira estável:** a próxima candidata é a `v0.2.0-rc.2`. Rascunho das notas: `notas-v0.2.0-rascunho.md` (briefings)
 - **`rc.1` da página aprovada no AP4 (2026-12-27, #642 completa):** 29 de 31 e, repetindo JR2 e JR4, 21 de 21
 - **Aceito pelo João (2026-12-27):** o uso livre no Xbox vale pelo teste de 15 min, só nesta versão; D-TELA-VOLTA-APOS-JOGO está nas notas e é a 1ª correção depois da `v0.2.0`
-- **Publicada em 2026-12-27** (`main` 7b4fdd55, #641): lista de publicação toda verde. #575 (preview.8) fechada
+- **`rc.1` publicada em 2026-12-27** (`main` 7b4fdd55, #641)
 - **Portão da `v0.2.0-rc.1` (#637), refeito com o #638 e o #639:** dois testes completos seguidos, 72 e 70 de 72 casos; os 2 que faltaram pararam por
   fora do app (Wi-Fi do tablet, D-E2E-WIFI-PISCA; Playnite, D-PLAYNITE-SURDO-DESBLOQUEIO) e passaram ao repetir. Exceção aceita pelo João
   (2026-12-26): a parada rara do overlay sobre o Playnite (até 378 ms; limite 250; no uso de 27/12 chegou a 442)
@@ -16,7 +17,6 @@
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
   `overlay.desktopMode` (0070)
-- **Plano até a `rc.1`:** `docs/plano/plano-2026-12-23.md`
 - **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
 - App de uso do João: `v0.2.0-rc.1` da página desde 2026-12-27, extensão 1.6.0; para voltar: `C:\Projetos\volta-825266fd`
@@ -30,7 +30,8 @@
   mostrou D-TELA-VOLTA-APOS-JOGO e D-PAUSA-PROGRAMA-DE-LOJA
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- RV1, RV2, RV3, RV5, NB1 e NB4 · recomendações da revisão 40, validação e nome · DECISÃO · NB1 e NB4 antes da `v0.2.0`
+- NM4 · ícone do app, hoje um sol · DECISÃO · antes do NM4
+- RV1, RV2, RV3, RV5 e NB1 · recomendações da revisão 40 e validação · DECISÃO · NB1 antes da `v0.2.0`
 - SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos · DECISÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 

@@ -1,0 +1,30 @@
+# Plano: troca do nome para Game Streaming Helper (GSH)
+
+Decisão: ADR 0071. Um PR por item, na ordem; cada um deixa a `main` funcionando. O nome só muda de verdade no NM4.
+
+| ID | O que faz | Prova | Quem faz |
+|---|---|---|---|
+| NM1 | Busca se o nome já é usado. Junta o nome do app num lugar só do código, sem mudar nada visível | Teste que recusa o nome escrito solto fora desse lugar | Sonnet · médio |
+| NM2 | Leva os dados da pasta antiga para a nova e troca a entrada de iniciar com o Windows (ainda sem efeito) | Pasta nova vazia, já usada, sem permissão, cópia interrompida, sessão pendente, app antigo aberto | Opus · médio |
+| NM3 | Auxiliar de administrador: nome novo e retirada da tarefa e da pasta antigas | Recusas, link no lugar da pasta, programa publicado na CI; revisão de segurança | Opus · médio |
+| NM4 | A virada: programas, pacote, telas, textos, extensão, aviso no Painel e ícone (se mudar) | Telas nos dois temas com aprovação visual; extensão antiga e nova no mesmo Playnite | Sonnet · médio |
+| NM5 | Troca o nome por dentro do código: pastas, projetos e espaços de nomes. Mecânico, sem mudar comportamento | Mesmos testes, mesma quantidade, antes e depois | Sonnet · médio |
+| NM6 | README, guia, regras, skills, modelos de issue, inscrição da SignPath e o nome do repositório | `checar_docs.py`, links, um fluxo de publicação de teste | Sonnet · médio |
+| NM7 | Portão da `v0.2.0-rc.2` e atualização do PC do João | Atualizar da `rc.1` para a nova sem perder nada; dois testes completos no AP4 (1h27 cada) | Sonnet · médio |
+
+**Fora do limite de 400 linhas:** NM5 (cerca de 970 arquivos só mudam de pasta) e NM6. Nenhum dos dois mistura outra mudança.
+
+## O que é do João
+- Autorizar cada PR. NM1, NM2, NM4 e NM5 podem ir por "pode mesclar a fila"; o NM3 não, porque mexe na parte de administrador (ADR 0064).
+- Decidir o ícone, que hoje é um sol (antes do NM4), e aprovar as telas.
+- Autorizar a troca do nome do repositório no GitHub (NM6).
+- No PC, uma vez: três comandos no Sunshine, **Atualizar** na extensão e na permissão de administrador (NM7).
+
+## Como voltar atrás
+- **Até o NM3:** nada mudou para quem usa.
+- **Depois:** abrir a versão anterior, que ainda tem a pasta de dados dela, e recolocar no Sunshine os três comandos antigos.
+- **Antes do NM7:** cópia da pasta de dados, do aplicativo e da configuração do Sunshine no PC do João.
+
+## O que fica para o fim
+- Prefixo `sh-` das skills: serve para "Streaming Helper"; não muda.
+- Pasta `C:\Projetos\SunshineHelper` no PC do João: opcional. O Claude guarda a memória do projeto pelo caminho; mudar pede levar essa memória junto.

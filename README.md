@@ -8,7 +8,7 @@
 
 A companion to Sunshine and Moonlight, not a replacement for either. Nothing in them is patched, bundled or reconfigured behind your back.
 
-> **Status:** the latest stable version is on the [Releases page](https://github.com/joaovpaes/SunshineHelper/releases). It has **no installer and no code signing yet** (Windows shows a SmartScreen warning). The step-by-step setup is in [docs/preview-como-usar.md](docs/preview-como-usar.md) (Portuguese; it also ships inside the zip as `LEIA-ME.md`).
+> **Status:** the first stable version, `v0.1.0`, is on the [Releases page](https://github.com/joaovpaes/SunshineHelper/releases). It has **no installer and no code signing yet** (Windows shows a SmartScreen warning). The step-by-step setup is in [docs/preview-como-usar.md](docs/preview-como-usar.md) (Portuguese; it also ships inside the zip as `LEIA-ME.md`).
 
 🇧🇷 **[Leia em português](#português)**
 
@@ -126,7 +126,7 @@ The app does not set these up for you:
 - A test version that saves `settings.json` before the one with combos per profile drops the profiles' own combos when it saves (it does not know the field). Use the new one on every PC that shares the file.
 - Keyboard shortcuts do not reach a game that runs as administrator, and in exclusive full screen the overlay may not show on the stream (use windowed full screen). On the Windows screen, administrator programs opened outside the stream can only be brought to the front.
 - Games that run as administrator are only closed by the combo after you click **Allow closing administrator games** (a copy of `SunshineHelper.Elevated.exe` goes to Program Files and a scheduled task is created; Windows asks once). It only closes games that Sunshine started and that have a window; child processes without a window are not ended.
-- The app has no installer and no code signing, and was tested only on Windows 11 with Sunshine for Windows, RTSS 7.3.x and Playnite.
+- Test versions have no installer and no code signing, and were tested only on Windows 11 with Sunshine for Windows, RTSS 7.3.x and Playnite.
 
 ## Works with
 
@@ -161,23 +161,24 @@ older Windows versions are not supported. Checked against the official documenta
 Only the primary monitor is handled for now. Optional features that need an extra driver (such as the planned
 virtual monitor) will say so where you turn them on.
 
-## Already working
+## Already working (test versions)
 
 Profiles per device, resolution, HDR and FPS cap with restore, a Devices screen (devices that have connected), a Log screen, start with Windows, interface in English and Portuguese, and closing the launcher at the end of a session ([Playnite](https://playnite.link) is the only supported launcher).
 
-In `v0.1.0`: all of the above, the overlay with profiles, adjustments, shortcuts, windows and combos per profile, closing and pausing the game (including games that run as administrator), and the game's name as Playnite shows it. In `v0.2.0`: the new look of the app and the overlay, transition screens over Windows, **End session**, the desktop mode, creating a profile from the overlay, the RTSS telemetry and mouse rows, opening the game stores silently, and hiding the mouse, the taskbar and the desktop during the stream.
+In `v0.1.0`: all of the above, the overlay with profiles, adjustments, shortcuts, windows and combos per profile, closing and pausing the game (including games that run as administrator), and the game's name as Playnite shows it. In the `v0.2.0` test versions: transition screens over Windows, **End session**, the desktop mode, creating a profile from the overlay, the RTSS telemetry and mouse rows, opening the game stores silently, and hiding the mouse, the taskbar and the desktop during the stream.
 
 ## Planned
 
 - Installer (`SunshineHelper-vX.Y.Z-setup.exe`) and code signing, with `SHA256SUMS.txt`.
 - Complete setup: the installation checks and prepares the dependencies and their settings (it stops and points to Sunshine's download page if Sunshine is missing).
 - Virtual monitor as the user's choice, built without priority, after the physical-monitor + RTSS experience is solid.
-- Gamepad overlay: reading PlayStation-style virtual controllers. Restore now, Profiles, Adjustments, Windows, Shortcuts and Controller already exist.
+- New look for the app and the overlay.
+- Gamepad overlay: reading PlayStation-style virtual controllers. Restore now, Profiles, Adjustments, Windows, Shortcuts and Controller already exist in the test versions.
 - Update notice and, later, automatic update.
 
 ## Code signing policy
 
-Today's versions are **not signed**. Signing through the SignPath Foundation is planned
+Today's test versions are **not signed**. Signing through the SignPath Foundation is planned
 ([ADR 0047](docs/adr/0047-assinatura-gratuita-signpath.md)) and depends on the project being accepted. Once it is,
 releases are signed under this policy:
 
@@ -192,7 +193,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 
 ## Uninstall
 
-There is no installer, so removing the app is manual:
+Test versions have no installer, so removing them is manual:
 
 1. If you turned them on, in the **General** screen: untick *Start with Windows*, and click **Remove** for the
    administrator-games permission and for the Playnite extension.
@@ -221,7 +222,7 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 É um complemento ao Sunshine e ao Moonlight, não um substituto para nenhum dos dois. Nada neles é alterado, embutido ou reconfigurado sem você saber.
 
-> **Situação:** a versão estável mais nova está na [página de Releases](https://github.com/joaovpaes/SunshineHelper/releases). Ela **ainda não tem instalador nem assinatura de código** (o Windows mostra o aviso do SmartScreen). O passo a passo está em [docs/preview-como-usar.md](docs/preview-como-usar.md), que também vai dentro do zip como `LEIA-ME.md`.
+> **Situação:** a primeira versão estável, `v0.1.0`, está na [página de Releases](https://github.com/joaovpaes/SunshineHelper/releases). Ela **ainda não tem instalador nem assinatura de código** (o Windows mostra o aviso do SmartScreen). O passo a passo está em [docs/preview-como-usar.md](docs/preview-como-usar.md), que também vai dentro do zip como `LEIA-ME.md`.
 
 ### O que o SunshineHelper faz — e o que não faz
 
@@ -336,7 +337,7 @@ O app não faz estas configurações por você:
 - Uma versão de testes anterior à dos combos por perfil, ao salvar o `settings.json`, apaga os combos próprios dos perfis (ela não conhece o campo). Use a nova em todo PC que compartilha o arquivo.
 - Os atalhos de teclado não chegam a um jogo aberto como administrador, e em tela cheia exclusiva o overlay pode não aparecer na transmissão (use a tela cheia em janela). Na tela Janelas, programas de administrador abertos fora da transmissão só podem ser trazidos à frente.
 - Jogos que rodam como administrador só são fechados pelo combo depois de **Permitir fechar jogos de administrador** (uma cópia do `SunshineHelper.Elevated.exe` vai para Arquivos de Programas e uma tarefa agendada é criada; o Windows pede confirmação uma vez). Só fecha jogos abertos pelo Sunshine e com janela; processos filhos sem janela não são encerrados.
-- O app não tem instalador nem assinatura de código, e foi testado só em Windows 11 com o Sunshine para Windows, RTSS 7.3.x e Playnite.
+- As versões de testes não têm instalador nem assinatura de código, e foram testadas só em Windows 11 com o Sunshine para Windows, RTSS 7.3.x e Playnite.
 
 ### Funciona com
 
@@ -371,23 +372,24 @@ Windows 11; versões anteriores do Windows não são suportadas. Conferido na do
 Por enquanto, só o monitor principal é tratado. Recursos opcionais que pedem um driver a mais (como o futuro monitor
 virtual) vão avisar isso onde você os liga.
 
-### Já funciona
+### Já funciona (versões de testes)
 
 Perfis por aparelho, resolução, HDR e limite de FPS com restauração, tela Dispositivos (aparelhos que já conectaram), tela Log, iniciar com o Windows, interface em português e inglês e fechamento do launcher ao fim da sessão (o [Playnite](https://playnite.link) é o único launcher suportado).
 
-Na `v0.1.0`: tudo isso, o overlay com perfis, ajustes, atalhos, janelas e combos por perfil, fechar e pausar o jogo (inclusive jogos de administrador) e o nome do jogo como o Playnite mostra. Na `v0.2.0`: o visual novo do app e do overlay, telas de transição sobre o Windows, **Encerrar sessão**, o modo desktop, criar um perfil pelo overlay, as linhas de telemetria do RTSS e do mouse, abrir as lojas de jogos em silêncio e esconder o mouse, a barra de tarefas e a área de trabalho durante a transmissão.
+Na `v0.1.0`: tudo isso, o overlay com perfis, ajustes, atalhos, janelas e combos por perfil, fechar e pausar o jogo (inclusive jogos de administrador) e o nome do jogo como o Playnite mostra. Nas versões de testes da `v0.2.0`: telas de transição sobre o Windows, **Encerrar sessão**, o modo desktop, criar um perfil pelo overlay, as linhas de telemetria do RTSS e do mouse, abrir as lojas de jogos em silêncio e esconder o mouse, a barra de tarefas e a área de trabalho durante a transmissão.
 
 ### Planejado
 
 - Instalador (`SunshineHelper-vX.Y.Z-setup.exe`) e assinatura de código, com `SHA256SUMS.txt`.
 - Instalação completa: confere e prepara as dependências e as configurações delas (se faltar o Sunshine, para e aponta a página de download dele).
 - Monitor virtual como escolha do usuário, feito sem prioridade, depois que a experiência com monitor físico + RTSS estiver sólida.
-- Overlay pelo controle: leitura de controles virtuais estilo PlayStation. Restaurar agora, Perfis, Ajustes, Janelas, Atalhos e Controle já existem.
+- Novo visual do app e do overlay.
+- Overlay pelo controle: leitura de controles virtuais estilo PlayStation. Restaurar agora, Perfis, Ajustes, Janelas, Atalhos e Controle já existem nas versões de testes.
 - Aviso de versão nova e, depois, atualização automática.
 
 ### Política de assinatura de código (code signing policy)
 
-As versões de hoje **não são assinadas**. A assinatura pela SignPath Foundation está planejada
+As versões de testes de hoje **não são assinadas**. A assinatura pela SignPath Foundation está planejada
 ([ADR 0047](docs/adr/0047-assinatura-gratuita-signpath.md)) e depende de o projeto ser aceito. Depois disso, as versões
 são assinadas sob esta política (frase oficial, em inglês):
 
@@ -402,7 +404,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 
 ### Desinstalar
 
-O app não tem instalador; a remoção é manual. O passo a passo está em
+As versões de testes não têm instalador; a remoção é manual. O passo a passo está em
 [docs/preview-como-usar.md](docs/preview-como-usar.md#desinstalar).
 
 ### Contribuir
