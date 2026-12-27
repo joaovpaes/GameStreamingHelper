@@ -2,10 +2,10 @@
 Última atualização: 2026-12-26 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: provar as correções #638 e #639 (na `main` e no PC do João):** 1) ele clica em **Atualizar** (Geral › Jogos que rodam como
-  administrador); 2) `tablet_e2e.ps1 -Only copia-JR2` (4 min) na 1ª transmissão do dia, a partir de 27/12 à 0h, sem ninguém abrir o
-  Playnite antes; 3) os dois testes completos de novo, com autorização; 4) issue "Teste da v0.2.0-rc.1" (rascunho:
-  `docs/plano/briefings/issue-teste-rc1.md`) → `checar_publicacao.py` → "pode promover" (ADR 0040)
+- **Próximo: os dois testes completos no AP4 com o #638 e o #639 (na `main` e no PC do João), com autorização.** O 1º, de 2026-12-27, não valeu:
+  o roteiro deixou uma sessão aberta (D-E2E-SESSAO-ESQUECIDA, corrigido no ramo `test/tablet-playnite-backup`). Depois: issue "Teste da
+  v0.2.0-rc.1" (rascunho: `docs/plano/briefings/issue-teste-rc1.md`) → `checar_publicacao.py` → "pode promover" (ADR 0040)
+- **Jogo de administrador depois da cópia do Playnite: provado no AP4** (2026-12-27, caso 25-JR2), com o auxiliar novo
 - **Portão da `v0.2.0-rc.1` (#637), a refazer nos testes completos:** notas, guia e README conferidos; nenhum teste em quarentena.
   Exceção aceita pelo João (2026-12-26): um quadro de 358 ms no 2º teste (limite 250)
 - **Adiados para depois da `v0.2.0` (João), avisados nas notas e no guia:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
