@@ -1,7 +1,8 @@
 <Window x:Class="SunshineHelper.App.OverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="SunshineHelper"
+        xmlns:domain="clr-namespace:SunshineHelper.Domain;assembly=SunshineHelper.Domain"
+        Title="{x:Static domain:ProductName.Display}"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
         WindowStartupLocation="Manual">

@@ -53,6 +53,6 @@ public static partial class LaunchWaitApps
     }
 
     // The gate's own file name, with or without its folder, never a longer name that ends or starts the same way.
-    [GeneratedRegex(@"(?<![\w.])SunshineHelper\.LaunchWait\.exe(?![\w.])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<![\w.])" + ProductName.Id + @"\.LaunchWait\.exe(?![\w.])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex GatePath();
 }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Localization;
 
 namespace SunshineHelper.App.Services;
@@ -17,6 +18,6 @@ internal sealed class LocalizationManager(DictionarySlot slot)
     public void Apply(string? preference = null)
     {
         Current = LanguageResolver.Resolve(preference, CultureInfo.CurrentUICulture.Name);
-        slot.Set(new Uri($"pack://application:,,,/SunshineHelper;component/Localization/Strings.{Current}.xaml"));
+        slot.Set(new Uri($"pack://application:,,,/{ProductName.Id};component/Localization/Strings.{Current}.xaml"));
     }
 }

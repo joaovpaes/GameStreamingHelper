@@ -1,4 +1,5 @@
 using System.Globalization;
+using SunshineHelper.Application.Settings;
 
 namespace SunshineHelper.Application.Launcher;
 
@@ -8,8 +9,7 @@ public static class StreamGroupFile
 {
     public const string FileName = "stream-group.txt";
 
-    public static string DefaultPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", FileName);
+    public static string DefaultPath { get; } = AppDataFolder.In(FileName);
 
     public static string Format(IReadOnlyList<int> ids) => string.Join('\n', ids.Select(id => id.ToString(CultureInfo.InvariantCulture)));
 

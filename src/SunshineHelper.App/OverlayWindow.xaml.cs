@@ -5,6 +5,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Overlay;
+using SunshineHelper.Domain;
 using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Overlay;
 using Brush = System.Windows.Media.Brush;
@@ -50,7 +51,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         const string Theme = "Dark";
         Resources.MergedDictionaries.Add(new ResourceDictionary
         {
-            Source = new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{Theme}.xaml"),
+            Source = new Uri($"pack://application:,,,/{ProductName.Id};component/Themes/Colors.{Theme}.xaml"),
         });
         _surface = Br("Brush.Surface");
         _raised = Br("Brush.SurfaceRaised");

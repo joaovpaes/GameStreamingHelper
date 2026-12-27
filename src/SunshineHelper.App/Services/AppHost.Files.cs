@@ -30,20 +30,14 @@ internal sealed partial class AppHost
         return assembly.GetName().Version?.ToString(3) ?? "unknown";
     }
 
-    public static string SettingsPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SunshineHelper",
-        "settings.json");
+    public static string SettingsPath { get; } = AppDataFolder.In("settings.json");
 
     /// <summary>Where the record of a paused game lives (next to the session snapshot).</summary>
     public static string PausedGamePath { get; } = Path.Combine(
         Path.GetDirectoryName(FileSessionSnapshotStore.DefaultPath()) ?? string.Empty,
         "paused.json");
 
-    public static string DevicesPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SunshineHelper",
-        "devices.json");
+    public static string DevicesPath { get; } = AppDataFolder.In("devices.json");
 
     /// <summary>The settings file this host reads and saves: the user's own, or a test folder's.</summary>
     public string SettingsFile { get; private init; } = SettingsPath;

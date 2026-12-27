@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Diagnostics;
 
 namespace SunshineHelper.Application.Diagnostics;
@@ -49,7 +50,7 @@ public static class DiagnosticReportBuilder
         ArgumentNullException.ThrowIfNull(input);
 
         var text = new StringBuilder();
-        Line(text, "# SunshineHelper diagnostic report");
+        Line(text, $"# {ProductName.Display} diagnostic report");
         Line(text, string.Create(CultureInfo.InvariantCulture, $"Generated: {input.GeneratedAt:yyyy-MM-dd HH:mm:ss zzz}"));
         Line(text, "App version: " + input.AppVersion);
         Line(text, "Windows version: " + input.OsVersion);

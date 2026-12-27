@@ -1,4 +1,5 @@
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Domain;
 
 namespace SunshineHelper.Application.Playnite;
 
@@ -70,10 +71,10 @@ public interface IPlayniteFiles
 public sealed class PlayniteExtensionService
 {
     /// <summary>The extension's folder name, here and in Playnite's <c>Extensions</c>.</summary>
-    public const string FolderName = "SunshineHelper.PlayniteBridge";
+    public const string FolderName = ProductName.Id + ".PlayniteBridge";
 
     /// <summary>The <c>Id</c> in the extension's <c>extension.yaml</c>.</summary>
-    public const string ExtensionId = "SunshineHelper_PlayniteBridge";
+    public const string ExtensionId = ProductName.Id + "_PlayniteBridge";
 
     private const string ManifestName = "extension.yaml";
 

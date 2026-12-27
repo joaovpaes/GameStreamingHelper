@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Gamepad;
 
 namespace SunshineHelper.Application.Diagnostics;
@@ -39,7 +40,7 @@ public sealed partial class SystemSource(
     ISystemFactsReader reader, IGamepadReader gamepads, IReadOnlyList<ProgramVersion> versions, int ownProcessId = 0) : IDiagnosticSource
 {
     public static readonly IReadOnlyList<string> RelevantProcesses =
-        ["sunshine", "sunshinesvc", "Playnite.DesktopApp", "Playnite.FullscreenApp", "RTSS", "RTSSHooksLoader64", "steam", "SunshineHelper"];
+        ["sunshine", "sunshinesvc", "Playnite.DesktopApp", "Playnite.FullscreenApp", "RTSS", "RTSSHooksLoader64", "steam", ProductName.Id];
 
     public string Name => "system";
 

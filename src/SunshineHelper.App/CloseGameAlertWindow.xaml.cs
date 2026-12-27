@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Infrastructure.Display;
 using Brush = System.Windows.Media.Brush;
@@ -58,7 +59,7 @@ public partial class CloseGameAlertWindow : Window
         const string Theme = "Dark";
         Resources.MergedDictionaries.Add(new ResourceDictionary
         {
-            Source = new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{Theme}.xaml"),
+            Source = new Uri($"pack://application:,,,/{ProductName.Id};component/Themes/Colors.{Theme}.xaml"),
         });
         _text = Br("Brush.Text");
         _dim = Br("Brush.TextDim");

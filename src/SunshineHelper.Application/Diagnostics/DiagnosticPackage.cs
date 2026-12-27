@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Diagnostics;
 
 namespace SunshineHelper.Application.Diagnostics;
@@ -53,7 +54,7 @@ public static partial class DiagnosticPackageBuilder
         List<string> warnings = [.. input.Sources.SelectMany(source => source.Warnings.Select(w => source.Name + ": " + w))];
         var text = new StringBuilder();
 
-        Line(text, "# SunshineHelper diagnostic package");
+        Line(text, $"# {ProductName.Display} diagnostic package");
         Line(text, Invariant($"Format: {FormatVersion} · App: {input.AppVersion} · Windows: {input.OsVersion}"));
         Line(text, Invariant($"Generated: {input.GeneratedAt:yyyy-MM-dd HH:mm:ss} (UTC{input.GeneratedAt:zzz}); every time below is in this zone"));
         Line(text, Invariant($"Window: {input.Window.From:yyyy-MM-dd HH:mm:ss} to {input.Window.To:yyyy-MM-dd HH:mm:ss}"));
