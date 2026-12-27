@@ -151,7 +151,7 @@ jobs:
           ./scripts/ci-check-signature.ps1 -Path
           publish/app/SunshineHelper.exe,
           publish/trigger/SunshineHelper.Trigger.exe,
-          publish/elevated/SunshineHelper.Elevated.exe,
+          publish/elevated/GameStreamingHelper.Elevated.exe,
           publish/launchwait/SunshineHelper.LaunchWait.exe,
           publish/playnite/SunshineHelper.PlayniteBridge.dll
 
@@ -164,7 +164,7 @@ jobs:
           # The DLL stays out of the single file so RTSS sees a WPF app (ADR 0024, addendum); the app needs it next to it.
           Copy-Item 'publish/app/SunshineHelper.exe', 'publish/app/PresentationFramework.dll' $stage
           Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
-          Copy-Item 'publish/elevated/SunshineHelper.Elevated.exe' $stage
+          Copy-Item 'publish/elevated/GameStreamingHelper.Elevated.exe' $stage
           Copy-Item 'publish/launchwait/SunshineHelper.LaunchWait.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
           Copy-Item 'LICENSE' $stage

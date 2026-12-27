@@ -39,8 +39,6 @@ public sealed class ElevatedCloseSetupStateTests
     }
 
     [Theory]
-    [InlineData(ElevatedCloseTaskTarget.Legacy, true)]
-    [InlineData(ElevatedCloseTaskTarget.Legacy, false)]
     [InlineData(ElevatedCloseTaskTarget.Other, true)]
     [InlineData(ElevatedCloseTaskTarget.Other, false)]
     public void Tarefa_que_nao_aponta_para_a_copia_atual_pede_reinstalar(ElevatedCloseTaskTarget target, bool installed)
@@ -66,8 +64,31 @@ public sealed class ElevatedCloseSetupStateTests
         Facts(bundled: false).Decide().ShouldBe(ElevatedCloseSetupState.AuxiliaryMissing);
     }
 
+    // ADR 0017, section 10: the permission given under the app's old name.
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void Permissao_do_nome_antigo_pede_para_reinstalar(bool installed, bool task)
+    {
+        Facts(installed: installed, task: task, same: true, oldTask: true).Decide().ShouldBe(ElevatedCloseSetupState.NeedsReinstall);
+    }
+
+    [Fact]
+    public void Permissao_nova_que_funciona_com_a_antiga_ainda_no_PC_pede_para_atualizar()
+    {
+        // The app works; allowing again takes the old task away.
+        Facts(installed: true, task: true, same: true, oldTask: true).Decide().ShouldBe(ElevatedCloseSetupState.Outdated);
+    }
+
+    [Fact]
+    public void Permissao_antiga_numa_conta_sem_administrador_ainda_pode_ser_removida()
+    {
+        Facts(admin: false, oldTask: true).Decide().ShouldBe(ElevatedCloseSetupState.NeedsReinstall);
+    }
+
     private static ElevatedCloseSetupFacts Facts(
         bool admin = true, bool bundled = true, bool installed = false, bool task = false, bool same = false,
-        ElevatedCloseTaskTarget target = ElevatedCloseTaskTarget.Current) =>
-        new(admin, bundled, installed, task, same, target);
+        ElevatedCloseTaskTarget target = ElevatedCloseTaskTarget.Current, bool oldTask = false) =>
+        new(admin, bundled, installed, task, same, target, oldTask);
 }

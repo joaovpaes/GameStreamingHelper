@@ -94,7 +94,7 @@ As linhas estão na ordem de execução.
 | CE5 | **Modo desktop, só para corrigir erros**: Playnite minimizado, aviso e volta pelo overlay. Decisão do João (2026-12-23); a regra e a tela passam por ele antes do código | — | 0.2 | Controle | testado no PC | REF9, CE4 | 0062, 0034, 0066 | — |
 | E6 | Rotina por versão (SS3; M20): conferir a assinatura, quando houver; WDSI e aviso nas notas **só se o Defender alertar** (adendo do ADR 0047, 2026-12-20) | E | 0.2 | Candidata | feito | — | 0047 | — |
 | NM1 | **Troca de nome (ADR 0071):** o nome do app num lugar só do código | — | 0.2 | Candidata | feito | — | 0071 | — |
-| NM2 | Dados da pasta antiga levados para a nova na primeira abertura; iniciar com o Windows | — | 0.2 | Candidata | a fazer | NM1 | 0071 | — |
+| NM2 | Dados da pasta antiga levados para a nova na primeira abertura; iniciar com o Windows | — | 0.2 | Candidata | feito | NM1 | 0071 | — |
 | NM3 | Auxiliar de administrador com nome novo; retira a tarefa e a pasta antigas (adendo do ADR 0017) | — | 0.2 | Candidata | a fazer | NM1 | 0071 | — |
 | NM4 | A virada: programas, pacote, telas, textos, extensão, aviso no Painel, logo e favicon | — | 0.2 | Candidata | a fazer | NM2, NM3 | 0071 | — |
 | NM5 | Nome por dentro do código (pastas, projetos, espaços de nomes), sem mudar comportamento | — | 0.2 | Candidata | a fazer | NM4 | 0071 | — |

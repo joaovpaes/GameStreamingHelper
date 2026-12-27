@@ -9,7 +9,7 @@ namespace SunshineHelper.Infrastructure.Tests.CloseGame;
 public sealed class ElevatedCloseTaskReaderTests
 {
     private const int ExecAction = 0;
-    private const string Program = @"C:\Program Files\SunshineHelper\SunshineHelper.Elevated.exe";
+    private const string Program = @"C:\Program Files\GameStreamingHelper\GameStreamingHelper.Elevated.exe";
 
     [Fact]
     public void Le_o_programa_de_uma_definicao_com_uma_acao()

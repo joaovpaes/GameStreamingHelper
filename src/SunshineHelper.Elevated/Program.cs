@@ -1,6 +1,6 @@
 using SunshineHelper.Elevated.ElevatedClose;
 
-// SunshineHelper.Elevated: the only program of this app that ever runs as administrator, and the
+// GameStreamingHelper.Elevated: the only program of this app that ever runs as administrator, and the
 // only one Sunshine never runs (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md). It is apart
 // from SunshineHelper.Trigger so that an antivirus verdict on the optional "close games that run as
 // administrator" feature cannot stop a stream from starting.

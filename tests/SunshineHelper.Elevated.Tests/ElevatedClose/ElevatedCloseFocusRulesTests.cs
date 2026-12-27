@@ -173,6 +173,11 @@ public sealed class ElevatedCloseFocusRulesTests : IDisposable
     }
 
     [Theory]
+    [InlineData("GameStreamingHelper", true)]
+    [InlineData("gamestreaminghelper.exe", true)]
+    [InlineData("GameStreamingHelper.Elevated", false)]
+    [InlineData("GameStreamingHelper2", false)]
+    [InlineData("GSH", false)]
     [InlineData("SunshineHelper", true)]
     [InlineData("SunshineHelper.exe", true)]
     [InlineData(" SunshineHelper ", true)]

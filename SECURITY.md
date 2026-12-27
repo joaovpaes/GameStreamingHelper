@@ -41,23 +41,23 @@ where a vulnerability matters most:
 - **Opening RTSS from the overlay** (ADR 0015, addendum E27). The app only runs the scheduled task RTSS
   itself registers with "Start with Windows", without arguments, and only when its program is the installed
   `RTSS.exe`. The app creates and changes no task.
-- **Closing games that run as administrator** (ADR 0017). The app reads the task's program before using it and never starts a task that does not run the current protected copy; allowing or removing deletes the elevated Trigger copy of older versions (ADR 0061). Off until the user clicks "Allow" on the General
-  screen (UAC, once): the auxiliary `SunshineHelper.Elevated.exe` (a program apart from the one Sunshine runs, ADR 0061) is copied to `%ProgramFiles%\SunshineHelper`
-  and a scheduled task "SunshineHelper Close Elevated Game" runs it with the user's highest privileges, on
+- **Closing games that run as administrator** (ADR 0017). The app reads the task's program before using it and never starts a task that does not run the current protected copy; allowing or removing also deletes what the app left under its old name, by fixed names only: the task "SunshineHelper Close Elevated Game" and the app's own files in `%ProgramFiles%\SunshineHelper`, never through a link (section 10). Off until the user clicks "Allow" on the General
+  screen (UAC, once): the auxiliary `GameStreamingHelper.Elevated.exe` (a program apart from the one Sunshine runs, ADR 0061; `SunshineHelper.Elevated.exe` up to `v0.2.0-rc.1`) is copied to `%ProgramFiles%\GameStreamingHelper`
+  and a scheduled task "GameStreamingHelper Close Elevated Game" runs it with the user's highest privileges, on
   demand only. In that elevated mode it closes, ends, pauses or unpauses one process, and only one that is
   elevated, belongs to the same user and session, has a visible window and descends from a `sunshine.exe`
   running as `SYSTEM` or elevated. A program in between may have ended already, as when Playnite opens itself
   again after its automatic backup: it counts only while Windows still tells who started it and when. Its one other operation, `focus`, brings the app's own overlay to the
   front when an elevated game keeps the app from doing it: the target must be a process whose file is named
-  `SunshineHelper`, not elevated and not critical, of the same user and session, with exactly one visible,
+  `GameStreamingHelper` or `SunshineHelper` (the app's old name), not elevated and not critical, of the same user and session, with exactly one visible,
   enabled, always-on-top window, and the only input it sends is one press of an unassigned key (`0xE8`) to
   whatever window is in front. `suspend-focus` is those two in one run: it pauses the game under the rules
   above and then does `focus` on the app, after checking both; it reaches nothing more. It writes nothing and
   reads no settings. Anything that makes it act on another process or window, send other input, run other
   code elevated, or that lets the installed copy be replaced without administrator, is in scope. Known and
   accepted: any program running as you can start the task and close or pause such a game, and can keep that
-  possible for longer by holding open a program in between that ended; it can also name
-  itself `SunshineHelper` (any folder) and use `focus` to take the keyboard focus away from the window in
+  possible for longer by holding open a program in between that ended; it can also take
+  one of those two names (any folder) and use `focus` to take the keyboard focus away from the window in
   front, even an elevated one (an administrator console, Task Manager, a game), so that it reads what you
   type next; and it can change the
   auxiliary next to the app before you click "Allow" or "Update" (as with any program you approve in UAC;
@@ -116,16 +116,16 @@ importam principalmente:
 - **Abrir o RTSS pelo overlay** (ADR 0015, adendo E27). O app só executa a tarefa agendada que o próprio RTSS
   cria com "Start with Windows", sem argumentos, e só quando o programa dela é o `RTSS.exe` instalado. O app
   não cria nem muda tarefa.
-- **Fechar jogos que rodam como administrador** (ADR 0017). O app lê qual programa a tarefa roda antes de usá-la e nunca dispara uma que não aponte para a cópia protegida atual; permitir ou remover apaga a cópia elevada do Trigger de versões antigas (ADR 0061). Desligado até o usuário clicar em "Permitir" na
-  tela Geral (UAC, uma vez): o auxiliar `SunshineHelper.Elevated.exe` (um programa separado do que o Sunshine executa, ADR 0061) é copiado para
-  `%ProgramFiles%\SunshineHelper` e uma tarefa agendada "SunshineHelper Close Elevated Game" o roda com os
+- **Fechar jogos que rodam como administrador** (ADR 0017). O app lê qual programa a tarefa roda antes de usá-la e nunca dispara uma que não aponte para a cópia protegida atual; permitir ou remover também apaga o que o app deixou com o nome antigo, só por nomes fixos: a tarefa "SunshineHelper Close Elevated Game" e os arquivos do próprio app em `%ProgramFiles%\SunshineHelper`, nunca através de um link (seção 10). Desligado até o usuário clicar em "Permitir" na
+  tela Geral (UAC, uma vez): o auxiliar `GameStreamingHelper.Elevated.exe` (um programa separado do que o Sunshine executa, ADR 0061; `SunshineHelper.Elevated.exe` até a `v0.2.0-rc.1`) é copiado para
+  `%ProgramFiles%\GameStreamingHelper` e uma tarefa agendada "GameStreamingHelper Close Elevated Game" o roda com os
   privilégios mais altos do usuário, só sob demanda. Nesse modo elevado ele fecha, encerra, pausa ou solta um
   processo, e só um que esteja elevado, seja do mesmo usuário e sessão, tenha janela visível e descenda de um
   `sunshine.exe` rodando como `SYSTEM` ou elevado. Um programa do meio do caminho pode já ter saído, como quando o
   Playnite se abre de novo depois da cópia de segurança automática dele: só vale enquanto o Windows ainda diz quem o
   abriu e quando. A única outra operação, `focus`, traz o overlay do próprio
   app para a frente quando um jogo elevado impede o app de fazer isso: o alvo tem de ser um processo cujo
-  arquivo se chama `SunshineHelper`, sem administrador e não crítico, do mesmo usuário e sessão, com
+  arquivo se chama `GameStreamingHelper` ou `SunshineHelper` (o nome antigo do app), sem administrador e não crítico, do mesmo usuário e sessão, com
   exatamente uma janela visível, habilitada e "sempre por cima", e a única entrada que ele envia é um toque
   numa tecla sem uso (`0xE8`) para a janela que estiver na frente. `suspend-focus` são as duas numa rodada só:
   pausa o jogo pelas regras acima e depois faz o `focus` no app, após conferir os dois; não alcança nada a mais.
@@ -133,7 +133,7 @@ importam principalmente:
   outro código como administrador, ou de trocar a cópia instalada sem administrador, está no escopo.
   Conhecido e aceito: qualquer programa rodando como você pode disparar a tarefa e fechar ou pausar um jogo
   assim, e pode fazer isso valer por mais tempo mantendo aberto um programa do meio do caminho que já saiu;
-  pode também se chamar `SunshineHelper` (em qualquer pasta) e usar `focus` para tirar o foco do
+  pode também usar um desses dois nomes (em qualquer pasta) e usar `focus` para tirar o foco do
   teclado da janela da frente, mesmo de uma elevada (um console de administrador, o Gerenciador de Tarefas, um
   jogo), e assim ler o que você digitar em seguida; e pode trocar o auxiliar ao lado do app antes de você clicar em "Permitir" ou
   "Atualizar" (como qualquer programa que você aprova no UAC; a assinatura de código está no backlog).

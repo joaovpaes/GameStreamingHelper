@@ -13,7 +13,7 @@ public enum ElevatedCloseSetupState
     Allowed,
 
     /// <summary>Allowed, but the installed auxiliary differs from the one next to the app (the app
-    /// was updated); allowing again updates it.</summary>
+    /// was updated), or the task of the app's old name is still there; allowing again settles both.</summary>
     Outdated,
 
     /// <summary>Not allowed, and this Windows account is not an administrator: "highest
@@ -24,9 +24,9 @@ public enum ElevatedCloseSetupState
     /// install from.</summary>
     AuxiliaryMissing,
 
-    /// <summary>The task exists but does not run the current auxiliary (installed by an older
-    /// version); the app does not use it, and allowing again replaces it
-    /// (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 2).</summary>
+    /// <summary>The task exists but does not run the current auxiliary, or the only one is of the app's
+    /// old name; the app does not use it, and allowing again replaces it
+    /// (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 2; ADR 0017, section 10).</summary>
     NeedsReinstall,
 
     /// <summary>Only one of the installed copy and the task is there: something removed the other,
@@ -42,13 +42,15 @@ public enum ElevatedCloseSetupState
 /// <param name="TaskRegistered">The scheduled task exists.</param>
 /// <param name="SameFile">The installed auxiliary is byte for byte the one next to the app.</param>
 /// <param name="TaskTarget">Which program the task runs; only meaningful when it exists.</param>
+/// <param name="OldTaskRegistered">The scheduled task of the app's old name exists (ADR 0017, section 10).</param>
 public sealed record ElevatedCloseSetupFacts(
     bool AdminAccount,
     bool BundledPresent,
     bool InstalledPresent,
     bool TaskRegistered,
     bool SameFile,
-    ElevatedCloseTaskTarget TaskTarget)
+    ElevatedCloseTaskTarget TaskTarget,
+    bool OldTaskRegistered)
 {
     /// <summary>The state to show. Allowed means both the installed copy and the task exist and the
     /// task runs that copy; allowing again repairs every other case.</summary>
@@ -61,7 +63,12 @@ public sealed record ElevatedCloseSetupFacts(
 
         if (InstalledPresent && TaskRegistered)
         {
-            return !BundledPresent || SameFile ? ElevatedCloseSetupState.Allowed : ElevatedCloseSetupState.Outdated;
+            return OldTaskRegistered || (BundledPresent && !SameFile) ? ElevatedCloseSetupState.Outdated : ElevatedCloseSetupState.Allowed;
+        }
+
+        if (OldTaskRegistered)
+        {
+            return ElevatedCloseSetupState.NeedsReinstall;
         }
 
         if (InstalledPresent || TaskRegistered)

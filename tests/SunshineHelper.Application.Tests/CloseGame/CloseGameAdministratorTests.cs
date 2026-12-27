@@ -285,7 +285,7 @@ public sealed class CloseGameAdministratorTests : CloseGameServiceTest
     [InlineData(10, "malformed")]
     [InlineData(11, "is gone")]
     [InlineData(12, "look at the process")]
-    [InlineData(13, "Sunshine or SunshineHelper")]
+    [InlineData(13, "of Sunshine or of this app")]
     [InlineData(14, "critical")]
     [InlineData(15, "does not run as administrator")]
     [InlineData(16, "another user")]

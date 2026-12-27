@@ -11,9 +11,8 @@ namespace SunshineHelper.Elevated.ElevatedClose;
 /// section 5): a folder under <c>%ProgramFiles%</c>, where only administrators can write.</summary>
 /// <param name="Folder">The install folder.</param>
 /// <param name="Executable">The installed auxiliary.</param>
-/// <param name="LegacyExecutable">Where older versions installed the Trigger; only ever deleted
-/// (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 2).</param>
-internal sealed record ElevatedCloseInstallPaths(string Folder, string Executable, string LegacyExecutable)
+/// <param name="OldFolder">The install folder of the app's old name; only ever cleaned (section 10).</param>
+internal sealed record ElevatedCloseInstallPaths(string Folder, string Executable, string OldFolder)
 {
     /// <summary>The paths under the given Program Files folder.</summary>
     public static ElevatedCloseInstallPaths Under(string programFiles)
@@ -22,7 +21,7 @@ internal sealed record ElevatedCloseInstallPaths(string Folder, string Executabl
         return new ElevatedCloseInstallPaths(
             folder,
             Path.Combine(folder, ElevatedCloseContract.ExecutableName),
-            Path.Combine(folder, ElevatedCloseContract.LegacyExecutableName));
+            Path.Combine(programFiles, ElevatedCloseContract.OldInstallFolderName));
     }
 }
 
@@ -30,14 +29,12 @@ internal sealed record ElevatedCloseInstallPaths(string Folder, string Executabl
 /// The <c>install</c> and <c>uninstall</c> modes of the auxiliary (ADR 0017, section 5). The app
 /// starts them through UAC when the user clicks "Permitir" or "Remover"; the scheduled task can never
 /// reach them, because it always passes <c>elevated-close</c> first. Install copies this executable
-/// to the protected folder and registers the task; uninstall deletes both.
+/// to the protected folder and registers the task; uninstall deletes both. Either one also takes away
+/// what the app left under its old name (section 10), in the same UAC prompt.
 /// </summary>
 internal static class ElevatedCloseSetupMode
 {
     private const int ToolTimeoutMs = 30_000;
-
-    private static readonly string[] _queryTask = ["/Query", "/TN", ElevatedCloseContract.TaskName];
-    private static readonly string[] _deleteTask = ["/Delete", "/TN", ElevatedCloseContract.TaskName, "/F"];
 
     // icacls, applied to the install folder and everything in it: first the Administrators group
     // becomes the owner (an owner can always rewrite permissions, so a folder left by someone else
@@ -129,11 +126,6 @@ internal static class ElevatedCloseSetupMode
             {
                 CopyLocked(source, paths.Executable);
             }
-
-            // The old copy goes before the task is replaced (ADR 0061). The folder was just checked
-            // for links and locked to administrators. If it is busy (the old task running it, the
-            // antivirus holding it) it stays: the new task no longer points at it.
-            TryDelete(paths.LegacyExecutable);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -148,9 +140,12 @@ internal static class ElevatedCloseSetupMode
             File.WriteAllText(definition, ElevatedCloseTaskDefinition.Build(userSid, paths), Encoding.Unicode);
             // A task with this name made earlier by anyone else goes first, so nothing of it (its
             // permissions included) survives into the new one.
-            _ = RunSystemTool("schtasks.exe", _deleteTask);
+            _ = DeleteTask(ElevatedCloseContract.TaskName);
             string[] create = ["/Create", "/TN", ElevatedCloseContract.TaskName, "/XML", definition, "/F"];
-            return RunSystemTool("schtasks.exe", create) ? ElevatedCloseSetupExitCode.Done : ElevatedCloseSetupExitCode.TaskFailed;
+            if (!RunSystemTool("schtasks.exe", create))
+            {
+                return ElevatedCloseSetupExitCode.TaskFailed;
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -160,48 +155,80 @@ internal static class ElevatedCloseSetupMode
         {
             TryDelete(definition);
         }
+
+        // Last, with the new permission in place, and it does not fail it: the app looks for the old
+        // task by itself and offers to try again while it is there.
+        _ = RemoveOld(paths);
+        return ElevatedCloseSetupExitCode.Done;
     }
 
     private static ElevatedCloseSetupExitCode Uninstall(ElevatedCloseInstallPaths paths)
     {
-        // Delete, then make sure it is gone: "not found" and "deleted" both end with no task.
-        _ = RunSystemTool("schtasks.exe", _deleteTask);
-        if (RunSystemTool("schtasks.exe", _queryTask))
-        {
-            return ElevatedCloseSetupExitCode.TaskFailed;
-        }
+        // The new one first; the old one is tried even when that fails, and the first failure is the answer.
+        ElevatedCloseSetupExitCode current = DeleteTask(ElevatedCloseContract.TaskName)
+            ? CleanFolder(paths.Folder, [ElevatedCloseContract.ExecutableName])
+            : ElevatedCloseSetupExitCode.TaskFailed;
+        ElevatedCloseSetupExitCode old = RemoveOld(paths);
+        return current != ElevatedCloseSetupExitCode.Done ? current : old;
+    }
 
+    /// <summary>Takes away the permission given under the app's old name (section 10): the task first,
+    /// so nothing points at the folder any more, then what the app had put in the folder.</summary>
+    private static ElevatedCloseSetupExitCode RemoveOld(ElevatedCloseInstallPaths paths) =>
+        DeleteTask(ElevatedCloseContract.OldTaskName) ? RemoveOldFolder(paths.OldFolder) : ElevatedCloseSetupExitCode.TaskFailed;
+
+    /// <summary>The folder half of <see cref="RemoveOld"/>, apart so the tests can point it at a throwaway folder.</summary>
+    internal static ElevatedCloseSetupExitCode RemoveOldFolder(string folder) => CleanFolder(folder, ElevatedCloseContract.OldFileNames);
+
+    /// <summary>Deletes the named files of a folder found as it is, and the folder when nothing is left.
+    /// Never recursive, and nothing at all when the folder is a link or has one in it: deleting through
+    /// a link would land somewhere else.</summary>
+    private static ElevatedCloseSetupExitCode CleanFolder(string folder, IReadOnlyList<string> fileNames)
+    {
         try
         {
-            // A copy running this very mode cannot delete itself; the app always starts the one
-            // next to it, so this only matters if that one is missing.
-            if (File.Exists(paths.Executable) && !SamePath(Environment.ProcessPath, paths.Executable))
+            if (!Directory.Exists(folder))
             {
-                File.Delete(paths.Executable);
+                return ElevatedCloseSetupExitCode.Done;
             }
 
-            // Same checks as install before deleting inside a folder found as it is.
-            if (Directory.Exists(paths.Folder))
+            if (IsLink(folder) || ContainsLinks(folder))
             {
-                if (IsLink(paths.Folder) || ContainsLinks(paths.Folder))
+                return ElevatedCloseSetupExitCode.UnsafeFolder;
+            }
+
+            foreach (string name in fileNames)
+            {
+                // A copy running this very mode cannot delete itself; the app always starts the one
+                // next to it, so this only matters if that one is missing.
+                string path = Path.Combine(folder, name);
+                if (!SamePath(Environment.ProcessPath, path))
                 {
-                    return ElevatedCloseSetupExitCode.UnsafeFolder;
+                    File.Delete(path);
                 }
-
-                File.Delete(paths.LegacyExecutable);
             }
 
-            if (Directory.Exists(paths.Folder) && !Directory.EnumerateFileSystemEntries(paths.Folder).Any())
+            if (!Directory.EnumerateFileSystemEntries(folder).Any())
             {
-                Directory.Delete(paths.Folder);
+                Directory.Delete(folder);
             }
+
+            return ElevatedCloseSetupExitCode.Done;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return ElevatedCloseSetupExitCode.FileFailed;
         }
+    }
 
-        return ElevatedCloseSetupExitCode.Done;
+    /// <summary>Deletes a scheduled task, then makes sure it is gone: "not found" and "deleted" both end
+    /// with no task.</summary>
+    private static bool DeleteTask(string name)
+    {
+        string[] delete = ["/Delete", "/TN", name, "/F"];
+        string[] query = ["/Query", "/TN", name];
+        _ = RunSystemTool("schtasks.exe", delete);
+        return !RunSystemTool("schtasks.exe", query);
     }
 
     /// <summary>Runs a Windows tool from System32 by its full path (never through PATH), from
@@ -309,8 +336,8 @@ internal static class ElevatedCloseTaskDefinition
             <?xml version="1.0" encoding="UTF-16"?>
             <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
               <RegistrationInfo>
-                <Author>SunshineHelper</Author>
-                <Description>SunshineHelper: closes a game that runs as administrator when you hold the close-game combo during a stream. Remove it from SunshineHelper's General screen.</Description>
+                <Author>Game Streaming Helper</Author>
+                <Description>Game Streaming Helper: closes a game that runs as administrator when you hold the close-game combo during a stream. Remove it from the app's General screen.</Description>
                 <URI>{{name}}</URI>
               </RegistrationInfo>
               <Principals>

@@ -7,7 +7,8 @@
          front (D-OVERLAY-ABRIR-ADMIN). The result is only the exit code; nothing is written to a console. -->
     <OutputType>WinExe</OutputType>
     <RootNamespace>SunshineHelper.Elevated</RootNamespace>
-    <AssemblyName>SunshineHelper.Elevated</AssemblyName>
+    <!-- The name of the file already changed (ADR 0071, NM3); the project's own name changes in NM5. -->
+    <AssemblyName>GameStreamingHelper.Elevated</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- Only a NativeAOT binary may run elevated: it ignores the environment variables that make a
          .NET runtime load DLLs (ADR 0017). CI proves it on the published file. -->

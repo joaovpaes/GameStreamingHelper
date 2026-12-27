@@ -10,25 +10,38 @@ public static class ElevatedCloseContract
 {
     /// <summary>The folder under <c>%ProgramFiles%</c> the auxiliary is copied to. Only
     /// administrators can write there, which is what makes the scheduled task safe.</summary>
-    public const string InstallFolderName = "SunshineHelper";
+    public const string InstallFolderName = "GameStreamingHelper";
 
     /// <summary>The auxiliary's file name, both next to the app and in the install folder.</summary>
-    public const string ExecutableName = "SunshineHelper.Elevated.exe";
-
-    /// <summary>The elevated copy that versions up to preview.22 put in the install folder
-    /// (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 2). It is only ever deleted:
-    /// never run, never read.</summary>
-    public const string LegacyExecutableName = "SunshineHelper.Trigger.exe";
+    public const string ExecutableName = "GameStreamingHelper.Elevated.exe";
 
     /// <summary>The scheduled task, in the root folder of the Task Scheduler (a task in the root
     /// whose principal is the user can be started by that user without elevation).</summary>
-    public const string TaskName = "SunshineHelper Close Elevated Game";
+    public const string TaskName = "GameStreamingHelper Close Elevated Game";
 
-    /// <summary>Copies the auxiliary to the install folder and registers the task. Run elevated,
+    /// <summary>The folder under <c>%ProgramFiles%</c> of the versions up to <c>v0.2.0-rc.1</c>, before the app changed its name
+    /// (docs/adr/0017-fechar-jogo-de-administrador.md, section 10). What it has is only ever deleted: never run, never read.</summary>
+    public const string OldInstallFolderName = "SunshineHelper";
+
+    /// <summary>The scheduled task of those versions. Only looked for and deleted, never started.</summary>
+    public const string OldTaskName = "SunshineHelper Close Elevated Game";
+
+    /// <summary>All that those versions put in that folder: the auxiliary, the Trigger they used before it (ADR 0061), and what an
+    /// installation cut short left. Nothing else in it is touched.</summary>
+    public static IReadOnlyList<string> OldFileNames { get; } =
+    [
+        "SunshineHelper.Elevated.exe",
+        "SunshineHelper.Elevated.exe.new",
+        "SunshineHelper.Trigger.exe",
+        "SunshineHelper.Trigger.exe.new",
+        "task.xml",
+    ];
+
+    /// <summary>Copies the auxiliary to the install folder, registers the task and removes the old ones. Run elevated,
     /// through UAC, followed by the SID of the account that clicked "Allow".</summary>
     public const string InstallVerb = "install";
 
-    /// <summary>Removes the task and the installed copy. Run elevated, through UAC.</summary>
+    /// <summary>Removes the task and the installed copy, the old ones too. Run elevated, through UAC.</summary>
     public const string UninstallVerb = "uninstall";
 }
 
