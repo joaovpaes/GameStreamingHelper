@@ -1,19 +1,19 @@
 ---
 name: sh-diagnostico
-description: Como gerar e ler o pacote de diagnóstico v2 do SunshineHelper (ADR 0038), o que ele tem e o que ainda falta, e quando encaminhar à ferramenta de diagnóstico externo. Use quando o usuário relatar defeito ou teste que falhou no PC, enviar um arquivo diagnostico-*.md, ou antes de pedir logs.
+description: Como gerar e ler o pacote de diagnóstico v2 do Game Streaming Helper (ADR 0038), o que ele tem e o que ainda falta, e quando encaminhar à ferramenta de diagnóstico externo. Use quando o usuário relatar defeito ou teste que falhou no PC, enviar um arquivo diagnostico-*.md, ou antes de pedir logs.
 ---
 
-# Pacote de diagnóstico · SunshineHelper
+# Pacote de diagnóstico · Game Streaming Helper
 
 Um arquivo de texto com o que o app, o Sunshine, o Playnite e o Windows registraram no mesmo intervalo, já com os dados
 sensíveis ocultos. Guia do usuário: `docs/diagnostico.md`. Nunca peça prints nem logs soltos.
 
 ## Gerar
-- **No PC (sessão local), com o app instalado:** `SunshineHelper.exe --diagnose` (última sessão) ou
+- **No PC (sessão local), com o app instalado:** `GameStreamingHelper.exe --diagnose` (última sessão) ou
   `--diagnose --horas N` (1 a 168). O caminho do arquivo sai na saída padrão: redirecione (`| Out-String`). Saída 0 ok,
   2 argumento errado, 3 não gravou. Só lê o PC; funciona com o app aberto.
 - **Pelo usuário:** tela **Log** (**Gerar pacote de diagnóstico**), ícone da bandeja ou overlay.
-- Pasta: `%LOCALAPPDATA%\SunshineHelper\diagnosticos\diagnostico-AAAAMMDD-HHMM.md`.
+- Pasta: `%LOCALAPPDATA%\GameStreamingHelper\diagnosticos\diagnostico-AAAAMMDD-HHMM.md`.
 - Versão instalada anterior ao T9 não tem o comando: confira a versão em `docs/ESTADO.md`.
 - **Lado do tablet (AP4, teste pelo cabo):** `tools	ablet_adb.ps1 logcat`, depois do `cleanup`, grava o log do
   Moonlight da sessão, já oculto (S-ADB4), em `%TEMP%\sunshinehelper-tablet\moonlight-*.log`. Junte ao pacote do PC

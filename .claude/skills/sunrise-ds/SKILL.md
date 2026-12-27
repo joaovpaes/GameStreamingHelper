@@ -1,6 +1,6 @@
 ---
 name: sunrise-ds
-description: Design system Sunrise v2 na linguagem visual do Xbox Series (núcleo reutilizável + perfil do produto). Use ao criar ou alterar qualquer interface do SunshineHelper (telas WPF, overlay pelo controle, assistente, avisos, textos de UI) ou ao iniciar o visual de um projeto novo a partir deste núcleo. Não use para lógica sem interface.
+description: Design system Sunrise v2 na linguagem visual do Xbox Series (núcleo reutilizável + perfil do produto). Use ao criar ou alterar qualquer interface do Game Streaming Helper (telas WPF, overlay pelo controle, assistente, avisos, textos de UI) ou ao iniciar o visual de um projeto novo a partir deste núcleo. Não use para lógica sem interface.
 ---
 
 # Sunrise DS · v2.3.0
@@ -11,7 +11,7 @@ reaproveitável; o que é próprio de cada produto fica em `profiles/<produto>.m
 ## Quando carregar o quê (progressive disclosure)
 | Tarefa | Ler |
 |---|---|
-| Qualquer UI, **ícone e marca** | este arquivo + `profiles/sunshinehelper.md` |
+| Qualquer UI, **ícone e marca** | este arquivo + `profiles/gamestreaminghelper.md` |
 | Cor, tipografia, espaçamento, raio, sombra, movimento, ícones | `references/foundations.md` |
 | Botão, chip, card, tile, lista, toggle, segmentado, callout, modal, aviso, stepper, **cortina de transição**, **alinhamento** | `references/components.md` |
 | Overlay pelo controle, **transições sem Windows e cartões da cortina**, **editor de perfil**, assistente, estados (vazio, erro, carregando), textos | `references/patterns.md` |

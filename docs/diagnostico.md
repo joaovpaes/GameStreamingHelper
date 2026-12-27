@@ -43,10 +43,10 @@ Três caminhos, o mesmo arquivo:
 | Ícone do app na bandeja (perto do relógio) | Botão direito › **Gerar pacote de diagnóstico** | Última sessão |
 | Overlay, durante a transmissão | **Pacote de diagnóstico** › A | Última sessão |
 
-O arquivo fica em `%LOCALAPPDATA%\SunshineHelper\diagnosticos`. Na tela **Log** há os botões **Abrir o arquivo** e
+O arquivo fica em `%LOCALAPPDATA%\GameStreamingHelper\diagnosticos`. Na tela **Log** há os botões **Abrir o arquivo** e
 **Abrir a pasta**, e a lista **Ocultado neste pacote**. Nada é enviado pela internet.
 
-Para quem usa linha de comando (é o que o Claude faz no PC): `SunshineHelper.exe --diagnose` gera o pacote da última
+Para quem usa linha de comando (é o que o Claude faz no PC): `GameStreamingHelper.exe --diagnose` gera o pacote da última
 sessão; `--diagnose --horas N` (1 a 168) gera o das últimas N horas.
 
 "Última sessão" vai de 2 minutos antes do início até 10 minutos depois do fim. Sem sessão nos últimos 7 dias, o app usa
@@ -89,7 +89,7 @@ nos próprios registros. Por isso, **leia o arquivo antes de compartilhar**. O p
 
 ## Relatório antigo
 
-Continua no app, tela **Geral** › **Relatório de diagnóstico** (arquivo `sunshinehelper-diagnostic-*.txt`). Cobre só o
+Continua no app, tela **Geral** › **Relatório de diagnóstico** (arquivo `gamestreaminghelper-diagnostic-*.txt`). Cobre só o
 app: a descrição que você digitar, o `settings.json`, as últimas 400 linhas do `app.log` e as últimas 1500 do log do
 Sunshine. Use quando a prévia instalada ainda não tiver o pacote, ou quando o Claude precisar das configurações do app.
 
@@ -99,7 +99,7 @@ A ferramenta externa lê só o código-fonte baixado (não o histórico do git).
 o relatório e a pasta do código:
 
 ```text
-Você vai diagnosticar um problema do SunshineHelper (app WPF, C# 14, .NET 10, Windows).
+Você vai diagnosticar um problema do Game Streaming Helper (app WPF, C# 14, .NET 10, Windows).
 Você tem: o código-fonte desta versão (pasta anexada) e o pacote de diagnóstico (arquivo anexado) e a descrição do problema.
 Você NÃO tem o histórico do git e NÃO pode executar o app.
 

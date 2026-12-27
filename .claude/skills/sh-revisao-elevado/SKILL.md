@@ -1,9 +1,9 @@
 ---
 name: sh-revisao-elevado
-description: Checklist de segurança da tarefa elevada e do setup elevado do SunshineHelper (modo elevated-close do auxiliar, instalar/remover pelo UAC, permissão do perfil global do RTSS). Use ao planejar, escrever ou revisar qualquer código que rode como administrador, que chame a tarefa agendada, que mude permissões de arquivo ou que decida sobre qual processo agir.
+description: Checklist de segurança da tarefa elevada e do setup elevado do Game Streaming Helper (modo elevated-close do auxiliar, instalar/remover pelo UAC, permissão do perfil global do RTSS). Use ao planejar, escrever ou revisar qualquer código que rode como administrador, que chame a tarefa agendada, que mude permissões de arquivo ou que decida sobre qual processo agir.
 ---
 
-# Revisão de código elevado · SunshineHelper
+# Revisão de código elevado · Game Streaming Helper
 
 Base: ADR 0012, ADR 0017 e adendos (incluindo `focus` e o `suspend`/`resume` do ADR 0019). Releia o ADR antes de mudar.
 Planejar e revisar: **Opus · esforço médio**. PR que mexe aqui pede revisão de segurança antes de mesclar e, se mudar o

@@ -5,7 +5,7 @@
 - Situação: automatizado
 - Destino: E48d: `OverlayFreezeFirstTests` (congela antes de mostrar, `freeze-ms` e `freeze-before-show`, limite de 1,5 s pela tarefa, aviso que some, falha da pausa abre na hora, fechar na espera não deixa congelado; a chave saiu no PV13c) e `--ui-test`; sobra o anticheat de verdade, em `uso-do-dia-a-dia.md` (Volta ao estado anterior)
 
-**Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Congelar o jogo antes do overlay e achá-lo pelo Playnite". Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\SunshineHelper\logs\app.log`) para as conferências.
+**Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Congelar o jogo antes do overlay e achá-lo pelo Playnite". Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\GameStreamingHelper\logs\app.log`) para as conferências.
 
 1. [ ] **Dado** a transmissão no tablet com um jogo comum na frente, **quando** abrir o overlay pelo controle, **então** o jogo para de reagir ao controle desde o primeiro instante (nenhum botão do combo chega ao jogo) e o overlay aparece sem aviso. No log, a linha `open report:` traz `freeze-ms=` (menos de 300) e `freeze-before-show=yes`.
 2. [ ] **Dado** o overlay aberto, **quando** fechar com **B**, **então** o jogo volta a andar e o foco volta para ele (igual ao que era sem a chave).

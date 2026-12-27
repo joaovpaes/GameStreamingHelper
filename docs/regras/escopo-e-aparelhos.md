@@ -4,7 +4,7 @@ Abra este arquivo antes de propor qualquer coisa que configure jogos ou aparelho
 ao registrar resultado de teste por aparelho, jogo, controle ou launcher, e ao tocar em monitores.
 
 ## Limite declarado: ajuste por jogo e por aparelho (ADR 0052)
-- O SunshineHelper cuida do **PC e da sessão** (tela, HDR, limite de FPS pelo RTSS, monitores, controle, overlay,
+- O Game Streaming Helper cuida do **PC e da sessão** (tela, HDR, limite de FPS pelo RTSS, monitores, controle, overlay,
   recuperação). **Não** configura jogos, **não** descobre o "melhor ajuste" por jogo ou aparelho e **não** edita arquivos
   de configuração de jogos. Cada jogo, PC, aparelho, Moonlight e Sunshine pede configuração e teste do usuário
   (resolução e qualidade do jogo, geração de quadros, HDR do jogo, áudio, bitrate etc.).
@@ -29,7 +29,7 @@ ao registrar resultado de teste por aparelho, jogo, controle ou launcher, e ao t
   nem como portão. O que o autor notar no uso entra na matriz ou numa issue de problema, marcado "uso do dia a dia".
 - A causa do atraso e da oscilação no AP5 e no AP6 **não está confirmada**: escreva "observado pelo autor", nunca como
   fato. Não proponha ajuste automático por aparelho (ADR 0052).
-- Um problema só é do app se o mesmo aparelho, jogo e lugar ficam **melhores sem o SunshineHelper**; igual com e sem o app
+- Um problema só é do app se o mesmo aparelho, jogo e lugar ficam **melhores sem o Game Streaming Helper**; igual com e sem o app
   é limite do aparelho, do cliente, da rede ou do jogo. Registre na matriz com a versão do cliente.
 - O Moonlight Xbox (AP1) é da comunidade: testado e usado, **sem promessa de suporte**. A política de forks do ADR 0041
   vale para o que o app instala no PC, não para o cliente.

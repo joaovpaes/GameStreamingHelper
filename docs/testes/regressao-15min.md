@@ -5,7 +5,7 @@ Cabe em 15 minutos, na ordem de execução. Começa pelo que impede jogar; termi
 O que a CI já prova não está aqui; o que só se percebe usando está em [uso-do-dia-a-dia.md](uso-do-dia-a-dia.md).
 
 **Antes:** versão a testar instalada no PC (anote qual); Moonlight do AP4 pareado; `app.log` aberto
-(`%LOCALAPPDATA%\SunshineHelper\logs\app.log`). Jogos só por categoria (JR1 a JR4). Fluxo do tablet:
+(`%LOCALAPPDATA%\GameStreamingHelper\logs\app.log`). Jogos só por categoria (JR1 a JR4). Fluxo do tablet:
 `tools/tablet_adb.ps1` (S-ADB). Cada item: marque a caixa ou anote o que falhou e a gravidade (`bloqueante`,
 `importante`, `menor`).
 

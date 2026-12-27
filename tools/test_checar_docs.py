@@ -136,5 +136,27 @@ class RegrasPorPasta(unittest.TestCase):
                 self.assertEqual(len(cd.conferir_regra(texto, lambda p: True)), 1)
 
 
+class NomeDoApp(unittest.TestCase):
+    def test_nome_antigo_sem_explicacao_falha(self):
+        for linha in ("Abra o `SunshineHelper.exe`.", r"Tudo em `%LOCALAPPDATA%\SunshineHelper`.", "SunshineHelper looks after the PC."):
+            with self.subTest(linha):
+                self.assertEqual(len(cd.conferir_nome("# Guia\n" + linha)), 1)
+
+    def test_nome_antigo_explicado_passa(self):
+        for linha in ("Até a `v0.2.0-rc.1` ele se chamava SunshineHelper.", "apague a pasta antiga, `SunshineHelper`",
+                      "`GameStreamingHelper` or `SunshineHelper` (the old name)", r"`C:\Projetos\SunshineHelper` no PC do autor"):
+            with self.subTest(linha):
+                self.assertEqual(cd.conferir_nome(linha), [])
+
+    def test_nome_novo_e_sunshine_passam(self):
+        self.assertEqual(cd.conferir_nome("O Game Streaming Helper complementa o Sunshine; abra o `GameStreamingHelper.exe`."), [])
+
+    def test_o_passado_e_o_roteiro_arquivado_ficam_de_fora(self):
+        indice = "| [Um](a.md) | x | — | arquivado | y |\n| [Dois](b.md) | x | — | dia a dia | y |\n"
+        arquivos = {"README.md", "docs/adr/0001-x.md", "docs/releases/v0.1.0.md", "docs/testes/a.md", "docs/testes/b.md", "src/x.cs",
+                    ".github/ISSUE_TEMPLATE/bug.yml"}
+        self.assertEqual(cd.documentos_vivos(arquivos, indice), [".github/ISSUE_TEMPLATE/bug.yml", "README.md", "docs/testes/b.md"])
+
+
 if __name__ == "__main__":
     unittest.main()

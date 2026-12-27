@@ -6,7 +6,7 @@ Windows, e quando o ambiente do Claude (plugins e MCP) for assunto.
 ## Dependências (ADR 0041)
 - Host = Sunshine oficial (`SunshineStream/Sunshine`). Nunca sugerir, instalar nem integrar forks (Apollo, Vibepollo,
   Artemis etc.), nem nightly, beta ou pré-versão de nenhuma dependência. Exceção só com ADR.
-- Cada dependência faz uma parte; monitor, resolução e HDR são do SunshineHelper (opções `dd_*` do Sunshine
+- Cada dependência faz uma parte; monitor, resolução e HDR são do Game Streaming Helper (opções `dd_*` do Sunshine
   desligadas).
 - Nada pago nem de código fechado novo (RTSS é a exceção já registrada).
 - **Exceção registrada: monitor virtual (ADR 0058).** Driver existente, opcional e desligado de fábrica, fora do repositório,

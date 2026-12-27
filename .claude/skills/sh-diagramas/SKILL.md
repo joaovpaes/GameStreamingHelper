@@ -1,9 +1,9 @@
 ---
 name: sh-diagramas
-description: Padrão de diagramas Mermaid nos arquivos .md do SunshineHelper. Use ao criar ou alterar qualquer diagrama em documentação, ADR, ROADMAP ou README.
+description: Padrão de diagramas Mermaid nos arquivos .md do Game Streaming Helper. Use ao criar ou alterar qualquer diagrama em documentação, ADR, ROADMAP ou README.
 ---
 
-# Diagramas · SunshineHelper
+# Diagramas · Game Streaming Helper
 
 ## Regras
 - Mermaid dentro do `.md` (o GitHub desenha sozinho); sem imagem gerada à parte.

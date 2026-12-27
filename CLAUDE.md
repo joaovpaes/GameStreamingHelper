@@ -1,4 +1,4 @@
-# CLAUDE.md — SunshineHelper
+# CLAUDE.md — Game Streaming Helper
 
 Lido em **toda** sessão; teto de **8 KB** (`python tools/checar_docs.py`, na CI). Detalhe: `docs/regras/`, skills e `.claude/rules/` (carregam sozinhas ao mexer na pasta).
 

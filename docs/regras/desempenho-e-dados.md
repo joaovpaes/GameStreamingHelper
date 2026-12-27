@@ -10,13 +10,13 @@ Abra este arquivo antes de mexer em código de sessão, leitura do controle, ove
 - Todo PR que toca código de sessão registra o custo medido na auto-revisão. O teste de fumaça de performance da CI
   (PF3) precisa passar. Ele mede o app **publicado**: as opções do `dotnet publish` em `ci.yml` e `build-package.yml` ficam
   iguais, sem `EnableCompressionInSingleFile` (custa cerca de 95 MB de memória; adendo do ADR 0043).
-- O app publicado são **dois arquivos**, `SunshineHelper.exe` e `PresentationFramework.dll`; quem copia leva os dois (adendo do
+- O app publicado são **dois arquivos**, `GameStreamingHelper.exe` e `PresentationFramework.dll`; quem copia leva os dois (adendo do
   ADR 0024). Fluidez só se mede no app publicado e copiado assim.
 - Toda sexta o fluxo semanal grava a seção PERFORMANCE (microbenchmarks contra a base e contra a semana anterior, PF4/PF5);
   a candidata (rc) e a estável só saem com esse veredito "dentro" (`checar_publicacao.py` barra).
 
 ## Persistência e logs (ADR 0044)
-- Tudo em `%LOCALAPPDATA%\SunshineHelper\`, dividido em `config\`, `state\`, `logs\`, `diagnosticos\` e `cache\`.
+- Tudo em `%LOCALAPPDATA%\GameStreamingHelper\`, dividido em `config\`, `state\`, `logs\`, `diagnosticos\` e `cache\`.
   Gravação atômica; `schemaVersion`; `.bak` antes de migrar.
 - Logs `app-AAAAMMDD.log`: rotação por dia e a cada 10 MB; retenção de 14 dias ou 100 MB; Info por padrão (Debug
   desliga sozinho em 24 h); `EventId` em toda linha; dados sensíveis ocultos na gravação.

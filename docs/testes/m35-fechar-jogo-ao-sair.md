@@ -5,7 +5,7 @@
 - Situação: a automatizar
 - Destino: S-ADB
 
-**Antes:** nada a ligar (o recurso não tem mais interruptor, PV13f). Aparelho de teste: o tablet (AP4), pelo fluxo S-ADB (`tools/tablet_adb.ps1`: `stream`, navegar no Playnite, `stop`). Jogo da Steam aberto pelo Playnite (o JR4, como no defeito). Abra o `app.log` (`%LOCALAPPDATA%\SunshineHelper\logs\app.log`).
+**Antes:** nada a ligar (o recurso não tem mais interruptor, PV13f). Aparelho de teste: o tablet (AP4), pelo fluxo S-ADB (`tools/tablet_adb.ps1`: `stream`, navegar no Playnite, `stop`). Jogo da Steam aberto pelo Playnite (o JR4, como no defeito). Abra o `app.log` (`%LOCALAPPDATA%\GameStreamingHelper\logs\app.log`).
 
 1. [ ] **Dado** um jogo da Steam aberto pelo Playnite durante a transmissão, **quando** encerrar pelo Moonlight (Voltar › segurar › Sair do Jogo › Sim), **então** o `app.log` diz `quit: will ask '<jogo>' to close` e depois `quit: '<jogo>' closed`, e o jogo não está mais aberto no PC (`pcshot`).
 2. [ ] **Dado** o mesmo jogo, **quando** só desconectar (Voltar do tablet, sem Sair do Jogo), **então** o jogo continua aberto e o `app.log` não tem nenhuma linha `quit:`.

@@ -1,9 +1,9 @@
 ---
 name: sh-padroes-codigo
-description: Padrões de código do SunshineHelper (C# 14, .NET 10, WPF). Use antes de escrever ou alterar qualquer código em src/ ou tests/, e antes de abrir um PR que mude código. Traz uma receita por tipo de peça, a ordem teste antes do código, o interruptor de recurso e a auto-revisão. Não use para documentação pura.
+description: Padrões de código do Game Streaming Helper (C# 14, .NET 10, WPF). Use antes de escrever ou alterar qualquer código em src/ ou tests/, e antes de abrir um PR que mude código. Traz uma receita por tipo de peça, a ordem teste antes do código, o interruptor de recurso e a auto-revisão. Não use para documentação pura.
 ---
 
-# Padrões de código · SunshineHelper
+# Padrões de código · Game Streaming Helper
 
 ## Quando parar e perguntar (protocolo de escalada)
 Pare e pergunte ao usuário quando: o trabalho exige algo fora da issue (escopo novo); mais de 30% do comportamento

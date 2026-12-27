@@ -1,9 +1,9 @@
 ---
 name: sh-roteiro-teste
-description: Quando um teste vai ao João e como escrever o roteiro no PC do SunshineHelper, as situações do índice (a automatizar, dia a dia, arquivado), o checklist de regressão de 15 minutos e a matriz de compatibilidade. Use quando um PR muda comportamento que a CI ainda não prova, ao reclassificar um roteiro ou ao registrar o resultado de um teste.
+description: Quando um teste vai ao João e como escrever o roteiro no PC do Game Streaming Helper, as situações do índice (a automatizar, dia a dia, arquivado), o checklist de regressão de 15 minutos e a matriz de compatibilidade. Use quando um PR muda comportamento que a CI ainda não prova, ao reclassificar um roteiro ou ao registrar o resultado de um teste.
 ---
 
-# Roteiro de teste · SunshineHelper
+# Roteiro de teste · Game Streaming Helper
 
 A CI roda num Windows de verdade (`windows-2025`, como administrador): processos, janelas, congelar, tarefa elevada,
 arquivos e telas (FlaUI) se provam lá. Roteiro para o João é a **exceção** (`docs/regras/testes-automatizados.md`).
@@ -52,7 +52,7 @@ esperar que ele peça.
    `- O que pode falhar: a barra | outra janela`. A linha de log fica no fim do passo, depois de "No log:" (não vai à tela).
 4. Tablet fora do cabo: o comando avisa; peça o cabo ao João num cartão e rode de novo. Rodar de novo continua de onde parou
    (`--zerar` recomeça; `--resultado` só lê).
-5. Com o resultado, confira o `app.log` nos horários de `%LOCALAPPDATA%\SunshineHelper\roteiros\<id>.json` e registre só o
+5. Com o resultado, confira o `app.log` nos horários de `%LOCALAPPDATA%\GameStreamingHelper\roteiros\<id>.json` e registre só o
    que o log mostra. Com o aviso `ATENÇÃO`, as marcas foram toques para avançar: conte as voltas no log.
 
 ## Checklist de regressão de 15 minutos

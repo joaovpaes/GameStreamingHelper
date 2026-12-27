@@ -6,7 +6,7 @@
 - Destino: `tools/tablet_e2e.ps1`: passo 2 no caso 06; a linha **Mouse** no caso 10e
 
 **Antes:** app, Trigger e porteiro deste PR na pasta do app (o Trigger novo é o que manda o nome do app). O app do
-Playnite no Sunshine abre pelo porteiro (`SunshineHelper.LaunchWait.exe`). Interruptores de fábrica (todos ligados).
+Playnite no Sunshine abre pelo porteiro (`GameStreamingHelper.LaunchWait.exe`). Interruptores de fábrica (todos ligados).
 
 Os dois passos do app Desktop saíram em 2026-12-22 (decisão do João): sem os comandos do Trigger no atalho, outro app do
 Sunshine não aciona o app.

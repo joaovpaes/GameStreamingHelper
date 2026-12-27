@@ -26,6 +26,6 @@ public static class ProductName
 
     public const string LaunchWaitProgram = Id + ".LaunchWait";
 
-    /// <summary>Apart from <see cref="Id"/>: the repository changes its name on another day (NM6).</summary>
-    public const string RepositoryUrl = "https://github.com/joaovpaes/SunshineHelper";
+    /// <summary>Apart from <see cref="Id"/>: the page of the project can move without the programs changing.</summary>
+    public const string RepositoryUrl = "https://github.com/joaovpaes/GameStreamingHelper";
 }
