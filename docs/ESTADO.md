@@ -1,13 +1,14 @@
 # Estado do projeto
-Última atualização: 2026-12-26 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
+Última atualização: 2026-12-27 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: os dois testes completos no AP4 com o #638 e o #639 (na `main` e no PC do João), com autorização.** O 1º, de 2026-12-27, não valeu:
-  o roteiro deixou uma sessão aberta (D-E2E-SESSAO-ESQUECIDA, corrigido no ramo `test/tablet-playnite-backup`). Depois: issue "Teste da
-  v0.2.0-rc.1" (rascunho: `docs/plano/briefings/issue-teste-rc1.md`) → `checar_publicacao.py` → "pode promover" (ADR 0040)
+- **Próximo: os casos 13 e 16 do 2º teste completo de 2026-12-27, que falharam fora do app.** O João decide: repetir só eles (`-Only controle,janela`,
+  5 min) ou o teste inteiro. Depois: PR do ramo `test/tablet-playnite-backup` → issue "Teste da v0.2.0-rc.1" (rascunho:
+  `docs/plano/briefings/issue-teste-rc1.md`) → `checar_publicacao.py` → "pode promover" (ADR 0040)
+- **Portão da `v0.2.0-rc.1` (#637), refeito com o #638 e o #639:** 72 de 72 e 70 de 72 casos. As 2 falhas: o Wi-Fi do tablet (D-E2E-WIFI-PISCA) e o
+  próprio Playnite (D-PLAYNITE-SURDO-DESBLOQUEIO). Rever "Aparelhos testados" nas notas. Exceção aceita pelo João (2026-12-26): a parada rara do
+  overlay sobre o Playnite (até 378 ms; limite 250)
 - **Jogo de administrador depois da cópia do Playnite: provado no AP4** (2026-12-27, caso 25-JR2), com o auxiliar novo
-- **Portão da `v0.2.0-rc.1` (#637), a refazer nos testes completos:** notas, guia e README conferidos; nenhum teste em quarentena.
-  Exceção aceita pelo João (2026-12-26): um quadro de 358 ms no 2º teste (limite 250)
 - **Adiados para depois da `v0.2.0` (João), avisados nas notas e no guia:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
 - **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou; o pacote confere a assinatura.
   Para a `rc.1`: o auxiliar **mudou** (ADR 0017, seção 9), então a issue leva a caixa da prova nova; nenhum alerta
@@ -22,11 +23,10 @@
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
+- 2026-12-27 · **portão da rc.1**, dois testes completos seguidos no AP4 (`main` 825266fd), 1h27 cada: nenhuma falha do app. Overlay em jogo comum: 1ª
+  abertura 71 ms nos dois, seguintes 68 e 60 ms (medianas), p95 até 101 ms. Provas em `portao-rc1-teste-3-2026-12-27` e `-4-2026-12-27` (briefings)
 - 2026-12-26 · **teste livre do João no Xbox** (27 min, `main` fab77642): fluidez ótima, funções ok, 0 ERROR; 3 problemas registrados
-- 2026-12-25 · **portão da rc.1**, dois testes completos seguidos no AP4 (`main` fab77642): 72 de 72 casos nos dois, 1h25 cada. Overlay em jogo comum: 1ª
-  abertura 67 e 63 ms, seguintes 58 e 60 ms (medianas), p95 até 100 ms. Quadros acima de 100 ms: 0 e 1. Provas em `portao-rc1-teste-1-2026-12-25` e
-  `portao-rc1-teste-2-2026-12-25` (briefings)
-- 2026-12-25 · `main` f22289dc no AP4, todos os blocos do CE: 0 falhas, 0 ERROR; provas em `provas-ce1-a-ce5-tablet.zip` (briefings)
+- 2026-12-25 · os mesmos dois testes no código anterior (`main` fab77642): 72 de 72 casos nos dois
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - RV1, RV2, RV3, RV5, NB1 e NB4 · recomendações da revisão 40, validação e nome · DECISÃO · NB1 e NB4 antes da `v0.2.0`

@@ -156,7 +156,7 @@ class JogoCerto(unittest.TestCase):
 # pela grade; com algo aberto por cima, só fecha. A vista vai para o arquivo dele quando ele fecha. Depois de um jogo, a lista fica
 # nele ("game"), e a tela não se parece com a do começo em nenhuma das duas vistas.
 VISTA = r"""
-Get-ToolFunction 'Test-RowView', 'Open-PlayniteList', 'Reset-PlayniteList', 'Restore-ListView', 'Start-Stream', 'Stop-Session', 'Restore-PersonView', 'Compare-ScreenPrint', 'Read-Shared' |
+Get-ToolFunction 'Test-RowView', 'Open-PlayniteList', 'Wait-PlayniteUpdateWindow', 'Reset-PlayniteList', 'Restore-ListView', 'Start-Stream', 'Stop-Session', 'Restore-PersonView', 'Compare-ScreenPrint', 'Read-Shared' |
     ForEach-Object { . ([scriptblock]::Create($_)) }
 $stateDir = 'PASTA'; $listSettings = 'PASTA/fullscreenConfig.json'; $DesktopFirst = $false; $script:seen = @()
 $jrMap = '{"listReset":{"press":["ls","a"]}}' | ConvertFrom-Json
@@ -170,6 +170,7 @@ function Invoke-Cleanup { Save-Playnite }
 function Get-Process { }
 function Invoke-Quit { Save-Playnite }
 function Test-PcSession { $false }
+function Get-PlayniteLog { '' }
 function Get-LogMark { 0 }
 function Get-LogSince { "op 'session-start', ok True backdrop: shown curtain#1: left backdrop: taken down" }
 function Wait-Until([scriptblock]$Condition) { [bool](& $Condition) }
@@ -215,6 +216,47 @@ class VistaDaLista(unittest.TestCase):
         for fileira in True, False:
             self.assertEqual(self.sessoes(fileira, "list", "game")[1], 1)
 
+
+# Um Playnite que termina de atualizar a biblioteca aos 10 s: 1 s depois abre uma janela dele, por 0,07 s. O roteiro chega na lista em
+# "start", e o toque leva 0,4 s até o PC. Uma olhada no log leva 0,1 s.
+DESBLOQUEIO = r"""
+Get-ToolFunction 'Open-PlayniteList', 'Wait-PlayniteUpdateWindow' |
+    ForEach-Object { . ([scriptblock]::Create($_)) }
+$script:listView = 'known'
+function Test-RowView { $true }
+function Start-Sleep { }
+function Get-PlayniteLog {
+    $script:now += 0.1
+    $lines = @('OLD')
+    if ($script:now -ge 10) { $lines += 'x|INFO |MainViewModelBase:Finished Library Install Size scan' }
+    if ($script:now -ge 11) { $lines += 'x|DEBUG|WindowFactory:Show dialog window Playnite.Windows.ProgressWindowFactory: 1' }
+    if ($script:now -ge 11.07) { $lines += 'x|DEBUG|WindowFactory:Closing window Playnite.Windows.ProgressWindowFactory: 1, True' }
+    $lines -join "`n"
+}
+function Wait-Until([scriptblock]$Condition, [int]$TimeoutSeconds = 15) {
+    $until = $script:now + $TimeoutSeconds
+    do { if (& $Condition) { return $true }; $script:now += 0.25 } while ($script:now -lt $until)
+    return $false
+}
+function Press { if (-not $script:arrived) { $script:arrived = $script:now + 0.4 } }
+$deaf = 0; $wait = 0
+foreach ($step in 0..100) {
+    $start = 8 + $step * 0.05; $script:now = $start; $script:arrived = 0
+    Open-PlayniteList
+    if ($script:arrived -ge 11 -and $script:arrived -lt 11.07) { $deaf++ }
+    $wait = [Math]::Max($wait, $script:arrived - $start)
+}
+ConvertTo-Json @{ deaf = $deaf; wait = [Math]::Round($wait, 1) }
+"""
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class Desbloqueio(unittest.TestCase):
+    def test_o_a_nunca_cai_na_janela_que_o_playnite_abre_depois_da_atualizacao(self):
+        """Caiu em 2026-12-27: a lista desbloqueou, e o Playnite não ouviu mais o controle até fechar (D-PLAYNITE-SURDO-DESBLOQUEIO)."""
+        d = json.loads(rodar(DESBLOQUEIO))
+        self.assertEqual(d["deaf"], 0, "101 chegadas, de 2 s antes a 2 s depois do fim da atualização")
+        self.assertLess(d["wait"], 2.5, "só espera essa janela, não a atualização inteira")
 
 if __name__ == "__main__":
     unittest.main()

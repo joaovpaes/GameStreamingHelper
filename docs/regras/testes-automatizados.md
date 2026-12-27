@@ -88,6 +88,10 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
 - **Sessão esquecida (D-E2E-SESSAO-ESQUECIDA):** depois de sair da transmissão, o tablet leva de 1 a 4 s para saber que a sessão segue aberta.
   Ao encerrar, o roteiro espera por ele enquanto o porteiro (`SunshineHelper.LaunchWait`) estiver aberto no PC. Se mesmo assim sobrar uma
   sessão, a transmissão seguinte a encerra antes de abrir e deixa uma nota.
+- **Wi-Fi do tablet (D-E2E-WIFI-PISCA):** às vezes ele some por 1 s quando a tela da transmissão abre; uma vez passou de 5 s, e o Moonlight desistiu. Só
+  quando o log do Moonlight diz que ele **não alcançou o PC**, o roteiro fecha o aviso e tenta mais uma vez, com nota. Pedido que chegou ao PC e falhou reprova.
+- **Desbloqueio da lista (D-PLAYNITE-SURDO-DESBLOQUEIO):** 1 s depois de atualizar a biblioteca, o Playnite abre e fecha uma janela dele. Um A nesse instante o
+  deixa surdo ao controle até fechar. O roteiro espera a janela sair antes do A.
 - **Resoluções e quadros (D-E2E-RESOLUCOES, pedido do João, 2026-12-22):** nos casos 06, 07 e 08 o roteiro escolhe cada valor da
   aba Ajustar pelo lugar dele na lista: 1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160 e a do próprio tablet; 30, 60, 90 e
   120 quadros. A do tablet (2000x1200) a tela do PC não aceita: o app tem de avisar, devolver a tela e manter o resto. Aviso em

@@ -93,6 +93,35 @@ function Wait-StreamShown([int]$TimeoutSeconds = 30) {
     Write-Host 'stream: on screen'
 }
 
+# Whether the PC heard of the stream asked for since $From (Get-TabletClock), by Moonlight's own log. Only "it gave up, and could not connect" is a
+# no: with anything else, the PC was asked, and the checks that follow judge what it did.
+function Test-PcReached([string]$From) {
+    foreach ($look in 1..10) {
+        $log = (Invoke-Shell "logcat -d -v brief -t '$From' com.limelight.LimeLog:I System.err:W '*:S'") -join "`n"
+        if ($log -match 'Launched new game session|Resumed existing game session') { return $true }
+        if ($log -match 'LimeLog.*? failed: \d') { return $log -notmatch 'SocketTimeoutException: failed to connect' }
+        Start-Sleep 1
+    }
+    return $true
+}
+
+# Does $Tap, which opens the stream, and waits for its screen. As it opens, the tablet's Wi-Fi goes quiet now and then, for about 1 s; on 2026-12-27 it
+# took more than 5 s, and Moonlight gave up with a message (D-E2E-WIFI-PISCA). Then it closes the message and tries once more, as a person would.
+function Open-StreamScreen([scriptblock]$Tap) {
+    foreach ($try in 1, 2) {
+        $from = Get-TabletClock
+        & $Tap
+        Wait-StreamShown
+        if (Test-PcReached $from) { return }
+        $ok = Find-UiNode 'android:id/button1'   # Back does not close this message
+        if ($ok) { Invoke-TapNode $ok }
+        if (-not (Wait-MoonlightScreen '^(AppView|PcView)$')) { throw 'stream: the tablet did not reach the PC, and Moonlight stayed on the message.' }
+        $told = 'the tablet did not reach the PC as the stream opened (its Wi-Fi): it was tried once more'
+        if ($try -eq 1) { if (Get-Command Note -ErrorAction SilentlyContinue) { Note $told } else { Write-Host "stream: $told" } }
+    }
+    throw 'stream: the tablet did not reach the PC, twice (its Wi-Fi?).'
+}
+
 function Invoke-Stream {
     Invoke-Unlock
     if (Test-StreamShown) { Write-Host 'stream: already on screen'; Wait-PadReady; return }
@@ -102,13 +131,14 @@ function Invoke-Stream {
         if (-not $App) { throw "No app in ${apps}: give -App." }
     }
     Save-SessionMark
-    Open-AppList
-    $node = Find-AppTile $App
-    if (-not $node) { throw "stream: no app '$App' in Moonlight's list." }
-    $script:streamTappedAt = Get-Date
-    Invoke-TapNode $node
-    Write-Host "stream: tapped '$App' in Moonlight's list"
-    Wait-StreamShown
+    Open-StreamScreen {
+        Open-AppList
+        $node = Find-AppTile $App
+        if (-not $node) { throw "stream: no app '$App' in Moonlight's list." }
+        $script:streamTappedAt = Get-Date
+        Invoke-TapNode $node
+        Write-Host "stream: tapped '$App' in Moonlight's list"
+    }
     # Nothing is sent before the PC recognizes the controller (it takes a while after the stream starts).
     # tablet_e2e.ps1 sets $script:holdPad to watch the stream's first seconds with no controller (I33).
     if (-not $script:holdPad) { Wait-PadReady }
@@ -137,16 +167,17 @@ function Find-RunningApp([switch]$Expected) {
 function Invoke-Resume {
     Invoke-Unlock
     if (Test-StreamShown) { Write-Host 'resume: already on screen'; Wait-PadReady; return }
-    Open-AppList
-    $running = Find-RunningApp
-    if (-not $running) { throw 'resume: no session running on the PC.' }
-    Invoke-TapNode $running   # opens the app's menu
-    $back = Find-UiNode '^(Retornar ao Jogo|Resume Session|Resume Game)\|'
-    if (-not $back) { throw 'resume: no "Resume game" in the app menu.' }
-    $script:streamTappedAt = Get-Date
-    Invoke-TapNode $back
-    Write-Host 'resume: Moonlight > the running app > Resume game'
-    Wait-StreamShown
+    Open-StreamScreen {
+        Open-AppList
+        $running = Find-RunningApp
+        if (-not $running) { throw 'resume: no session running on the PC.' }
+        Invoke-TapNode $running   # opens the app's menu
+        $back = Find-UiNode '^(Retornar ao Jogo|Resume Session|Resume Game)\|'
+        if (-not $back) { throw 'resume: no "Resume game" in the app menu.' }
+        $script:streamTappedAt = Get-Date
+        Invoke-TapNode $back
+        Write-Host 'resume: Moonlight > the running app > Resume game'
+    }
     Wait-PadReady
 }
 
