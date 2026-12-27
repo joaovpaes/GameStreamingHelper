@@ -6,7 +6,7 @@ from tablet_ps import SHELL, rodar
 
 
 ABRIR = r"""
-Get-ToolFunction 'Get-LastGameStart', 'Test-LastStart', 'Get-SelectedGame', 'Test-Selected', 'Select-Game', 'Find-Game', 'Open-Game', 'Invoke-FindBlock' |
+Get-ToolFunction 'Get-LastGameStart', 'Test-LastStart', 'Get-SelectedGame', 'Test-Selected', 'Select-Game', 'Find-Game', 'Open-Game', 'Wait-PlayniteUpdateWindow', 'Invoke-FindBlock' |
     ForEach-Object { . ([scriptblock]::Create($_)) }
 $list = LIST; $jrMap = 'MAP' | ConvertFrom-Json; $stateDir = 'none'
 # A list that starts over for each try. $Slow: the presses, from the first to the last, that arrive only $Lag seconds later.
@@ -257,6 +257,35 @@ class Desbloqueio(unittest.TestCase):
         d = json.loads(rodar(DESBLOQUEIO))
         self.assertEqual(d["deaf"], 0, "101 chegadas, de 2 s antes a 2 s depois do fim da atualização")
         self.assertLess(d["wait"], 2.5, "só espera essa janela, não a atualização inteira")
+
+    def test_os_dois_toques_que_abrem_o_jogo_tambem_nao(self):
+        """Caiu em 2026-12-27 na página do jogo: "Jogar" ficou marcado, e o jogo não abriu (02-JR2)."""
+        codigo = DESBLOQUEIO.replace("'Open-PlayniteList', ", "'Open-Game', ").replace("function Start-Sleep { }", ABRIR_JOGO)
+        codigo = codigo.replace("function Press { if (-not $script:arrived) { $script:arrived = $script:now + 0.4 } }", "").replace(
+            "    Open-PlayniteList\n    if ($script:arrived -ge 11 -and $script:arrived -lt 11.07) { $deaf++ }",
+            "    $script:hit = $false; Open-Game 'JR1' 0 'jogo' | Out-Null; if ($script:hit) { $deaf++ }")
+        d = json.loads(rodar(codigo))
+        self.assertEqual(d["deaf"], 0, "101 aberturas em volta do fim da atualização")
+        self.assertLess(d["wait"], 7, "só espera essa janela, não a atualização inteira")
+
+
+# O que Open-Game usa além da espera: cada toque leva 0,4 s até o PC, e "hit" conta os que caem na janela.
+ABRIR_JOGO = r"""
+$jrMap = '{"JR1":{"id":"1"}}' | ConvertFrom-Json
+function Start-Sleep([double]$Seconds) { $script:now += $Seconds }
+function Press {
+    $script:arrived = $script:now + 0.4; $script:now += 0.4
+    if ($script:arrived -ge 11 -and $script:arrived -lt 11.07) { $script:hit = $true }
+}
+function Get-LogMark { 0 }
+function Get-LogSince { '' }
+function Find-Game { $true }
+function Get-LastGameStart { [guid]::NewGuid().ToString() }
+function Test-LastStart { $true }
+function Get-ForegroundName { 'jogo' }
+function Get-Process { }
+function Check { }
+"""
 
 if __name__ == "__main__":
     unittest.main()
