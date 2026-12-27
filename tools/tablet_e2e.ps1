@@ -89,9 +89,9 @@ function Request-Authorization {
     Add-Type -AssemblyName System.Windows.Forms
     $text = "Iniciar o teste automático no tablet?`n`nBlocos: $($Only -join ', ')`nPrevisto: $([int][Math]::Ceiling(($plan.Values | Measure-Object -Sum).Sum)) min (reserve mais 15).`n" +
         "Não use o PC, o tablet nem outro controle.`n`nPara cancelar: segure Ctrl + Shift + Q por 1 segundo."
-    $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
-    try { return [System.Windows.Forms.MessageBox]::Show($owner, $text, 'SunshineHelper · teste no tablet', 'YesNo', 'Warning', 'Button2') -eq 'Yes' }
-    finally { $owner.Dispose() }
+    # Born above every window (MB_TOPMOST): with the person typing somewhere else, Windows leaves a new window behind.
+    $onTop = [Enum]::ToObject([System.Windows.Forms.MessageBoxOptions], 0x40000)
+    return [System.Windows.Forms.MessageBox]::Show($text, 'SunshineHelper · teste no tablet', 'YesNo', 'Warning', 'Button2', $onTop) -eq 'Yes'
 }
 
 # ---- Report -----------------------------------------------------------------------------------------------------------

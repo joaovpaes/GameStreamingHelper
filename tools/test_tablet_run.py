@@ -18,6 +18,45 @@ $script:Out = 'fail.png'; Watch-Probe
         self.assertEqual(rodar(codigo), "fail.png")
 
 
+# As janelas do Windows, falsas: guardam o que o roteiro pediu e respondem "ANSWER".
+JANELA = r"""
+Add-Type -TypeDefinition @'
+namespace System.Windows.Forms {
+    public enum DialogResult { Yes = 6, No = 7 }
+    public enum MessageBoxButtons { OK = 0, YesNo = 4 }
+    public enum MessageBoxIcon { None = 0, Warning = 48 }
+    public enum MessageBoxDefaultButton { Button1 = 0, Button2 = 256 }
+    [System.Flags] public enum MessageBoxOptions { None = 0, DefaultDesktopOnly = 131072, RightAlign = 524288 }
+    public class Form : System.IDisposable { public bool TopMost { get; set; } public void Dispose() { } }
+    public static class MessageBox {
+        public static string Asked = "";
+        // A window that was never shown does not lift the one it owns (seen on Windows).
+        public static DialogResult Show(Form owner, string text, string title, MessageBoxButtons buttons, MessageBoxIcon icon,
+            MessageBoxDefaultButton standard) { return Show(text, title, buttons, icon, standard, MessageBoxOptions.None); }
+        public static DialogResult Show(string text, string title, MessageBoxButtons buttons, MessageBoxIcon icon,
+            MessageBoxDefaultButton standard, MessageBoxOptions options) {
+            Asked = title + "|" + buttons + "|" + standard + "|" + (((int)options & 0x40000) != 0 ? "on top" : "behind");
+            return DialogResult.ANSWER;
+        }
+    }
+}
+'@
+function Add-Type { }   # the real windows must not take the place of these
+Get-ToolFunction 'Request-Authorization' | ForEach-Object { . ([scriptblock]::Create($_)) }
+$Only = @('lista', 'JR1'); $plan = @{ '01' = 3.2 }
+"$(Request-Authorization)|$([System.Windows.Forms.MessageBox]::Asked)"
+"""
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class Autorizacao(unittest.TestCase):
+    def test_janela_abre_por_cima_de_tudo_e_so_o_sim_autoriza(self):
+        """Com o João digitando noutro programa, o Windows deixou a janela atrás dele (2026-12-27): ela precisa nascer por cima."""
+        for resposta, autorizado in (("Yes", "True"), ("No", "False")):
+            self.assertEqual(rodar(JANELA.replace("ANSWER", resposta)),
+                             f"{autorizado}|SunshineHelper · teste no tablet|YesNo|Button2|on top")
+
+
 @unittest.skipUnless(SHELL, "sem PowerShell")
 class Roteiro(unittest.TestCase):
     def test_os_arquivos_do_teste_no_tablet_nao_tem_erro_de_sintaxe(self):
