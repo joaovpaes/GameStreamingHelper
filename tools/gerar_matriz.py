@@ -70,7 +70,7 @@ def colher(linhas, local):
                 sem_id.add(f"programa '{programa}'")
             if not aparelho:
                 sem_id.add(f"perfil '{perfil}'")
-            if not (jogo and aparelho):
+            if not aparelho or jogo not in PRIVILEGIO:  # JR5 e JR6 têm ID, mas são só do roteiro do tablet
                 continue
             c = soma.setdefault((versao, aparelho, jogo, data, "medido"), dict.fromkeys(CONTAGENS, 0))
             c["aberturas"] += 1
