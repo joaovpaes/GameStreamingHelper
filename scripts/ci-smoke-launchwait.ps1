@@ -180,7 +180,7 @@ try {
     $listPath = Join-Path $data 'stream-group.txt'
     Remove-Item $listPath -ErrorAction SilentlyContinue
     $mark = Start-GateInGroup
-    $leaveLast = [Threading.EventWaitHandle]::OpenExisting('Local\SunshineHelper.LaunchWait.Release.LeaveLast')
+    $leaveLast = [Threading.EventWaitHandle]::OpenExisting('Local\GameStreamingHelper.LaunchWait.Release.LeaveLast')
     # With Playnite open the notice counts for nothing, so it is repeated until the gate answers.
     Assert-That (-not (Test-Path $listPath)) 'there is no list while Playnite is open'
     & $fullscreen --shutdown
@@ -195,12 +195,12 @@ try {
     $leaveLast.Dispose()
 
     # --- 4. Playnite closes by itself: the gate tells the app, which takes care of what is left --------------
-    $playniteClosed = [Threading.EventWaitHandle]::new($false, 'AutoReset', 'Local\SunshineHelper.LaunchWait.Release.PlayniteClosed')
+    $playniteClosed = [Threading.EventWaitHandle]::new($false, 'AutoReset', 'Local\GameStreamingHelper.LaunchWait.Release.PlayniteClosed')
     $mark = Start-GateInGroup
     Assert-That (-not $playniteClosed.WaitOne(0)) 'the app hears nothing while Playnite is open'
     & $fullscreen --shutdown
     Assert-That ($playniteClosed.WaitOne(30000)) 'the gate told the app that Playnite closed by itself'
-    $leaveLast = [Threading.EventWaitHandle]::OpenExisting('Local\SunshineHelper.LaunchWait.Release.LeaveLast')
+    $leaveLast = [Threading.EventWaitHandle]::OpenExisting('Local\GameStreamingHelper.LaunchWait.Release.LeaveLast')
     $null = $leaveLast.Set()
     Assert-That (Wait-Until { Test-Path $listPath } 10) 'once the app answered, the gate wrote who holds the stream'
     Assert-That ((Get-Content $listPath) -contains "$($helper.Id)") 'the program opened in the stream is in the list again'

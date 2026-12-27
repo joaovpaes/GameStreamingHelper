@@ -52,6 +52,18 @@ public sealed partial class ProductNameTests
         AssemblyNameOf("src", "SunshineHelper.LaunchWait", "SunshineHelper.LaunchWait.csproj").ShouldBe(ProductName.LaunchWaitProgram);
     }
 
+    /// <summary>The proofs of the CI speak to the programs by the same names; a wrong one only shows up there, after minutes.</summary>
+    [Fact]
+    public void The_scripts_of_the_CI_agree_on_the_name()
+    {
+        Read("scripts", "ci-smoke-launchwait.ps1").ShouldContain($"'{LaunchWaitRelease.DefaultName}.LeaveLast'");
+        Read("scripts", "ci-smoke-launchwait.ps1").ShouldContain($"'{LaunchWaitRelease.DefaultName}.PlayniteClosed'");
+        foreach (string script in new[] { "ci-smoke-published.ps1", "ci-smoke-restore.ps1" })
+        {
+            Read("scripts", script).ShouldContain($@"\\.\pipe\{ChannelPipe.Name}'");
+        }
+    }
+
     [Fact]
     public void The_Playnite_extension_agrees_on_the_name()
     {
