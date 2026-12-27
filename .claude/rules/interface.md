@@ -1,8 +1,8 @@
 ---
 paths:
-  - "src/SunshineHelper.App/**"
+  - "src/GameStreamingHelper.App/**"
   - "tools/ui/**"
-  - "tests/SunshineHelper.UiTests/**"
+  - "tests/GameStreamingHelper.UiTests/**"
 ---
 
 # Interface (P12)

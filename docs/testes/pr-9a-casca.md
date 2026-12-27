@@ -5,7 +5,7 @@
 - Situação: automatizado
 - Destino: E48d: FlaUI (`Cada_item_do_menu_abre_a_sua_tela_e_so_ela`: cada tela com título próprio), `LanguageResolverTests` (segue o Windows; outro idioma cai em inglês) e `LocalizationTableTests` (nenhum texto vazio nos dois idiomas); sobra o visual (barra azul, troca de tema com o app aberto, texto cortado), em melhoria contínua até os testes de tela do E37
 
-**Antes:** abrir o app (`dotnet run --project src\SunshineHelper.App`).
+**Antes:** abrir o app (`dotnet run --project src\GameStreamingHelper.App`).
 
 1. [ ] **Dado** o app fechado, **quando** abrir, **então** a janela aparece sem erro, com o menu lateral (Painel, Perfis, Dispositivos, Log, Geral), e título e descrição mudam ao clicar.
 2. [ ] **Dado** a janela aberta, **quando** selecionar um item do menu, **então** ele tem a barra azul à esquerda (não só cor).

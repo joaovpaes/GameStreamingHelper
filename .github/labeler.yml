@@ -14,18 +14,18 @@ area:sessao:
           - "src/**/Session/**"
           - "src/**/Display/**"
           - "src/**/Fps/**"
-          - "src/SunshineHelper.Protocol/**"
-          - "src/SunshineHelper.Trigger/**"
-          - "src/SunshineHelper.Elevated/**"
-          - "src/SunshineHelper.LaunchWait/**"
+          - "src/GameStreamingHelper.Protocol/**"
+          - "src/GameStreamingHelper.Trigger/**"
+          - "src/GameStreamingHelper.Elevated/**"
+          - "src/GameStreamingHelper.LaunchWait/**"
 
 area:ui:
   - changed-files:
       - any-glob-to-any-file:
-          - "src/SunshineHelper.App/**/*.xaml"
-          - "src/SunshineHelper.App/**/*.xaml.cs"
-          - "src/SunshineHelper.App/Themes/**"
-          - "src/SunshineHelper.App/Localization/**"
+          - "src/GameStreamingHelper.App/**/*.xaml"
+          - "src/GameStreamingHelper.App/**/*.xaml.cs"
+          - "src/GameStreamingHelper.App/Themes/**"
+          - "src/GameStreamingHelper.App/Localization/**"
           - "tools/ui/**"
           - ".claude/skills/sunrise-ds/**"
 

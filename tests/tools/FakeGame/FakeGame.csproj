@@ -7,7 +7,7 @@
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>FakeGame</AssemblyName>
-    <RootNamespace>SunshineHelper.FakeGame</RootNamespace>
+    <RootNamespace>GameStreamingHelper.FakeGame</RootNamespace>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

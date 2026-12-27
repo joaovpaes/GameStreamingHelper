@@ -1,0 +1,56 @@
+using GameStreamingHelper.Application.Launcher;
+using GameStreamingHelper.Infrastructure.Launcher;
+using Shouldly;
+using Xunit;
+
+namespace GameStreamingHelper.Infrastructure.Tests.Launcher;
+
+public sealed class WindowsPlayniteSafeStartTests : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory("sh-safestart-").FullName;
+
+    private string AppData => Directory.CreateDirectory(Path.Combine(_folder, "appdata")).FullName;
+
+    private string ProgramFolder => Directory.CreateDirectory(Path.Combine(_folder, "program")).FullName;
+
+    [Fact]
+    public void RemovesTheMarkerFromBothPlacesPlayniteKeepsIt()
+    {
+        string installed = Path.Combine(AppData, WindowsPlayniteSafeStart.MarkerFileName);
+        string portable = Path.Combine(ProgramFolder, WindowsPlayniteSafeStart.MarkerFileName);
+        File.WriteAllText(installed, "");
+        File.WriteAllText(portable, "");
+
+        Marker().Clear().ShouldBe(new SafeStartClearResult(2, null));
+
+        File.Exists(installed).ShouldBeFalse();
+        File.Exists(portable).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void TouchesNothingElseOfPlaynite()
+    {
+        string config = Path.Combine(AppData, "config.json");
+        File.WriteAllText(config, "{}");
+
+        Marker().Clear().ShouldBe(new SafeStartClearResult(0, null));
+
+        File.Exists(config).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ReportsOnlyTheKindOfErrorWhenTheMarkerIsInUse()
+    {
+        string installed = Path.Combine(AppData, WindowsPlayniteSafeStart.MarkerFileName);
+        File.WriteAllText(installed, "");
+        using (new FileStream(installed, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Marker().Clear().ShouldBe(new SafeStartClearResult(0, nameof(IOException)));
+        }
+    }
+
+    public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    private WindowsPlayniteSafeStart Marker() =>
+        new(Path.Combine(ProgramFolder, "Playnite.FullscreenApp.exe"), AppData);
+}

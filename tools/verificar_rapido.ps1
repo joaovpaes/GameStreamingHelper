@@ -34,7 +34,7 @@ try {
     }
     else {
         # Both projects run even when the first fails, so the summary shows every failure.
-        foreach ($project in 'tests/SunshineHelper.Domain.Tests', 'tests/SunshineHelper.Application.Tests', 'tests/SunshineHelper.App.Tests') {
+        foreach ($project in 'tests/GameStreamingHelper.Domain.Tests', 'tests/GameStreamingHelper.Application.Tests', 'tests/GameStreamingHelper.App.Tests') {
             & dotnet test $project --no-build --nologo -v q --filter 'Category!=Quarantine' --logger 'console;verbosity=minimal' 2>&1 |
                 ForEach-Object { "$_" } | Add-Content -LiteralPath $log -Encoding utf8
             if ($LASTEXITCODE -ne 0) { $failed = $true }

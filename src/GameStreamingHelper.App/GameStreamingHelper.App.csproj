@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the tray icon (NotifyIcon): WPF has none of its own. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>GameStreamingHelper.App</RootNamespace>
+    <AssemblyName>GameStreamingHelper</AssemblyName>
+    <!-- What Windows shows as the program's name: notifications, Task Manager, the file's properties. -->
+    <AssemblyTitle>Game Streaming Helper</AssemblyTitle>
+    <Product>Game Streaming Helper</Product>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Saves 9 to 15 MB; the overlay opens and moves the same without it (PF0, addendum 2 of ADR 0043). -->
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The characterization tests of the overlay (ROADMAP PC2a). -->
+    <InternalsVisibleTo Include="GameStreamingHelper.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\tray\*.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GameStreamingHelper.Infrastructure\GameStreamingHelper.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- FL1 (ADR 0024, addendum): RTSS leaves WPF programs alone and knows them by this module. Inside the single file it
+       does not show among the modules, so RTSS hooked the app and held the overlay to the game's frame limit. It ships
+       next to the .exe: whoever copies the published app (build-package.yml, ci.yml) must take both. -->
+  <Target Name="KeepWpfVisibleToRtss" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="'%(Filename)%(Extension)' == 'PresentationFramework.dll'" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+
+</Project>

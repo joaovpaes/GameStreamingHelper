@@ -96,7 +96,7 @@ As linhas estão na ordem de execução.
 | NM1 | **Troca de nome (ADR 0071):** o nome do app num lugar só do código | — | 0.2 | Candidata | feito | — | 0071 | — |
 | NM2 | Dados da pasta antiga levados para a nova na primeira abertura; iniciar com o Windows | — | 0.2 | Candidata | feito | NM1 | 0071 | — |
 | NM3 | Auxiliar de administrador com nome novo; retira a tarefa e a pasta antigas (adendo do ADR 0017) | — | 0.2 | Candidata | feito | NM1 | 0071 | — |
-| NM4 | A virada: programas, pacote, telas, textos, extensão, aviso no Painel, logo e favicon | — | 0.2 | Candidata | a fazer | NM2, NM3 | 0071 | — |
+| NM4 | A virada: programas, pacote, telas, textos, extensão, aviso no Painel, logo e favicon | — | 0.2 | Candidata | feito | NM2, NM3 | 0071 | — |
 | NM5 | Nome por dentro do código (pastas, projetos, espaços de nomes), sem mudar comportamento | — | 0.2 | Candidata | a fazer | NM4 | 0071 | — |
 | NM6 | README, guia, regras, skills, inscrição da SignPath e nome do repositório | — | 0.2 | Candidata | a fazer | NM5 | 0071 | — |
 | NM7 | Portão da `v0.2.0-rc.2` e atualização do PC do João | — | 0.2 | Candidata | a fazer | NM6 | 0071 | — |

@@ -17,7 +17,7 @@ $script:padHat = @{ up = 0; right = 2; down = 4; left = 6 }   # hat switch value
 $script:padDescriptor = '5,1,9,5,161,1,5,9,25,1,41,16,21,0,37,1,117,1,149,16,129,2,5,1,9,48,9,49,9,50,9,53,21,129,37,127,' +
     '117,8,149,4,129,2,9,57,21,0,37,7,53,0,70,59,1,101,20,117,4,149,1,129,66,117,4,149,1,129,1,192'
 $script:padNeutral = '0,0,0,0,0,0,8'
-$script:padRegister = "{`"id`":1,`"command`":`"register`",`"name`":`"SunshineHelper test pad`",`"vid`":4660,`"pid`":22136,`"bus`":`"usb`",`"descriptor`":[$($script:padDescriptor)]}"
+$script:padRegister = "{`"id`":1,`"command`":`"register`",`"name`":`"Game Streaming Helper test pad`",`"vid`":4660,`"pid`":22136,`"bus`":`"usb`",`"descriptor`":[$($script:padDescriptor)]}"
 $script:padInput = '/data/local/tmp/sh-pad.in'
 $script:padPidFile = Join-Path $stateDir 'pad.pid'
 
@@ -132,7 +132,7 @@ function Start-Pad {
     Set-Content -Path $script:padPidFile -Value $proc.Id
     Send-Pad @($script:padRegister, "{`"id`":1,`"command`":`"report`",`"report`":[$($script:padNeutral)]}")
     $until = (Get-Date).AddSeconds(6)
-    while ((Invoke-Shell 'dumpsys input') -notmatch 'SunshineHelper test pad') {
+    while ((Invoke-Shell 'dumpsys input') -notmatch 'Game Streaming Helper test pad') {
         if ($proc.HasExited -or (Get-Date) -gt $until) { Stop-Pad; throw 'controller: the tablet did not plug in the virtual pad.' }
         Start-Sleep -Milliseconds 300
     }

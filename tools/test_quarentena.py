@@ -48,7 +48,7 @@ class Conferencia(unittest.TestCase):
         self.assertEqual(len(q.conferir([TESTE], set())), 1)
 
     def test_teste_de_tela_do_flaui_nao_tem_suporte(self):
-        teste = TESTE._replace(projeto="tests/SunshineHelper.UiTests")
+        teste = TESTE._replace(projeto="tests/GameStreamingHelper.UiTests")
         self.assertEqual(len(q.conferir([teste], {"CI-X-INSTAVEL"})), 1)
 
 

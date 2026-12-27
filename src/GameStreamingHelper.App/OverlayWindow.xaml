@@ -1,0 +1,29 @@
+<Window x:Class="GameStreamingHelper.App.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:domain="clr-namespace:GameStreamingHelper.Domain;assembly=GameStreamingHelper.Domain"
+        Title="{x:Static domain:ProductName.Display}"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
+        WindowStartupLocation="Manual">
+    <!-- The overlay is always dark, whatever the app's theme (docs/adr/0015-overlay-pelo-controle.md):
+         OverlayWindow.xaml.cs puts the dark colors in this window's own resources and takes every color,
+         size and radius from the Sunrise DS keys. The panel is built in code from OverlayModel. -->
+    <Grid>
+        <!-- PV2 (D-OVERLAY-PAUSA-QUADROS): the picture of the frozen game, outside Root so the way out does not fade it to the
+             window's own background. Empty, it draws nothing. -->
+        <Image x:Name="Picture" Stretch="Fill" />
+        <Grid x:Name="Root">
+            <Border x:Name="Scrim" />
+            <Border x:Name="PanelBorder" HorizontalAlignment="Left">
+                <DockPanel>
+                    <Border x:Name="FooterHost" DockPanel.Dock="Bottom" />
+                    <StackPanel x:Name="PanelHost" />
+                </DockPanel>
+            </Border>
+            <Border x:Name="ConfirmLayer" Visibility="Collapsed">
+                <Border x:Name="ConfirmCard" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

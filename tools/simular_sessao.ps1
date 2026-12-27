@@ -32,7 +32,7 @@ function Resolve-TriggerPath {
         (Join-Path $env:LOCALAPPDATA 'GameStreamingHelper\GameStreamingHelper.Trigger.exe'),
         (Join-Path $env:LOCALAPPDATA 'GameStreamingHelper\current\GameStreamingHelper.Trigger.exe')
     )
-    $built = Get-ChildItem -Path (Join-Path $root 'src\SunshineHelper.Trigger\bin') -Filter 'GameStreamingHelper.Trigger.exe' -Recurse -ErrorAction SilentlyContinue |
+    $built = Get-ChildItem -Path (Join-Path $root 'src\GameStreamingHelper.Trigger\bin') -Filter 'GameStreamingHelper.Trigger.exe' -Recurse -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($built) { $candidates += $built.FullName }
     return $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1

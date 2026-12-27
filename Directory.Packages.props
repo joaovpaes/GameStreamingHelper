@@ -41,6 +41,6 @@
 
     <!-- No entry for Microsoft.DotNet.ILCompiler: the SDK adds that reference itself for
          PublishAot, and Central Package Management rejects a PackageVersion for an
-         implicitly defined reference (NU1009). See SunshineHelper.Trigger.csproj. -->
+         implicitly defined reference (NU1009). See GameStreamingHelper.Trigger.csproj. -->
   </ItemGroup>
 </Project>

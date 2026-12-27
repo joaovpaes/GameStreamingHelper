@@ -249,7 +249,7 @@ function Invoke-Cleanup {
 
 # ---- Moonlight's log (S-ADB4) ------------------------------------------------------------------------------------------
 
-# The same rules as src/SunshineHelper.Domain/Diagnostics/LogRedactor.cs (Redact, then RedactNames), copied because
+# The same rules as src/GameStreamingHelper.Domain/Diagnostics/LogRedactor.cs (Redact, then RedactNames), copied because
 # Windows PowerShell cannot load the app's .NET 10 library; change both together. One rule more for Android: IPv6
 # addresses (Moonlight logs the PC's and the tablet's). Checked by the CI against tests/fixtures/tablet.
 $script:redactRules = @(

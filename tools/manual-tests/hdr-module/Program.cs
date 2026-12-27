@@ -1,7 +1,7 @@
 using System.Threading;
-using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Session;
-using SunshineHelper.Infrastructure.Display;
+using GameStreamingHelper.Application.Session;
+using GameStreamingHelper.Domain.Session;
+using GameStreamingHelper.Infrastructure.Display;
 
 // Ferramenta de teste manual do HdrModule — não faz parte do app, não é instalada e não
 // entra no CI (sem monitor de verdade no runner do GitHub). Cobre o checklist de
