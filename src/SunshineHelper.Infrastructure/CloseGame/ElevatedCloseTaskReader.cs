@@ -14,6 +14,7 @@ public static class ElevatedCloseTaskReader
     private const int ExecAction = 0;
     private const int FileNotFound = unchecked((int)0x80070002);
     private const int PathNotFound = unchecked((int)0x80070003);
+    private const int AccessDenied = unchecked((int)0x80070005);
 
     /// <summary>The connected service, or null when this Windows has none.</summary>
     public static object? Connect()
@@ -43,6 +44,29 @@ public static class ElevatedCloseTaskReader
         {
             // The binder raises FileNotFoundException (or a COMException) for a missing task.
             return null;
+        }
+    }
+
+    /// <summary>Whether <paramref name="find"/> finds a task. One that Windows does not let this account read (made by another
+    /// account, for instance) is there all the same: taking it away is up to the auxiliary, as administrator.</summary>
+    public static bool IsThere(Func<object?> find)
+    {
+        ArgumentNullException.ThrowIfNull(find);
+
+        try
+        {
+            object? task = find();
+            if (task is null)
+            {
+                return false;
+            }
+
+            Marshal.FinalReleaseComObject(task);
+            return true;
+        }
+        catch (Exception ex) when (ex.HResult == AccessDenied)
+        {
+            return true;
         }
     }
 
@@ -111,13 +135,7 @@ public static class ElevatedCloseTaskReader
 
         try
         {
-            object? old = Find(service, ElevatedCloseContract.OldTaskName);
-            bool oldRegistered = old is not null;
-            if (old is not null)
-            {
-                Marshal.FinalReleaseComObject(old);
-            }
-
+            bool oldRegistered = IsThere(() => Find(service, ElevatedCloseContract.OldTaskName));
             object? task = Find(service);
             if (task is null)
             {

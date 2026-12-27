@@ -24,6 +24,25 @@ public sealed class ElevatedCloseTaskReaderTests
         ReadPathOf(Program, Program).ShouldBeNull();
     }
 
+    [Fact]
+    public void Tarefa_antiga_que_o_Windows_nao_deixa_ler_conta_como_presente()
+    {
+        // Made by another Windows account, for instance. Failing here would lock both buttons of the screen.
+        ElevatedCloseTaskReader.IsThere(() => throw new UnauthorizedAccessException()).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Tarefa_antiga_que_nao_existe_nao_esta_la()
+    {
+        ElevatedCloseTaskReader.IsThere(() => null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Outra_falha_ao_procurar_a_tarefa_antiga_nao_vira_resposta()
+    {
+        Should.Throw<InvalidOperationException>(() => ElevatedCloseTaskReader.IsThere(() => throw new InvalidOperationException()));
+    }
+
     private static string? ReadPathOf(params string[] programs)
     {
         dynamic service = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service")!)!;

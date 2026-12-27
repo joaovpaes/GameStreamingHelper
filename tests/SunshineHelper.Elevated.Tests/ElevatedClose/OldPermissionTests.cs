@@ -24,7 +24,14 @@ public sealed class OldPermissionTests : IDisposable
     [Fact]
     public void Apaga_os_arquivos_conhecidos_e_a_pasta_vazia()
     {
-        Fill(_old, [.. ElevatedCloseContract.OldFileNames]);
+        // Written out, not read from the list: a name that leaves the list has to fail here.
+        Fill(
+            _old,
+            "SunshineHelper.Elevated.exe",
+            "SunshineHelper.Elevated.exe.new",
+            "SunshineHelper.Trigger.exe",
+            "SunshineHelper.Trigger.exe.new",
+            "task.xml");
 
         Remove().ShouldBe(ElevatedCloseSetupExitCode.Done);
 
@@ -78,17 +85,88 @@ public sealed class OldPermissionTests : IDisposable
     }
 
     [Fact]
-    public void Arquivo_em_uso_fica_e_o_codigo_diz()
+    public void Link_criado_enquanto_a_pasta_era_trancada_tambem_para_tudo()
+    {
+        // The folder was open to ordinary programs, and one of them won the race before the lock closed it.
+        string elsewhere = Path.Combine(_root, "elsewhere");
+        Fill(elsewhere, "important.txt");
+        Fill(_old, "SunshineHelper.Elevated.exe");
+
+        Remove(folder =>
+        {
+            Junction(Path.Combine(folder, "task.xml"), elsewhere);
+            return true;
+        }).ShouldBe(ElevatedCloseSetupExitCode.UnsafeFolder);
+
+        Names(elsewhere).ShouldBe(["important.txt"]);
+        File.Exists(Path.Combine(_old, "SunshineHelper.Elevated.exe")).ShouldBeTrue();
+        Directory.Delete(Path.Combine(_old, "task.xml"));
+    }
+
+    [Fact]
+    public void Pasta_que_nao_deu_para_trancar_fica_como_estava()
     {
         Fill(_old, "SunshineHelper.Elevated.exe");
+
+        Remove(_ => false).ShouldBe(ElevatedCloseSetupExitCode.UnsafeFolder);
+
+        Names(_old).ShouldBe(["SunshineHelper.Elevated.exe"]);
+    }
+
+    [Fact]
+    public void Pasta_que_e_um_link_nem_chega_a_ser_trancada()
+    {
+        // Locking changes permissions, and through a link it would change those of another folder.
+        string elsewhere = Path.Combine(_root, "elsewhere");
+        Fill(elsewhere, "important.txt");
+        Junction(_old, elsewhere);
+        bool locked = false;
+
+        Remove(_ => locked = true).ShouldBe(ElevatedCloseSetupExitCode.UnsafeFolder);
+
+        locked.ShouldBeFalse();
+        Directory.Delete(_old);
+    }
+
+    [Fact]
+    public void App_antigo_morando_na_pasta_fica_inteiro()
+    {
+        // Unzipped there by the person: Sunshine may still start this Trigger, and without it the stream does not open.
+        Fill(_old, "SunshineHelper.exe", "SunshineHelper.Trigger.exe", "SunshineHelper.Elevated.exe");
+        bool locked = false;
+
+        Remove(_ => locked = true).ShouldBe(ElevatedCloseSetupExitCode.Done);
+
+        locked.ShouldBeFalse();
+        Names(_old).ShouldBe(["SunshineHelper.Elevated.exe", "SunshineHelper.Trigger.exe", "SunshineHelper.exe"]);
+    }
+
+    [Fact]
+    public void App_novo_morando_na_pasta_antiga_fica_inteiro()
+    {
+        Fill(_old, "GameStreamingHelper.Elevated.exe", "SunshineHelper.Trigger.exe");
+        bool locked = false;
+
+        Remove(_ => locked = true, running: Path.Combine(_old, "GameStreamingHelper.Elevated.exe")).ShouldBe(ElevatedCloseSetupExitCode.Done);
+
+        locked.ShouldBeFalse();
+        Names(_old).ShouldBe(["GameStreamingHelper.Elevated.exe", "SunshineHelper.Trigger.exe"]);
+    }
+
+    [Fact]
+    public void Arquivo_em_uso_fica_os_outros_saem_e_o_codigo_diz()
+    {
+        Fill(_old, "SunshineHelper.Elevated.exe", "SunshineHelper.Trigger.exe", "task.xml");
         using var running = new FileStream(Path.Combine(_old, "SunshineHelper.Elevated.exe"), FileMode.Open, FileAccess.Read, FileShare.Read);
 
         Remove().ShouldBe(ElevatedCloseSetupExitCode.FileFailed);
 
-        Directory.Exists(_old).ShouldBeTrue();
+        Names(_old).ShouldBe(["SunshineHelper.Elevated.exe"]);
     }
 
-    private ElevatedCloseSetupExitCode Remove() => ElevatedCloseSetupMode.RemoveOldFolder(_old);
+    /// <summary>The real lock (icacls) needs an administrator, so here it is a stand-in; the runner proves the real one.</summary>
+    private ElevatedCloseSetupExitCode Remove(Func<string, bool>? lockFolder = null, string? running = null) =>
+        ElevatedCloseSetupMode.RemoveOldFolder(_old, running ?? Path.Combine(_root, "app", "GameStreamingHelper.Elevated.exe"), lockFolder ?? (_ => true));
 
     private static void Fill(string folder, params string[] names)
     {

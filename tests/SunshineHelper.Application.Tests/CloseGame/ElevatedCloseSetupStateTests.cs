@@ -87,6 +87,15 @@ public sealed class ElevatedCloseSetupStateTests
         Facts(admin: false, oldTask: true).Decide().ShouldBe(ElevatedCloseSetupState.NeedsReinstall);
     }
 
+    [Theory]
+    [InlineData(false, ElevatedCloseSetupState.AuxiliaryMissing)]
+    [InlineData(true, ElevatedCloseSetupState.Allowed)]
+    public void Permissao_antiga_sem_o_auxiliar_ao_lado_do_app_nao_oferece_o_que_vai_falhar(bool allowed, ElevatedCloseSetupState expected)
+    {
+        // Updating and reinstalling both start that file.
+        Facts(bundled: false, installed: allowed, task: allowed, oldTask: true).Decide().ShouldBe(expected);
+    }
+
     private static ElevatedCloseSetupFacts Facts(
         bool admin = true, bool bundled = true, bool installed = false, bool task = false, bool same = false,
         ElevatedCloseTaskTarget target = ElevatedCloseTaskTarget.Current, bool oldTask = false) =>

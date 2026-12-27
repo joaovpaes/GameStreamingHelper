@@ -41,7 +41,7 @@ where a vulnerability matters most:
 - **Opening RTSS from the overlay** (ADR 0015, addendum E27). The app only runs the scheduled task RTSS
   itself registers with "Start with Windows", without arguments, and only when its program is the installed
   `RTSS.exe`. The app creates and changes no task.
-- **Closing games that run as administrator** (ADR 0017). The app reads the task's program before using it and never starts a task that does not run the current protected copy; allowing or removing also deletes what the app left under its old name, by fixed names only: the task "SunshineHelper Close Elevated Game" and the app's own files in `%ProgramFiles%\SunshineHelper`, never through a link (section 10). Off until the user clicks "Allow" on the General
+- **Closing games that run as administrator** (ADR 0017). The app reads the task's program before using it and never starts a task that does not run the current protected copy; allowing or removing also deletes what the app left under its old name, by fixed names only: the task "SunshineHelper Close Elevated Game" and the app's own files in `%ProgramFiles%\SunshineHelper`, after locking that folder to administrators, never through a link, and not at all when the app itself was unzipped there (section 10). Off until the user clicks "Allow" on the General
   screen (UAC, once): the auxiliary `GameStreamingHelper.Elevated.exe` (a program apart from the one Sunshine runs, ADR 0061; `SunshineHelper.Elevated.exe` up to `v0.2.0-rc.1`) is copied to `%ProgramFiles%\GameStreamingHelper`
   and a scheduled task "GameStreamingHelper Close Elevated Game" runs it with the user's highest privileges, on
   demand only. In that elevated mode it closes, ends, pauses or unpauses one process, and only one that is
@@ -116,7 +116,7 @@ importam principalmente:
 - **Abrir o RTSS pelo overlay** (ADR 0015, adendo E27). O app só executa a tarefa agendada que o próprio RTSS
   cria com "Start with Windows", sem argumentos, e só quando o programa dela é o `RTSS.exe` instalado. O app
   não cria nem muda tarefa.
-- **Fechar jogos que rodam como administrador** (ADR 0017). O app lê qual programa a tarefa roda antes de usá-la e nunca dispara uma que não aponte para a cópia protegida atual; permitir ou remover também apaga o que o app deixou com o nome antigo, só por nomes fixos: a tarefa "SunshineHelper Close Elevated Game" e os arquivos do próprio app em `%ProgramFiles%\SunshineHelper`, nunca através de um link (seção 10). Desligado até o usuário clicar em "Permitir" na
+- **Fechar jogos que rodam como administrador** (ADR 0017). O app lê qual programa a tarefa roda antes de usá-la e nunca dispara uma que não aponte para a cópia protegida atual; permitir ou remover também apaga o que o app deixou com o nome antigo, só por nomes fixos: a tarefa "SunshineHelper Close Elevated Game" e os arquivos do próprio app em `%ProgramFiles%\SunshineHelper`, depois de trancar essa pasta para administradores, nunca através de um link, e nenhum deles se o próprio app foi descompactado ali (seção 10). Desligado até o usuário clicar em "Permitir" na
   tela Geral (UAC, uma vez): o auxiliar `GameStreamingHelper.Elevated.exe` (um programa separado do que o Sunshine executa, ADR 0061; `SunshineHelper.Elevated.exe` até a `v0.2.0-rc.1`) é copiado para
   `%ProgramFiles%\GameStreamingHelper` e uma tarefa agendada "GameStreamingHelper Close Elevated Game" o roda com os
   privilégios mais altos do usuário, só sob demanda. Nesse modo elevado ele fecha, encerra, pausa ou solta um

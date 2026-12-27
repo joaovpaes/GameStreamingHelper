@@ -15,6 +15,9 @@ public static class ElevatedCloseContract
     /// <summary>The auxiliary's file name, both next to the app and in the install folder.</summary>
     public const string ExecutableName = "GameStreamingHelper.Elevated.exe";
 
+    /// <summary>All that an installation puts in that folder: the auxiliary, and what one cut short leaves.</summary>
+    public static IReadOnlyList<string> InstalledFileNames { get; } = [ExecutableName, ExecutableName + ".new", "task.xml"];
+
     /// <summary>The scheduled task, in the root folder of the Task Scheduler (a task in the root
     /// whose principal is the user can be started by that user without elevation).</summary>
     public const string TaskName = "GameStreamingHelper Close Elevated Game";
@@ -25,6 +28,9 @@ public static class ElevatedCloseContract
 
     /// <summary>The scheduled task of those versions. Only looked for and deleted, never started.</summary>
     public const string OldTaskName = "SunshineHelper Close Elevated Game";
+
+    /// <summary>The app itself in those versions. When it is in that folder, the person unzipped the app there, and nothing in it is touched.</summary>
+    public const string OldAppFileName = "SunshineHelper.exe";
 
     /// <summary>All that those versions put in that folder: the auxiliary, the Trigger they used before it (ADR 0061), and what an
     /// installation cut short left. Nothing else in it is touched.</summary>

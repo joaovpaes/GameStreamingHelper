@@ -145,7 +145,8 @@ try {
     # --- 6. The permission of the old name -----------------------------------------------------
     New-OldPermission
     Assert-That ((Invoke-Setup @('install', 'S-1-5-21-1-2-3-4')) -eq 45) 'a refused install exits 45 with the old permission there'
-    Assert-That (Test-TaskExists $oldTaskName) 'a refused install leaves the old permission as it was'
+    Assert-That (Test-TaskExists $oldTaskName) 'a refused install leaves the old task'
+    Assert-That (@(Get-ChildItem $oldFolder).Count -eq 2) 'a refused install leaves the files of the old permission'
     Assert-That ((Invoke-Setup @('install', $sid)) -eq 0) 'install over the old permission exits 0'
     Assert-That (Test-TaskExists) 'the new task is registered'
     Assert-That (-not (Test-TaskExists $oldTaskName)) 'the old task is gone'
@@ -153,11 +154,26 @@ try {
 
     New-OldPermission
     Set-Content (Join-Path $oldFolder 'notes.txt') 'mine'
+    # Someone had opened the old folder to ordinary users: it is locked before anything is deleted there.
+    $null = & "$env:SystemRoot\System32\icacls.exe" $oldFolder /grant '*S-1-5-32-545:(OI)(CI)M' /T 2>&1
+    $usersCanWrite = 'Users:[^\r\n]*\((F|M|W|WD|AD|DC)\)'
+    Assert-That ((& "$env:SystemRoot\System32\icacls.exe" $oldFolder | Out-String) -match $usersCanWrite) 'the old folder starts open to ordinary users'
     Assert-That ((Invoke-Setup @('uninstall')) -eq 0) 'uninstall with both permissions exits 0'
     Assert-That (-not (Test-TaskExists) -and -not (Test-TaskExists $oldTaskName)) 'neither task is left'
     Assert-That (-not (Test-Path $folder)) 'the new folder is gone'
     Assert-That ((@(Get-ChildItem $oldFolder).Name -join ',') -eq 'notes.txt') 'only the file that is not of the app stays in the old folder'
+    Assert-That (-not ((& "$env:SystemRoot\System32\icacls.exe" $oldFolder | Out-String) -match $usersCanWrite)) 'the old folder was closed to ordinary users first'
     Remove-Item (Join-Path $oldFolder 'notes.txt')
+    Remove-Item $oldFolder
+
+    # The person unzipped the app itself in that folder: Sunshine may start that Trigger, so only the task goes.
+    New-OldPermission
+    Set-Content (Join-Path $oldFolder 'SunshineHelper.exe') 'the app'
+    Assert-That ((Invoke-Setup @('install', $sid)) -eq 0) 'install with the app itself in the old folder exits 0'
+    Assert-That (-not (Test-TaskExists $oldTaskName)) 'the old task is gone, with the app there or not'
+    Assert-That ((Invoke-Setup @('uninstall')) -eq 0) 'uninstall with the app itself in the old folder exits 0'
+    Assert-That (@(Get-ChildItem $oldFolder).Count -eq 3) 'no file of the app is deleted'
+    Get-ChildItem $oldFolder | Remove-Item
     Remove-Item $oldFolder
 
     # The old folder is a link to somewhere else: nothing there is touched, and the new permission works.

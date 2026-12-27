@@ -53,9 +53,11 @@ public sealed record ElevatedCloseSetupFacts(
     bool OldTaskRegistered)
 {
     /// <summary>The state to show. Allowed means both the installed copy and the task exist and the
-    /// task runs that copy; allowing again repairs every other case.</summary>
+    /// task runs that copy; allowing again repairs every other case. Taking the old permission away needs
+    /// the auxiliary next to the app, so without it that is not offered.</summary>
     public ElevatedCloseSetupState Decide()
     {
+        bool oldToRemove = OldTaskRegistered && BundledPresent;
         if (TaskRegistered && TaskTarget != ElevatedCloseTaskTarget.Current)
         {
             return ElevatedCloseSetupState.NeedsReinstall;
@@ -63,10 +65,10 @@ public sealed record ElevatedCloseSetupFacts(
 
         if (InstalledPresent && TaskRegistered)
         {
-            return OldTaskRegistered || (BundledPresent && !SameFile) ? ElevatedCloseSetupState.Outdated : ElevatedCloseSetupState.Allowed;
+            return oldToRemove || (BundledPresent && !SameFile) ? ElevatedCloseSetupState.Outdated : ElevatedCloseSetupState.Allowed;
         }
 
-        if (OldTaskRegistered)
+        if (oldToRemove)
         {
             return ElevatedCloseSetupState.NeedsReinstall;
         }
