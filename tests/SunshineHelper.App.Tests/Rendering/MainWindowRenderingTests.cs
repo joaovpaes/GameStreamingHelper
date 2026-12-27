@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -7,6 +8,7 @@ using Shouldly;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Devices;
+using SunshineHelper.Domain.Monitoring;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
@@ -110,6 +112,41 @@ public sealed class MainWindowRenderingTests : IDisposable
             string? problem = Sta.Run(() => ReferencePictures.Compare(name, Draw(host, new FakeMainWindowEnvironment(), "Panel", theme, dpi, status)));
 
             (problem ?? string.Empty).ShouldBeEmpty();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    /// <summary>Sunshine still calls the app by its old name (ADR 0071): the commands to change, with a long one that wraps.</summary>
+    [Theory]
+    [InlineData("Dark", 96)]
+    [InlineData("Light", 96)]
+    [InlineData("Dark", 144)]
+    [InlineData("Light", 144)]
+    public async Task The_dashboard_with_old_commands_matches_its_reference_picture(string theme, int dpi)
+    {
+        const string App = @"C:\Programas\Game Streaming Helper\GameStreamingHelper";
+        SunshineCommand[] commands =
+        [
+            new(SunshineCommandPlace.Do, "Playnite", $"\"{App}.Trigger.exe\" start"),
+            new(SunshineCommandPlace.Undo, "Playnite", $"\"{App}.Trigger.exe\" end"),
+            new(SunshineCommandPlace.Command, "Playnite", $"\"{App}.LaunchWait.exe\" \"C:\\Programas\\Playnite\\Playnite.FullscreenApp.exe\" --hidesplashscreen"),
+        ];
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            string name = $"panel-oldcommands-{theme.ToLowerInvariant()}-{dpi * 100 / 96}";
+            var (problem, clipped, unnamed) = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Panel", theme, oldCommands: commands);
+                return (ReferencePictures.Compare(name, Picture(content, dpi)), VisualRules.ClippedTexts(content), VisualRules.UnnamedTargets(content));
+            });
+
+            (problem ?? string.Empty).ShouldBeEmpty();
+            clipped.ShouldBeEmpty();
+            unnamed.ShouldBeEmpty();
         }
         finally
         {
@@ -245,9 +282,11 @@ public sealed class MainWindowRenderingTests : IDisposable
         }
     }
 
-    private static RenderTargetBitmap Draw(AppHost host, IMainWindowEnvironment environment, string page, string theme = "Dark", int dpi = 96, SessionStatus? status = null)
+    private static RenderTargetBitmap Draw(AppHost host, IMainWindowEnvironment environment, string page, string theme = "Dark", int dpi = 96, SessionStatus? status = null) =>
+        Picture(PageLayout.Open(host, environment, page, theme, status), dpi);
+
+    private static RenderTargetBitmap Picture(FrameworkElement content, int dpi)
     {
-        var content = PageLayout.Open(host, environment, page, theme, status);
         double scale = dpi / 96.0;
         var bitmap = new RenderTargetBitmap((int)(PageLayout.WindowSize.Width * scale), (int)(PageLayout.WindowSize.Height * scale), dpi, dpi, PixelFormats.Pbgra32);
         bitmap.Render(content);

@@ -82,7 +82,7 @@ public sealed class OverlayStartNoteTests
         var (used, room) = Sta.Run(() =>
         {
             Sta.EnsureApplication();
-            var texts = new ResourceDictionary { Source = new Uri($"pack://application:,,,/SunshineHelper;component/Localization/Strings.{language}.xaml") };
+            var texts = new ResourceDictionary { Source = new Uri($"pack://application:,,,/GameStreamingHelper;component/Localization/Strings.{language}.xaml") };
             string Text(string key) => (string)texts[key];
             string start = Text("Overlay.StartWarnings").Replace("{0}", UserNotice.Join(notices, Text), StringComparison.Ordinal);
 

@@ -11,7 +11,7 @@ Uso (na raiz do repositório):
 Os resultados ficam em docs/testes/matriz-resultados.csv (o log do app é apagado com o tempo) e a tabela em
 docs/testes/matriz-compatibilidade.md. Célula sem registro é "a confirmar": nada é deduzido.
 Privacidade: o nome dos jogos e dos perfis nunca vai para o repositório. A correspondência fica só neste PC, em
-%LOCALAPPDATA%\\SunshineHelper\\matriz-local.json: {"perfis": {"<perfil>": "AP4"}, "jogos": {"<programa>": "JR1"}}
+%LOCALAPPDATA%\\GameStreamingHelper\\matriz-local.json: {"perfis": {"<perfil>": "AP4"}, "jogos": {"<programa>": "JR1"}}
 Só contam aberturas do overlay dentro de uma transmissão e em versão publicada (preview ou rc).
 Código: 0 certo; 1 erro ou tabela desatualizada.
 """
@@ -186,7 +186,7 @@ def main(argv):
     if a.comando == "anotar":
         novas = [linha(versao=a.versao, aparelho=a.aparelho, jogo=a.jogo, data=a.data, origem="relato", som=a.som, problema=a.problema)]
     elif a.comando == "colher":
-        pasta = os.path.join(os.environ.get("LOCALAPPDATA", ""), "SunshineHelper")
+        pasta = os.path.join(os.environ.get("LOCALAPPDATA", ""), "GameStreamingHelper")
         local = {"perfis": {}, "jogos": {}}
         try:
             with open(os.path.join(pasta, "matriz-local.json"), encoding="utf-8-sig") as f:

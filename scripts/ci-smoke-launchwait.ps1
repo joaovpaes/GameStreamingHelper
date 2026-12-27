@@ -1,4 +1,4 @@
-# TA4b (F-7): the published gate (SunshineHelper.LaunchWait) against a Playnite of pretend, on the CI runner.
+# TA4b (F-7): the published gate (GameStreamingHelper.LaunchWait) against a Playnite of pretend, on the CI runner.
 # Replaces steps 1, 3, 4 and 5 of the manual script f7-porteiro-reabre-playnite (docs/testes).
 #   1. Playnite open, no game, no desktop mode: the gate asks it to quit, starts it again, and ends (exit 0) when it
 #      closes.
@@ -10,7 +10,7 @@
 #      It needs an elevated runner.
 # Since PV13d the gate reads no switch: the cases with desktop Playnite open are in LaunchWaitServiceTests.
 # What stays for the tablet: the real Playnite saving its data on --shutdown and showing again on the screen.
-# It writes under %LOCALAPPDATA%\SunshineHelper: only run it on a disposable machine (the CI runner).
+# It writes under %LOCALAPPDATA%\GameStreamingHelper: only run it on a disposable machine (the CI runner).
 param(
     [string]$GateExe,
     [string]$FakePlayniteExe,
@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $env:CI -and -not $Force) { throw 'Only on the CI runner (it writes the app data). Use -Force on a throwaway machine.' }
 
-$data = Join-Path $env:LOCALAPPDATA 'SunshineHelper'
+$data = Join-Path $env:LOCALAPPDATA 'GameStreamingHelper'
 $appLog = Join-Path $data 'logs\app.log'
 $recordPath = Join-Path $data 'playnite-game.json'
 $tempRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
@@ -92,7 +92,7 @@ function Start-GateInGroup {
     Assert-That (Wait-LogLine $mark "started ${name}") 'the gate opened Playnite inside the group'
     $born = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($cmd.Id)"
     $script:helper = Get-Process -Id ($born | Where-Object Name -eq 'PING.EXE').ProcessId
-    $script:gate = Get-Process -Id ($born | Where-Object Name -eq 'SunshineHelper.LaunchWait.exe').ProcessId
+    $script:gate = Get-Process -Id ($born | Where-Object Name -eq 'GameStreamingHelper.LaunchWait.exe').ProcessId
     $null = $script:gate.Handle
     return $mark
 }
@@ -232,7 +232,7 @@ try {
     $mark = Get-LogMark
     Open-GameFromRestartedPlaynite "`"$GateExe`" `"$fullscreen`""
     Assert-That (Wait-LogLine $mark "started ${name}") 'it was the gate that opened Playnite'
-    $gate = Get-Process -Id (Get-CimInstance Win32_Process -Filter "ParentProcessId = $($sunshine.Id) AND Name = 'SunshineHelper.LaunchWait.exe'").ProcessId
+    $gate = Get-Process -Id (Get-CimInstance Win32_Process -Filter "ParentProcessId = $($sunshine.Id) AND Name = 'GameStreamingHelper.LaunchWait.exe'").ProcessId
     $null = $gate.Handle
     $code = Invoke-Elevated 'suspend'
     Assert-That ($code -eq 0) "the administrator helper pauses it (got $code)"
@@ -252,7 +252,7 @@ finally {
     if ($sunshine -and -not $sunshine.HasExited) { $sunshine.Kill($true) }
     if ($playniteClosed) { $playniteClosed.Dispose() }
     Stop-Ours
-    Get-Process 'SunshineHelper.LaunchWait' -ErrorAction SilentlyContinue | Where-Object { $_.Id -eq $gate.Id } | Stop-Process -Force
+    Get-Process 'GameStreamingHelper.LaunchWait' -ErrorAction SilentlyContinue | Where-Object { $_.Id -eq $gate.Id } | Stop-Process -Force
     Remove-Item $recordPath -ErrorAction SilentlyContinue
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }

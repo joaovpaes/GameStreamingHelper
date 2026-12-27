@@ -2,11 +2,12 @@
 
   <!-- The Playnite extension (docs/adr/0035-extensao-do-playnite-em-csharp.md). Playnite 10 loads plugins built for
        .NET Framework 4.6.2 against its SDK; the build output (this DLL and extension.yaml) is what the package ships
-       in playnite-extension\SunshineHelper.PlayniteBridge. -->
+       in playnite-extension\GameStreamingHelper.PlayniteBridge. -->
   <PropertyGroup>
     <TargetFramework>net462</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
-    <Version>1.6.0</Version>
+    <AssemblyName>GameStreamingHelper.PlayniteBridge</AssemblyName>
+    <Version>1.7.0</Version>
     <IsPackable>false</IsPackable>
     <DebugType>none</DebugType>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

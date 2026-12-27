@@ -98,7 +98,7 @@ public class WindowActionPolicyTests
             WindowAction.End, Window(name, minutesAfterStart: -30, elevated: elevated) with { InWindowsFolder = false }, _endsOpenedBefore);
 
         End("sunshine").ShouldBe(WindowActionBlock.Fixed);
-        End("SunshineHelper").ShouldBe(WindowActionBlock.Fixed);
+        End("GameStreamingHelper").ShouldBe(WindowActionBlock.Fixed);
         End("Playnite.FullscreenApp").ShouldBe(WindowActionBlock.Launcher);
         End("Playnite.DesktopApp").ShouldBe(WindowActionBlock.Launcher);
         End("Discord").ShouldBe(WindowActionBlock.Protected);

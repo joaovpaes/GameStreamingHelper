@@ -49,3 +49,16 @@ Decisão do autor (opção A):
 - **Telas que o protótipo não desenha (João, 2026-12-12, E18t-2):** no estilo "Ícone e cor", uma linha "Ícone" (os 6) e uma
   linha "Cor" (as 6), com o escolhido contornado; o "Ver a cortina" abre em tela cheia e fecha com clique ou Esc, com o
   aviso "Clique ou Esc para fechar" no rodapé.
+
+## Adendo · marca nova (2026-12-27, aceito pelo autor: "logo ok")
+
+Vem da troca do nome (ADR 0071, item 10). A Decisão 1 continua: desenho óptico por tamanho e quatro estados de bandeja. Muda o desenho.
+
+- **Marca:** um controle com duas ondas, branco sobre o bloco verde #107C10. Os cantos do bloco passam de 22% para 1/16 do lado (4 px em 64), a
+  forma discreta do Sunrise DS. O sol sai: lembrava o Sunshine.
+- **Por tamanho:** 64 px ou mais, todos os detalhes e gradiente suave (#169416 a #0B5E0B); 28 a 63 px, chapado, com um botão só; 24, 20 e 16 px,
+  desenhados ponto a ponto. Os selos da bandeja não mudam (transmitindo, atenção e erro).
+- **Nas telas:** dois estilos, `Brand.Mark` (barra lateral e cortina) e `Brand.Mark.Large` (faixa do Painel), com a mesma forma e as cores do tema, sem gradiente.
+- **Fonte:** `docs/marca/` (SVG). Os `.ico` e o favicon saem de `python tools/gerar_icones.py`; nenhum é editado à mão. Sai o `tools/make-icon.py`, que
+  desenhava um ícone de antes desta ADR.
+- **Favicon:** `docs/marca/favicon.svg` e `favicon.ico`, para a página do projeto.

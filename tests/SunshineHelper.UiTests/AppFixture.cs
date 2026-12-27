@@ -8,7 +8,7 @@ using Xunit;
 namespace SunshineHelper.UiTests;
 
 /// <summary>
-/// One real SunshineHelper.exe for all the screen tests (ROADMAP TA6). The window is found by UI Automation;
+/// One real GameStreamingHelper.exe for all the screen tests (ROADMAP TA6). The window is found by UI Automation;
 /// every control the tests touch is a WPF element whose <c>x:Name</c> is its automation id.
 /// Runs only where <c>SUNSHINEHELPER_UI_TESTS=1</c> (the CI runner): the app writes the real settings.json of
 /// whoever runs it, so a dev PC skips. The settings.json that was there is put back at the end.
@@ -25,7 +25,7 @@ public sealed partial class AppFixture : IAsyncLifetime
 
     /// <summary>Where the app keeps the user's settings: the file the tests read back.</summary>
     public static string SettingsPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", "settings.json");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameStreamingHelper", "settings.json");
 
     public static bool Enabled => Environment.GetEnvironmentVariable(EnableVariable) == "1";
 
@@ -39,9 +39,9 @@ public sealed partial class AppFixture : IAsyncLifetime
         }
 
         // A second copy would quit at once (single instance), so the test would look at nothing.
-        if (Process.GetProcessesByName("SunshineHelper").Length > 0)
+        if (Process.GetProcessesByName("GameStreamingHelper").Length > 0)
         {
-            throw new InvalidOperationException("SunshineHelper is already running; close it before the screen tests.");
+            throw new InvalidOperationException("GameStreamingHelper is already running; close it before the screen tests.");
         }
 
         if (File.Exists(SettingsPath))
@@ -214,8 +214,8 @@ public sealed partial class AppFixture : IAsyncLifetime
         string directory = typeof(AppFixture).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
             .First(a => a.Key == "AppBinDirectory").Value!;
-        return Directory.EnumerateFiles(directory, "SunshineHelper.exe", SearchOption.AllDirectories).FirstOrDefault()
-            ?? throw new FileNotFoundException("SunshineHelper.exe was not built in " + directory);
+        return Directory.EnumerateFiles(directory, "GameStreamingHelper.exe", SearchOption.AllDirectories).FirstOrDefault()
+            ?? throw new FileNotFoundException("GameStreamingHelper.exe was not built in " + directory);
     }
 
     private static partial class NativeMethods

@@ -55,7 +55,7 @@ static class Left {
     [STAThread] static void Main(string[] args) {
         var end = new System.Threading.Timer(delegate { Environment.Exit(0); }, null, 240000, -1);
         if (args.Length == 0) System.Threading.Thread.Sleep(-1);
-        var form = new Form { Text = "SunshineHelper: programa de teste", Width = 900, Height = 500, WindowState = FormWindowState.Minimized };
+        var form = new Form { Text = "Game Streaming Helper: programa de teste", Width = 900, Height = 500, WindowState = FormWindowState.Minimized };
         form.FormClosing += delegate(object sender, FormClosingEventArgs e) { e.Cancel = true; };
         Application.Run(form);
         GC.KeepAlive(end);

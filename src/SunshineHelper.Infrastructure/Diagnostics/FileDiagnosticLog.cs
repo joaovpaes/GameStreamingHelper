@@ -9,7 +9,7 @@ using SunshineHelper.Domain.Diagnostics;
 namespace SunshineHelper.Infrastructure.Diagnostics;
 
 /// <summary>
-/// Writes one redacted line per event to <c>%LOCALAPPDATA%\SunshineHelper\logs\app.log</c>
+/// Writes one redacted line per event to <c>%LOCALAPPDATA%\GameStreamingHelper\logs\app.log</c>
 /// (ADR 0044). <c>Write</c> only puts the line in a queue and returns: a thread of its
 /// own appends whatever has piled up in one go, so the stream never waits for the disk.
 /// The active file becomes <c>app-AAAAMMDD.log</c> (then <c>-2</c>, <c>-3</c> on the same day)

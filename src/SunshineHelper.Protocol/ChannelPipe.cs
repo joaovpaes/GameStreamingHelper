@@ -6,5 +6,5 @@ public static class ChannelPipe
 {
     /// <summary>Passed as-is to <c>NamedPipeServerStream</c>/<c>NamedPipeClientStream</c>
     /// (no <c>\\.\pipe\</c> prefix — the BCL adds that).</summary>
-    public const string Name = "SunshineHelper.v1";
+    public const string Name = "GameStreamingHelper.v1";
 }

@@ -253,6 +253,6 @@ public sealed class BridgeTests : IDisposable
 
         manifest.ShouldContain("Id: " + PlayniteExtensionService.ExtensionId);
         manifest.ShouldContain("Type: GenericPlugin");
-        manifest.ShouldContain("Module: SunshineHelper.PlayniteBridge.dll");
+        manifest.ShouldContain("Module: GameStreamingHelper.PlayniteBridge.dll");
     }
 }

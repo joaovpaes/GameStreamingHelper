@@ -107,7 +107,8 @@
     <sys:Double x:Key="Size.Icon">24</sys:Double>
     <sys:Double x:Key="Size.NavIcon">20</sys:Double>
     <sys:Double x:Key="Size.Mark">36</sys:Double>
-    <sys:Double x:Key="Brand.RayThickness">18</sys:Double>
+    <sys:Double x:Key="Brand.WaveThickness">16.2</sys:Double>
+    <sys:Double x:Key="Brand.WaveThickness.Large">13.4</sys:Double>
     <Thickness x:Key="Pad.Side">16,24</Thickness>
     <Thickness x:Key="Pad.Logo">12,8,12,20</Thickness>
     <Thickness x:Key="Pad.SideFoot">12,16,12,0</Thickness>

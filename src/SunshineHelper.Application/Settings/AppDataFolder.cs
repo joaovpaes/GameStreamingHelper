@@ -2,7 +2,7 @@ using SunshineHelper.Domain;
 
 namespace SunshineHelper.Application.Settings;
 
-/// <summary>The folder with everything the app keeps: <c>%LOCALAPPDATA%\SunshineHelper</c>. The gate writes there too, and the
+/// <summary>The folder with everything the app keeps: <c>%LOCALAPPDATA%\GameStreamingHelper</c>. The gate writes there too, and the
 /// Playnite extension has its own copy of this name.</summary>
 public static class AppDataFolder
 {

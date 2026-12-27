@@ -16,7 +16,7 @@ def vigia(texto, de="10:00:00", ate="10:00:10"):
 $looks = Read-ScreenLooks @'
 {texto}
 '@
-ConvertTo-Json -Depth 5 (Measure-ScreenWatch $looks @('SunshineHelper', 'backdrop', 'Playnite.FullscreenApp', 'JR1') ([datetime]'2026-01-02 {de}') ([datetime]'2026-01-02 {ate}'))"""))
+ConvertTo-Json -Depth 5 (Measure-ScreenWatch $looks @('GameStreamingHelper', 'backdrop', 'Playnite.FullscreenApp', 'JR1') ([datetime]'2026-01-02 {de}') ([datetime]'2026-01-02 {ate}'))"""))
 
 
 @unittest.skipUnless(SHELL, "sem PowerShell")
@@ -24,12 +24,12 @@ class VigiaDaTela(unittest.TestCase):
     """E23: qual programa aparece na tela, do começo da transmissão até o jogo fechar (tablet_front.ps1)."""
 
     def test_so_o_que_pode(self):
-        m = vigia(olhares((0, 16, "SunshineHelper=100"), (1, 20, "Playnite.FullscreenApp=100"), (2, 16, "JR1=98.5,backdrop=1.5"),
+        m = vigia(olhares((0, 16, "GameStreamingHelper=100"), (1, 20, "Playnite.FullscreenApp=100"), (2, 16, "JR1=98.5,backdrop=1.5"),
                           (9.5, 16, "Playnite.FullscreenApp=100")))
         self.assertEqual((m["complete"], m["longestGapMs"], m["shown"], m["flashes"]), (True, 20, [], []))
 
     def test_intruso_soma_as_linhas_seguidas_e_guarda_a_maior_parte(self):
-        m = vigia(olhares((0, 16, "SunshineHelper=100"), (2, 16, "steamwebhelper=20,SunshineHelper=80"),
+        m = vigia(olhares((0, 16, "GameStreamingHelper=100"), (2, 16, "steamwebhelper=20,GameStreamingHelper=80"),
                           (2.5, 16, "steamwebhelper=35,backdrop=65"), (3, 16, "JR1=100"),
                           (6, 16, "steamwebhelper=5,JR1=95"), (6.2, 16, "JR1=100"), (9.5, 16, "JR1=100")))
         self.assertEqual([(i["program"], i["ms"], i["share"]) for i in m["shown"]], [("steamwebhelper", 1000, 35), ("steamwebhelper", 200, 5)])
@@ -43,7 +43,7 @@ class VigiaDaTela(unittest.TestCase):
 
     def test_so_conta_dentro_do_periodo(self):
         # Antes de a transmissão começar e depois do fim, a área de trabalho pode aparecer: ninguém vê.
-        texto = olhares((0, 16, "explorer(desktop)=100"), (2, 16, "SunshineHelper=100"), (7.9, 16, "JR1=100"), (8, 16, "explorer(desktop)=100"))
+        texto = olhares((0, 16, "explorer(desktop)=100"), (2, 16, "GameStreamingHelper=100"), (7.9, 16, "JR1=100"), (8, 16, "explorer(desktop)=100"))
         self.assertEqual(vigia(texto, "10:00:02", "10:00:08")["shown"], [])
         self.assertEqual([i["ms"] for i in vigia(texto, "10:00:01.5", "10:00:08.25")["shown"]], [500, 250])
 

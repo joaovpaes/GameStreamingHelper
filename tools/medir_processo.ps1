@@ -5,7 +5,7 @@
 .DESCRIPTION
     Only observes. CPU is the share of the whole machine, as in Task Manager. The .NET counters
     need the dotnet-counters global tool; without it the other measures are still taken.
-    Files go to %LOCALAPPDATA%\SunshineHelper\diagnosticos\perf (numbers only).
+    Files go to %LOCALAPPDATA%\GameStreamingHelper\diagnosticos\perf (numbers only).
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools/medir_processo.ps1 -Minutos 10 -Rotulo ocioso
@@ -18,13 +18,13 @@ param(
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 
-$app = Get-Process -Name 'SunshineHelper' -ErrorAction SilentlyContinue | Select-Object -First 1
+$app = Get-Process -Name GameStreamingHelper -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $app) {
-    Write-Output 'medir_processo: o SunshineHelper não está aberto.'
+    Write-Output 'medir_processo: o Game Streaming Helper não está aberto.'
     exit 1
 }
 
-$folder = Join-Path $env:LOCALAPPDATA 'SunshineHelper\diagnosticos\perf'
+$folder = Join-Path $env:LOCALAPPDATA 'GameStreamingHelper\diagnosticos\perf'
 New-Item -ItemType Directory -Force $folder | Out-Null
 $base = Join-Path $folder ('{0}-{1}' -f (Get-Date -Format 'yyyyMMdd-HHmmss'), $Rotulo)
 $version = ($app.MainModule.FileVersionInfo.ProductVersion -split '\+')[0]

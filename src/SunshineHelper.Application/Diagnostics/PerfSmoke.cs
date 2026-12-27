@@ -64,7 +64,7 @@ public sealed record PerfSmokeResult(
 }
 
 /// <summary>
-/// <c>SunshineHelper.exe --perf-smoke [seconds]</c> (ROADMAP PF3, ADR 0043): the app runs idle, the
+/// <c>GameStreamingHelper.exe --perf-smoke [seconds]</c> (ROADMAP PF3, ADR 0043): the app runs idle, the
 /// first seconds (start-up work) are not counted, and the rest is measured. The CI fails when the
 /// idle budget is passed. Without the flag nothing changes.
 /// </summary>

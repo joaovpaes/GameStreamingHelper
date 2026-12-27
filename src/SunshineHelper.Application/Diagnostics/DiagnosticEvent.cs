@@ -332,6 +332,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent VirtualGamepadCheckFailed { get; } = new(7016, "virtual-gamepad-check-failed");
 
+    /// <summary>Sunshine still calls the app by its old name (ADR 0071): the stream starts without the profile.</summary>
+    public static DiagnosticEvent SunshineOldName { get; } = new(7017, "sunshine-old-name");
+
     public static DiagnosticEvent SunshineLogEvent { get; } = new(7021, "sunshine-log-event");
 
     public static DiagnosticEvent DevicesReadFailed { get; } = new(8001, "devices-read-failed");
@@ -520,6 +523,7 @@ public static class DiagnosticEvents
         VirtualGamepadOk,
         VirtualGamepadProblem,
         VirtualGamepadCheckFailed,
+        SunshineOldName,
         SunshineLogEvent,
         DevicesReadFailed,
         DevicesInvalid,

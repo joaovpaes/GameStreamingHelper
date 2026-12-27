@@ -12,7 +12,7 @@ $tab = Join-Path $PSScriptRoot 'tablet_adb.ps1'; $sonda = Join-Path $PSScriptRoo
 $mapa = Get-Content (Join-Path ([IO.Path]::GetTempPath()) 'sunshinehelper-tablet\jr-map.json') -Raw | ConvertFrom-Json
 New-Item -ItemType Directory -Force $OutDir | Out-Null; $OutDir = (Resolve-Path $OutDir).Path
 function T { & powershell -NoProfile -File $tab @args 2>&1 | ForEach-Object { "$_" } }
-$ignorar = 'Playnite.FullscreenApp', 'Playnite.DesktopApp', 'sunshine', 'sunshinehelper', 'Code', 'powershell', 'pwsh', 'explorer', 'steam', 'steamwebhelper', 'dwm', 'ApplicationFrameHost', 'Moonlight', 'conhost', 'WindowsTerminal', 'claude', 'node'
+$ignorar = 'Playnite.FullscreenApp', 'Playnite.DesktopApp', 'sunshine', 'gamestreaminghelper', 'Code', 'powershell', 'pwsh', 'explorer', 'steam', 'steamwebhelper', 'dwm', 'ApplicationFrameHost', 'Moonlight', 'conhost', 'WindowsTerminal', 'claude', 'node'
 foreach ($jr in $Jogos) {
   "=== $jr ==="
   $n = [int]$mapa.$jr.right

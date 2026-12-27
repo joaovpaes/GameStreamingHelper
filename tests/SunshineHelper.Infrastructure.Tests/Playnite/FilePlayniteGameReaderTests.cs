@@ -319,7 +319,7 @@ public sealed class FilePlayniteGameReaderTests : IDisposable
     public void By_default_it_is_the_file_the_extension_writes_and_the_gate_reads()
     {
         string expected = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", "playnite-game.json");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameStreamingHelper", "playnite-game.json");
 
         FilePlayniteGameReader.DefaultPath().ShouldBe(expected);
         WindowsPlayniteRestartProbe.DefaultGameRecordPath.ShouldBe(expected);

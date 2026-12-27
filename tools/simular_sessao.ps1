@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Sets the SUNSHINE_CLIENT_* variables only for the child processes (the shell is left untouched),
-    runs SunshineHelper.Trigger.exe start, waits -Segundos, then runs it with end. Prints each exit
+    runs GameStreamingHelper.Trigger.exe start, waits -Segundos, then runs it with end. Prints each exit
     code and how long it took. Pass criterion (P3): both exit codes are 0 and each call stays within
     the time budget (target 10 s, ceiling 55 s). The app must be open to actually apply a profile;
     without it the Trigger still exits 0 after the short connect timeout.
@@ -29,10 +29,10 @@ function Resolve-TriggerPath {
     if ($Given) { return $Given }
     $root = Split-Path -Parent $PSScriptRoot
     $candidates = @(
-        (Join-Path $env:LOCALAPPDATA 'SunshineHelper\SunshineHelper.Trigger.exe'),
-        (Join-Path $env:LOCALAPPDATA 'SunshineHelper\current\SunshineHelper.Trigger.exe')
+        (Join-Path $env:LOCALAPPDATA 'GameStreamingHelper\GameStreamingHelper.Trigger.exe'),
+        (Join-Path $env:LOCALAPPDATA 'GameStreamingHelper\current\GameStreamingHelper.Trigger.exe')
     )
-    $built = Get-ChildItem -Path (Join-Path $root 'src\SunshineHelper.Trigger\bin') -Filter 'SunshineHelper.Trigger.exe' -Recurse -ErrorAction SilentlyContinue |
+    $built = Get-ChildItem -Path (Join-Path $root 'src\SunshineHelper.Trigger\bin') -Filter 'GameStreamingHelper.Trigger.exe' -Recurse -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($built) { $candidates += $built.FullName }
     return $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
@@ -55,7 +55,7 @@ function Invoke-Trigger {
 
 $exe = Resolve-TriggerPath -Given $Trigger
 if (-not $exe -or -not (Test-Path -LiteralPath $exe)) {
-    Write-Output 'simular_sessao: não achei o SunshineHelper.Trigger.exe. Compile o projeto ou use -Trigger <caminho>.'
+    Write-Output 'simular_sessao: não achei o GameStreamingHelper.Trigger.exe. Compile o projeto ou use -Trigger <caminho>.'
     exit 1
 }
 

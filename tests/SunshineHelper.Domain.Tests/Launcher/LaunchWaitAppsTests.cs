@@ -13,7 +13,7 @@ public class LaunchWaitAppsTests
           "env": {},
           "apps": [
             { "name": "Desktop", "image-path": "desktop.png" },
-            { "name": "Playnite", "cmd": "\"C:\\Tools\\SH\\SunshineHelper.LaunchWait.exe\" \"C:\\Games\\Playnite\\Playnite.FullscreenApp.exe\"" },
+            { "name": "Playnite", "cmd": "\"C:\\Tools\\SH\\GameStreamingHelper.LaunchWait.exe\" \"C:\\Games\\Playnite\\Playnite.FullscreenApp.exe\"" },
             { "name": "Playnite direto", "cmd": "C:\\Games\\Playnite\\Playnite.FullscreenApp.exe" },
             { "name": "Steam Big Picture", "detached": ["steam://open/bigpicture"] }
           ]
@@ -63,9 +63,9 @@ public class LaunchWaitAppsTests
     }
 
     [Theory]
-    [InlineData("C:\\SH\\sunshinehelper.launchwait.exe C:\\P\\Playnite.FullscreenApp.exe")]
-    [InlineData("C:/SH/SunshineHelper.LaunchWait.exe")]
-    [InlineData("SunshineHelper.LaunchWait.exe \"C:\\P\\Playnite.FullscreenApp.exe\"")]
+    [InlineData("C:\\SH\\gamestreaminghelper.launchwait.exe C:\\P\\Playnite.FullscreenApp.exe")]
+    [InlineData("C:/SH/GameStreamingHelper.LaunchWait.exe")]
+    [InlineData("GameStreamingHelper.LaunchWait.exe \"C:\\P\\Playnite.FullscreenApp.exe\"")]
     public void Caminho_com_barra_normal_minusculas_ou_sem_pasta_conta(string cmd)
     {
         LaunchWaitApps.OpensThroughGate(AppsWith(cmd), "Playnite").ShouldBeTrue();
@@ -73,8 +73,8 @@ public class LaunchWaitAppsTests
 
     [Theory]
     [InlineData("C:\\SH\\MySunshineHelper.LaunchWait.exe")]
-    [InlineData("C:\\SH\\SunshineHelper.LaunchWait.exe.bak")]
-    [InlineData("C:\\SH\\SunshineHelper.Trigger.exe")]
+    [InlineData("C:\\SH\\GameStreamingHelper.LaunchWait.exe.bak")]
+    [InlineData("C:\\SH\\GameStreamingHelper.Trigger.exe")]
     public void Outro_programa_com_nome_parecido_nao_conta(string cmd)
     {
         LaunchWaitApps.OpensThroughGate(AppsWith(cmd), "Playnite").ShouldBeFalse();

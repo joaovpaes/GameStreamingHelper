@@ -96,7 +96,7 @@ public class PlayniteInputModuleTests
 
     [Theory]
     [InlineData("SomeGame")]
-    [InlineData("SunshineHelper")] // The overlay, and a moment after it closes.
+    [InlineData("GameStreamingHelper")] // The overlay, and a moment after it closes.
     [InlineData(null)]
     public async Task Playnite_que_acorda_atras_de_outro_programa_volta_a_ignorar_o_controle(string? front)
     {

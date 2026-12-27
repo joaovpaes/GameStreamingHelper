@@ -11,7 +11,7 @@ public class RuntimeOptionsTests
     public void The_app_starts_without_tiered_pgo_to_save_memory()
     {
         // Written by the build of the app and copied beside the tests.
-        string path = Path.Combine(AppContext.BaseDirectory, "SunshineHelper.runtimeconfig.json");
+        string path = Path.Combine(AppContext.BaseDirectory, "GameStreamingHelper.runtimeconfig.json");
         using JsonDocument config = JsonDocument.Parse(File.ReadAllText(path));
 
         config.RootElement.GetProperty("runtimeOptions").GetProperty("configProperties")

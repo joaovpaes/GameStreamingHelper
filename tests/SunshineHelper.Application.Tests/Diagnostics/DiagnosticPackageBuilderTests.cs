@@ -59,7 +59,7 @@ public class DiagnosticPackageBuilderTests
     {
         string text = DiagnosticPackageBuilder.Build(Input(new DiagnosticSourceResult("app")));
 
-        string[] sections = ["# SunshineHelper diagnostic package", "## 1 · Summary", "## 2 · Environment", "## 3 · Timeline",
+        string[] sections = ["# Game Streaming Helper diagnostic package", "## 1 · Summary", "## 2 · Environment", "## 3 · Timeline",
             "## 4 · Excerpts", "## 5 · State", "## 6 · Collection warnings"];
         int last = -1;
         foreach (string section in sections)

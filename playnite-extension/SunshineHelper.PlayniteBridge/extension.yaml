@@ -1,6 +1,6 @@
-Id: SunshineHelper_PlayniteBridge
-Name: SunshineHelper bridge
-Author: SunshineHelper
-Version: 1.6.0
-Module: SunshineHelper.PlayniteBridge.dll
+Id: GameStreamingHelper_PlayniteBridge
+Name: Game Streaming Helper bridge
+Author: Game Streaming Helper
+Version: 1.7.0
+Module: GameStreamingHelper.PlayniteBridge.dll
 Type: GenericPlugin

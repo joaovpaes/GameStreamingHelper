@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Shouldly;
 using SunshineHelper.App.Services;
@@ -39,8 +40,9 @@ public sealed partial class ProductNameTests
     public void The_programs_agree_on_the_name()
     {
         ChannelPipe.Name.ShouldBe(ProductName.Id + ".v1");
-        // The helper has the new name before the app (NM3); in NM4 this becomes ProductName.Id.
-        (ElevatedCloseContract.InstallFolderName + ".Elevated").ShouldBe(ProductName.ElevatedProgram);
+        ElevatedCloseContract.InstallFolderName.ShouldBe(ProductName.Id);
+        // Windows writes this one on every notification.
+        typeof(AppHost).Assembly.GetCustomAttribute<AssemblyTitleAttribute>()!.Title.ShouldBe(ProductName.Display);
         ElevatedCloseContract.OldInstallFolderName.ShouldBe(ProductName.OldId);
         ElevatedCloseContract.ExecutableName.ShouldBe(ProductName.ElevatedProgram + ".exe");
 

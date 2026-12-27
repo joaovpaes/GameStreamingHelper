@@ -5,16 +5,16 @@
 - **Linguagem visual:** a do **Xbox Series** (dashboard e Guia): blocos de cantos discretos, verde Xbox para ação,
   foco com contorno sólido, Bahnschrift + Segoe UI, glifos do controle Xbox. Base anterior: temas claro/escuro sobre
   tokens compartilhados (case GROH, Behance).
-- **Marca:** sol nascente (disco + 5 raios arredondados) branco sobre bloco verde (#107C10, cantos de 22%). Não usar o
-  logotipo do Xbox (marca registrada).
-- **Ícone do aplicativo (ADR 0060):** a mesma marca, com desenho óptico por tamanho: 64 px ou mais, 5 raios e gradiente
-  suave (#169416 a #0B5E0B); 28 a 63 px, chapado; 20 a 27 px, chapado com disco maior; 16 a 19 px, 3 raios. Arquivos:
-  `Assets/app.ico` (16, 20, 24, 32, 40, 48, 64, 96, 128 e 256 px, PNG dentro do ICO) e `Assets/tray-normal.ico`,
-  `tray-transmitindo.ico`, `tray-atencao.ico` e `tray-erro.ico` (16, 20, 24 e 32 px). Fonte: `docs/marca/`.
+- **Marca:** controle com duas ondas, branco sobre bloco verde (#107C10, cantos de 1/16 do lado). Não usar o logotipo do Xbox (marca
+  registrada).
+- **Ícone do aplicativo (ADR 0060, adendo de 2026-12-27):** a mesma marca, com desenho óptico por tamanho: 64 px ou mais, todos os detalhes e
+  gradiente suave (#169416 a #0B5E0B); 28 a 63 px, chapado, com um botão só; 24, 20 e 16 px, ponto a ponto. Arquivos: `Assets/app.ico`
+  (16, 20, 24, 32, 40, 48, 64, 96, 128 e 256 px, PNG dentro do ICO) e `Assets/tray/tray-normal.ico`, `tray-transmitindo.ico`,
+  `tray-atencao.ico` e `tray-erro.ico` (16, 20, 24 e 32 px). Fonte: `docs/marca/` e `python tools/gerar_icones.py`.
 - **Bandeja:** quatro estados, com selo no canto inferior direito e anel #0F0F10: normal (sem selo), transmitindo (Ok,
   play), atenção (Warn, !) e erro (Danger, ×).
-- **Na interface:** a marca da barra lateral e da cortina usa a mesma geometria do ícone (cantos de 22%); nunca desenhar
-  outra versão. **Não fazer:** sol sem o bloco, outra cor de bloco, texto ou logotipo do Xbox sobre o ícone.
+- **Na interface:** estilos `Brand.Mark` (barra lateral e cortina) e `Brand.Mark.Large` (faixa do Painel), com a geometria do ícone; nunca desenhar
+  outra versão. **Não fazer:** controle sem o bloco, outra cor de bloco, texto ou logotipo do Xbox sobre o ícone.
 - **Superfícies:** cortina de transição (conectar, iniciar e fechar jogos); janela do app (Painel, Perfis e o editor de
   perfil, Dispositivos, Controle, Atalhos, Saúde, Geral, Log), overlay pelo
   controle, assistente de primeira execução, aviso do combo de fechar o jogo.

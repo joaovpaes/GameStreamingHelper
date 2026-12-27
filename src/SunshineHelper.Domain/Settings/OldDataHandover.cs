@@ -11,6 +11,9 @@ public static class OldDataHandover
     public const string BackupsFolder = "backups";
     public const string StateFolder = "state";
 
+    /// <summary>The person's own pictures for the cards of the devices; the settings point at them by name.</summary>
+    public const string CardsFolder = "cartoes";
+
     private const string SettingsFile = "settings.json";
     private const string DevicesFile = "devices.json";
     private const string SessionFile = StateFolder + @"\current-session.json";
@@ -29,6 +32,7 @@ public static class OldDataHandover
             ? []
             : [
                 .. oldFiles.Where(IsSettingsBackup).Order(StringComparer.OrdinalIgnoreCase),
+                .. oldFiles.Where(IsCardPicture).Order(StringComparer.OrdinalIgnoreCase),
                 .. oldFiles.Where(file => Same(file, DevicesFile)),
                 .. oldFiles.Where(file => Same(file, SettingsFile)),
             ];
@@ -56,8 +60,9 @@ public static class OldDataHandover
         return [.. oldFiles.Where(file => PutsThePcBack(file) && Has(newFiles, file))];
     }
 
-    /// <summary>Whether the app stops if this file cannot be copied. A backup is only history.</summary>
-    public static bool IsEssential(string file) => !IsSettingsBackup(file);
+    /// <summary>Whether the app stops if this file cannot be copied. A backup is only history, and a card without its picture
+    /// shows its icon.</summary>
+    public static bool IsEssential(string file) => !IsSettingsBackup(file) && !IsCardPicture(file);
 
     /// <summary>A record of something to undo on the PC: the session, the frozen game, the programs to close, Playnite's sound.</summary>
     public static bool PutsThePcBack(string file)
@@ -73,6 +78,13 @@ public static class OldDataHandover
     private static bool IsSettingsBackup(string file) =>
         file.StartsWith(BackupsFolder + @"\settings-", StringComparison.OrdinalIgnoreCase)
         && file.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsCardPicture(string file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+
+        return file.StartsWith(CardsFolder + @"\", StringComparison.OrdinalIgnoreCase) && !file.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase);
+    }
 
     private static bool Has(IReadOnlyCollection<string> files, string file) => files.Contains(file, StringComparer.OrdinalIgnoreCase);
 

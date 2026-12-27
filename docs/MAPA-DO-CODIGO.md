@@ -79,6 +79,7 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 
 - `A/Monitoring/SunshineSessionMonitor.cs`, `A/Monitoring/SunshineProcessWatchdog.cs`, `D/Monitoring/SunshineLogLineParser.cs`,
   `I/Monitoring/SunshineLogFileSource.cs`
+- Comandos do Sunshine com o nome antigo (ADR 0071): `D/Monitoring/OldSunshineCommands.cs`, `D/Monitoring/SunshineCommands.cs` (quem lê os comandos)
 - Trigger sumido (ADR 0061): `A/Monitoring/MissingTriggerWatch.cs`, `D/Monitoring/TriggerCommandPaths.cs`, `I/Monitoring/TriggerFiles.cs`
 
 **Testes:** `A.T/Monitoring/`, `D.T/Monitoring/`, `I.T/Monitoring/`, `tests/fixtures/sunshine/`
@@ -454,7 +455,7 @@ oscila)
 
 ### Processo e CI
 
-- `tools/checar_docs.py` (ESTADO, CLAUDE, regras e este mapa), `tools/fechar_pr.py` (status, diário, problemas e ideias), `tools/gerar_indices.py`,
+- `tools/checar_docs.py` (ESTADO, CLAUDE, regras e este mapa), `tools/fechar_pr.py` (status, diário, problemas e ideias), `tools/gerar_indices.py`, `tools/gerar_icones.py` (ícones, de `docs/marca/`),
   `tools/verificar_rapido.ps1` (antes do push)
 - `.github/workflows/ci.yml` e os passos em `scripts/`: `scripts/ci-test.sh` (roda os testes e nomeia o que travou), `scripts/ci-smoke-*.ps1` (programas publicados),
   `scripts/check-coverage.ps1`

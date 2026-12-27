@@ -125,7 +125,7 @@ internal sealed class StickComboShield : IDisposable
             if (!shapeIsKnown || !HasPublicConstructor(type))
             {
                 _unusable = true;
-                _log.Info("SunshineHelper bridge: stick shield off (Playnite's controller event is not the known shape).");
+                _log.Info("GameStreamingHelper bridge: stick shield off (Playnite's controller event is not the known shape).");
                 return false;
             }
         }
@@ -178,7 +178,7 @@ internal sealed class StickComboShield : IDisposable
         catch (Exception ex) when (ex is ArgumentException or MissingMethodException or TargetInvocationException
             or InvalidOperationException or MemberAccessException)
         {
-            _log.Error($"SunshineHelper bridge: stick replay failed ({ex.GetType().Name}).");
+            _log.Error($"GameStreamingHelper bridge: stick replay failed ({ex.GetType().Name}).");
         }
         finally
         {
@@ -188,7 +188,7 @@ internal sealed class StickComboShield : IDisposable
         if (!_logged && pressed)
         {
             _logged = true;
-            _log.Info("SunshineHelper bridge: a stick press held back for the combo was given back to Playnite.");
+            _log.Info("GameStreamingHelper bridge: a stick press held back for the combo was given back to Playnite.");
         }
     }
 

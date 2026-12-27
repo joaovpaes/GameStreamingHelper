@@ -45,7 +45,10 @@ public sealed partial class WindowsStreamGroupTests : IDisposable
             _program.Kill();
             _program.WaitForExit(10_000).ShouldBeTrue();
 
-            WindowsStreamGroupReport.Members(job).ShouldNotBeNull().ShouldNotContain(_program.Id);
+            // Windows can say that a program ended a moment before it leaves the group (the runner, twice on 2026-12-27). The
+            // handle stays open all this time, so a group that keeps who is held still fails here.
+            SpinWait.SpinUntil(() => WindowsStreamGroupReport.Members(job) is { } ids && !ids.Contains(_program.Id), TimeSpan.FromSeconds(5))
+                .ShouldBeTrue("still in the group 5 s after it ended");
             WindowsStreamGroup.Identify([_program.Id], DateTimeOffset.Now.AddMinutes(-1)).ShouldBeEmpty();
         }
         finally

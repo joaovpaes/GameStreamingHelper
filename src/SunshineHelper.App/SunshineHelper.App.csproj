@@ -7,7 +7,10 @@
     <!-- Only for the tray icon (NotifyIcon): WPF has none of its own. -->
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>SunshineHelper.App</RootNamespace>
-    <AssemblyName>SunshineHelper</AssemblyName>
+    <AssemblyName>GameStreamingHelper</AssemblyName>
+    <!-- What Windows shows as the program's name: notifications, Task Manager, the file's properties. -->
+    <AssemblyTitle>Game Streaming Helper</AssemblyTitle>
+    <Product>Game Streaming Helper</Product>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- Saves 9 to 15 MB; the overlay opens and moves the same without it (PF0, addendum 2 of ADR 0043). -->
     <TieredPGO>false</TieredPGO>

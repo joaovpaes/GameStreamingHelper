@@ -48,7 +48,7 @@ public class SystemFactsTests
     {
         var facts = new FakeFacts
         {
-            ProcessList = [new ProcessFacts("sunshine", 10, true, false), new ProcessFacts("game", 20, false, true), new ProcessFacts("SunshineHelper", 30, false, false)],
+            ProcessList = [new ProcessFacts("sunshine", 10, true, false), new ProcessFacts("game", 20, false, true), new ProcessFacts("GameStreamingHelper", 30, false, false)],
         };
 
         var result = await new SystemSource(facts, new FakePads(), [], ownProcessId: 30).CollectAsync(_window, CancellationToken.None);

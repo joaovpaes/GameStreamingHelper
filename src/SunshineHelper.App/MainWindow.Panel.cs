@@ -96,6 +96,7 @@ public partial class MainWindow
         }
 
         ShowOrHide(ProblemsCallout, ProblemsText, PanelProblems());
+        ShowOldCommands(_host.MissingTrigger.OldCommands);
     }
 
     /// <summary>The four blocks: what is in effect now. Before a stream they show a dash.</summary>
@@ -125,6 +126,52 @@ public partial class MainWindow
         (PlayniteValue.Text, PlayniteNote.Text) = _host.Settings.Current.Features.IsEnabled(FeatureCatalog.MutePlayniteDuringGameKey)
             ? (Text("Panel.Value.Muted"), Text("Panel.Note.Music"))
             : (Text("Panel.Value.Unchanged"), Text("Panel.Note.Untouched"));
+    }
+
+    /// <summary>The commands of Sunshine that still have the app's old name (ADR 0071, item 8), each with where it goes and the new
+    /// text. The app never writes them itself (P5). The list only changes when they do: a button keeps its focus.</summary>
+    internal void ShowOldCommands(IReadOnlyList<SunshineCommand> commands)
+    {
+        List<OldCommandRow> rows = [.. commands.Select(ToRow)];
+        if (OldCommandsList.ItemsSource is IReadOnlyList<OldCommandRow> shown && shown.SequenceEqual(rows))
+        {
+            return;
+        }
+
+        OldCommandsList.ItemsSource = rows;
+        OldCommandsCallout.Visibility = rows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ShowOrHide(OldCommandsMessage, OldCommandsMessage, string.Empty);
+    }
+
+    private OldCommandRow ToRow(SunshineCommand command)
+    {
+        string place = Text("Panel.OldCommands.Place." + command.Place);
+        string where = command.App is { Length: > 0 } app
+            ? string.Format(CultureInfo.CurrentCulture, Text("Panel.OldCommands.App"), app, place)
+            : string.Format(CultureInfo.CurrentCulture, Text("Panel.OldCommands.General"), place);
+        return new OldCommandRow(where, command.Text, string.Format(CultureInfo.CurrentCulture, Text("Panel.OldCommands.Copy"), where));
+    }
+
+    private void OnCopyOldCommand(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not OldCommandRow row)
+        {
+            return;
+        }
+
+        string message;
+        try
+        {
+            System.Windows.Clipboard.SetText(row.Text);
+            message = string.Format(CultureInfo.CurrentCulture, Text("Panel.OldCommands.Copied"), row.Where);
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            // Another program is holding the clipboard.
+            message = Text("LogView.CopyFailed");
+        }
+
+        ShowOrHide(OldCommandsMessage, OldCommandsMessage, message);
     }
 
     private void OnOpenOverlay(object sender, RoutedEventArgs e) => _host.RequestOverlay();
@@ -200,3 +247,9 @@ public partial class MainWindow
         return profile is not null && profile.Display.FpsLimit.Mode != ProfileValueMode.Leave;
     }
 }
+
+/// <summary>One command to change in Sunshine, as the Panel shows it.</summary>
+/// <param name="Where">Where it goes in Sunshine's page.</param>
+/// <param name="Text">The text to paste.</param>
+/// <param name="CopyName">What a screen reader says of its button.</param>
+internal sealed record OldCommandRow(string Where, string Text, string CopyName);

@@ -41,9 +41,9 @@ internal sealed class BridgeFiles
         _folder = folder;
     }
 
-    /// <summary><c>%LOCALAPPDATA%\SunshineHelper</c>, the app's data folder.</summary>
+    /// <summary><c>%LOCALAPPDATA%\GameStreamingHelper</c>, the app's data folder.</summary>
     public static string DefaultFolder() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameStreamingHelper");
 
     /// <summary>Writes <paramref name="text"/> to a temporary file and moves it in place, so the app never reads half
     /// of it.</summary>

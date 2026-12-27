@@ -20,15 +20,7 @@
         </Rectangle>
 
         <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="{StaticResource Pad.CurtainBrand}">
-            <Viewbox Width="{StaticResource Size.Mark}" Height="{StaticResource Size.Mark}">
-                <Grid>
-                    <Path Data="{StaticResource Brand.Block}" Fill="{DynamicResource Brush.Accent}" />
-                    <Path Data="{StaticResource Brand.Sun}" Fill="{DynamicResource Brush.OnAccent}" />
-                    <Path Data="{StaticResource Brand.Rays}" Stroke="{DynamicResource Brush.OnAccent}"
-                          StrokeThickness="{StaticResource Brand.RayThickness}"
-                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                </Grid>
-            </Viewbox>
+            <ContentControl Style="{StaticResource Brand.Mark}" />
             <TextBlock x:Name="BrandText" VerticalAlignment="Center" Margin="{StaticResource Space.Left.3}"
                        FontFamily="{StaticResource Font.Text}" FontSize="{StaticResource FontSize.Body}"
                        Foreground="{DynamicResource Brush.TextDim}" />

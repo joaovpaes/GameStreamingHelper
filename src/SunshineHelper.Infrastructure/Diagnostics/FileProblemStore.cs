@@ -4,7 +4,7 @@ using SunshineHelper.Application.Diagnostics;
 namespace SunshineHelper.Infrastructure.Diagnostics;
 
 /// <summary>
-/// Keeps the evidence of "Mark problem" under <c>%LOCALAPPDATA%\SunshineHelper\diagnosticos\problemas\</c>
+/// Keeps the evidence of "Mark problem" under <c>%LOCALAPPDATA%\GameStreamingHelper\diagnosticos\problemas\</c>
 /// (ADR 0044): one folder per mark with <c>log.txt</c> and <c>screen.png</c>, and one
 /// <c>problemas.log</c> with a line per mark. Old folders beyond <see cref="MaxFolders"/> are
 /// dropped so it can never grow without limit. Never throws.

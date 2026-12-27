@@ -10,7 +10,7 @@ namespace SunshineHelper.Infrastructure.Session;
 
 /// <summary>
 /// The session snapshot on disk, at
-/// <c>%LOCALAPPDATA%\SunshineHelper\state\current-session.json</c> by default.
+/// <c>%LOCALAPPDATA%\GameStreamingHelper\state\current-session.json</c> by default.
 /// </summary>
 /// <remarks>
 /// Writes go to a temp file that is flushed all the way to the disk before replacing the

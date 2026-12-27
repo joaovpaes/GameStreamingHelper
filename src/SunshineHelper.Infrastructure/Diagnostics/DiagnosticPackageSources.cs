@@ -149,7 +149,7 @@ public sealed class SunshineSource(string? logPath, Func<bool?>? driverInstalled
             : "-";
 }
 
-/// <summary>Where packages are saved: <c>%LOCALAPPDATA%\SunshineHelper\diagnosticos</c> (ADR 0044).</summary>
+/// <summary>Where packages are saved: <c>%LOCALAPPDATA%\GameStreamingHelper\diagnosticos</c> (ADR 0044).</summary>
 public static class DiagnosticPackageFiles
 {
     public static string DefaultFolder { get; } = AppDataFolder.In("diagnosticos");

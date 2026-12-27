@@ -284,7 +284,7 @@ function Invoke-ExitBlock {
 # From the moment the PC answered the stream until the game closed, only what belongs there was on the screen.
 function Test-NoWindows($Looks, [string]$Jr, $From, $To) {
     if (-not $From -or -not $To) { Check 'the time to judge was told in app.log' $false; return }
-    $seen = Measure-ScreenWatch $Looks @('SunshineHelper', 'backdrop', 'Playnite.FullscreenApp', $Jr) $From $To
+    $seen = Measure-ScreenWatch $Looks @('GameStreamingHelper', 'backdrop', 'Playnite.FullscreenApp', $Jr) $From $To
     Check 'the screen was watched the whole time' $seen.complete "$([int]($To - $From).TotalSeconds) s; longest pause $($seen.longestGapMs) ms"
     Check 'nothing of Windows on the screen' (-not $seen.shown) (Format-ScreenSpans $seen.shown)
     if ($seen.flashes) { Note "on the screen for under 50 ms: $(Format-ScreenSpans $seen.flashes)" }

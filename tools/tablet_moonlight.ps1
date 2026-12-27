@@ -154,7 +154,7 @@ function Invoke-Pause {
 }
 
 # The PC still has the streamed app open: Sunshine's program for it is the gate, which stays until the session ends for good.
-function Test-PcSession { return [bool](Get-Process -Name SunshineHelper.LaunchWait -ErrorAction SilentlyContinue) }
+function Test-PcSession { return [bool](Get-Process -Name GameStreamingHelper.LaunchWait -ErrorAction SilentlyContinue) }
 
 # The play mark on the app that is running. Moonlight shows it once the PC answers again: usually 1 s after the stream, 4 s on 2026-12-27. Taken
 # for "no session", that one stayed open, and every stream after it opened the app's menu instead. -Expected: a stream was on screen just now.

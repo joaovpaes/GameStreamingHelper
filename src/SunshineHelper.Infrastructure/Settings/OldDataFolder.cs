@@ -122,9 +122,10 @@ public sealed class OldDataFolder(string oldFolder, string newFolder)
         }
     }
 
-    /// <summary>The files of the data folder and of the two subfolders the rule looks at, by their path inside it.</summary>
+    /// <summary>The files of the data folder and of the subfolders the rule looks at, by their path inside it.</summary>
     private static string[] FilesIn(string folder) =>
-        [.. new[] { folder, Path.Combine(folder, OldDataHandover.BackupsFolder), Path.Combine(folder, OldDataHandover.StateFolder) }
+        [.. new[] { string.Empty, OldDataHandover.BackupsFolder, OldDataHandover.CardsFolder, OldDataHandover.StateFolder }
+            .Select(name => Path.Combine(folder, name))
             .Where(Directory.Exists)
             .SelectMany(Directory.EnumerateFiles)
             .Select(path => Path.GetRelativePath(folder, path))];

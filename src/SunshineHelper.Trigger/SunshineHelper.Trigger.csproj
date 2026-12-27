@@ -4,7 +4,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
     <RootNamespace>SunshineHelper.Trigger</RootNamespace>
-    <AssemblyName>SunshineHelper.Trigger</AssemblyName>
+    <AssemblyName>GameStreamingHelper.Trigger</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- The channel/barrier logic landed in this PR, and System.Text.Json uses only the
          source-generated ProtocolJsonContext (no reflection), so NativeAOT publishing is

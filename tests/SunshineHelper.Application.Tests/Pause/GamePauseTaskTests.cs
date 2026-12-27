@@ -12,7 +12,7 @@ namespace SunshineHelper.Application.Tests.Pause;
 /// the front (section 8 of docs/adr/0017-fechar-jogo-de-administrador.md).</summary>
 public sealed class GamePauseTaskTests : GamePauseServiceTest
 {
-    private static readonly ProcessIdentity _app = new(999, "SunshineHelper", _sessionStart.AddDays(-1));
+    private static readonly ProcessIdentity _app = new(999, "GameStreamingHelper", _sessionStart.AddDays(-1));
 
     [Fact]
     public async Task One_run_freezes_the_game_and_takes_the_front()

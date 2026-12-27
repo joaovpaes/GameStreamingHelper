@@ -147,11 +147,11 @@ public sealed class FileSessionSnapshotStoreTests : IDisposable
     }
 
     [Fact]
-    public void O_caminho_padrao_fica_em_LocalAppData_SunshineHelper_state()
+    public void O_caminho_padrao_fica_em_LocalAppData_na_pasta_do_app()
     {
         string path = FileSessionSnapshotStore.DefaultPath();
 
-        path.ShouldEndWith(Path.Combine("SunshineHelper", "state", "current-session.json"));
+        path.ShouldEndWith(Path.Combine("GameStreamingHelper", "state", "current-session.json"));
         path.ShouldStartWith(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
     }
 

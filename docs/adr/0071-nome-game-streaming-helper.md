@@ -44,6 +44,15 @@ transmissão ou ganhar outras frentes.
     a barra lateral, a cortina, o README e um favicon (SVG e ICO) para a página do projeto.
 11. **Outra solução de transmissão não entra aqui.** O Sunshine continua o único host; mudar isso pede ADR próprio (ADR 0041 e ADR 0065).
 
+## Adendo (2026-12-27, NM4): como ficou na tela
+
+- **Item 4:** com o app antigo aberto, o novo mostra uma notificação por 10 s, dizendo como sair do antigo, e fecha sem ler nem abrir nada.
+- **Item 8:** o aviso cobre os quatro lugares do Sunshine que chamam comandos (preparações gerais, preparações, comando e comandos separados de cada
+  aplicativo) e os três programas: Trigger, LaunchWait e o próprio app, que o guia ensina a abrir por um comando opcional. A lista mostra onde colar e o
+  texto novo, com a pasta deste app. A bandeja avisa uma vez e fica no estado de atenção até a troca. O Trigger antigo que sumiu não vira aviso de antivírus.
+- **Item 7:** a extensão antiga aparece como "Atualizar". Ela sai **antes** de a nova entrar; com o Playnite aberto, nada muda.
+- **Nome no Windows:** notificações e Gerenciador de Tarefas mostram "Game Streaming Helper", com espaços.
+
 ## Alternativas consideradas
 
 - **Manter o nome, com a frase "projeto independente":** a recomendação anterior; recusada pelo autor.

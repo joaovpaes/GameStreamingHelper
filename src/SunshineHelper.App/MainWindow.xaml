@@ -22,15 +22,7 @@
                 Padding="{StaticResource Pad.Side}">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="{StaticResource Pad.Logo}">
-                    <Viewbox Width="{StaticResource Size.Mark}" Height="{StaticResource Size.Mark}">
-                        <Grid>
-                            <Path Data="{StaticResource Brand.Block}" Fill="{DynamicResource Brush.Accent}" />
-                            <Path Data="{StaticResource Brand.Sun}" Fill="{DynamicResource Brush.OnAccent}" />
-                            <Path Data="{StaticResource Brand.Rays}" Stroke="{DynamicResource Brush.OnAccent}"
-                                  StrokeThickness="{StaticResource Brand.RayThickness}"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                        </Grid>
-                    </Viewbox>
+                    <ContentControl Style="{StaticResource Brand.Mark}" />
                     <StackPanel Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center">
                         <TextBlock Style="{StaticResource Text.Brand}" Text="{DynamicResource App.Title}" />
                         <TextBlock Style="{StaticResource Text.Foot}" Text="{DynamicResource App.Tagline}" />
@@ -177,15 +169,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Viewbox Width="{StaticResource Size.HeroMark}" Height="{StaticResource Size.HeroMark}" VerticalAlignment="Center">
-                            <Grid>
-                                <Path Data="{StaticResource Brand.Block}" Fill="{DynamicResource Brush.Accent}" />
-                                <Path Data="{StaticResource Brand.Sun}" Fill="{DynamicResource Brush.OnAccent}" />
-                                <Path Data="{StaticResource Brand.Rays}" Stroke="{DynamicResource Brush.OnAccent}"
-                                      StrokeThickness="{StaticResource Brand.RayThickness}"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                            </Grid>
-                        </Viewbox>
+                        <ContentControl Style="{StaticResource Brand.Mark.Large}" />
                         <StackPanel Grid.Column="1" Margin="{StaticResource Pad.HeroText}" VerticalAlignment="Center">
                             <Border x:Name="StatusChip" Style="{StaticResource Chip}">
                                 <StackPanel Orientation="Horizontal">
@@ -283,6 +267,33 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+                <!-- Sunshine still calls the app by its old name (ADR 0071): where each command goes and the text to paste. -->
+                <ContentControl x:Name="OldCommandsCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Warn}"
+                                Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Panel.OldCommands.Title}" />
+                        <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{DynamicResource Panel.OldCommands.Text}" />
+                        <ItemsControl x:Name="OldCommandsList" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="{StaticResource Space.Top.4}">
+                                        <Button DockPanel.Dock="Right" Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center"
+                                                Padding="{StaticResource Space.Button}" Style="{StaticResource Button.Secondary}"
+                                                Content="{DynamicResource LogView.Copy}" Click="OnCopyOldCommand"
+                                                AutomationProperties.Name="{Binding CopyName}" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Style="{StaticResource Text.Strong}" TextWrapping="Wrap" Text="{Binding Where}" />
+                                            <TextBlock Style="{StaticResource Text.LogRow}" Foreground="{DynamicResource Brush.Text}"
+                                                       Text="{Binding Text}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="OldCommandsMessage" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Body}"
+                                   TextWrapping="Wrap" Visibility="Collapsed" />
+                    </StackPanel>
+                </ContentControl>
                 <ContentControl x:Name="ProblemsCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Warn}">
                     <TextBlock x:Name="ProblemsText" Style="{StaticResource Text.Body}" />
                 </ContentControl>

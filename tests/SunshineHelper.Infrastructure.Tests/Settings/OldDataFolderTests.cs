@@ -41,6 +41,18 @@ public sealed class OldDataFolderTests : IDisposable
     }
 
     [Fact]
+    public async Task The_pictures_of_the_device_cards_come_too()
+    {
+        FillOld();
+        Write(_old, @"cartoes\tv.png", "picture");
+
+        (await BringAsync()).Copied.ShouldBe(4);
+
+        Read(_new, @"cartoes\tv.png").ShouldBe("picture");
+        Read(_old, @"cartoes\tv.png").ShouldBe("picture");
+    }
+
+    [Fact]
     public async Task The_log_the_app_already_opened_there_does_not_count_as_in_use()
     {
         FillOld();

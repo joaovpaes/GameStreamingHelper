@@ -4,7 +4,7 @@
     <!-- pt-BR. Same keys as Strings.en.xaml; the localization test fails if they drift.
          Tone: a tool, not an assistant — direct, no exclamation marks. -->
 
-    <sys:String x:Key="App.Title">SunshineHelper</sys:String>
+    <sys:String x:Key="App.Title">Game Streaming Helper</sys:String>
     <sys:String x:Key="App.Tagline">Companheiro do Sunshine</sys:String>
     <sys:String x:Key="Nav.Foot.Ready">Pronto para transmitir</sys:String>
 
@@ -135,6 +135,16 @@
     <sys:String x:Key="Panel.Log.On">Leitor do log ativo.</sys:String>
     <sys:String x:Key="Panel.Problems">Problemas ao iniciar:</sys:String>
     <sys:String x:Key="Panel.TriggerMissing">O Trigger sumiu: {0}. O antivírus pode tê-lo posto em quarentena, e sem ele a transmissão pode não abrir. Confira o histórico de proteção do antivírus. O app não restaura nem reinstala sozinho.</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Title">O Sunshine ainda chama o app pelo nome antigo</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Text">O app mudou de nome para Game Streaming Helper. Até você trocar os comandos, o perfil do aparelho não é aplicado, e a transmissão pode não abrir se a pasta antiga for apagada. Na página do Sunshine, troque cada comando pelo texto abaixo e salve. O app não muda o Sunshine sozinho.</sys:String>
+    <sys:String x:Key="Panel.OldCommands.App">Applications › {0} › {1}</sys:String>
+    <sys:String x:Key="Panel.OldCommands.General">Configuration › General › {0}</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Place.Do">Command Preparations › Do</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Place.Undo">Command Preparations › Undo</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Place.Command">Command</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Place.Detached">Detached Commands</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Copy">Copiar o comando de {0}</sys:String>
+    <sys:String x:Key="Panel.OldCommands.Copied">Copiado. Cole no Sunshine em {0}.</sys:String>
     <sys:String x:Key="Panel.Gamepad.Title">O overlay pode não ver o seu controle. O Sunshine precisa criar um controle de Xbox 360 pelo ViGEmBus, e hoje:</sys:String>
     <sys:String x:Key="Panel.Gamepad.DriverMissing">• O ViGEmBus (o programa que cria o controle no PC) não está instalado. Instale a versão 1.22.0 pelo site oficial dele.</sys:String>
     <sys:String x:Key="Panel.Gamepad.DriverOption">• O Sunshine não está usando o ViGEmBus. Na página do Sunshine, em Configuration › Input, escolha o ViGEmBus como driver do controle (gamepad_driver = vigembus).</sys:String>
@@ -158,12 +168,16 @@
     <sys:String x:Key="Feature.EventIds.Name">Numerar as linhas do log do app</sys:String>
     <sys:String x:Key="Feature.EventIds.Hint">Cada linha do log do app ganha um código de evento (como overlay#2001), para que o relatório e o diagnóstico achem um evento pelo código, e não pela frase. Desligue para gravar as linhas como antes.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Algo deu errado</sys:String>
-    <sys:String x:Key="Crash.Ui.Text">Uma tela do SunshineHelper teve um erro. A transmissão continua. Se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
+    <sys:String x:Key="Crash.Ui.Text">Uma tela do Game Streaming Helper teve um erro. A transmissão continua. Se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
+    <sys:String x:Key="Trigger.OldName.Title">Troque os comandos no Sunshine</sys:String>
+    <sys:String x:Key="Trigger.OldName.Text">O Sunshine ainda usa o nome antigo do app, e o perfil não é aplicado. Veja os textos novos na tela Painel.</sys:String>
+    <sys:String x:Key="OldApp.Open.Title">Feche primeiro o SunshineHelper</sys:String>
+    <sys:String x:Key="OldApp.Open.Text">O app antigo ainda está aberto. Clique com o botão direito no ícone dele, perto do relógio, e em Sair. Depois abra este app.</sys:String>
     <sys:String x:Key="Trigger.Missing.Title">O Trigger sumiu</sys:String>
     <sys:String x:Key="Trigger.Missing.Text">O antivírus pode tê-lo posto em quarentena, e a transmissão pode não abrir. Veja a tela Painel.</sys:String>
     <sys:String x:Key="Gamepad.Problem.Title">O overlay pode não ver o seu controle</sys:String>
     <sys:String x:Key="Gamepad.Problem.Text">O Sunshine não está criando o controle que o app lê. Veja o que falta na tela Painel.</sys:String>
-    <sys:String x:Key="Crash.Startup.Title">O SunshineHelper não abriu</sys:String>
+    <sys:String x:Key="Crash.Startup.Title">O Game Streaming Helper não abriu</sys:String>
     <sys:String x:Key="Crash.Startup.Text">O app vai fechar agora. Abra de novo; se repetir, gere o pacote de diagnóstico.</sys:String>
 
 
@@ -176,7 +190,7 @@
     <sys:String x:Key="General.Theme.Light">Claro</sys:String>
     <sys:String x:Key="General.Theme.Dark">Escuro</sys:String>
     <sys:String x:Key="General.Tuning.Title">Ajuste fino é com você</sys:String>
-    <sys:String x:Key="General.Tuning.Body">O SunshineHelper aplica o perfil do aparelho e desfaz no fim. Cada jogo, aparelho e PC pede configuração e teste.</sys:String>
+    <sys:String x:Key="General.Tuning.Body">O Game Streaming Helper aplica o perfil do aparelho e desfaz no fim. Cada jogo, aparelho e PC pede configuração e teste.</sys:String>
     <sys:String x:Key="General.Tuning.Open">Abrir o guia</sys:String>
     <sys:String x:Key="General.Tuning.OpenFailed">Não foi possível abrir o navegador. O guia está em {0}</sys:String>
     <sys:String x:Key="General.Updates">Atualizações</sys:String>
@@ -723,9 +737,9 @@
     <sys:String x:Key="Feature.HideTaskbar.Hint">Liga o "ocultar automaticamente a barra de tarefas" do Windows enquanto a transmissão dura e devolve a sua escolha no fim. Se ela já se ocultava, nada muda.</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Name">Tela preta atrás de tudo na transmissão</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Hint">Uma janela preta do app fica atrás de todas as outras enquanto a transmissão dura, para o papel de parede e os ícones da área de trabalho nunca aparecerem entre o jogo e o Playnite. O papel de parede não muda, e a janela some no fim.</sys:String>
-    <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restaurar o PC</sys:String>
+    <sys:String x:Key="PlayniteRescue.Title">Game Streaming Helper · Restaurar o PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">O PC voltou ao que era antes da transmissão.</sys:String>
-    <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o SunshineHelper para ver o que sobrou.</sys:String>
+    <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o Game Streaming Helper para ver o que sobrou.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Fechar o jogo</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Encerra o jogo em execução</sys:String>
     <sys:String x:Key="Overlay.Now.Streaming">Transmitindo há {0}</sys:String>
@@ -810,7 +824,7 @@
     <sys:String x:Key="DesktopCard.TaskManager">Gerenciador de Tarefas</sys:String>
     <sys:String x:Key="DesktopCard.TaskManager.Failed">O Windows não abriu o Gerenciador de Tarefas. Tente de novo ou volte ao Playnite.</sys:String>
     <!-- Transition curtain (E23). -->
-    <sys:String x:Key="Curtain.Brand">SunshineHelper · transmitindo para {0}</sys:String>
+    <sys:String x:Key="Curtain.Brand">Game Streaming Helper · transmitindo para {0}</sys:String>
     <sys:String x:Key="Curtain.Connect.Eyebrow">Transmissão · {0}</sys:String>
     <sys:String x:Key="Curtain.Connect.Title">Preparando {0}</sys:String>
     <sys:String x:Key="Curtain.Connect.Lead">Aplicando o perfil {0}</sys:String>

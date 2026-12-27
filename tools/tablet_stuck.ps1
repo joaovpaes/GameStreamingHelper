@@ -21,7 +21,7 @@ static class Pretend {
         string mode = args[0];
         if (mode == "child") System.Threading.Thread.Sleep(-1);
         if (mode == "old") Process.Start(new ProcessStartInfo(Application.ExecutablePath, "child") { UseShellExecute = false });
-        var form = new Form { Text = "SunshineHelper: programa de teste", BackColor = Color.FromArgb(24, 48, 72), Width = 900, Height = 500 };
+        var form = new Form { Text = "Game Streaming Helper: programa de teste", BackColor = Color.FromArgb(24, 48, 72), Width = 900, Height = 500 };
         if (mode == "old") form.WindowState = FormWindowState.Minimized;
         else { form.FormBorderStyle = FormBorderStyle.None; form.WindowState = FormWindowState.Maximized; }
         form.FormClosing += delegate(object sender, FormClosingEventArgs e) { e.Cancel = true; if (mode == "hide") form.Hide(); };
@@ -172,7 +172,7 @@ function Invoke-StuckBlock {
 # The question the overlay shows on the Windows tab, read from its own window: the title, which names the program, and the text below.
 # Nothing when it asks nothing.
 function Get-ProgramQuestion {
-    $app = (Get-Process SunshineHelper | Select-Object -First 1).Id
+    $app = (Get-Process GameStreamingHelper | Select-Object -First 1).Id
     $own = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ProcessIdProperty), $app
     $isText = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), ([System.Windows.Automation.ControlType]::Text)
     foreach ($window in [System.Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $own)) {
