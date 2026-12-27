@@ -1,6 +1,6 @@
 # SunshineHelper: como usar
 
-Este guia vale para a `v0.2.0-rc.1`, uma **candidata**: a versão que pode virar a `v0.2.0` definitiva. Quando uma transmissão do
+Este guia vale para a `v0.2.0`, uma versão **estável** (o mesmo código da candidata `v0.2.0-rc.1`). Quando uma transmissão do
 Sunshine começa, o app aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando ela acaba, devolve tudo
 como estava. Durante a transmissão, um painel aberto pelo controle (o **overlay**) deixa você cuidar do PC sem teclado nem mouse.
 O app ainda **não tem instalador** e **não é assinado**.
@@ -13,7 +13,7 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 |---|---|---|
 | **Preview** (prévia) | `v0.2.0-preview.8` | Versão de teste, publicada para experimentar o que é novo |
 | **Candidata** | `v0.2.0-rc.1` | A que pode virar a definitiva; daqui em diante só entram correções |
-| **Estável** | `v0.1.0` | A aprovada no teste; é a última candidata, sem mudanças |
+| **Estável** | `v0.2.0` | A aprovada no teste; é a última candidata, sem mudanças |
 
 ## Baixar e instalar
 
@@ -147,6 +147,8 @@ tem de ser igual ao do arquivo).
   Atenção: o Windows abre o app a partir da pasta em que ele está; se você mover a pasta, abra o `.exe` de lá
   uma vez e o app corrige o caminho sozinho.
 - **Só o monitor principal** é tratado: resolução, HDR e telas de espera.
+- **A imagem pode ficar menos nítida com alguns jogos da loja da Microsoft:** a tela cai para a resolução do PC e fica assim até a
+  próxima transmissão. O PC volta ao normal no fim.
 - Testado até agora só em Windows 11 com o Sunshine para Windows, RTSS 7.3.x e Playnite.
 
 ## Configurar (uma vez)
