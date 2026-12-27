@@ -428,3 +428,5 @@
 2026-12-25 | - | PV0 | feito | #636 | - | feat(features): Turn the five proven CE switches on by default (PV0) | 126 | 0 | nao
 2026-12-26 | - | CI-OVERLAY-FREEZEFIRST-INSTAVEL | feito | #637 | - | docs(release): Prepare the v0.2.0-rc.1 notes, guide and gate evidence | 572 | 0 | nao
 2026-12-26 | - | D-CARTAO-FECHAR-NOME-ANTIGO | feito | #639 | - | fix(overlay): Never show the name of the game closed before on the closing card | 29 | 0 | nao
+2026-12-27 | - | D-E2E-SESSAO-ESQUECIDA | feito | #641 | - | test(tablet): Survive a late tablet, a Wi-Fi drop and Playnite's own window | 598 | 1 | nao
+2026-12-27 | - | D-E2E-JANELA-ATRAS | feito | #641 | - | test(tablet): Survive a late tablet, a Wi-Fi drop and Playnite's own window | 598 | 1 | nao

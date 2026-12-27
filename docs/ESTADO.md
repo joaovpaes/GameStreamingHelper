@@ -1,9 +1,10 @@
 # Estado do projeto
-Última atualização: 2026-12-27 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
+Última atualização: 2026-12-27 · estável `v0.1.0` · candidata `v0.2.0-rc.1` (teste: #642)
 
 ## Agora
-- **Próximo: mesclar o PR do ramo `test/tablet-playnite-backup`**, com o "pode mesclar". Depois: issue "Teste da v0.2.0-rc.1" (rascunho:
-  `docs/plano/briefings/issue-teste-rc1.md`) → `checar_publicacao.py` → "pode promover" (ADR 0040)
+- **Próximo: testar a `v0.2.0-rc.1` da página (issue #642):** instalar no PC do João, com o OK dele; provar o auxiliar (Remover e Permitir, JR2);
+  15 min livres no AP4; matriz (`gerar_matriz.py colher` e `anotar`). Depois: `v0.2.0` estável
+- **Publicada em 2026-12-27** (`main` 7b4fdd55, #641): lista de publicação toda verde. #575 (preview.8) fechada a pedido do João
 - **Portão da `v0.2.0-rc.1` (#637), refeito com o #638 e o #639:** dois testes completos seguidos, 72 e 70 de 72 casos; os 2 que faltaram pararam por
   fora do app (Wi-Fi do tablet, D-E2E-WIFI-PISCA; Playnite, D-PLAYNITE-SURDO-DESBLOQUEIO) e passaram ao repetir. Exceção aceita pelo João
   (2026-12-26): a parada rara do overlay sobre o Playnite (até 378 ms; limite 250)
