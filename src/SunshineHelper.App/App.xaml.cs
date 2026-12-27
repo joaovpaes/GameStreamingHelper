@@ -8,6 +8,7 @@ using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Startup;
@@ -24,7 +25,7 @@ namespace SunshineHelper.App;
 public partial class App : System.Windows.Application
 {
     // One copy only: a second would fail to open the pipe and fight over the snapshot.
-    private const string SingleInstanceName = @"Local\SunshineHelper.SingleInstance";
+    private const string SingleInstanceName = @"Local\" + ProductName.Id + ".SingleInstance";
 
     // Enough to put the screen back (HDR plus resolution take a few seconds), short enough that
     // a stuck module cannot keep a dying process around. The next start covers the rest.

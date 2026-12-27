@@ -3,8 +3,10 @@
 
 ## Agora
 - **Próximo: trocar o nome para Game Streaming Helper (GSH) antes da `v0.2.0`** (decisão do João, 2026-12-27; ADR 0071 e
-  `docs/plano/plano-troca-de-nome.md`): aceito por inteiro. Mesclar o #643, depois NM1
-- **A `rc.1` não vira estável:** a próxima candidata é a `v0.2.0-rc.2`. Rascunho das notas: `notas-v0.2.0-rascunho.md` (briefings)
+  `docs/plano/plano-troca-de-nome.md`): NM1 pronto, agora NM2. Fila
+  autorizada até o NM2; o NM3 pede outro "pode mesclar"
+- **A `rc.1` não vira estável:** a próxima candidata é a `v0.2.0-rc.2`. Rascunho das notas: `notas-v0.2.0-rascunho.md` (briefings).
+  Logo aprovada: `logo-gsh/logo-ajustada-2.png` (briefings), para o NM4
 - **`rc.1` (`main` 7b4fdd55, #641) aprovada no AP4 em 2026-12-27 (#642 completa):** 29 de 31 e, repetindo JR2 e JR4, 21 de 21
 - **Aceito pelo João (2026-12-27):** o uso livre no Xbox vale pelo teste de 15 min, só na `rc.1`; D-TELA-VOLTA-APOS-JOGO é
   a 1ª correção depois da `v0.2.0`
@@ -30,7 +32,6 @@
   mostrou D-TELA-VOLTA-APOS-JOGO e D-PAUSA-PROGRAMA-DE-LOJA
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- NM4 · escolher a logo (`logo-gsh/propostas.png`, briefings) · DECISÃO · antes do NM4
 - RV1, RV2, RV3, RV5 e NB1 · recomendações da revisão 40 e validação · DECISÃO · NB1 antes da `v0.2.0`
 - SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos · DECISÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia

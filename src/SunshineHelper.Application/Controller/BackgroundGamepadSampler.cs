@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Gamepad;
 
 namespace SunshineHelper.Application.Controller;
@@ -136,7 +137,7 @@ public sealed class BackgroundGamepadSampler : IDisposable
         var thread = new Thread(() => Loop(stop.Token))
         {
             IsBackground = true,
-            Name = "SunshineHelper.OverlayInput",
+            Name = ProductName.Id + ".OverlayInput",
         };
         _stop = stop;
         _thread = thread;

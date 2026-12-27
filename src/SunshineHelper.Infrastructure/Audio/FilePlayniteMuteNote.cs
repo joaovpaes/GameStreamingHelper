@@ -1,4 +1,5 @@
 using SunshineHelper.Application.Audio;
+using SunshineHelper.Application.Settings;
 
 namespace SunshineHelper.Infrastructure.Audio;
 
@@ -16,9 +17,7 @@ public sealed class FilePlayniteMuteNote : IPlayniteMuteNote
         _time = time ?? TimeProvider.System;
     }
 
-    public static string DataFolder() => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SunshineHelper");
+    public static string DataFolder() => AppDataFolder.Path;
 
     public bool Exists() => File.Exists(_path);
 

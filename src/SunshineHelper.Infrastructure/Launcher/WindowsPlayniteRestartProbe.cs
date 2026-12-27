@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Playnite;
+using SunshineHelper.Application.Settings;
 
 namespace SunshineHelper.Infrastructure.Launcher;
 
@@ -14,12 +15,10 @@ public sealed class WindowsPlayniteRestartProbe(string program, string gameRecor
 {
     internal const string DesktopProcessName = "Playnite.DesktopApp";
 
-    public static string DefaultGameRecordPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", PlayniteGameRecord.FileName);
+    public static string DefaultGameRecordPath { get; } = AppDataFolder.In(PlayniteGameRecord.FileName);
 
     /// <summary>Written here by the gate, read and deleted by the app (<see cref="IPlayniteDesktop"/>).</summary>
-    public static string DefaultDesktopMarkPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", "playnite-desktop-closed.txt");
+    public static string DefaultDesktopMarkPath { get; } = AppDataFolder.In("playnite-desktop-closed.txt");
 
     public bool DesktopOpen() => IsRunningInThisSession(DesktopProcessName);
 

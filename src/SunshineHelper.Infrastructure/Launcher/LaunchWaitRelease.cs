@@ -1,4 +1,5 @@
 using SunshineHelper.Application.Launcher;
+using SunshineHelper.Domain;
 
 namespace SunshineHelper.Infrastructure.Launcher;
 
@@ -9,7 +10,7 @@ namespace SunshineHelper.Infrastructure.Launcher;
 /// </summary>
 public sealed class LaunchWaitRelease : ILaunchWaitRelease, IDisposable
 {
-    public const string DefaultName = @"Local\SunshineHelper.LaunchWait.Release";
+    public const string DefaultName = @"Local\" + ProductName.LaunchWaitProgram + ".Release";
 
     /// <summary>"Leave last" is an event of its own, so an app talking to an older gate finds out that it is not there.</summary>
     public const string LeaveLastSuffix = ".LeaveLast";

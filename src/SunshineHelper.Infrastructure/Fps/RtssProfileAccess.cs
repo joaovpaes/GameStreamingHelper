@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Security;
 using System.Security.Principal;
+using SunshineHelper.Domain;
 
 namespace SunshineHelper.Infrastructure.Fps;
 
@@ -223,7 +224,7 @@ public static class RtssProfileAccess
 
     private static bool CanCreateFileIn(string directory)
     {
-        string probePath = Path.Combine(directory, $".sunshinehelper-write-check-{Guid.NewGuid():N}.tmp");
+        string probePath = Path.Combine(directory, $".{ProductName.LowerId}-write-check-{Guid.NewGuid():N}.tmp");
         try
         {
             File.WriteAllBytes(probePath, []);

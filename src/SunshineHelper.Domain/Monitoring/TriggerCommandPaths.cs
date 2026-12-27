@@ -117,7 +117,7 @@ public static partial class TriggerCommandPaths
     // No colon after the drive's own, so a match always starts at the drive letter closest to
     // the name, even in "cmd /c C:\...\SunshineHelper.Trigger.exe" with or without quotes.
     [GeneratedRegex(
-        @"(?<![A-Za-z])[A-Za-z]:[\\/][^""<>|?*:]*?(?<=[\\/])SunshineHelper\.Trigger\.exe(?![\w.])",
+        @"(?<![A-Za-z])[A-Za-z]:[\\/][^""<>|?*:]*?(?<=[\\/])" + ProductName.Id + @"\.Trigger\.exe(?![\w.])",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex TriggerPath();
 }

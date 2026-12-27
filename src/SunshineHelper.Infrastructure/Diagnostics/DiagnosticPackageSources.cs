@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain.Gamepad;
 
 namespace SunshineHelper.Infrastructure.Diagnostics;
@@ -151,10 +152,7 @@ public sealed class SunshineSource(string? logPath, Func<bool?>? driverInstalled
 /// <summary>Where packages are saved: <c>%LOCALAPPDATA%\SunshineHelper\diagnosticos</c> (ADR 0044).</summary>
 public static class DiagnosticPackageFiles
 {
-    public static string DefaultFolder { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SunshineHelper",
-        "diagnosticos");
+    public static string DefaultFolder { get; } = AppDataFolder.In("diagnosticos");
 
     /// <summary>Writes <c>diagnostico-AAAAMMDD-HHMM.md</c> through a temporary file, so a
     /// half-written package never appears, and returns its path.</summary>

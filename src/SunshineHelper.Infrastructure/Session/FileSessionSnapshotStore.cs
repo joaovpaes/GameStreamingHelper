@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Application.Settings;
 using Windows.Win32;
 using Windows.Win32.Storage.FileSystem;
 
@@ -46,11 +47,7 @@ public sealed class FileSessionSnapshotStore : ISessionSnapshotStore
         _path = path;
     }
 
-    public static string DefaultPath() => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SunshineHelper",
-        "state",
-        "current-session.json");
+    public static string DefaultPath() => AppDataFolder.In("state", "current-session.json");
 
     public async Task<string?> ReadAsync(CancellationToken cancellationToken)
     {

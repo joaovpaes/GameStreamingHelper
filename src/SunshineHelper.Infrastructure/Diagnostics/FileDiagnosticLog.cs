@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Settings;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Diagnostics;
 
 namespace SunshineHelper.Infrastructure.Diagnostics;
@@ -49,15 +51,11 @@ public sealed class FileDiagnosticLog : IDiagnosticLog, IDisposable
         _time = time ?? TimeProvider.System;
         _retentionDays = retentionDays;
         _retentionMaxBytes = retentionMaxBytes;
-        _worker = new Thread(Run) { IsBackground = true, Name = "SunshineHelper.Log" };
+        _worker = new Thread(Run) { IsBackground = true, Name = ProductName.Id + ".Log" };
         _worker.Start();
     }
 
-    public static string DefaultPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SunshineHelper",
-        "logs",
-        "app.log");
+    public static string DefaultPath { get; } = AppDataFolder.In("logs", "app.log");
 
     /// <summary>Whether the event code goes in the line (the <c>diagnostics.eventIds</c> switch, M19).
     /// Read at each write, so the switch takes effect without restarting. Null: never.</summary>

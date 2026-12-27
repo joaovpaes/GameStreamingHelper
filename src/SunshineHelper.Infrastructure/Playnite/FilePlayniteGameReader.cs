@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Playnite;
+using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain.Launcher;
 
 namespace SunshineHelper.Infrastructure.Playnite;
@@ -32,10 +33,7 @@ public sealed class FilePlayniteGameReader : IPlayniteGameReader
         _playniteStartedAt = playniteStartedAt ?? RunningPlayniteStartTimes;
     }
 
-    public static string DefaultPath() => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SunshineHelper",
-        PlayniteGameRecord.FileName);
+    public static string DefaultPath() => AppDataFolder.In(PlayniteGameRecord.FileName);
 
     /// <remarks>Only the time of the file counts, never its text: one that cannot be understood still means a game is open
     /// (<see cref="PlayniteGameFileRule"/>).</remarks>

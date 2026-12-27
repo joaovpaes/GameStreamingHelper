@@ -1,5 +1,6 @@
 using System.IO;
 using Microsoft.Win32;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.App.Services;
@@ -24,7 +25,7 @@ internal sealed class ThemeManager(DictionarySlot slot)
     public void Apply()
     {
         string name = ThemeResolver.UsesLight(_preference, WindowsUsesLightTheme()) ? "Light" : "Dark";
-        slot.Set(new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{name}.xaml"));
+        slot.Set(new Uri($"pack://application:,,,/{ProductName.Id};component/Themes/Colors.{name}.xaml"));
     }
 
     private static bool WindowsUsesLightTheme()

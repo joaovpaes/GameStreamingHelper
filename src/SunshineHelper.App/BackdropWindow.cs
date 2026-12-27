@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Interop;
+using SunshineHelper.Domain;
 using SunshineHelper.Infrastructure.Transitions;
 
 namespace SunshineHelper.App;
@@ -19,7 +20,7 @@ internal sealed class BackdropWindow : Window
 
     public BackdropWindow()
     {
-        Title = "SunshineHelper";
+        Title = ProductName.Display;
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.Manual;

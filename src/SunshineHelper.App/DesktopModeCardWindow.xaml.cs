@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using SunshineHelper.Domain;
 
 namespace SunshineHelper.App;
 
@@ -27,7 +28,7 @@ public partial class DesktopModeCardWindow : Window
         const string Theme = "Dark";
         Resources.MergedDictionaries.Add(new ResourceDictionary
         {
-            Source = new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{Theme}.xaml"),
+            Source = new Uri($"pack://application:,,,/{ProductName.Id};component/Themes/Colors.{Theme}.xaml"),
         });
 
         // Designed for a 1080p-high screen; a smaller or bigger screen scales it.

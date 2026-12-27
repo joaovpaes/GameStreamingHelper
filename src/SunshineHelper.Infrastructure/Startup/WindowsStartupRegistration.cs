@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using SunshineHelper.Domain;
 
 namespace SunshineHelper.Infrastructure.Startup;
 
@@ -16,7 +17,7 @@ public sealed class WindowsStartupRegistration
 
     public const string DefaultKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
-    public const string DefaultValueName = "SunshineHelper";
+    public const string DefaultValueName = ProductName.Id;
 
     private readonly string _keyPath;
     private readonly string _valueName;

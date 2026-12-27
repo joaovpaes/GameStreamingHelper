@@ -7,6 +7,7 @@ using System.Windows.Threading;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.App;
@@ -166,7 +167,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>The tuning guide (ADR 0052): the app does not set up games, the guide says what is up to the user.</summary>
-    internal static readonly Uri TuningGuide = new("https://github.com/joaovpaes/SunshineHelper/blob/main/docs/ajuste-por-jogo.md");
+    internal static readonly Uri TuningGuide = new(ProductName.RepositoryUrl + "/blob/main/docs/ajuste-por-jogo.md");
 
     /// <summary>Puts the close-game options on screen. Callers already have
     /// <see cref="_loadingGeneral"/> set, so this does not count as the user changing them.</summary>

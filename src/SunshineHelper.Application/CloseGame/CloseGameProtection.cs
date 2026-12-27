@@ -1,3 +1,4 @@
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 
@@ -98,7 +99,7 @@ public static class CloseGameProtection
     public static bool StreamNeeds(string processName, AppSettings settings)
     {
         string name = LauncherSettings.NormalizeName(processName);
-        return name.StartsWith("SunshineHelper", StringComparison.OrdinalIgnoreCase)
+        return name.StartsWith(ProductName.Id, StringComparison.OrdinalIgnoreCase)
             || name.Equals("sunshine", StringComparison.OrdinalIgnoreCase)
             || name.Equals("sunshinesvc", StringComparison.OrdinalIgnoreCase)
             || CheckName(name, settings) == CloseGameProtectionReason.Launcher;

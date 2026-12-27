@@ -28,9 +28,9 @@ public sealed record LauncherSettings
     /// teardown) or this app. Compared after <see cref="NormalizeName"/>, ignoring case.</summary>
     public static IReadOnlySet<string> ForbiddenNames { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "SunshineHelper",
-        "SunshineHelper.Trigger",
-        "SunshineHelper.Elevated",
+        ProductName.Id,
+        ProductName.TriggerProgram,
+        ProductName.ElevatedProgram,
         "sunshine",
         "sunshinesvc",
         "explorer",

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Infrastructure.Launcher;
 using Windows.Win32;
@@ -32,7 +33,7 @@ public sealed class WindowsGameWindowController : IGameWindowController
     /// program that runs as administrator, but blocks registered messages unless that program
     /// allowed them, and then <c>PostMessage</c> fails with "access denied". A window that does get
     /// it does not know it and ignores it.</summary>
-    private static readonly uint _probeMessage = PInvoke.RegisterWindowMessage("SunshineHelper.ReachProbe");
+    private static readonly uint _probeMessage = PInvoke.RegisterWindowMessage(ProductName.Id + ".ReachProbe");
 
     private static readonly TimeSpan _killSettleTime = TimeSpan.FromSeconds(5);
 

@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using SunshineHelper.Domain;
 using SunshineHelper.Domain.Localization;
 using SunshineHelper.Domain.Settings;
 
@@ -197,7 +198,7 @@ public partial class MainWindow
         {
             Filter = "*.txt|*.txt",
             DefaultExt = ".txt",
-            FileName = string.Create(CultureInfo.InvariantCulture, $"sunshinehelper-diagnostic-{DateTime.Now:yyyyMMdd-HHmmss}.txt"),
+            FileName = string.Create(CultureInfo.InvariantCulture, $"{ProductName.LowerId}-diagnostic-{DateTime.Now:yyyyMMdd-HHmmss}.txt"),
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
         };
 
