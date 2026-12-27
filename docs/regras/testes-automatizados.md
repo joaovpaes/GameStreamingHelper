@@ -73,14 +73,25 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
 - **Bloco `desktop` (CE5, ADR 0070):** fora da lista padrão; `-Only desktop`, cerca de 5 min, sem abrir jogo; `-Only desktop-JR1` (3 min) é o modo com o jogo
   aberto, e `desktop-JR2` confere que jogo de administrador não abre o modo. Precisa do interruptor `overlay.desktopMode` ligado. Confere a barra, o fundo e o mouse na
   ida e na volta, o cartão clicado pelo tablet (toque, e controle no modo mouse do Moonlight), o Gerenciador de Tarefas e as saídas sozinhas (jogo, pausa e fim).
+- **Bloco `copia` (ADR 0017, seção 9):** fora da lista padrão; `-Only copia-JR2`, cerca de 4 min, com o jogo de administrador. Só vale na **primeira
+  transmissão do dia**, com o Playnite fechado e a cópia de segurança automática dele ligada: ele faz a cópia, abre outro dele mesmo e sai. Confere que o
+  overlay congela, solta e fecha o jogo aberto pelo segundo Playnite. Sem cópia a fazer, reprova sem abrir nada. Do Playnite, só lê.
 - **Só abre o jogo certo (D-E2E-JOGO-ERRADO):** o `jr-map.json` guarda a posição e o `id` de cada jogo no Playnite. Três travas:
-  - **Caso 00, sempre o primeiro:** acha na lista todos os jogos da rodada, sem abrir nenhum. Faltou um, o teste acaba ali.
-    `-Only jogos` roda só ele (cerca de 4 min).
+  - **Caso 00, sempre o primeiro:** acha na lista todos os jogos da rodada, sem abrir nenhum. Faltou um, o teste acaba ali. Só o bloco `copia` vem
+    antes, porque o caso 00 gastaria a primeira transmissão do dia; as outras duas travas valem nele.
+    `-Only jogos` roda só o caso 00 (cerca de 4 min).
   - **Antes do A:** o jogo selecionado tem de ser aquele `id`, pela hora que o Playnite escreveu no log; o roteiro sai dele, volta e
     confere de novo. Se a lista mudou, procura até 10 posições adiante; sem achar, não abre nada.
   - **Depois do A, e no fim de todo caso:** se o Playnite iniciou outro jogo, o teste inteiro para.
   - **Lista em fileira (D-E2E-VISTA-GRADE):** o B na lista troca a fileira do Playnite pela grade, onde "direita" não passa do
     fim da linha. O roteiro põe em fileira no começo de cada transmissão e devolve a vista que a pessoa usa.
+- **Sessão esquecida (D-E2E-SESSAO-ESQUECIDA):** depois de sair da transmissão, o tablet leva de 1 a 4 s para saber que a sessão segue aberta.
+  Ao encerrar, o roteiro espera por ele enquanto o porteiro (`SunshineHelper.LaunchWait`) estiver aberto no PC. Se mesmo assim sobrar uma
+  sessão, a transmissão seguinte a encerra antes de abrir e deixa uma nota.
+- **Wi-Fi do tablet (D-E2E-WIFI-PISCA):** às vezes ele some por 1 s quando a tela da transmissão abre; uma vez passou de 5 s, e o Moonlight desistiu. Só
+  quando o log do Moonlight diz que ele **não alcançou o PC**, o roteiro fecha o aviso e tenta mais uma vez, com nota. Pedido que chegou ao PC e falhou reprova.
+- **Desbloqueio da lista (D-PLAYNITE-SURDO-DESBLOQUEIO):** 1 s depois de atualizar a biblioteca, o Playnite abre e fecha uma janela dele. Um A nesse instante o
+  deixa surdo ao controle até fechar. O roteiro espera a janela sair antes do A.
 - **Resoluções e quadros (D-E2E-RESOLUCOES, pedido do João, 2026-12-22):** nos casos 06, 07 e 08 o roteiro escolhe cada valor da
   aba Ajustar pelo lugar dele na lista: 1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160 e a do próprio tablet; 30, 60, 90 e
   120 quadros. A do tablet (2000x1200) a tela do PC não aceita: o app tem de avisar, devolver a tela e manter o resto. Aviso em

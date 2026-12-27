@@ -27,6 +27,9 @@
 #           switch overlay.endOpenedBefore on
 #   desktop  the desktop mode (CE5), never run by default: about 5 min, with no game. Needs the switch overlay.desktopMode on; with
 #           transitions.curtainExit on the third case is shorter. "desktop-JR1" is the mode over that game, about 3 min
+#   copia-JR2  the first stream of the day (ADR 0017, section 9), never run by default: about 4 min, with that game. Playnite makes its automatic
+#           backup and opens itself again, and the app must still freeze and close the administrator game. It runs before the finding of the
+#           games, which would spend that stream; the game is found by its id here too. With no backup to make it opens nothing and fails
 #   cortina  the proof of ADR 0034 (E23), never run by default: JR1 to JR4, -Rounds times each, connect, launch and close
 #           with only the curtain, Playnite and the game on screen (tablet_front.ps1). About 2.5 min per round;
 #           "cortina-JR2" runs one game only
@@ -52,6 +55,7 @@ if ($List) { "blocks: $($Only -join ', ')"; return }
 . (Join-Path $PSScriptRoot 'tablet_leftovers.ps1')
 . (Join-Path $PSScriptRoot 'tablet_desktop.ps1')
 . (Join-Path $PSScriptRoot 'tablet_stuck.ps1')
+. (Join-Path $PSScriptRoot 'tablet_backup.ps1')
 
 $runDir = Join-Path $stateDir ('e2e-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 $previous = Find-PreviousRun $stateDir $runDir   # summary.md compares this run with it (EV2)
@@ -85,9 +89,9 @@ function Request-Authorization {
     Add-Type -AssemblyName System.Windows.Forms
     $text = "Iniciar o teste automático no tablet?`n`nBlocos: $($Only -join ', ')`nPrevisto: $([int][Math]::Ceiling(($plan.Values | Measure-Object -Sum).Sum)) min (reserve mais 15).`n" +
         "Não use o PC, o tablet nem outro controle.`n`nPara cancelar: segure Ctrl + Shift + Q por 1 segundo."
-    $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
-    try { return [System.Windows.Forms.MessageBox]::Show($owner, $text, 'SunshineHelper · teste no tablet', 'YesNo', 'Warning', 'Button2') -eq 'Yes' }
-    finally { $owner.Dispose() }
+    # Born above every window (MB_TOPMOST): with the person typing somewhere else, Windows leaves a new window behind.
+    $onTop = [Enum]::ToObject([System.Windows.Forms.MessageBoxOptions], 0x40000)
+    return [System.Windows.Forms.MessageBox]::Show($text, 'SunshineHelper · teste no tablet', 'YesNo', 'Warning', 'Button2', $onTop) -eq 'Yes'
 }
 
 # ---- Report -----------------------------------------------------------------------------------------------------------
@@ -115,9 +119,10 @@ $script:shotNumber = 1
 
 # Planned minutes of each case, for the progress bar of the box on screen (tablet_status.ps1).
 $plan = [ordered]@{}
-$jrs = @($Only | Where-Object { $_ -match 'JR\d$' } | ForEach-Object { $_ -replace '^(cortina|desktop)-' } | Select-Object -Unique)
+$jrs = @($Only | Where-Object { $_ -match 'JR\d$' -and $_ -notlike 'copia-*' } | ForEach-Object { $_ -replace '^(cortina|desktop)-' } | Select-Object -Unique)
 if ($Only -contains 'jogos') { $jrs = @(1..6 | ForEach-Object { "JR$_" }) }
 if ($jrs) { $plan['00'] = 1 + 0.5 * $jrs.Count }
+foreach ($block in $Only | Where-Object { $_ -match '^copia-JR\d$' }) { $plan["25-$($block -replace '^copia-')"] = 4 }
 if ($Only -contains 'controle') { $plan += [ordered]@{ '13' = 2.5 } }
 if ($Only -contains 'animacao') { $plan += [ordered]@{ '14' = 1; '14b' = 1.2 } }
 if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1.2; '07' = 1.1; '10a' = 1; '10b' = 0.5; '10e' = 0.7; '10c' = 0.5; '10d' = 0.5 } }
@@ -171,7 +176,7 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
             try { if (Test-StreamShown) { Press b; Press b } } catch { }   # out of a half-open overlay
         }
     }
-    # Only the cases "02", "15", "18" and "22" open a game: in the others, one that started took a press meant for the overlay.
+    # Only the cases "02", "15", "18", "22" and "25" open a game: in the others, one that started took a press meant for the overlay.
     $gameAfter = Get-LastGameStart
     # A press that reached Playnite by accident may open any game: one that is not of the test ends it all.
     if ($gameAfter -and $gameAfter -ne $gameBefore -and -not (Test-LastStart @($jrMap.PSObject.Properties | ForEach-Object { $_.Value.id }))) {
@@ -180,7 +185,7 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
         if ($script:cancelArmed) { throw 'CANCELLED' }
         return
     }
-    if ($Id -notlike '02*' -and $Id -notlike '15*' -and $Id -notlike '18*' -and $Id -notlike '22*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
+    if ($Id -notlike '02*' -and $Id -notlike '15*' -and $Id -notlike '18*' -and $Id -notlike '22*' -and $Id -notlike '25*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
         Check 'no game started by itself' $false 'a press with the overlay open reached Playnite (D-OVERLAY-PLAYNITE-ENTRADA)'
         # In the list block, a new session puts things back for the next cases (quitting asks the game to close).
         if ($Id -notlike '*-*') {
@@ -343,8 +348,15 @@ function Start-Stream {
     $script:padReady = $false
     $mark = Get-LogMark
     $script:streamMark = $mark
-    try { Invoke-Stream | Out-Null }
-    catch {
+    try {
+        # One left open would answer the tap with its menu, not with the stream. It is of this test, which starts only with Playnite closed.
+        if (Test-PcSession) {
+            Note 'a session was still open on the PC: it was ended before this stream'
+            Invoke-Quit | Out-Null
+            $script:streamMark = $mark = Get-LogMark
+        }
+        Invoke-Stream | Out-Null
+    } catch {
         if ($_.Exception.Message -in 'CANCELLED', 'BLOCK') { throw }
         # With no stream the other cases of the block would act on the person's own screen.
         Check 'the stream opened on the tablet' $false (Hide-Private $_.Exception.Message)
@@ -449,6 +461,7 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-Execu
     "`"$(Join-Path $PSScriptRoot 'tablet_status.ps1')`"", '-StatusFile', "`"$statusFile`"", '-ParentId', $PID, '-CancelFile', "`"$cancelFile`""
 $script:cancelArmed = $true
 try {
+    foreach ($block in $Only | Where-Object { $_ -match '^copia-JR\d$' }) { Invoke-Block { Invoke-BackupBlock ($block -replace '^copia-') } }
     if ($jrs) { Invoke-Block { Invoke-FindBlock $jrs } }
     if ($Only -contains 'controle') { Invoke-Block { Invoke-ControllerBlock } }
     if ($Only -contains 'animacao') { Invoke-Block { Invoke-AnimationBlock } }

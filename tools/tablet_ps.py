@@ -29,7 +29,8 @@ def rodar(codigo):
         arquivo.write_text("$ErrorActionPreference = 'Stop'\n[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false\n"
                            f". '{TOOLS / 'tablet_results.ps1'}'\n{FUNCOES.replace('TOOLS', str(TOOLS))}\n{codigo}", encoding="utf-8-sig")
         feito = subprocess.run([SHELL, "-NoProfile", *(["-ExecutionPolicy", "Bypass"] if os.name == "nt" else []),
-                                "-File", str(arquivo)], capture_output=True, encoding="utf-8", timeout=120)   # um laço sem fim no bloco reprova
+                                "-File", str(arquivo)], capture_output=True, encoding="utf-8", timeout=120,   # um laço sem fim no bloco reprova
+                               env=dict(os.environ, APPDATA=pasta))   # não existe na CI (Linux); no PC, seria a do Playnite de verdade
     if feito.returncode:
         raise AssertionError(feito.stdout + feito.stderr)
     return feito.stdout.strip()

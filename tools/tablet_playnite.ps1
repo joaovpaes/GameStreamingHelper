@@ -59,8 +59,20 @@ function Reset-PlayniteList {
 $listSettings = Join-Path $env:APPDATA 'Playnite\fullscreenConfig.json'
 function Test-RowView { (Read-Shared $listSettings | ConvertFrom-Json).HorizontalLayout -ne $false }
 
+# About 1 s after its library update ends, Playnite opens and closes a window of its own, in less than 0.1 s. The A that unlocks its list,
+# pressed in that instant, leaves it deaf to the controller until it is closed (D-PLAYNITE-SURDO-DESBLOQUEIO, 2026-12-27). It is Playnite's
+# defect, and rare: here the press only waits for that window to be gone.
+function Wait-PlayniteUpdateWindow {
+    Wait-Until {
+        $log = Get-PlayniteLog
+        $ended = $log.LastIndexOf('Finished Library Install Size scan')
+        $ended -lt 0 -or $log.IndexOf('Closing window Playnite.Windows.ProgressWindowFactory', $ended) -ge 0
+    } 5 | Out-Null
+}
+
 # Past Playnite's lock screen, to the list in one row. The first time, its picture right after the reset is kept.
 function Open-PlayniteList {
+    Wait-PlayniteUpdateWindow
     Press a; Start-Sleep 4
     if (-not (Test-RowView)) { Press b; Start-Sleep 2 }
     if (-not $script:listView) { Reset-PlayniteList; $script:listView = Get-ScreenPrint }

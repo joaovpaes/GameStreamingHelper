@@ -41,6 +41,7 @@ function Hide-Private([string]$Text) { $Text }
 function Check([string]$Name, [bool]$Ok, [string]$Detail) { $script:checks += "$Ok $Name $Detail" }
 function Wait-Until { $false }
 function Invoke-Stream { throw 'WHY' }
+function Test-PcSession { $false }
 try { Start-Stream } catch { $said = $_.Exception.Message }
 ConvertTo-Json @{ said = $said; checks = @($script:checks) }
 """
