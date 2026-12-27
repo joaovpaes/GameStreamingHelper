@@ -2,16 +2,16 @@
 Última atualização: 2026-12-27 · estável `v0.1.0` · candidata `v0.2.0-rc.1` (teste: #642)
 
 ## Agora
-- **Próximo: decisão do João para a `v0.2.0` (issue #642):** falta o AP4 com a `rc.1` da página (JR1 a JR4 e 15 min; o uso livre foi no Xbox) e
-  dizer se a D-TELA-VOLTA-APOS-JOGO entra antes. Auxiliar provado (JR2). Matriz: `gerar_matriz.py colher` depois do AP4
+- **Próximo: repetir JR2 e JR4 no AP4 com a `rc.1` da página (#642):** `tablet_e2e.ps1 -Only JR2,JR4`. Na 1ª rodada, 29 de 31: o JR2 não abriu (Playnite
+  surdo) e D-AJUSTE-VALOR-A-MAIS. Depois: matriz, PR do ramo `docs/rc1-records` e notas da `v0.2.0`
+- **Aceito pelo João (2026-12-27):** o uso livre no Xbox vale pelo teste de 15 min, só nesta versão; D-TELA-VOLTA-APOS-JOGO vai para as notas e depois
 - **Publicada em 2026-12-27** (`main` 7b4fdd55, #641): lista de publicação toda verde. #575 (preview.8) fechada
 - **Portão da `v0.2.0-rc.1` (#637), refeito com o #638 e o #639:** dois testes completos seguidos, 72 e 70 de 72 casos; os 2 que faltaram pararam por
   fora do app (Wi-Fi do tablet, D-E2E-WIFI-PISCA; Playnite, D-PLAYNITE-SURDO-DESBLOQUEIO) e passaram ao repetir. Exceção aceita pelo João
   (2026-12-26): a parada rara do overlay sobre o Playnite (até 378 ms; limite 250; no uso de 27/12 chegou a 442)
-- **Jogo de administrador depois da cópia do Playnite: provado no AP4** (2026-12-27, caso 25-JR2), com o auxiliar novo
 - **Adiados para depois da `v0.2.0` (João), avisados nas notas e no guia:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
 - **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou; o pacote confere a assinatura.
-  Para a `rc.1`: o auxiliar **mudou** (ADR 0017, seção 9), então a issue leva a caixa da prova nova; nenhum alerta
+  Na `rc.1` o auxiliar mudou (ADR 0017, seção 9): provado em 2026-12-27, sem alerta
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
   `overlay.desktopMode` (0070)
