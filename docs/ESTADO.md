@@ -2,7 +2,7 @@
 Última atualização: 2026-12-27 · estável `v0.1.0` · candidata `v0.2.0-rc.1` (teste: #642)
 
 ## Agora
-- **Próximo: testar a `v0.2.0-rc.1` da página (issue #642):** instalar no PC do João, com o OK dele; provar o auxiliar (Remover e Permitir, JR2);
+- **Próximo: testar a `v0.2.0-rc.1` da página (issue #642):** provar o auxiliar (Remover e Permitir, JR2);
   15 min livres no AP4; matriz (`gerar_matriz.py colher` e `anotar`). Depois: `v0.2.0` estável
 - **Publicada em 2026-12-27** (`main` 7b4fdd55, #641): lista de publicação toda verde. #575 (preview.8) fechada
 - **Portão da `v0.2.0-rc.1` (#637), refeito com o #638 e o #639:** dois testes completos seguidos, 72 e 70 de 72 casos; os 2 que faltaram pararam por
@@ -18,7 +18,7 @@
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: `main` 825266fd (com #638 e #639), extensão 1.6.0; para voltar: `C:\Projetos\volta-fab77642`
+- App de uso do João: `v0.2.0-rc.1` da página desde 2026-12-27, extensão 1.6.0; para voltar: `C:\Projetos\volta-825266fd`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
