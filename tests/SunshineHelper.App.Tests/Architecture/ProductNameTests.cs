@@ -1,9 +1,14 @@
 using System.Text.RegularExpressions;
 using Shouldly;
+using SunshineHelper.App.Services;
 using SunshineHelper.App.Tests.Rendering;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain;
+using SunshineHelper.Domain.Settings;
+using SunshineHelper.Infrastructure.Audio;
+using SunshineHelper.Infrastructure.Launcher;
+using SunshineHelper.Infrastructure.Session;
 using SunshineHelper.Protocol;
 using Xunit;
 
@@ -49,6 +54,30 @@ public sealed partial class ProductNameTests
         Read("playnite-extension", "SunshineHelper.PlayniteBridge", "extension.yaml").ShouldContain($"Id: {PlayniteExtensionService.ExtensionId}");
         Read("playnite-extension", "SunshineHelper.PlayniteBridge", "Core", "BridgeFiles.cs")
             .ShouldContain($"Environment.SpecialFolder.LocalApplicationData), \"{Path.GetFileName(AppDataFolder.Path)}\")");
+    }
+
+    /// <summary>What the versions up to v0.2.0-rc.1 left on the PC has this name for ever: a mechanical rename of the code may not
+    /// touch it (NM5). Written in two pieces so that the rename does not find it here.</summary>
+    [Fact]
+    public void The_old_name_never_changes() => ProductName.OldId.ShouldBe("Sunshine" + "Helper");
+
+    /// <summary>The rule of what moves to the new folder writes the names of the files by itself (Domain cannot see who writes
+    /// them): every record of something to undo on the PC has to be in it (P2).</summary>
+    [Fact]
+    public void Every_record_that_puts_the_PC_back_goes_to_the_new_folder()
+    {
+        string[] records =
+        [
+            FileSessionSnapshotStore.DefaultPath(),
+            AppHost.PausedGamePath,
+            Path.Combine(Path.GetDirectoryName(AppHost.PausedGamePath)!, "launchers-to-close.json"),
+            Path.Combine(FilePlayniteMuteNote.DataFolder(), FilePlayniteMuteNote.FileName),
+            WindowsPlayniteRestartProbe.DefaultDesktopMarkPath,
+        ];
+
+        records.Select(path => Path.GetRelativePath(AppDataFolder.Path, path)).Where(file => !OldDataHandover.PutsThePcBack(file)).ShouldBeEmpty();
+        OldDataHandover.FilesToCopy([.. new[] { AppHost.SettingsPath, AppHost.DevicesPath }.Select(path => Path.GetRelativePath(AppDataFolder.Path, path))], [])
+            .Count.ShouldBe(2);
     }
 
     private static string AssemblyNameOf(params string[] parts) =>

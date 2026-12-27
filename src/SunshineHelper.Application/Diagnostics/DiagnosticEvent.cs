@@ -384,6 +384,12 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent CostSample { get; } = new(9001, "cost-sample");
 
+    /// <summary>What came from the folder of the app's old name on the first start (ADR 0071).</summary>
+    public static DiagnosticEvent OldDataBrought { get; } = new(9007, "old-data-brought");
+
+    /// <summary>The app with the old name is open, so this one did not start (ADR 0071).</summary>
+    public static DiagnosticEvent OldAppOpen { get; } = new(9008, "old-app-open");
+
     public static IReadOnlyList<DiagnosticEvent> All { get; } =
     [
         SessionStartAnswered,
@@ -537,5 +543,7 @@ public static class DiagnosticEvents
         ProblemMarkNotSaved,
         ProblemMarked,
         CostSample,
+        OldDataBrought,
+        OldAppOpen,
     ];
 }

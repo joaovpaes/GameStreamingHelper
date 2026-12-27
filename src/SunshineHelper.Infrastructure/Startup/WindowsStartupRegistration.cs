@@ -19,8 +19,12 @@ public sealed class WindowsStartupRegistration
 
     public const string DefaultValueName = ProductName.Id;
 
+    /// <summary>Where Windows keeps what the person switched off in the Task Manager. Only read.</summary>
+    private const string DefaultApprovedKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+
     private readonly string _keyPath;
     private readonly string _valueName;
+    private readonly string _approvedKeyPath;
 
     public WindowsStartupRegistration()
         : this(DefaultKeyPath, DefaultValueName)
@@ -28,10 +32,11 @@ public sealed class WindowsStartupRegistration
     }
 
     /// <summary>Takes the location so tests can use a throwaway key instead of the real Run key.</summary>
-    public WindowsStartupRegistration(string keyPath, string valueName)
+    public WindowsStartupRegistration(string keyPath, string valueName, string approvedKeyPath = DefaultApprovedKeyPath)
     {
         _keyPath = keyPath;
         _valueName = valueName;
+        _approvedKeyPath = approvedKeyPath;
     }
 
     /// <summary>The path is quoted because "C:\Program Files\..." has spaces.</summary>
@@ -79,9 +84,39 @@ public sealed class WindowsStartupRegistration
         return true;
     }
 
-    private string? ReadCommand()
+    /// <summary>Changes the entry of the app's old name into this one (docs/adr/0071-nome-game-streaming-helper.md, item 5). Without
+    /// an old entry nothing is turned on, and one the person switched off in the Task Manager is only removed: it stays off.
+    /// Returns true when there was an old entry.</summary>
+    public bool TakeOver(string oldValueName, string exePath)
+    {
+        if (string.Equals(oldValueName, _valueName, StringComparison.OrdinalIgnoreCase) || ReadCommand(oldValueName) is null)
+        {
+            return false;
+        }
+
+        // The new one first: stopped in between, the next start only removes the old one.
+        if (!IsEnabled() && !IsSwitchedOff(oldValueName))
+        {
+            Enable(exePath);
+        }
+
+        using var key = Registry.CurrentUser.OpenSubKey(_keyPath, writable: true);
+        key?.DeleteValue(oldValueName, throwOnMissingValue: false);
+        return true;
+    }
+
+    /// <summary>Windows marks an entry switched off with an odd first byte (3 or 7; 2 or 6 is on).</summary>
+    private bool IsSwitchedOff(string valueName)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(_approvedKeyPath);
+        return key?.GetValue(valueName) is byte[] { Length: > 0 } state && (state[0] & 1) == 1;
+    }
+
+    private string? ReadCommand() => ReadCommand(_valueName);
+
+    private string? ReadCommand(string valueName)
     {
         using var key = Registry.CurrentUser.OpenSubKey(_keyPath);
-        return key?.GetValue(_valueName) as string;
+        return key?.GetValue(valueName) as string;
     }
 }

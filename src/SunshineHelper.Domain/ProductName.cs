@@ -16,6 +16,10 @@ public static class ProductName
     /// <summary><see cref="Id"/> for the names of files the person sees or that last a moment.</summary>
     public const string LowerId = "sunshinehelper";
 
+    /// <summary>The <see cref="Id"/> of the versions up to <c>v0.2.0-rc.1</c>: what they left on the PC is found by it. It never
+    /// changes again (ADR 0071, NM2).</summary>
+    public const string OldId = "SunshineHelper";
+
     public const string TriggerProgram = Id + ".Trigger";
 
     public const string ElevatedProgram = Id + ".Elevated";

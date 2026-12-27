@@ -12,7 +12,9 @@ public sealed class WindowsStartupRegistrationTests : IDisposable
 
     private readonly string _keyPath = string.Concat(@"Software\SunshineHelper.Tests\", Guid.NewGuid().ToString("N"));
 
-    private WindowsStartupRegistration Create() => new(_keyPath, "SunshineHelperTest");
+    private string ApprovedKeyPath => _keyPath + @"\Approved";
+
+    private WindowsStartupRegistration Create() => new(_keyPath, "SunshineHelperTest", ApprovedKeyPath);
 
     public void Dispose() => Registry.CurrentUser.DeleteSubKeyTree(_keyPath, throwOnMissingSubKey: false);
 
@@ -86,6 +88,76 @@ public sealed class WindowsStartupRegistrationTests : IDisposable
 
         registration.RefreshIfStale(ExePath).ShouldBeFalse();
         registration.IsEnabled().ShouldBeFalse();
+    }
+
+    // ADR 0071, item 5: the entry of the old name becomes the entry of the new one.
+    [Fact]
+    public void A_entrada_do_nome_antigo_vira_a_do_novo()
+    {
+        SetValue(_keyPath, "OldName", @"""C:\Old\Old.exe"" --minimized");
+
+        Create().TakeOver("OldName", ExePath).ShouldBeTrue();
+
+        ReadValue(_keyPath, "OldName").ShouldBeNull();
+        ReadValue(_keyPath, "SunshineHelperTest").ShouldBe(WindowsStartupRegistration.BuildCommand(ExePath));
+    }
+
+    [Fact]
+    public void Sem_a_entrada_antiga_nada_liga()
+    {
+        Create().TakeOver("OldName", ExePath).ShouldBeFalse();
+
+        Create().IsEnabled().ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(0x03, false)]
+    [InlineData(0x07, false)]
+    [InlineData(0x02, true)]
+    [InlineData(0x06, true)]
+    public void Quem_desligou_no_Gerenciador_de_Tarefas_continua_desligado(byte state, bool startsWithWindows)
+    {
+        SetValue(_keyPath, "OldName", @"""C:\Old\Old.exe"" --minimized");
+        SetValue(ApprovedKeyPath, "OldName", new byte[] { state, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8 });
+
+        Create().TakeOver("OldName", ExePath).ShouldBeTrue();
+
+        ReadValue(_keyPath, "OldName").ShouldBeNull();
+        Create().IsEnabled().ShouldBe(startsWithWindows);
+    }
+
+    [Fact]
+    public void Com_as_duas_entradas_fica_so_a_nova()
+    {
+        SetValue(_keyPath, "OldName", @"""C:\Old\Old.exe"" --minimized");
+        Create().Enable(ExePath);
+
+        Create().TakeOver("OldName", ExePath).ShouldBeTrue();
+
+        ReadValue(_keyPath, "OldName").ShouldBeNull();
+        Create().IsEnabled().ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Enquanto_o_nome_for_o_mesmo_a_entrada_fica_como_esta()
+    {
+        Create().Enable(@"C:\Old\SunshineHelper.exe");
+
+        Create().TakeOver("sunshinehelperTEST", ExePath).ShouldBeFalse();
+
+        ReadValue(_keyPath, "SunshineHelperTest").ShouldBe(WindowsStartupRegistration.BuildCommand(@"C:\Old\SunshineHelper.exe"));
+    }
+
+    private static void SetValue(string keyPath, string name, object value)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(keyPath);
+        key.SetValue(name, value);
+    }
+
+    private static object? ReadValue(string keyPath, string name)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(keyPath);
+        return key?.GetValue(name);
     }
 
     [Theory]
