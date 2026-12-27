@@ -4,7 +4,7 @@
 ## Agora
 - **Próximo: trocar o nome para Game Streaming Helper (GSH) antes da `v0.2.0`** (decisão do João, 2026-12-27; ADR 0071 e
   `docs/plano/plano-troca-de-nome.md`): NM1 (#644), NM2 (#645) e
-  NM3 (#646) prontos; NM4 (a virada e a logo) no PR, telas aprovadas, mescla com a CI verde; depois NM5, NM6 e NM7, já autorizados
+  NM3 (#646) e NM4 (a virada e a logo, #647) prontos; NM5 (nomes internos) no PR, pede "pode mesclar"; depois NM6 e NM7, já autorizados
 - **A `rc.1` não vira estável:** a próxima candidata é a `v0.2.0-rc.2`. Rascunho das notas: `notas-v0.2.0-rascunho.md` (briefings)
 - **`rc.1` (`main` 7b4fdd55, #641) aprovada no AP4 em 2026-12-27 (#642 completa):** 29 de 31 e, repetindo JR2 e JR4, 21 de 21
 - **Aceito pelo João (2026-12-27):** o uso livre no Xbox vale pelo teste de 15 min, só na `rc.1`; D-TELA-VOLTA-APOS-JOGO é
@@ -18,7 +18,7 @@
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
   `overlay.desktopMode` (0070)
-- **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
+- **O app publicado são dois arquivos** (`GameStreamingHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
 - App de uso do João: `v0.2.0-rc.1` da página desde 2026-12-27, extensão 1.6.0; para voltar: `C:\Projetos\volta-825266fd`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
