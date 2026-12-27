@@ -92,7 +92,7 @@ def portao_da_candidata(tag):
 
 
 # O que entra no auxiliar de administrador (adendo do ADR 0047): mudou algo aqui, a prova sem exceção do Defender se repete.
-AUXILIAR = ("src/SunshineHelper.Elevated", "src/SunshineHelper.Protocol", "global.json")
+AUXILIAR = ("src/GameStreamingHelper.Elevated", "src/GameStreamingHelper.Protocol", "global.json")
 CAIXA_AUXILIAR = "Auxiliar de administrador"
 
 

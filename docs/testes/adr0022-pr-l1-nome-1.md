@@ -5,7 +5,7 @@
 - Situação: arquivado
 - Destino: extensão em uso diário desde a preview.22
 
-**Antes:** instale a extensão pelo botão do L2 ([adr0022-pr-l2-botao-1](adr0022-pr-l2-botao-1.md)) ou copie `playnite-extension\SunshineHelper.PlayniteBridge` para `%AppData%\Playnite\Extensions\` (portátil: `Extensions` na pasta do Playnite) e **reinicie o Playnite**.
+**Antes:** instale a extensão pelo botão do L2 ([adr0022-pr-l2-botao-1](adr0022-pr-l2-botao-1.md)) ou copie `playnite-extension\GameStreamingHelper.PlayniteBridge` para `%AppData%\Playnite\Extensions\` (portátil: `Extensions` na pasta do Playnite) e **reinicie o Playnite**.
 
 1. [ ] **Dado** um jogo aberto pelo Playnite, **quando** ver `%LocalAppData%\SunshineHelper\playnite-game.json`, **então** tem nome, `processId` e pasta; ao fechar o jogo, o arquivo some.
 2. [ ] **Dado** uma transmissão, **quando** segurar o combo de fechar, **então** o aviso e o resultado ("fechado") usam o nome do Playnite, não o do processo.

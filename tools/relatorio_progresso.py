@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Relatório de progresso do SunshineHelper (zero tokens: roda só na sua máquina).
+"""Relatório de progresso do Game Streaming Helper (zero tokens: roda só na sua máquina).
 
 Uso, na pasta do repositório (main baixado do GitHub, com ou sem .git):
     python tools/relatorio_progresso.py

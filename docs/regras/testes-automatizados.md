@@ -86,7 +86,7 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   - **Lista em fileira (D-E2E-VISTA-GRADE):** o B na lista troca a fileira do Playnite pela grade, onde "direita" não passa do
     fim da linha. O roteiro põe em fileira no começo de cada transmissão e devolve a vista que a pessoa usa.
 - **Sessão esquecida (D-E2E-SESSAO-ESQUECIDA):** depois de sair da transmissão, o tablet leva de 1 a 4 s para saber que a sessão segue aberta.
-  Ao encerrar, o roteiro espera por ele enquanto o porteiro (`SunshineHelper.LaunchWait`) estiver aberto no PC. Se mesmo assim sobrar uma
+  Ao encerrar, o roteiro espera por ele enquanto o porteiro (`GameStreamingHelper.LaunchWait`) estiver aberto no PC. Se mesmo assim sobrar uma
   sessão, a transmissão seguinte a encerra antes de abrir e deixa uma nota.
 - **Wi-Fi do tablet (D-E2E-WIFI-PISCA):** às vezes ele some por 1 s quando a tela da transmissão abre; uma vez passou de 5 s, e o Moonlight desistiu. Só
   quando o log do Moonlight diz que ele **não alcançou o PC**, o roteiro fecha o aviso e tenta mais uma vez, com nota. Pedido que chegou ao PC e falhou reprova.

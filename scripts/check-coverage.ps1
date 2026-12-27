@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-    Phase 1 gate, item 5 (docs/historico/fase1-portao.md): line coverage of SunshineHelper.Domain and
-    SunshineHelper.Application must be at least the minimum.
+    Phase 1 gate, item 5 (docs/historico/fase1-portao.md): line coverage of GameStreamingHelper.Domain and
+    GameStreamingHelper.Application must be at least the minimum.
 
 .DESCRIPTION
     Reads every Cobertura file the test run produced. Each test project reports the
@@ -20,7 +20,7 @@
 param(
     [string] $ResultsDirectory = 'TestResults',
     [double] $Minimum = 80,
-    [string[]] $Assemblies = @('SunshineHelper.Domain', 'SunshineHelper.Application'),
+    [string[]] $Assemblies = @('GameStreamingHelper.Domain', 'GameStreamingHelper.Application'),
     [string[]] $ReportOnly = @(),
     [string] $Baseline = ''
 )

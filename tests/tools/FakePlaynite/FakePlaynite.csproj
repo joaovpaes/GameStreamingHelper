@@ -7,7 +7,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <AssemblyName>Playnite.FullscreenApp</AssemblyName>
-    <RootNamespace>SunshineHelper.FakePlaynite</RootNamespace>
+    <RootNamespace>GameStreamingHelper.FakePlaynite</RootNamespace>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

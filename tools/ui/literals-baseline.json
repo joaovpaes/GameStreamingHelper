@@ -1,5 +1,5 @@
 {
-  "src/SunshineHelper.Infrastructure/Display/WindowsScreenResolutions.cs": {
+  "src/GameStreamingHelper.Infrastructure/Display/WindowsScreenResolutions.cs": {
     "size · MinHeight = 600": 1,
     "size · MinWidth = 800": 1
   }

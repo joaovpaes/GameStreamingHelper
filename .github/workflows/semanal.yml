@@ -98,7 +98,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          dotnet run -c Release --project benchmarks/SunshineHelper.Benchmarks -- \
+          dotnet run -c Release --project benchmarks/GameStreamingHelper.Benchmarks -- \
             --filter "*" --exporters json --job short --artifacts benchmarks-result
           # Last week's verdict, for the trend; a missing artifact only means "no trend".
           run_id=$(gh run list --workflow semanal.yml --branch main --status success -L 1 --json databaseId -q '.[0].databaseId' || true)

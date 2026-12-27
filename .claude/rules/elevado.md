@@ -1,7 +1,7 @@
 ---
 paths:
-  - "src/SunshineHelper.Elevated/**"
-  - "tests/SunshineHelper.Elevated.Tests/**"
+  - "src/GameStreamingHelper.Elevated/**"
+  - "tests/GameStreamingHelper.Elevated.Tests/**"
   - "src/**/*Elevated*"
 ---
 

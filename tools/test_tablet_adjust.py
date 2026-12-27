@@ -185,8 +185,8 @@ class OQueReprova(unittest.TestCase):
 class ListaDoOverlay(unittest.TestCase):
     def test_como_no_codigo_do_app(self):
         fonte = TOOLS.parent / "src"
-        modelo = (fonte / "SunshineHelper.Application/Overlay/AdjustModel.cs").read_text(encoding="utf-8-sig")
-        tela = (fonte / "SunshineHelper.Infrastructure/Display/WindowsScreenResolutions.cs").read_text(encoding="utf-8-sig")
+        modelo = (fonte / "GameStreamingHelper.Application/Overlay/AdjustModel.cs").read_text(encoding="utf-8-sig")
+        tela = (fonte / "GameStreamingHelper.Infrastructure/Display/WindowsScreenResolutions.cs").read_text(encoding="utf-8-sig")
         passos = [int(n) for n in re.search(r"_fpsSteps = \[([\d, ]+)\]", modelo).group(1).split(",")]
         largura, altura = (int(re.search(rf"{nome} = (\d+)", tela).group(1)) for nome in ("MinWidth", "MinHeight"))
         menor = f"{largura}x{altura}"

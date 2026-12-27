@@ -2,7 +2,7 @@
 
 ## Arquivos
 `tokens/Colors.Dark.xaml`, `tokens/Colors.Light.xaml` e `tokens/Metrics.xaml` substituem os de
-`src/SunshineHelper.App/Themes/`. **As chaves existentes foram mantidas** (Color.Window, Color.Panel, Color.Accent,
+`src/GameStreamingHelper.App/Themes/`. **As chaves existentes foram mantidas** (Color.Window, Color.Panel, Color.Accent,
 Space.*, Radius.*, Font.*, FontSize.*, Motion.*); mudam valores e entram chaves novas. Por isso a migração é em etapas
 sem quebrar telas.
 

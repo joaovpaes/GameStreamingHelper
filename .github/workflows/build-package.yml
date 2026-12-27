@@ -103,7 +103,7 @@ jobs:
         # No EnableCompressionInSingleFile: it unpacks the whole app in memory (about 95 MB more) and the zip stays the
         # same size (ADR 0043, addendum). The smoke test in ci.yml publishes with these same options: keep them equal.
         run: >
-          dotnet publish src/SunshineHelper.App/SunshineHelper.App.csproj
+          dotnet publish src/GameStreamingHelper.App/GameStreamingHelper.App.csproj
           --configuration Release
           --runtime win-x64
           --self-contained true
@@ -117,7 +117,7 @@ jobs:
       - name: Publish the Sunshine trigger (NativeAOT)
         # PublishAot lives in the .csproj, not here (see ci.yml).
         run: >
-          dotnet publish src/SunshineHelper.Trigger/SunshineHelper.Trigger.csproj
+          dotnet publish src/GameStreamingHelper.Trigger/GameStreamingHelper.Trigger.csproj
           --configuration Release
           --runtime win-x64
           --output publish/trigger
@@ -125,7 +125,7 @@ jobs:
 
       - name: Publish the elevated helper (NativeAOT, ADR 0061)
         run: >
-          dotnet publish src/SunshineHelper.Elevated/SunshineHelper.Elevated.csproj
+          dotnet publish src/GameStreamingHelper.Elevated/GameStreamingHelper.Elevated.csproj
           --configuration Release
           --runtime win-x64
           --output publish/elevated
@@ -133,7 +133,7 @@ jobs:
 
       - name: Publish the launch-wait gate (NativeAOT, ADR 0062)
         run: >
-          dotnet publish src/SunshineHelper.LaunchWait/SunshineHelper.LaunchWait.csproj
+          dotnet publish src/GameStreamingHelper.LaunchWait/GameStreamingHelper.LaunchWait.csproj
           --configuration Release
           --runtime win-x64
           --output publish/launchwait
@@ -141,7 +141,7 @@ jobs:
 
       - name: Build the Playnite extension (.NET Framework 4.6.2, ADR 0035)
         run: >
-          dotnet build playnite-extension/SunshineHelper.PlayniteBridge/SunshineHelper.PlayniteBridge.csproj
+          dotnet build playnite-extension/GameStreamingHelper.PlayniteBridge/GameStreamingHelper.PlayniteBridge.csproj
           --configuration Release
           --output publish/playnite
 

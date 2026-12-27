@@ -14,7 +14,7 @@ if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { exit 0 }
 Set-Location -LiteralPath $Root
 $relative = $full.Substring($prefix.Length).Replace('\', '/')
 $before = (Get-FileHash -LiteralPath $full).Hash
-& dotnet format SunshineHelper.sln --include $relative 2>&1 | Out-Null
+& dotnet format GameStreamingHelper.sln --include $relative 2>&1 | Out-Null
 if ((Get-FileHash -LiteralPath $full).Hash -ne $before) {
     @{ hookSpecificOutput = @{ hookEventName = 'PostToolUse'; additionalContext = "dotnet format ajustou $relative; releia antes de editar de novo." } } |
         ConvertTo-Json -Compress -Depth 4 | Write-Output

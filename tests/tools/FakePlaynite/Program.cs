@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace SunshineHelper.FakePlaynite;
+namespace GameStreamingHelper.FakePlaynite;
 
 // "Playnite.FullscreenApp.exe --shutdown" drops a flag next to the program and ends; any other start
 // records itself in started.log and waits for the flag (for at most two minutes), then ends.

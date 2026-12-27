@@ -1,0 +1,276 @@
+using GameStreamingHelper.Application.Diagnostics;
+using GameStreamingHelper.Application.Overlay;
+using GameStreamingHelper.Application.Pause;
+using GameStreamingHelper.Domain.Settings;
+using Shouldly;
+using Xunit;
+
+namespace GameStreamingHelper.Application.Tests.Pause;
+
+/// <summary>Q2a: the game is found through Playnite before the window in front.</summary>
+public sealed class GamePauseServiceTargetTests : GamePauseServiceTargetTest
+{
+    [Fact]
+    public async Task Acha_o_jogo_pela_extensao_mesmo_aberto_antes_da_sessao()
+    {
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.ShouldBe(new PauseOutcome(PauseResult.Paused, Source: PauseTargetSources.Extension));
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+        PausedGameSerializer.TryDeserialize(_paused.Content!)!.ToIdentity().ShouldBe(_game);
+        _log.Entries.ShouldContain(entry => entry.Message == "target: extension ('AlphaRecomp')");
+        _log.Events.ShouldContain(DiagnosticEvents.PauseTarget);
+        _log.Events.ShouldContain(DiagnosticEvents.PauseApplied);
+    }
+
+    [Fact]
+    public async Task Pid_invalido_cai_para_a_arvore()
+    {
+        _lookup.Running.Clear();
+        _search.InFolder.Add(new FoundProcess(_game, 2000, Elevated: false));
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Source.ShouldBe(PauseTargetSources.Tree);
+        outcome.Result.ShouldBe(PauseResult.Paused);
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+    }
+
+    [Fact]
+    public async Task Dois_candidatos_nao_congelam_nada()
+    {
+        _lookup.Running.Clear();
+        _search.InFolder.Add(new FoundProcess(_game, 2000, Elevated: false));
+        _search.InFolder.Add(new FoundProcess(_env.Start(400, "Helper", _sessionStart.AddHours(-1)), 4000, Elevated: false));
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.ShouldBe(new PauseOutcome(PauseResult.AmbiguousTarget, Source: PauseTargetSources.Tree));
+        _pauser.Calls.ShouldBeEmpty();
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Sem_registro_do_playnite_cai_para_a_janela_da_frente()
+    {
+        _source.Text = null;
+        var front = _env.Start(500, "SomeGame", _sessionStart.AddMinutes(5));
+        _env.Focus(front);
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.ShouldBe(new PauseOutcome(PauseResult.Paused, Source: PauseTargetSources.Front));
+        _pauser.Calls.ShouldBe(["suspend:500"]);
+    }
+
+    [Fact]
+    public async Task Continua_recusando_o_que_a_janela_da_frente_recusaria()
+    {
+        _source.Text = null; // Playnite knows nothing: the old path, with its protections
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Protected);
+        outcome.Source.ShouldBe(PauseTargetSources.Front);
+    }
+
+    [Fact]
+    public async Task Anticheat_vindo_do_playnite_e_recusado()
+    {
+        var anticheat = _env.Start(600, "EasyAntiCheat", _sessionStart.AddMinutes(5));
+        _lookup.Running[200] = "EasyAntiCheat";
+        _search.ById[200] = new FoundProcess(anticheat, 6000, Elevated: false);
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Protected);
+        outcome.Source.ShouldBe(PauseTargetSources.Extension);
+        _pauser.Calls.ShouldBeEmpty();
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Jogo_nas_excecoes_nao_pausa_e_o_log_diz_o_motivo()
+    {
+        _settings.Current = _settings.Current with
+        {
+            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseExceptions = ["alpharecomp.exe"] } },
+        };
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Excepted);
+        outcome.Source.ShouldBe(PauseTargetSources.Extension);
+        _pauser.Calls.ShouldBeEmpty();
+        _paused.Content.ShouldBeNull();
+        _log.Entries.ShouldContain(entry => entry.Message.Contains("pause exceptions", StringComparison.Ordinal));
+        _log.Events.ShouldContain(DiagnosticEvents.PauseSkipped);
+    }
+
+    [Fact]
+    public async Task A_linha_de_abertura_do_overlay_diz_de_onde_veio_o_alvo()
+    {
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        OverlayOpenReport.PauseText(outcome).ShouldBe("Paused; target=extension");
+        OverlayOpenReport.PauseText(new PauseOutcome(PauseResult.Paused)).ShouldBe("Paused");
+    }
+
+    [Fact]
+    public async Task Q3b_congela_tambem_o_playnite_e_registra_os_dois()
+    {
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Paused);
+        _pauser.Calls.ShouldBe(["suspend:200", "suspend:100"]);
+        PausedGame record = PausedGameSerializer.TryDeserialize(_paused.Content!)!;
+        record.ToIdentity().ShouldBe(_game);
+        record.Launcher!.ToIdentity().ShouldBe(_playnite);
+    }
+
+    [Fact]
+    public async Task Q3b_retomar_descongela_o_jogo_e_o_playnite_e_apaga_o_registro()
+    {
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        ResumeResult result = await _service.ResumeAsync("overlay closed", Token);
+
+        result.ShouldBe(ResumeResult.Resumed);
+        _pauser.Calls.ShouldBe(["suspend:200", "suspend:100", "resume:200", "resume:100"]);
+        _paused.Content.ShouldBeNull();
+        _service.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task E19c_voltar_ao_playnite_descongela_so_o_playnite_e_o_jogo_segue_congelado()
+    {
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        ResumeResult result = await _service.ResumeLauncherAsync("Playnite is brought to the front", Token);
+
+        result.ShouldBe(ResumeResult.Resumed);
+        _pauser.Calls.ShouldBe(["suspend:200", "suspend:100", "resume:100"]);
+        _service.IsPaused.ShouldBeTrue();
+        PausedGame record = PausedGameSerializer.TryDeserialize(_paused.Content!)!;
+        record.ToIdentity().ShouldBe(_game);
+        record.Launcher.ShouldBeNull();
+
+        await _service.ResumeAsync("the game is in front again", Token);
+        _pauser.Calls.ShouldBe(["suspend:200", "suspend:100", "resume:100", "resume:200"]);
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task E19c_sem_playnite_congelado_nao_descongela_nada()
+    {
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        ResumeResult result = await _service.ResumeLauncherAsync("Playnite is brought to the front", Token);
+
+        result.ShouldBe(ResumeResult.NothingPaused);
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+        _service.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task E19c_playnite_que_nao_descongela_fica_no_registro_para_tentar_de_novo()
+    {
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+        _pauser.ResumeAnswers[100] = ProcessPauseResult.Failed;
+
+        ResumeResult result = await _service.ResumeLauncherAsync("Playnite is brought to the front", Token);
+
+        result.ShouldBe(ResumeResult.Failed);
+        PausedGameSerializer.TryDeserialize(_paused.Content!)!.Launcher!.ToIdentity().ShouldBe(_playnite);
+        _log.Entries.ShouldContain(entry => entry.Level == DiagnosticLevel.Warning && entry.Message.Contains("launcher", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Q3b_sem_playnite_ativo_so_o_jogo_e_congelado()
+    {
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Paused);
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+        PausedGameSerializer.TryDeserialize(_paused.Content!)!.Launcher.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Q3b_jogo_recusado_nao_congela_o_playnite()
+    {
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        _settings.Current = _settings.Current with
+        {
+            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseExceptions = ["AlphaRecomp"] } },
+        };
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Excepted);
+        _pauser.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Q3b_playnite_que_recusa_o_congelamento_deixa_o_jogo_pausado_e_o_registro_so_do_jogo()
+    {
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        _pauser.SuspendAnswers[100] = ProcessPauseResult.Denied;
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Paused);
+        PausedGameSerializer.TryDeserialize(_paused.Content!)!.Launcher.ShouldBeNull();
+        _log.Entries.ShouldContain(entry => entry.Message.Contains("launcher", StringComparison.OrdinalIgnoreCase) && entry.Message.Contains("not paused", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Q3b_playnite_de_administrador_ou_duplicado_nao_e_congelado()
+    {
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: true));
+
+        (await _service.PauseWithDetailAsync(_env.Foreground, Token)).Result.ShouldBe(PauseResult.Paused);
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+
+        await _service.ResumeAsync("overlay closed", Token);
+        _pauser.Calls.Clear();
+        _search.Launchers.Clear();
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        _search.Launchers.Add(new FoundProcess(_env.Start(101, "Playnite.FullscreenApp", _sessionStart.AddSeconds(3)), 1010, Elevated: false));
+
+        (await _service.PauseWithDetailAsync(_env.Foreground, Token)).Result.ShouldBe(PauseResult.Paused);
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+    }
+
+    [Fact]
+    public async Task Q3b_se_o_playnite_nao_volta_o_registro_fica_e_a_proxima_tentativa_tenta_de_novo()
+    {
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+        _pauser.ResumeAnswers[100] = ProcessPauseResult.Failed;
+
+        (await _service.ResumeAsync("overlay closed", Token)).ShouldBe(ResumeResult.Failed);
+        _paused.Content.ShouldNotBeNull();
+        _service.IsPaused.ShouldBeTrue();
+
+        _pauser.ResumeAnswers.Clear();
+        (await _service.ResumeAsync("again", Token)).ShouldBe(ResumeResult.Resumed);
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Q3b_registro_antigo_sem_playnite_ainda_e_lido_e_sem_playnite_nao_grava_o_campo()
+    {
+        const string old = "{ \"processId\": 200, \"name\": \"Game\", \"startedAt\": \"2026-11-29T09:00:00Z\", \"elevated\": false, \"pausedAt\": \"2026-11-29T10:00:00Z\" }";
+        PausedGame record = PausedGameSerializer.TryDeserialize(old)!;
+        record.Launcher.ShouldBeNull();
+        PausedGameSerializer.Serialize(record).ShouldNotContain("launcher");
+    }
+}

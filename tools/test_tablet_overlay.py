@@ -10,7 +10,7 @@ class LinhasDosAtalhos(unittest.TestCase):
     """D-E2E-ATALHO-LINHA: a linha apertada na aba Atalhos é a da ordem de fábrica do app."""
 
     def test_as_linhas_do_caso_10b_sao_as_do_app(self):
-        app = (TOOLS.parent / "src/SunshineHelper.Domain/Settings/ShortcutsSettings.cs").read_text(encoding="utf-8-sig")
+        app = (TOOLS.parent / "src/GameStreamingHelper.Domain/Settings/ShortcutsSettings.cs").read_text(encoding="utf-8-sig")
         ordem = re.findall(r'new KeyShortcut \{ Id = "(\w+)"', app)
         d = json.loads(rodar(ATALHOS))
         self.assertEqual(d, [ordem.index("desktop"), ordem.index("switchWindow")])

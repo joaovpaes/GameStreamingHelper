@@ -22,7 +22,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 VERDES = 20
 ARTEFATO = "quarantine-results"
 # Precisa do app aberto e de um passo próprio na CI: a quarentena não o roda.
-SEM_SUPORTE = "SunshineHelper.UiTests"
+SEM_SUPORTE = "GameStreamingHelper.UiTests"
 MARCA = re.compile(r'Trait\(\s*"Category"\s*,\s*"Quarantine"\s*\)')
 PROBLEMA = re.compile(r'Trait\(\s*"Problem"\s*,\s*"([^"]+)"\s*\)')
 METODO = re.compile(r"^\s*public\s[^=;]*?(\w+)\s*\(")

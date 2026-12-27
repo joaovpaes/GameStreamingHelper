@@ -152,7 +152,7 @@ function Compare-ScreenPrint([int[]]$A, [int[]]$B) {
 }
 
 # Playnite in the Windows mixer, on every active output: 'muted', 'audible' or 'no sound session'. Read only; the
-# declarations follow src/SunshineHelper.Infrastructure/Audio/CoreAudioInterop.cs (only the vtable slots used here).
+# declarations follow src/GameStreamingHelper.Infrastructure/Audio/CoreAudioInterop.cs (only the vtable slots used here).
 if (-not ('ShAudio' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;

@@ -12,17 +12,17 @@ Camadas: `Domain` ← `Application` ← `Infrastructure` / `App`; `Trigger`, `La
 
 | Atalho | Pasta | O que mora nela |
 |---|---|---|
-| `D/` = `src/SunshineHelper.Domain/` | regras | decisões puras, sem Windows, sem arquivo, sem relógio |
-| `A/` = `src/SunshineHelper.Application/` | serviços | juntam as regras e pedem as coisas do Windows por interfaces |
-| `I/` = `src/SunshineHelper.Infrastructure/` | Windows | arquivos, processos, janelas, som, tela, RTSS, Playnite |
-| `App/` = `src/SunshineHelper.App/` | telas | janelas e estilos; em `App/Services/`, quem cria as peças e as liga |
-| `Tr/` = `src/SunshineHelper.Trigger/` | programa | o que o Sunshine chama no começo e no fim da transmissão |
-| `LW/` = `src/SunshineHelper.LaunchWait/` | programa | o porteiro, que abre o Playnite |
-| `El/` = `src/SunshineHelper.Elevated/` | programa | o único código que roda como administrador |
-| `P/` = `src/SunshineHelper.Protocol/` | mensagens | o que esses programas e o app dizem um ao outro |
+| `D/` = `src/GameStreamingHelper.Domain/` | regras | decisões puras, sem Windows, sem arquivo, sem relógio |
+| `A/` = `src/GameStreamingHelper.Application/` | serviços | juntam as regras e pedem as coisas do Windows por interfaces |
+| `I/` = `src/GameStreamingHelper.Infrastructure/` | Windows | arquivos, processos, janelas, som, tela, RTSS, Playnite |
+| `App/` = `src/GameStreamingHelper.App/` | telas | janelas e estilos; em `App/Services/`, quem cria as peças e as liga |
+| `Tr/` = `src/GameStreamingHelper.Trigger/` | programa | o que o Sunshine chama no começo e no fim da transmissão |
+| `LW/` = `src/GameStreamingHelper.LaunchWait/` | programa | o porteiro, que abre o Playnite |
+| `El/` = `src/GameStreamingHelper.Elevated/` | programa | o único código que roda como administrador |
+| `P/` = `src/GameStreamingHelper.Protocol/` | mensagens | o que esses programas e o app dizem um ao outro |
 
-Nos testes, um projeto por camada: `D.T/` = `tests/SunshineHelper.Domain.Tests/` · `A.T/` = `tests/SunshineHelper.Application.Tests/` ·
-`I.T/` = `tests/SunshineHelper.Infrastructure.Tests/` · `El.T/` = `tests/SunshineHelper.Elevated.Tests/` · `App.T/` = `tests/SunshineHelper.App.Tests/`.
+Nos testes, um projeto por camada: `D.T/` = `tests/GameStreamingHelper.Domain.Tests/` · `A.T/` = `tests/GameStreamingHelper.Application.Tests/` ·
+`I.T/` = `tests/GameStreamingHelper.Infrastructure.Tests/` · `El.T/` = `tests/GameStreamingHelper.Elevated.Tests/` · `App.T/` = `tests/GameStreamingHelper.App.Tests/`.
 Outros lugares: ADRs em `docs/adr/`; regras em `.claude/rules/` (por pasta) e `docs/regras/` (por tema); skills em `.claude/skills/`.
 
 Dentro de uma camada, a pasta é o assunto, e o mesmo assunto tem o mesmo nome em todas (`A/Pause/`, `I/Pause/`, `A.T/Pause/`). `A/Controller/` lê o controle e
@@ -294,8 +294,8 @@ continua sendo lido pelo jogo
 
 ### Playnite: extensão e leitores
 
-- `playnite-extension/SunshineHelper.PlayniteBridge/`: plugin C#, .NET Framework 4.6.2; `PlayniteBridgePlugin.cs` é a casca e a lógica fica em
-  `playnite-extension/SunshineHelper.PlayniteBridge/Core/` (E12c: `SessionKeeper.cs` e `ReflectedSessionSettings.cs`)
+- `playnite-extension/GameStreamingHelper.PlayniteBridge/`: plugin C#, .NET Framework 4.6.2; `PlayniteBridgePlugin.cs` é a casca e a lógica fica em
+  `playnite-extension/GameStreamingHelper.PlayniteBridge/Core/` (E12c: `SessionKeeper.cs` e `ReflectedSessionSettings.cs`)
 - Que jogo está aberto (REF9c): `A/Playnite/IPlayniteGameReader.cs` e `I/Playnite/FilePlayniteGameReader.cs`, a única leitura do `playnite-game.json` no app, com duas
   respostas: há jogo aberto? e que jogo pode ter ficado aberto? O arquivo deixado por um Playnite que já fechou não conta na primeira e é pista na segunda:
   `D/Launcher/PlayniteGameFileRule.cs` (F-9). Nome do jogo: `A/Playnite/GameNameResolver.cs`
@@ -307,7 +307,7 @@ continua sendo lido pelo jogo
 - Instalar a extensão: `A/Playnite/PlayniteExtensionService.cs`, `I/Playnite/FilePlayniteFiles.cs` (renomeia a pasta antiga antes)
 
 **Testes:** `A.T/Playnite/`, `I.T/Playnite/`, `D.T/Settings/PlayniteSettingsTests.cs`, `App.T/Architecture/OnePlayniteGameReaderTests.cs`,
-`tests/SunshineHelper.PlayniteBridge.Tests/` (compila o `Core/` como fonte)
+`tests/GameStreamingHelper.PlayniteBridge.Tests/` (compila o `Core/` como fonte)
 **Antes de mexer:** ADRs 0008, 0022, 0025, 0035, 0069; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
 **Armadilhas:**
 - A DLL da extensão e o banco do Playnite ficam trancados com ele aberto; PID nem sempre válido
@@ -344,7 +344,7 @@ continua sendo lido pelo jogo
 ### RTSS
 
 - `I/Fps/RtssFpsLimitModule.cs`, `I/Fps/RtssProfileAccess.cs`, `I/Fps/RtssInstallLocator.cs`, `I/Fps/RtssHooks.cs`
-- FL1: alvo `KeepWpfVisibleToRtss` no `App/SunshineHelper.App.csproj` (o RTSS não limita o overlay)
+- FL1: alvo `KeepWpfVisibleToRtss` no `App/GameStreamingHelper.App.csproj` (o RTSS não limita o overlay)
 
 **Testes:** `I.T/Fps/`; passo de consumo do `.github/workflows/ci.yml`
 **Antes de mexer:** ADRs 0012, 0024; `sh-padroes-codigo`; `docs/regras/dependencias-e-plataforma.md`
@@ -425,15 +425,15 @@ continua sendo lido pelo jogo
 ### Desempenho e fluxos de uso
 
 - Fluxos e métricas de UX (UX3, ADR 0048): `App/Services/UiTestRunner.cs` (`--ui-test`: combo, telas, tempo de abertura), `A/Diagnostics/OverlayOpenBudget.cs`,
-  `docs/design/tarefas.yml` com `App.T/Overlay/OverlayTaskTests.cs`, `tests/SunshineHelper.UiTests/` (FlaUI)
+  `docs/design/tarefas.yml` com `App.T/Overlay/OverlayTaskTests.cs`, `tests/GameStreamingHelper.UiTests/` (FlaUI)
 - Teste de fumaça na CI (PF3): `A/Diagnostics/PerfSmoke.cs` (`--perf-smoke`, orçamento ocioso), ligado em `App/App.xaml.cs`, no job `windows` do `ci.yml`
 - Medir no PC (PF0): `tools/medir_desempenho.py` (tempos do `app.log`), `tools/medir_processo.ps1` (CPU, memória, GPU, contadores do .NET)
-- Microbenchmarks (PF4): `benchmarks/SunshineHelper.Benchmarks/HotPathBenchmarks.cs`, `tools/comparar_benchmarks.py`, passo "Microbenchmarks" do
+- Microbenchmarks (PF4): `benchmarks/GameStreamingHelper.Benchmarks/HotPathBenchmarks.cs`, `tools/comparar_benchmarks.py`, passo "Microbenchmarks" do
   `.github/workflows/semanal.yml`; a linha de base é o `baseline.json` de `benchmarks/`, a gravar do artefato da primeira rodada semanal
 
 **Testes:** `tools/test_medir_desempenho.py`, `tools/test_comparar_benchmarks.py`
 **Antes de mexer:** ADRs 0043, 0048; `sh-padroes-codigo`; `docs/regras/desempenho-e-dados.md`
-**Armadilhas:** os microbenchmarks ficam fora da `SunshineHelper.sln` de propósito: só o fluxo semanal roda, só código do Domain, e só avisa (corredor compartilhado
+**Armadilhas:** os microbenchmarks ficam fora da `GameStreamingHelper.sln` de propósito: só o fluxo semanal roda, só código do Domain, e só avisa (corredor compartilhado
 oscila)
 
 ## Ferramentas

@@ -15,7 +15,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 MARCA = RAIZ / "docs" / "marca"
-APP = RAIZ / "src" / "SunshineHelper.App" / "Assets"
+APP = RAIZ / "src" / "GameStreamingHelper.App" / "Assets"
 
 
 def desenho(tamanho, estado=None):

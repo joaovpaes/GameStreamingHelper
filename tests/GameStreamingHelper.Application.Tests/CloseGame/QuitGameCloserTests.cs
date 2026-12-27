@@ -1,0 +1,214 @@
+using GameStreamingHelper.Application.CloseGame;
+using GameStreamingHelper.Application.Diagnostics;
+using GameStreamingHelper.Application.Pause;
+using GameStreamingHelper.Application.Session;
+using GameStreamingHelper.Application.Tests.Channel;
+using GameStreamingHelper.Application.Tests.Settings;
+using GameStreamingHelper.Domain.Session;
+using GameStreamingHelper.Domain.Settings;
+using Shouldly;
+using Xunit;
+
+namespace GameStreamingHelper.Application.Tests.CloseGame;
+
+/// <summary>"Quit" in Moonlight asks the game Playnite opened to close, never ends it (addendum 9 of
+/// docs/adr/0016-fechar-jogo-pelo-controle.md, M35).</summary>
+public sealed class QuitGameCloserTests
+{
+    internal static readonly DateTimeOffset StreamStart = new(2026, 12, 9, 20, 0, 0, TimeSpan.Zero);
+    private const string Folder = @"D:\Games\Delta";
+
+    private readonly FakeGameEnvironment _env = new();
+    private readonly QuitFakes _fakes = new();
+    private readonly LiveSessionOwner _live = new(NullDiagnosticLog.Instance);
+    private readonly FakeTimeProvider _time = new(StreamStart.AddMinutes(40));
+    private AppSettings _settings = AppSettings.CreateDefault() with
+    {
+        Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
+    };
+
+    private QuitGameCloser NewCloser() => _fakes.NewCloser(_env, new FakeCurrentSettingsProvider(_settings), _live, _time);
+
+    /// <summary>A game in the install folder Playnite reports, with a window.</summary>
+    private ProcessIdentity GameInFolder(int id = 900, string name = "delta-shipping", DateTimeOffset? startedAt = null, bool elevated = false)
+    {
+        ProcessIdentity game = _env.Start(id, name, startedAt ?? StreamStart.AddMinutes(2));
+        _fakes.Record(Folder);
+        _fakes.Search.InFolder.Add(new FoundProcess(game, id * 10, elevated));
+        return game;
+    }
+
+    [Fact]
+    public void Escolhe_o_jogo_aberto_durante_a_transmissao()
+    {
+        ProcessIdentity game = GameInFolder();
+
+        NewCloser().Choose(StreamStart)!.Process.ShouldBe(game);
+    }
+
+    [Fact]
+    public void Sem_jogo_do_playnite_nao_escolhe_nada()
+    {
+        NewCloser().Choose(StreamStart).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Jogo_aberto_antes_da_transmissao_fica_aberto()
+    {
+        GameInFolder(startedAt: StreamStart.AddMinutes(-30));
+
+        NewCloser().Choose(StreamStart).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Dois_candidatos_nao_escolhe_nenhum()
+    {
+        GameInFolder();
+        GameInFolder(901, "CrashReporter");
+
+        NewCloser().Choose(StreamStart).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Programa_da_lista_do_usuario_fica_aberto()
+    {
+        _settings = _settings with
+        {
+            Controller = new ControllerSettings { CloseGame = new CloseGameSettings { ProtectedNames = ["delta-shipping"] } },
+        };
+        GameInFolder();
+
+        NewCloser().Choose(StreamStart).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Sem_janela_nao_escolhe()
+    {
+        ProcessIdentity game = _env.Start(900, "Game", StreamStart.AddMinutes(1));
+        _fakes.Record(Folder);
+        _fakes.Search.InFolder.Add(new FoundProcess(game, 0, Elevated: false));
+
+        NewCloser().Choose(StreamStart).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Jogo_que_aceita_o_pedido_fecha()
+    {
+        ProcessIdentity game = GameInFolder();
+        _env.ClosesPolitely.Add(game.Id);
+        QuitGameCloser closer = NewCloser();
+
+        QuitCloseResult result = await closer.CloseAsync(closer.Choose(StreamStart)!, TestContext.Current.CancellationToken);
+
+        result.ShouldBe(QuitCloseResult.Closed);
+        _env.Calls.ShouldContain("closeWindow:900:9000");
+        _env.Calls.ShouldContain("wait:900:5000");
+    }
+
+    [Fact]
+    public async Task Jogo_que_ignora_o_pedido_fica_aberto_e_nunca_e_encerrado()
+    {
+        _settings = _settings with
+        {
+            Controller = new ControllerSettings { CloseGame = new CloseGameSettings { ForceWithoutConfirm = true } },
+        };
+        ProcessIdentity game = GameInFolder();
+        QuitGameCloser closer = NewCloser();
+
+        QuitCloseResult result = await closer.CloseAsync(closer.Choose(StreamStart)!, TestContext.Current.CancellationToken);
+
+        result.ShouldBe(QuitCloseResult.StillOpen);
+        _env.Running.ShouldContain(game);
+        _env.Calls.ShouldNotContain(call => call.StartsWith("kill", StringComparison.Ordinal));
+        _env.Calls.ShouldNotContain("task:kill:900");
+    }
+
+    [Fact]
+    public async Task Jogo_de_administrador_e_pedido_pela_tarefa()
+    {
+        ProcessIdentity game = GameInFolder(elevated: true);
+        _env.ClosesPolitely.Add(game.Id);
+        _env.AllowTask();
+        QuitGameCloser closer = NewCloser();
+
+        QuitCloseResult result = await closer.CloseAsync(closer.Choose(StreamStart)!, TestContext.Current.CancellationToken);
+
+        result.ShouldBe(QuitCloseResult.Closed);
+        _env.Calls.ShouldContain("task:close:900");
+        _env.Calls.ShouldNotContain("task:kill:900");
+    }
+
+    [Fact]
+    public async Task Janela_que_recusa_o_pedido_vai_para_a_tarefa()
+    {
+        ProcessIdentity game = GameInFolder();
+        _env.DeniesClose.Add(game.Id);
+        _env.ClosesPolitely.Add(game.Id);
+        _env.AllowTask();
+        QuitGameCloser closer = NewCloser();
+
+        QuitCloseResult result = await closer.CloseAsync(closer.Choose(StreamStart)!, TestContext.Current.CancellationToken);
+
+        result.ShouldBe(QuitCloseResult.Closed);
+        _env.Calls.ShouldContain("task:close:900");
+    }
+
+    [Fact]
+    public async Task Jogo_de_administrador_sem_a_tarefa_fica_aberto()
+    {
+        ProcessIdentity game = GameInFolder(elevated: true);
+        QuitGameCloser closer = NewCloser();
+
+        QuitCloseResult result = await closer.CloseAsync(closer.Choose(StreamStart)!, TestContext.Current.CancellationToken);
+
+        result.ShouldBe(QuitCloseResult.AdministratorRefused);
+        _env.Running.ShouldContain(game);
+    }
+
+    // REF9b (ADR 0069): "Sair do Jogo" e "Encerrar sessão" passam os dois por aqui.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task O_pedido_fica_anotado_enquanto_o_jogo_nao_responde(bool elevated)
+    {
+        ProcessIdentity game = GameInFolder(elevated: elevated);
+        _env.AllowTask();
+        _env.WaitGate = new TaskCompletionSource();
+        QuitGameCloser closer = NewCloser();
+        DateTimeOffset asked = _time.Now;
+
+        Task<QuitCloseResult> closing = closer.CloseAsync(closer.Choose(StreamStart)!, TestContext.Current.CancellationToken);
+
+        _live.Current.Game.CloseRequest.ShouldBe(new LiveCloseRequest(game, asked));
+        _time.Now += TimeSpan.FromSeconds(5);
+        _env.WaitGate.SetResult();
+        await closing;
+        _live.Current.Game.CloseRequest.ShouldBe(new LiveCloseRequest(game, asked));
+    }
+
+    [Fact]
+    public async Task Jogo_que_ja_tinha_saido_ou_que_nao_pode_ser_pedido_nao_deixa_anotacao()
+    {
+        ProcessIdentity game = GameInFolder();
+        QuitGameCloser closer = NewCloser();
+        GameCandidate chosen = closer.Choose(StreamStart)!;
+
+        (await closer.CloseAsync(chosen with { Elevated = true }, TestContext.Current.CancellationToken)).ShouldBe(QuitCloseResult.AdministratorRefused);
+        _env.Running.Remove(game);
+        (await closer.CloseAsync(chosen, TestContext.Current.CancellationToken)).ShouldBe(QuitCloseResult.Closed);
+
+        _live.Current.Game.CloseRequest.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task StartClosing_roda_fora_e_devolve_o_resultado()
+    {
+        ProcessIdentity game = GameInFolder();
+        _env.ClosesPolitely.Add(game.Id);
+        QuitGameCloser closer = NewCloser();
+
+        closer.StartClosing(closer.Choose(StreamStart)!, TestContext.Current.CancellationToken);
+
+        (await closer.Running).ShouldBe(QuitCloseResult.Closed);
+    }
+}

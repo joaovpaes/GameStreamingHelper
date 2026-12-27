@@ -1,4 +1,4 @@
-namespace SunshineHelper.FakeGame;
+namespace GameStreamingHelper.FakeGame;
 
 internal static class Program
 {

@@ -295,7 +295,7 @@ O que ela faz:
 - acrescenta ao menu do Playnite o item **SunshineHelper: Restaurar o PC**, que devolve a tela, o HDR e o limite de FPS.
 
 Ela troca arquivos pequenos com o app em `%LOCALAPPDATA%\SunshineHelper`, não usa a rede e só roda dentro do Playnite. O app só
-escreve na pasta `Extensions\SunshineHelper.PlayniteBridge`, e nunca em uma pasta de mesmo nome que não seja a dele.
+escreve na pasta `Extensions\GameStreamingHelper.PlayniteBridge`, e nunca em uma pasta de mesmo nome que não seja a dele.
 
 **Música do Playnite:** enquanto um jogo aberto pelo Playnite roda na transmissão, o app silencia o Playnite no volume por
 aplicativo do Windows, e tira o mudo quando o jogo fecha ou a transmissão acaba. Se você já o tinha silenciado, nada muda. Se
