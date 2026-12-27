@@ -27,7 +27,7 @@ public class TriggerCommandPathsTests
     [InlineData(".\\GameStreamingHelper.Trigger.exe start")]
     [InlineData("\"C:\\Apps\\GameStreamingHelper.exe\"")]
     [InlineData("C:\\Apps\\GameStreamingHelper.Trigger.exe.bak")]
-    [InlineData("C:\\Apps\\OldSunshineHelper.Trigger.exe start")]
+    [InlineData("C:\\Apps\\OldGameStreamingHelper.Trigger.exe start")]
     public void Ignora_o_que_nao_da_para_conferir(string command) =>
         TriggerCommandPaths.Find(null, Apps(command)).ShouldBeEmpty();
 

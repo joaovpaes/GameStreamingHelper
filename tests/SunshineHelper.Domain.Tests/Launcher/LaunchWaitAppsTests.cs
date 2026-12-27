@@ -72,7 +72,7 @@ public class LaunchWaitAppsTests
     }
 
     [Theory]
-    [InlineData("C:\\SH\\MySunshineHelper.LaunchWait.exe")]
+    [InlineData("C:\\SH\\MyGameStreamingHelper.LaunchWait.exe")]
     [InlineData("C:\\SH\\GameStreamingHelper.LaunchWait.exe.bak")]
     [InlineData("C:\\SH\\GameStreamingHelper.Trigger.exe")]
     public void Outro_programa_com_nome_parecido_nao_conta(string cmd)

@@ -23,9 +23,9 @@ public static partial class OldSunshineCommands
             .Distinct()];
     }
 
-    // Always between quotes: the folder may have a space.
+    // Always between quotes: the folder may have a space. Always a Windows path, also where the tests run on Linux (no Path here).
     private static string NewProgram(Match match, string appFolder) =>
-        $"\"{Path.TrimEndingDirectorySeparator(appFolder)}\\{ProgramOf(match)}.exe\"";
+        $"\"{appFolder.TrimEnd('\\', '/')}\\{ProgramOf(match)}.exe\"";
 
     private static string ProgramOf(Match match) => match.Groups["program"].Value.ToUpperInvariant() switch
     {
