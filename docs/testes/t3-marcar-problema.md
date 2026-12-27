@@ -5,7 +5,7 @@
 - Situação: automatizado
 - Destino: E48d: `OverlayMarkProblemTests` e `OverlayModelMarkProblemTests` (chave desligada esconde; item entre Pacote e Restaurar; o overlay continua respondendo), `ProblemMarkerTests` (2 minutos de log, dado sensível oculto, linha em `problemas.log`) e `--ui-test` (marca e cria a pasta); sobra o item do menu da bandeja (passos 1, 2 e 5), em melhoria contínua (sem teste de bandeja, como pr-9b-bandeja-1)
 
-**Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Marcar problema (bandeja e overlay)" (`diagnostics.markProblem`). Aparelho de teste: o tablet (AP4). A pasta das marcas é `%LOCALAPPDATA%\SunshineHelper\diagnosticos\problemas\`.
+**Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Marcar problema (bandeja e overlay)" (`diagnostics.markProblem`). Aparelho de teste: o tablet (AP4). A pasta das marcas é `%LOCALAPPDATA%\GameStreamingHelper\diagnosticos\problemas\`.
 
 1. [ ] **Dado** a chave desligada, **quando** abrir o menu do ícone da bandeja e o overlay pelo controle, **então** "Marcar problema" **não** aparece em nenhum dos dois.
 2. [ ] **Dado** a chave ligada e um jogo aberto pelo Playnite na transmissão, **quando** clicar com o botão direito no ícone da bandeja › **Marcar problema**, **então** aparece o aviso "Problema marcado" e nasce a pasta `problema-AAAAMMDD-HHMMSS` com `log.txt` e `screen.png` (a foto mostra o jogo).

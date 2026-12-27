@@ -1,6 +1,6 @@
 ---
 name: sh-armadilhas-compilador
-description: Armadilhas conhecidas do compilador e do CI do SunshineHelper (C# 14, .NET 10, WPF, avisos como erros) e dependências travadas. Use antes do push de um PR que muda código, quando o compilador, o dotnet format ou a CI der erro, e antes de atualizar CsWin32 ou xunit.v3.
+description: Armadilhas conhecidas do compilador e do CI do Game Streaming Helper (C# 14, .NET 10, WPF, avisos como erros) e dependências travadas. Use antes do push de um PR que muda código, quando o compilador, o dotnet format ou a CI der erro, e antes de atualizar CsWin32 ou xunit.v3.
 ---
 
 # Armadilhas do compilador e do CI
@@ -12,7 +12,7 @@ confirma é o CI.
 
 O ambiente do Claude não compila, então cada erro aqui custa um ciclo de CI. Antes de dar push, reler o código novo contra esta lista. Avisos são erros (`TreatWarningsAsErrors`).
 
-- **Ordem dos `using`** (`dotnet format`): `System.*` primeiro, depois `SunshineHelper.*`. Nos testes: `Shouldly`, `SunshineHelper.*`, `Xunit`.
+- **Ordem dos `using`** (`dotnet format`): `System.*` primeiro, depois `GameStreamingHelper.*`. Nos testes: `Shouldly`, `GameStreamingHelper.*`, `Xunit`.
 - **CA1305:** texto com número ou data usa `string.Create(CultureInfo.InvariantCulture, $"...")`. Sem interpolação aninhada: calcular antes em variáveis locais (`clientText`, `elapsedText`).
 - **CA1861:** array constante em argumento (`new[] { "a", "b" }`) vira campo `static readonly`.
 - **CA1826 e CA1859:** usar o indexador ou propriedade em vez de LINQ em lista/array, e o tipo concreto em campo ou variável privada quando der.

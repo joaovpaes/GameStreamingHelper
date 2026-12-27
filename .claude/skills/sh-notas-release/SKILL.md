@@ -1,9 +1,9 @@
 ---
 name: sh-notas-release
-description: Regra de lançamento do SunshineHelper (ADR 0040). Use sempre que for publicar uma preview, uma candidata (rc) ou uma versão estável, escrever notas de versão, decidir se uma versão foi aprovada no teste, fazer correção urgente ou voltar a uma versão anterior. Não use para PRs comuns.
+description: Regra de lançamento do Game Streaming Helper (ADR 0040). Use sempre que for publicar uma preview, uma candidata (rc) ou uma versão estável, escrever notas de versão, decidir se uma versão foi aprovada no teste, fazer correção urgente ou voltar a uma versão anterior. Não use para PRs comuns.
 ---
 
-# Regra de lançamento · SunshineHelper
+# Regra de lançamento · Game Streaming Helper
 
 Princípio: **testar antes de promover**. Uma versão só sobe de degrau depois de passar no teste do degrau anterior.
 Publicar uma preview antes do teste é o normal: ela é o veículo do teste.
@@ -118,13 +118,13 @@ resposta ao usuário.
   memória, rede), copiados da tabela do README; link para a documentação oficial do Sunshine.
 - **Dependências / Dependencies:** versões aprovadas (lista do ADR 0041) de Sunshine, Moonlight, Playnite, ViGEmBus e
   RTSS.
-- Uma linha final: "o SunshineHelper não exige nada além disso; o runtime do .NET vem no instalador".
+- Uma linha final: "o Game Streaming Helper não exige nada além disso; o runtime do .NET vem no instalador".
 Em pt-BR e em inglês, com os mesmos dados. Se o README mudou de requisito nesta versão, diga isso no Resumo.
 
 ### Linha de limites conhecidos (copiar; acrescente os limites específicos da versão, se houver)
-- **pt-BR:** "O ajuste fino de cada jogo, aparelho, Moonlight e Sunshine é com você: o SunshineHelper cuida do PC e da
+- **pt-BR:** "O ajuste fino de cada jogo, aparelho, Moonlight e Sunshine é com você: o Game Streaming Helper cuida do PC e da
   sessão, não configura os jogos. Veja `docs/ajuste-por-jogo.md`."
-- **en:** "Per-game and per-device tuning (game, Moonlight and Sunshine settings) is up to you: SunshineHelper looks
+- **en:** "Per-game and per-device tuning (game, Moonlight and Sunshine settings) is up to you: Game Streaming Helper looks
   after the PC and the session and does not configure games. See `docs/ajuste-por-jogo.md`."
 
 ### Linha de aparelhos testados (da `docs/matriz-dispositivos.md`; nunca invente resultado)

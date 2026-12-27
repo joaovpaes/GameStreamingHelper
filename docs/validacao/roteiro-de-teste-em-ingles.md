@@ -1,6 +1,6 @@
 # Test script for outside testers (English)
 
-Thank you for testing SunshineHelper. It is a **pre-release**: things may break. Please report what you see, good or bad.
+Thank you for testing Game Streaming Helper. It is a **pre-release**: things may break. Please report what you see, good or bad.
 Setup steps: [preview-como-usar.md](../preview-como-usar.md) (Portuguese; it also ships in the zip as `LEIA-ME.md`).
 
 ## Before you start

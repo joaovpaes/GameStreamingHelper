@@ -12,9 +12,9 @@
 3. [ ] **Dado** um jogo de administrador, **quando** fechar, pausar e usar "Janelas", **então** tudo igual aos roteiros do D2c e do PR I2.
 
 ```powershell
-$p = Get-Process SunshineHelper | Select-Object -First 1
+$p = Get-Process GameStreamingHelper | Select-Object -First 1
 $svc = New-Object -ComObject Schedule.Service; $svc.Connect()
-$t = $svc.GetFolder('\').GetTask('SunshineHelper Close Elevated Game')
+$t = $svc.GetFolder('\').GetTask('GameStreamingHelper Close Elevated Game')
 $null = $t.RunEx(@('focus', "$($p.Id)", "$($p.StartTime.ToFileTime())"), 0, 0, '')
 Start-Sleep 3; $t.LastTaskResult
 ```

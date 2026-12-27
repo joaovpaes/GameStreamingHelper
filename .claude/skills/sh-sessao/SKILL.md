@@ -1,9 +1,9 @@
 ---
 name: sh-sessao
-description: Protocolo de sessão do SunshineHelper. Use ao começar uma sessão, ao fim de cada PR, ao falar de pausa, cota ou sessão nova, ao escrever um pedido ao João (cartão de pedido, ADR 0059), o "Resumo para o João" ou a passagem de bastão no corpo do PR.
+description: Protocolo de sessão do Game Streaming Helper. Use ao começar uma sessão, ao fim de cada PR, ao falar de pausa, cota ou sessão nova, ao escrever um pedido ao João (cartão de pedido, ADR 0059), o "Resumo para o João" ou a passagem de bastão no corpo do PR.
 ---
 
-# Sessão · SunshineHelper
+# Sessão · Game Streaming Helper
 
 O resumo está no `CLAUDE.md` ("Sessão", "AVISO DE SESSÃO", "Como falar com o usuário"). Cota, ciclo e gatilhos do aviso:
 `docs/regras/ciclo-e-cota.md`.

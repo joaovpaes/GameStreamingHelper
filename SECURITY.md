@@ -21,16 +21,16 @@ and answered as soon as possible, and a confirmed problem is fixed in a pull req
 
 ## What is in scope
 
-SunshineHelper runs on your PC with your user's rights and changes system settings, so these are the areas
+Game Streaming Helper runs on your PC with your user's rights and changes system settings, so these are the areas
 where a vulnerability matters most:
 
-- **The local channel** (named pipe `SunshineHelper.v1`) that the Sunshine Prep Command uses to start and end
+- **The local channel** (named pipe `GameStreamingHelper.v1`) that the Sunshine Prep Command uses to start and end
   a session. Its access is limited to the interactive user, `SYSTEM` and Administrators, and messages are
   size-limited. Anything that lets another account send commands through it, or crash the app, is in scope.
 - **Closing processes** (the launcher module). The app only closes process names the user wrote in the
   settings, and only ones that were opened during the session. Anything that makes it close something else
   is in scope.
-- **Files the app writes**: the session snapshot and `settings.json` in `%LOCALAPPDATA%\SunshineHelper`.
+- **Files the app writes**: the session snapshot and `settings.json` in `%LOCALAPPDATA%\GameStreamingHelper`.
   Anything that lets one user tamper with another's, or that makes a restore apply attacker-chosen values,
   is in scope.
 - **The RTSS profile permission** (ADR 0012). To set an FPS cap without running as administrator, the app
@@ -96,17 +96,17 @@ o quanto antes, e um problema confirmado é corrigido em um pull request antes d
 
 ### O que está no escopo
 
-O SunshineHelper roda no seu PC, com os direitos do seu usuário, e muda configurações do sistema. Por isso
+O Game Streaming Helper roda no seu PC, com os direitos do seu usuário, e muda configurações do sistema. Por isso
 importam principalmente:
 
-- **O canal local** (named pipe `SunshineHelper.v1`) que o Prep Command do Sunshine usa para iniciar e
+- **O canal local** (named pipe `GameStreamingHelper.v1`) que o Prep Command do Sunshine usa para iniciar e
   encerrar a sessão. O acesso é limitado ao usuário interativo, a `SYSTEM` e a Administradores, e as mensagens
   têm tamanho máximo. Qualquer forma de outra conta mandar comandos por ele, ou derrubar o app, está no escopo.
 - **Fechamento de processos** (módulo do launcher). O app só fecha nomes que o usuário escreveu nas
   configurações, e só processos que abriram durante a sessão. Qualquer forma de fechar outra coisa está no
   escopo.
 - **Arquivos que o app grava**: o snapshot da sessão e o `settings.json` em
-  `%LOCALAPPDATA%\SunshineHelper`. Qualquer forma de um usuário alterar os de outro, ou de fazer a restauração
+  `%LOCALAPPDATA%\GameStreamingHelper`. Qualquer forma de um usuário alterar os de outro, ou de fazer a restauração
   aplicar valores escolhidos por um atacante, está no escopo.
 - **A permissão no perfil do RTSS** (ADR 0012). Para limitar o FPS sem rodar como administrador, o app
   pode pedir ao Windows (UAC, uma vez) que rode o `icacls` e dê à sua conta leitura e escrita **só** no

@@ -13,7 +13,7 @@
 Passos 1 a 3 sem jogo e sem aparelho (o Claude roda no PC: grava ou apaga o pedido à mão e fecha o Playnite com
 `--shutdown`):
 
-1. [ ] **Dado** o arquivo `%LOCALAPPDATA%\SunshineHelper\playnite-session.json`, **quando** o Playnite abrir, **então** o
+1. [ ] **Dado** o arquivo `%LOCALAPPDATA%\GameStreamingHelper\playnite-session.json`, **quando** o Playnite abrir, **então** o
    log do Playnite diz `session options Applied` e existe `playnite-session-backup.json` com os valores anotados.
 2. [ ] **Quando** fechar o Playnite com o pedido ainda lá, **então** o `config.json` mostra `AfterGameClose` 1 e
    `ShutdownClients` false (o Playnite grava as opções ao sair; esperado pelo código dele).
@@ -26,5 +26,5 @@ No teste livre de 15 min (AP4, Playnite em tela cheia):
    ao fechar e a música do menu fica muda durante toda a transmissão.
 5. [ ] **Quando** encerrar a transmissão, **então** a música do menu volta e o arquivo `playnite-session.json` some.
 
-**Se algo falhar:** gere o pacote de diagnóstico (tela Log), anote o passo e junte as linhas `SunshineHelper bridge` do
+**Se algo falhar:** gere o pacote de diagnóstico (tela Log), anote o passo e junte as linhas `GameStreamingHelper bridge` do
 `playnite.log`. Para desfazer à mão: apague `playnite-session.json` e abra o Playnite (o backup é devolvido sozinho).

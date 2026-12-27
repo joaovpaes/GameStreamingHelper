@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Confere o docs/ESTADO.md, o CLAUDE.md, as .claude/rules/ e o docs/MAPA-DO-CODIGO.md (ROADMAP DOC6, DOC5 e REF10, zero tokens).
+"""Confere o docs/ESTADO.md, o CLAUDE.md, as .claude/rules/, o docs/MAPA-DO-CODIGO.md e o nome do app nos documentos
+(ROADMAP DOC6, DOC5, REF10 e NM6, zero tokens).
 Não grava nada; sai 1 se algo está errado.
 
 Uso, na raiz do repositório: `python tools/checar_docs.py`
@@ -8,6 +9,7 @@ Uso, na raiz do repositório: `python tools/checar_docs.py`
 - CLAUDE.md: até 8 KB (regra nova vai para .claude/rules/ ou docs/regras/).
 - Regras por pasta: cada .claude/rules/*.md tem `paths`, e todo padrão acha algum arquivo (senão nunca carrega).
 - Mapa do código: todo caminho citado existe, e toda pasta de src/ com código tem ao menos uma entrada.
+- Nome do app: num documento vivo, a linha com o nome antigo tem de dizer que ele é antigo (ADR 0071). O passado fica como está.
 
 No ESTADO.md:
 - Tamanho: até 3,5 KB (o excedente vai para docs/historico/).
@@ -133,6 +135,26 @@ def conferir_mapa(texto, arquivos):
     return erros + [f"a pasta {p}/ tem código e nenhuma entrada" for p in sorted(pastas - com_entrada)]
 
 
+NOME_ANTIGO = re.compile(r"SunshineHelper")
+# A linha diz que o nome é o antigo, ou é a pasta do projeto no PC do autor.
+DIZ_QUE_E_ANTIGO = re.compile(r"antig[ao]|\bold\b|se chamava|was called|v0\.2\.0-rc\.1|C:\\Projetos\\", re.I)
+PASSADO = re.compile(r"^docs/(historico|progresso|adr|releases|plano)/")
+
+
+def documentos_vivos(arquivos, indice):
+    """Os .md e modelos de issue que valem hoje: sem o passado e sem os roteiros arquivados no `indice` dos testes."""
+    arquivados = {f"docs/testes/{m}" for linha in indice.splitlines() if "| arquivado |" in linha
+                  for m in re.findall(r"\(([\w.-]+\.md)\)", linha)}
+    return sorted(a for a in arquivos if (a.endswith(".md") or a.startswith(".github/ISSUE_TEMPLATE/"))
+                  and not PASSADO.match(a) and a not in arquivados)
+
+
+def conferir_nome(texto):
+    """Linhas com o nome antigo do app que não dizem que ele é antigo."""
+    return [f"linha {n}: nome antigo do app; use Game Streaming Helper, ou diga na mesma linha que é o antigo"
+            for n, linha in enumerate(texto.splitlines(), 1) if NOME_ANTIGO.search(linha) and not DIZ_QUE_E_ANTIGO.search(linha)]
+
+
 def arquivos_do_git():
     """Os arquivos do repositório, com os novos ainda não gravados e sem os apagados."""
     comando = ["git", "-C", RAIZ, "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
@@ -154,11 +176,14 @@ def main():
     feitos = sorted(glob.glob(os.path.join(RAIZ, "docs", "historico", "ROADMAP-feitos-*.md")))
     plano = "\n\n".join([ler("docs", "plano", "ROADMAP.md"), *(ler(f) for f in feitos)])
     adrs = {n[:4] for n in os.listdir(os.path.join(RAIZ, "docs", "adr")) if re.match(r"\d{4}-", n)}
+    arquivos = arquivos_do_git()
     erros = {
         "docs/ESTADO.md": conferir_estado(ler("docs", "ESTADO.md"), plano, gerar_abertos.ler_log(),
                                           ler("docs", "progresso", "ideias.log"), adrs),
         "CLAUDE.md": conferir_claude(ler("CLAUDE.md")),
-        "docs/MAPA-DO-CODIGO.md": conferir_mapa(ler("docs", "MAPA-DO-CODIGO.md"), arquivos_do_git()),
+        "docs/MAPA-DO-CODIGO.md": conferir_mapa(ler("docs", "MAPA-DO-CODIGO.md"), arquivos),
+        "nome do app": [f"{a}: {erro}" for a in documentos_vivos(arquivos, ler("docs", "testes", "INDICE.md"))
+                        for erro in conferir_nome(ler(a))],
     }
     for regra in sorted(glob.glob(os.path.join(RAIZ, ".claude", "rules", "*.md"))):
         erros[f".claude/rules/{os.path.basename(regra)}"] = conferir_regra(ler(regra), existe_arquivo)

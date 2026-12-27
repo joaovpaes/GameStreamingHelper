@@ -64,7 +64,7 @@ com o overlay aberto e a música não volta. É observação sem números; as ba
 ## Resultados por versão
 
 Um bloco por bateria. Cores (o jogo é o ID JR1 a JR4): **verde** = igual ou melhor que o AP1; **amarelo** = diferença perceptível, sem prejuízo ao
-jogar; **vermelho** = atrapalha. "Limite do aparelho" quer dizer que é igual **sem** o SunshineHelper.
+jogar; **vermelho** = atrapalha. "Limite do aparelho" quer dizer que é igual **sem** o Game Streaming Helper.
 
 | Versão | Aparelho | Jogo | Roteiro A | Overlay (jogo pausou · Playnite reagiu · música voltou) | Fps / decodificação / host / frames perdidos | Comandos (1-5) | Imagem (1-5) | Com e sem o app | Conclusão |
 |---|---|---|---|---|---|---|---|---|---|
@@ -142,4 +142,4 @@ On 03/12/2026 the author had already used the current version on all devices and
 
 ## Results per version
 Same table as above (green = same or better than AP1; yellow = noticeable difference that does not hurt play; red =
-gets in the way; "device limit" means it is the same **without** SunshineHelper).
+gets in the way; "device limit" means it is the same **without** Game Streaming Helper).

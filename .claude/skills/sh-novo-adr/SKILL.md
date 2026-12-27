@@ -1,9 +1,9 @@
 ---
 name: sh-novo-adr
-description: Como criar ou alterar um ADR (registro de decisão de arquitetura) do SunshineHelper. Use ao registrar uma decisão nova, escrever um adendo, substituir uma decisão antiga ou atualizar o índice docs/adr/README.md.
+description: Como criar ou alterar um ADR (registro de decisão de arquitetura) do Game Streaming Helper. Use ao registrar uma decisão nova, escrever um adendo, substituir uma decisão antiga ou atualizar o índice docs/adr/README.md.
 ---
 
-# ADR · SunshineHelper
+# ADR · Game Streaming Helper
 
 Um ADR é a "ata" de uma decisão: o que foi decidido, por quê e o que foi descartado. Escrever ADR é decidir: **Opus ·
 esforço médio**.

@@ -17,11 +17,11 @@ em 2026-12-05). Exigências: <https://signpath.org/terms>. Campo com `*` é obri
 
 | Campo | O que preencher |
 |---|---|
-| Project Name* | `SunshineHelper` |
-| Repository URL* | `https://github.com/joaovpaes/SunshineHelper` |
-| Homepage URL* | `https://github.com/joaovpaes/SunshineHelper` |
+| Project Name* | `Game Streaming Helper` |
+| Repository URL* | `https://github.com/joaovpaes/GameStreamingHelper` |
+| Homepage URL* | `https://github.com/joaovpaes/GameStreamingHelper` |
 | Download URL | **deixe vazio**: a página indicada precisa citar a SignPath, e a de Releases ainda não cita; a página principal cita e leva às Releases |
-| Privacy Policy URL | `https://github.com/joaovpaes/SunshineHelper#code-signing-policy` |
+| Privacy Policy URL | `https://github.com/joaovpaes/GameStreamingHelper#code-signing-policy` |
 | Wikipedia URL | deixe vazio |
 | Tagline* | `Per-device display profiles for Sunshine game streaming on Windows` |
 | Category* | na lista, a opção mais próxima de jogos ou utilitário de área de trabalho (*gaming*, *desktop*, *utilities*) |
@@ -39,7 +39,7 @@ em 2026-12-05). Exigências: <https://signpath.org/terms>. Campo com `*` é obri
 ### Description
 
 ```text
-SunshineHelper is an independent, open-source Windows tray app that complements the Sunshine game streaming host and
+Game Streaming Helper is an independent, open-source Windows tray app that complements the Sunshine game streaming host and
 the Moonlight clients. When a stream starts, it applies the display settings chosen for the connecting device, and it
 puts the PC back the way it was when the session ends. It also offers an on-screen overlay driven by the game
 controller. It does not modify or redistribute Sunshine, Moonlight or any other third-party program.
@@ -50,11 +50,11 @@ controller. It does not modify or redistribute Sunshine, Moonlight or any other 
 ```text
 This is an early-stage project and we want to be upfront about it: it is not widely used yet. The public repository
 was created in November 2026 and has no significant stars, forks or download numbers. What can be verified today:
-- Full source code and history under the MIT license: https://github.com/joaovpaes/SunshineHelper
-- Activity through pull requests: https://github.com/joaovpaes/SunshineHelper/pulls?q=is%3Apr
+- Full source code and history under the MIT license: https://github.com/joaovpaes/GameStreamingHelper
+- Activity through pull requests: https://github.com/joaovpaes/GameStreamingHelper/pulls?q=is%3Apr
 - Every change is checked by GitHub Actions (build, tests, CodeQL, secret scanning, vulnerable packages):
-  https://github.com/joaovpaes/SunshineHelper/actions
-- Test releases built by GitHub Actions, with SHA256 checksums: https://github.com/joaovpaes/SunshineHelper/releases
+  https://github.com/joaovpaes/GameStreamingHelper/actions
+- Test releases built by GitHub Actions, with SHA256 checksums: https://github.com/joaovpaes/GameStreamingHelper/releases
 - Documented design decisions (docs/adr), security policy (SECURITY.md) and uninstall instructions.
 ```
 

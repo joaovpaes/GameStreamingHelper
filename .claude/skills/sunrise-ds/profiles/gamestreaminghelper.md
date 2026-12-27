@@ -1,4 +1,4 @@
-# Perfil · SunshineHelper
+# Perfil · Game Streaming Helper
 
 - **Produto:** companheiro do Sunshine/Moonlight para uma experiência de console em nuvem pessoal.
 - **Tom:** direto, calmo e confiável, como a interface de um console. O app tranquiliza: "o PC volta ao normal no fim".

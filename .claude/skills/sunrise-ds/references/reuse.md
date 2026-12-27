@@ -3,7 +3,7 @@
 1. Copie a pasta `sunrise-ds/` para `.claude/skills/` do projeto novo.
 2. Mantenha `references/foundations.md`, `components.md` e `patterns.md` (núcleo) sem mudanças de estrutura.
 3. Crie `profiles/<produto>.md` com: público, tom de voz, telas principais, vocabulário, ícones específicos e padrões
-   próprios. Apague o perfil do SunshineHelper.
+   próprios. Apague o perfil do Game Streaming Helper.
 4. Para outra identidade, troque só os primitivos de cor em `tokens/tokens.json` (por exemplo o âmbar `Sol` por outro
    tom), confira o contraste AA e regenere `tokens.css` e `*.xaml`.
 5. Atualize a tabela "Quando carregar o quê" do `SKILL.md` para apontar o novo perfil.

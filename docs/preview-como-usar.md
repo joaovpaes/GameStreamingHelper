@@ -1,9 +1,12 @@
-# SunshineHelper: como usar
+# Game Streaming Helper: como usar
 
-Este guia vale para a `v0.2.0-rc.1`, uma **candidata**: a versão que pode virar a `v0.2.0` definitiva. Quando uma transmissão do
+Este guia vale para a `v0.2.0-rc.2`, uma **candidata**: a versão que pode virar a `v0.2.0` definitiva. Quando uma transmissão do
 Sunshine começa, o app aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando ela acaba, devolve tudo
 como estava. Durante a transmissão, um painel aberto pelo controle (o **overlay**) deixa você cuidar do PC sem teclado nem mouse.
 O app ainda **não tem instalador** e **não é assinado**.
+
+> **O app mudou de nome.** Até a `v0.2.0-rc.1` ele se chamava SunshineHelper. Se você já o usava, siga "Vindo do SunshineHelper",
+> logo abaixo: são alguns passos a mais, uma vez só.
 
 ## Preview, candidata e estável
 
@@ -12,24 +15,44 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 | Degrau | Nome no GitHub (exemplo) | O que é |
 |---|---|---|
 | **Preview** (prévia) | `v0.2.0-preview.8` | Versão de teste, publicada para experimentar o que é novo |
-| **Candidata** | `v0.2.0-rc.1` | A que pode virar a definitiva; daqui em diante só entram correções |
+| **Candidata** | `v0.2.0-rc.2` | A que pode virar a definitiva; daqui em diante só entram correções |
 | **Estável** | `v0.1.0` | A aprovada no teste; é a última candidata, sem mudanças |
 
 ## Baixar e instalar
 
 1. No GitHub, abra a página do projeto e clique em **Releases** (coluna da direita).
 2. Na versão desejada (as de teste têm o selo **Pre-release**), em **Assets**, clique no arquivo `.zip` para baixar.
-3. No PC, feche o SunshineHelper que estiver aberto (ícone na bandeja, clique direito, **Sair**).
-4. Descompacte o zip **inteiro** na sua pasta do app (por exemplo `C:\Programas\SunshineHelper`), substituindo os arquivos e a
-   pasta `playnite-extension`, e abra o `SunshineHelper.exe`. Deu certo se o ícone volta à bandeja e os seus perfis continuam lá.
+3. No PC, feche o Game Streaming Helper que estiver aberto (ícone na bandeja, clique direito, **Sair**).
+4. Descompacte o zip **inteiro** na sua pasta do app (por exemplo `C:\Programas\GameStreamingHelper`), substituindo os arquivos e a
+   pasta `playnite-extension`, e abra o `GameStreamingHelper.exe`. Deu certo se o ícone volta à bandeja e os seus perfis continuam lá.
    Se nada abrir, confira se o `PresentationFramework.dll` está na mesma pasta: sem ele o app não abre e o Windows não avisa.
 5. Na tela **Geral**, se aparecer **Atualizar** ou **Reinstalar** na extensão do Playnite ou na permissão de administrador,
    clique. Depois de atualizar a extensão, reinicie o Playnite.
 
+### Vindo do SunshineHelper (até a `v0.2.0-rc.1`)
+
+O Windows, o Sunshine e o Playnite ainda conhecem o app pelo nome antigo. Por isso:
+
+1. Feche o app antigo, o SunshineHelper (ícone na bandeja, clique direito, **Sair**). Com ele aberto, o app novo avisa e não abre.
+2. Descompacte o zip numa **pasta nova** (por exemplo `C:\Programas\GameStreamingHelper`), sem apagar a antiga, e abra o
+   `GameStreamingHelper.exe`. Deu certo se os seus perfis estão lá: o app copia as configurações na primeira abertura.
+3. Troque os comandos no Sunshine. O **Painel** mostra cada comando com o nome antigo, onde ele fica e o texto novo, com um
+   botão **Copiar**. Deu certo se o aviso some do Painel. **Até trocar, a transmissão começa sem perfil.**
+4. Se você usa a extensão do Playnite: feche o Playnite e, na tela **Geral**, clique em **Atualizar**. A antiga sai e a nova entra.
+5. Se você permitiu fechar jogos de administrador: na tela **Geral**, clique em **Reinstalar** e confirme o aviso do Windows. A
+   tarefa e a cópia antigas são apagadas junto.
+6. Depois de uma transmissão completa sem problemas, você pode apagar a pasta antiga do app e a pasta `%LOCALAPPDATA%\SunshineHelper`.
+   Se ainda quiser poder voltar à versão anterior, guarde as duas.
+
+**Iniciar com o Windows** se acerta sozinho. O Windows pode mostrar de novo o aviso do SmartScreen, porque para ele os programas
+são novos.
+
 ### Vindo da `v0.1.0`
 
+Siga também os passos acima, porque a `v0.1.0` usa o nome antigo.
+
 - O arquivo de configurações é convertido para um formato novo, que a `v0.1.0` não lê. Uma cópia de antes da conversão fica em
-  `%LOCALAPPDATA%\SunshineHelper\backups\settings-v2-antes-da-migracao.json`.
+  `%LOCALAPPDATA%\GameStreamingHelper\backups\settings-v2-antes-da-migracao.json`. O original continua na pasta antiga.
 - O app passa a cuidar de mais coisas durante a transmissão: esconde o mouse, a barra de tarefas e a área de trabalho, silencia
   o Playnite enquanto um jogo roda e abre a Steam em silêncio. Tudo volta no fim, e cada item pode ser desligado na tela
   **Geral** (veja "Ligar e desligar recursos").
@@ -39,7 +62,7 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 Uma **issue** é um cartão de anotações no GitHub; dá para marcar pelo celular.
 
 1. No GitHub, abra **Issues** e a issue **Teste da** seguida do nome da versão que você instalou (por exemplo, **Teste da
-   v0.2.0-rc.1**).
+   v0.2.0-rc.2**).
 2. Toque nas caixas do que funcionou e escreva o aparelho usado e as observações.
 3. Algo falhou: **New issue** › **Problema / Bug**. Teve uma ideia: **New issue** › **Ideia / Feature request**.
 
@@ -61,32 +84,33 @@ A lista completa, com o que cada chave faz, fica em `docs/interruptores.md`, no 
 O overlay sempre congela o jogo enquanto está aberto (a tela **Controle** mostra "Obrigatório"). Jogos online podem cair, e
 alguns com anticheat não podem ser congelados. Para um jogo específico não ser congelado:
 
-1. Feche o SunshineHelper (bandeja, **Sair**) e abra `%LOCALAPPDATA%\SunshineHelper\settings.json` no Bloco de Notas.
+1. Feche o Game Streaming Helper (bandeja, **Sair**) e abra `%LOCALAPPDATA%\GameStreamingHelper\settings.json` no Bloco de Notas.
 2. Dentro de `"controller"` › `"overlay"`, ponha o nome do programa do jogo (como no Gerenciador de Tarefas, sem `.exe`):
    `"pauseExceptions": ["MeuJogo"]`.
-3. Salve e abra o SunshineHelper. Deu certo se a tela **Controle** mostra "1 jogo" em **Exceções**.
+3. Salve e abra o Game Streaming Helper. Deu certo se a tela **Controle** mostra "1 jogo" em **Exceções**.
 
 ## Voltar à versão anterior
 
-1. Feche o SunshineHelper (bandeja, **Sair**).
-2. Em **Releases**, baixe o zip da versão anterior.
-3. **Só se for voltar para a `v0.1.0`:** ela não lê as configurações novas e abre sem perfis. Em `%LOCALAPPDATA%\SunshineHelper`,
-   guarde uma cópia do `settings.json` em outra pasta, copie para o lugar dele o arquivo
-   `backups\settings-v2-antes-da-migracao.json` e troque o nome da cópia para `settings.json`. O que você mudou depois de
-   atualizar não está nessa cópia.
-4. Descompacte o zip na mesma pasta, substituindo os arquivos, e abra o app. As configurações ficam fora da pasta do app e não
-   são apagadas.
-5. Se a tela **Geral** mostrar **Atualizar** ou **Reinstalar** na permissão de administrador, clique.
+Todas as versões anteriores a esta têm o nome antigo, SunshineHelper, e usam a pasta de configurações antiga. O que você mudou
+depois de atualizar não está nela.
+
+1. Na tela **Geral** do app novo, desmarque **Iniciar com o Windows** e clique em **Remover** na permissão de administrador e na
+   extensão do Playnite, se você as usa.
+2. Feche o app novo (bandeja, **Sair**): os dois não abrem juntos.
+3. Abra o `SunshineHelper.exe` da pasta antiga. Se você a apagou, baixe a versão em **Releases** e descompacte o zip.
+4. No Sunshine, troque `GameStreamingHelper` pelo nome antigo, `SunshineHelper`, nos comandos, e ajuste o caminho da pasta.
+5. Na tela **Geral** do app antigo, ligue de novo o que você usava: iniciar com o Windows, extensão e permissão de administrador.
 
 ## Desinstalar
 
 1. Na tela **Geral**, se você ligou: desmarque **Iniciar com o Windows** e clique em **Remover** na permissão de jogos de
    administrador e na extensão do Playnite.
 2. Feche o app pela bandeja (**Sair**).
-3. No Sunshine, apague de **Command Preparations** os dois comandos do `SunshineHelper.Trigger.exe` (e os opcionais que
+3. No Sunshine, apague de **Command Preparations** os dois comandos do `GameStreamingHelper.Trigger.exe` (e os opcionais que
    abrem o app, se você os colocou). Se você usou o porteiro, recoloque no campo **Command** do app o caminho do
    Playnite.
-4. Apague a pasta do app e a pasta `%LOCALAPPDATA%\SunshineHelper` (configurações e registros).
+4. Apague a pasta do app e a pasta `%LOCALAPPDATA%\GameStreamingHelper` (configurações e registros). Se você usou o app com o nome
+   antigo, apague também a pasta `%LOCALAPPDATA%\SunshineHelper`.
 5. Se você usou o botão **Reparar** do limite de FPS: clique com o botão direito no arquivo `Profiles\Global`, na pasta
    do RTSS, abra **Propriedades** › **Segurança** e remova a entrada da sua conta.
 
@@ -96,9 +120,9 @@ alguns com anticheat não podem ser congelados. Para um jogo específico não se
 - O **RTSS** é o único limitador de FPS usado.
 - **Planejado, ainda não existe:** instalador, vários monitores e monitor virtual.
 
-### O que o SunshineHelper faz — e o que não faz
+### O que o Game Streaming Helper faz — e o que não faz
 
-O SunshineHelper cuida **do PC e da sessão de transmissão**: resolução da tela, HDR, limite de FPS (pelo RTSS),
+O Game Streaming Helper cuida **do PC e da sessão de transmissão**: resolução da tela, HDR, limite de FPS (pelo RTSS),
 monitores, controle virtual, um overlay pelo controle e a volta de tudo ao normal no fim.
 
 Ele **não** configura os seus jogos. Todo jogo de PC tem opções próprias, e cada PC, aparelho, configuração do
@@ -107,26 +131,26 @@ Moonlight e do Sunshine tem capacidades diferentes. Espere **configurar e testar
 - **No jogo:** resolução, qualidade gráfica, geração de quadros e upscalers, HDR do jogo, dispositivo e canais de áudio.
 - **No cliente (Moonlight):** resolução, taxa de quadros, taxa de transmissão, codec de vídeo, HDR, som surround (as
   opções variam por cliente).
-- **No SunshineHelper:** o perfil do aparelho (resolução, HDR, limite de FPS, monitores).
+- **No Game Streaming Helper:** o perfil do aparelho (resolução, HDR, limite de FPS, monitores).
 - **No próprio Sunshine:** só se a imagem ou o som não ficarem bons.
 
-Automatizar o ajuste por jogo está **fora do escopo, por decisão do projeto**. O SunshineHelper entrega os controles
-(um perfil por aparelho e um overlay para mudar do sofá) e um guia: [Guia de ajuste](https://github.com/joaovpaes/SunshineHelper/blob/main/docs/ajuste-por-jogo.md).
+Automatizar o ajuste por jogo está **fora do escopo, por decisão do projeto**. O Game Streaming Helper entrega os controles
+(um perfil por aparelho e um overlay para mudar do sofá) e um guia: [Guia de ajuste](https://github.com/joaovpaes/GameStreamingHelper/blob/main/docs/ajuste-por-jogo.md).
 
 **Um exemplo real (o setup do autor).** Um PC com monitor QHD 180 Hz com HDR (FPS travado em 171 no RTSS, jogos no
 máximo e com geração de quadros quando existe) transmitido para uma TV 4K 60 Hz pelo Moonlight no Xbox (4K 60 Hz,
-cerca de 80 Mbps, HDR10, áudio 5.1). Em cada jogo, o autor coloca 4K, deixa o perfil do SunshineHelper limitar a
+cerca de 80 Mbps, HDR10, áudio 5.1). Em cada jogo, o autor coloca 4K, deixa o perfil do Game Streaming Helper limitar a
 transmissão a 60 FPS para ter bom ritmo de quadros e desliga a geração de quadros, que fica ruim com FPS limitado. O
 seu conjunto vai pedir os próprios testes.
 
 ## O que vem no zip
 
-- `SunshineHelper.exe`: o app (fica na bandeja do Windows). Não precisa instalar o .NET.
-- `PresentationFramework.dll`: parte do app, da Microsoft. Precisa ficar na mesma pasta do `SunshineHelper.exe`. Ela vai separada
+- `GameStreamingHelper.exe`: o app (fica na bandeja do Windows). Não precisa instalar o .NET.
+- `PresentationFramework.dll`: parte do app, da Microsoft. Precisa ficar na mesma pasta do `GameStreamingHelper.exe`. Ela vai separada
   para o RTSS reconhecer o app e não aplicar no overlay o limite de quadros do jogo.
-- `SunshineHelper.Trigger.exe`: o auxiliar que o Sunshine chama no começo e no fim da transmissão.
-- `SunshineHelper.Elevated.exe`: usado só se você permitir fechar jogos de administrador (veja mais abaixo); o Sunshine nunca o executa.
-- `SunshineHelper.LaunchWait.exe`: o porteiro, que abre o Playnite e faz a transmissão acabar quando ele fecha (veja "Fechar o
+- `GameStreamingHelper.Trigger.exe`: o auxiliar que o Sunshine chama no começo e no fim da transmissão.
+- `GameStreamingHelper.Elevated.exe`: usado só se você permitir fechar jogos de administrador (veja mais abaixo); o Sunshine nunca o executa.
+- `GameStreamingHelper.LaunchWait.exe`: o porteiro, que abre o Playnite e faz a transmissão acabar quando ele fecha (veja "Fechar o
   Playnite encerra a transmissão" abaixo).
 - `playnite-extension`: a extensão que liga o Playnite ao app (veja "Extensão do Playnite" abaixo).
 - `LICENSE` e este `LEIA-ME.md`.
@@ -138,8 +162,8 @@ tem de ser igual ao do arquivo).
 
 - **Sem assinatura de código:** o Windows mostra "O Windows protegeu o computador" (SmartScreen). Clique em
   "Mais informações" e "Executar assim mesmo", se você confia na origem.
-- **Sem instalador:** descompacte numa pasta sua (por exemplo `C:\Programas\SunshineHelper`) e abra o
-  `SunshineHelper.exe`.
+- **Sem instalador:** descompacte numa pasta sua (por exemplo `C:\Programas\GameStreamingHelper`) e abra o
+  `GameStreamingHelper.exe`.
 - **O app precisa estar aberto antes da transmissão.** Se estiver fechado, o auxiliar desiste em 2 s e a
   transmissão começa sem perfil. Para abrir junto com o Windows, já na bandeja, marque na tela **Geral** a opção
   **Iniciar com o Windows** (não precisa de administrador; também dá para desligar em
@@ -153,22 +177,22 @@ tem de ser igual ao do arquivo).
 
 ## Configurar (uma vez)
 
-1. Abra o `SunshineHelper.exe`. Na tela **Geral**, informe o caminho do `sunshine.log` do Sunshine (botão
+1. Abra o `GameStreamingHelper.exe`. Na tela **Geral**, informe o caminho do `sunshine.log` do Sunshine (botão
    **Procurar...**). No Sunshine, em **Configuration** › **General**, o nível de log deve ser **Debug** (o app avisa no Painel se
    estiver baixo).
 2. Na tela **Perfis**, crie um perfil (nome do aparelho como aparece no Moonlight, resolução, HDR, limite de FPS).
    Um perfil marcado como padrão vale quando nenhum nome bate.
 3. No Sunshine (página web, **Applications**, o app que abre o Playnite, **Command Preparations**), adicione:
-   - **Do:** `"C:\caminho\da\pasta\SunshineHelper.Trigger.exe" start`
-   - **Undo:** `"C:\caminho\da\pasta\SunshineHelper.Trigger.exe" end`
+   - **Do:** `"C:\caminho\da\pasta\GameStreamingHelper.Trigger.exe" start`
+   - **Undo:** `"C:\caminho\da\pasta\GameStreamingHelper.Trigger.exe" end`
 
    Coloque os dois só nesse app. Sem eles, a transmissão de outro app do Sunshine (a área de trabalho, por exemplo) não
-   aciona o SunshineHelper.
+   aciona o Game Streaming Helper.
    O auxiliar lê sozinho o nome e as configurações do aparelho que o Sunshine envia. Funciona com ou sem
    "Run as elevated".
    **Opcional, para o caso de esquecer o app fechado:** acrescente, **antes** do `Trigger start`, um comando
    **Do** que abre o app sem travar o Sunshine (que espera cada comando terminar):
-   `cmd /c start "" "C:\caminho\da\pasta\SunshineHelper.exe"` (deixe "Run as elevated" **desmarcado**, para o app
+   `cmd /c start "" "C:\caminho\da\pasta\GameStreamingHelper.exe"` (deixe "Run as elevated" **desmarcado**, para o app
    abrir na sua conta). O app abre em alguns segundos e o auxiliar só espera 2 s, então, se o app estava fechado,
    a primeira transmissão pode começar sem perfil. Para dar tempo, ponha entre os dois um comando de espera:
    `cmd /c ping -n 6 127.0.0.1 >nul` (custa uns 5 s em toda transmissão). Ele não abre uma segunda cópia se o app
@@ -192,11 +216,11 @@ funcionam:** esconder o mouse, a barra de tarefas e a área de trabalho, **Encer
 1. No Sunshine (página web, **Applications**, o app do Playnite, **Edit**), no campo **Command**, troque o caminho do
    Playnite por (as duas partes entre aspas):
 
-   `"C:\caminho\da\pasta\SunshineHelper.LaunchWait.exe" "C:\Users\SEU_USUARIO\AppData\Local\Playnite\Playnite.FullscreenApp.exe"`
+   `"C:\caminho\da\pasta\GameStreamingHelper.LaunchWait.exe" "C:\Users\SEU_USUARIO\AppData\Local\Playnite\Playnite.FullscreenApp.exe"`
 
    Argumentos que você já usava no Playnite vão depois do segundo caminho. Não mude a **Working Directory**.
-2. Confira em **Command Preparations** que **Do** termina em `SunshineHelper.Trigger.exe" start` e **Undo** em
-   `SunshineHelper.Trigger.exe" end`, sem aspas depois de `start` e de `end`.
+2. Confira em **Command Preparations** que **Do** termina em `GameStreamingHelper.Trigger.exe" start` e **Undo** em
+   `GameStreamingHelper.Trigger.exe" end`, sem aspas depois de `start` e de `end`.
 3. Salve.
 
 Se o Playnite já estiver aberto quando a transmissão começa, sem jogo rodando, o porteiro pede para ele fechar e o abre de novo
@@ -251,8 +275,8 @@ Alguns jogos só abrem como administrador. Para o app conseguir fechá-los e con
 tela **Geral**, em **Jogos que rodam como administrador**, clique em **Permitir fechar jogos de administrador** e
 confirme o aviso do Windows (uma vez só).
 
-- **O que isso faz:** copia o `SunshineHelper.Elevated.exe` para `C:\Program Files\SunshineHelper` e cria uma
-  tarefa agendada chamada "SunshineHelper Close Elevated Game". Ela só roda quando o app pede, e só age sobre um jogo
+- **O que isso faz:** copia o `GameStreamingHelper.Elevated.exe` para `C:\Program Files\GameStreamingHelper` e cria uma
+  tarefa agendada chamada "GameStreamingHelper Close Elevated Game". Ela só roda quando o app pede, e só age sobre um jogo
   que roda como administrador, é seu, tem janela e foi aberto pelo Sunshine.
 - **Desfazer:** botão **Remover**, no mesmo lugar (outro aviso do Windows). Apaga a tarefa e a cópia.
 - **Depois de atualizar o app:** se a tela disser que o app foi atualizado depois da permissão, clique em **Atualizar**.
@@ -268,7 +292,7 @@ confirme o aviso do Windows (uma vez só).
 - **Se o log disser que a tarefa recusou,** o motivo vem junto. Por exemplo, "not started by Sunshine": o jogo não
   foi aberto pelo Sunshine (nem pelo Playnite que o Sunshine abriu).
 - **Se aparecer um código:** `40` o aviso do Windows não deu administrador; `41` o app não achou o
-  `SunshineHelper.Elevated.exe` ao lado dele; `42` não deu para copiar ou apagar em `Program Files` (feche o que
+  `GameStreamingHelper.Elevated.exe` ao lado dele; `42` não deu para copiar ou apagar em `Program Files` (feche o que
   estiver usando o arquivo e tente de novo); `43` o Agendador de Tarefas recusou; `44` não deu para ler a sua conta
   do Windows; `45` o aviso do Windows foi aprovado com **outra** conta de administrador (aprove com a sua);
   `46` a pasta em `Program Files` não é segura (é um atalho para outro lugar) e nada foi instalado; `30` erro
@@ -292,9 +316,9 @@ O que ela faz:
 - durante a transmissão, ajusta opções do Playnite para ele continuar na tela quando um jogo abre ou fecha, e as devolve no fim;
 - durante a transmissão, segura por um instante (até 0,15 s) os cliques dos analógicos, para o combo do overlay não abrir os
   filtros do Playnite;
-- acrescenta ao menu do Playnite o item **SunshineHelper: Restaurar o PC**, que devolve a tela, o HDR e o limite de FPS.
+- acrescenta ao menu do Playnite o item **Game Streaming Helper: Restaurar o PC**, que devolve a tela, o HDR e o limite de FPS.
 
-Ela troca arquivos pequenos com o app em `%LOCALAPPDATA%\SunshineHelper`, não usa a rede e só roda dentro do Playnite. O app só
+Ela troca arquivos pequenos com o app em `%LOCALAPPDATA%\GameStreamingHelper`, não usa a rede e só roda dentro do Playnite. O app só
 escreve na pasta `Extensions\GameStreamingHelper.PlayniteBridge`, e nunca em uma pasta de mesmo nome que não seja a dele.
 
 **Música do Playnite:** enquanto um jogo aberto pelo Playnite roda na transmissão, o app silencia o Playnite no volume por
@@ -411,7 +435,7 @@ Enquanto a transmissão conecta e um jogo abre ou fecha, uma tela do app cobre o
 
 - No **Painel**: "Transmissão ativa" durante a transmissão e "Nenhuma transmissão ativa" depois.
 - A tela **Dispositivos** lista os aparelhos que já conectaram e o perfil de cada um.
-- A tela **Log** mostra o registro do app, que fica em `%LOCALAPPDATA%\SunshineHelper\logs` (`app.log`).
+- A tela **Log** mostra o registro do app, que fica em `%LOCALAPPDATA%\GameStreamingHelper\logs` (`app.log`).
 - Se o Sunshine for finalizado no meio da transmissão, o app restaura a tela sozinho em poucos segundos.
 
 ## Problemas
@@ -420,6 +444,6 @@ Abra uma issue no GitHub com o pacote de diagnóstico: um arquivo de texto com o
 registraram. Gere-o em **Gerar relatório**, na tela **Log**, no menu da bandeja ou na aba **Problema** do overlay. Nada é enviado
 sozinho, e os dados sensíveis são ocultados, mas **leia o arquivo antes de compartilhar**.
 
-- **"O Trigger sumiu":** se o `SunshineHelper.Trigger.exe` que o Sunshine está configurado para rodar não existir mais (o
+- **"O Trigger sumiu":** se o `GameStreamingHelper.Trigger.exe` que o Sunshine está configurado para rodar não existir mais (o
   antivírus pode tê-lo posto em quarentena), o app mostra uma notificação e um texto no **Painel**. Ele confere ao abrir e a cada
   30 s; só avisa, não restaura nada.

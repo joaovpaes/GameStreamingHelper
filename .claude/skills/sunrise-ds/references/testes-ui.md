@@ -27,7 +27,7 @@ resumo do job (até 20 linhas). Regras que dependem de gosto (beleza, clareza) s
   linha de base reprova; a E18 e a E19 só podem baixá-la. `tools/aceitar_visual.ps1` grava o menor valor.
 
 ## Modo de teste do app
-`SunshineHelper.exe --ui-test` abre com dados falsos e determinísticos (aparelhos, perfis, jogo, log), sem tocar no PC
+`GameStreamingHelper.exe --ui-test` abre com dados falsos e determinísticos (aparelhos, perfis, jogo, log), sem tocar no PC
 (nenhum módulo de ambiente aplica nada), relógio fixo e animações desligadas. É a base de L2, L3 e L4.
 
 ## Regras para quem escreve UI

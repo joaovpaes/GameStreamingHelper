@@ -5,7 +5,7 @@
 - Situação: a automatizar
 - Destino: S-ADB
 
-**Antes:** perfil do tablet com "voltar ao desconectar" ligado (como no teste de 2026-12-06). Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\SunshineHelper\logs\app.log`).
+**Antes:** perfil do tablet com "voltar ao desconectar" ligado (como no teste de 2026-12-06). Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\GameStreamingHelper\logs\app.log`).
 
 1. [ ] **Dado** uma transmissão nova pelo tablet, **quando** abrir um jogo pelo Playnite, desconectar o Moonlight (sem encerrar o app) e retomar, **então** o `app.log` diz `session-start`, motivo `resume`, e logo depois `resume of the same client: keeping when the stream began`.
 2. [ ] **Quando** segurar o combo de fechar o jogo (View + Y), **então** o jogo fecha e o `app.log` **não** diz `it was open before the stream began`.
