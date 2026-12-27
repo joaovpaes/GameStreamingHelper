@@ -5,7 +5,6 @@
          drift. Tone: a tool, not an assistant — direct, no exclamation marks. -->
 
     <sys:String x:Key="App.Title">Game Streaming Helper</sys:String>
-    <sys:String x:Key="App.Tagline">Sunshine companion</sys:String>
     <sys:String x:Key="Nav.Foot.Ready">Ready to stream</sys:String>
 
     <sys:String x:Key="Nav.Panel">Dashboard</sys:String>

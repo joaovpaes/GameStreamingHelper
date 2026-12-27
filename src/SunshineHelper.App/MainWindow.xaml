@@ -23,10 +23,8 @@
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="{StaticResource Pad.Logo}">
                     <ContentControl Style="{StaticResource Brand.Mark}" />
-                    <StackPanel Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center">
-                        <TextBlock Style="{StaticResource Text.Brand}" Text="{DynamicResource App.Title}" />
-                        <TextBlock Style="{StaticResource Text.Foot}" Text="{DynamicResource App.Tagline}" />
-                    </StackPanel>
+                    <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center"
+                               Style="{StaticResource Text.Brand}" Text="{DynamicResource App.Title}" />
                 </DockPanel>
                 <Border DockPanel.Dock="Bottom" Padding="{StaticResource Pad.SideFoot}"
                         BorderBrush="{DynamicResource Brush.Line}" BorderThickness="{StaticResource Line.Top}">

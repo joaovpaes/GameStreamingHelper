@@ -630,7 +630,10 @@
         </Setter>
     </Style>
 
+    <!-- The app's name beside its mark, in two lines: the capitals start at the top of the mark and end at its foot. -->
     <Style x:Key="Text.Brand" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+        <Setter Property="LineHeight" Value="{StaticResource Size.BrandLine}" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
         <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.Subtitle}" />
     </Style>

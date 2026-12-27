@@ -5,7 +5,6 @@
          Tone: a tool, not an assistant — direct, no exclamation marks. -->
 
     <sys:String x:Key="App.Title">Game Streaming Helper</sys:String>
-    <sys:String x:Key="App.Tagline">Companheiro do Sunshine</sys:String>
     <sys:String x:Key="Nav.Foot.Ready">Pronto para transmitir</sys:String>
 
     <sys:String x:Key="Nav.Panel">Painel</sys:String>
