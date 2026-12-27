@@ -3,8 +3,8 @@
 
 ## Agora
 - **Próximo: trocar o nome para Game Streaming Helper (GSH) antes da `v0.2.0`** (decisão do João, 2026-12-27; ADR 0071 e
-  `docs/plano/plano-troca-de-nome.md`): NM1 pronto, agora NM2. Fila
-  autorizada até o NM2; o NM3 pede outro "pode mesclar"
+  `docs/plano/plano-troca-de-nome.md`): NM1 (#644) e NM2 prontos;
+  agora NM3 (administrador), que pede outro "pode mesclar"
 - **A `rc.1` não vira estável:** a próxima candidata é a `v0.2.0-rc.2`. Rascunho das notas: `notas-v0.2.0-rascunho.md` (briefings).
   Logo aprovada: `logo-gsh/logo-ajustada-2.png` (briefings), para o NM4
 - **`rc.1` (`main` 7b4fdd55, #641) aprovada no AP4 em 2026-12-27 (#642 completa):** 29 de 31 e, repetindo JR2 e JR4, 21 de 21

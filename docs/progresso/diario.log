@@ -430,3 +430,4 @@
 2026-12-26 | - | D-CARTAO-FECHAR-NOME-ANTIGO | feito | #639 | - | fix(overlay): Never show the name of the game closed before on the closing card | 29 | 0 | nao
 2026-12-27 | - | D-E2E-SESSAO-ESQUECIDA | feito | #641 | - | test(tablet): Survive a late tablet, a Wi-Fi drop and Playnite's own window | 598 | 1 | nao
 2026-12-27 | - | D-E2E-JANELA-ATRAS | feito | #641 | - | test(tablet): Survive a late tablet, a Wi-Fi drop and Playnite's own window | 598 | 1 | nao
+2026-12-27 | - | NM1 | feito | #644 | - | refactor(name): Write the app's name in one place of the code | 191 | 0 | nao

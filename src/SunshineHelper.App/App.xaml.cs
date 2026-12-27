@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
@@ -8,9 +9,11 @@ using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Infrastructure.Diagnostics;
+using SunshineHelper.Infrastructure.Settings;
 using SunshineHelper.Infrastructure.Startup;
 
 // "Application" is qualified below because this project transitively references
@@ -25,7 +28,9 @@ namespace SunshineHelper.App;
 public partial class App : System.Windows.Application
 {
     // One copy only: a second would fail to open the pipe and fight over the snapshot.
-    private const string SingleInstanceName = @"Local\" + ProductName.Id + ".SingleInstance";
+    // The old name counts too (ADR 0071): the app before the change of name would fight just the same.
+    private static readonly string[] _instanceNames =
+        [@"Local\" + ProductName.Id + ".SingleInstance", @"Local\" + ProductName.OldId + ".SingleInstance"];
 
     // Enough to put the screen back (HDR plus resolution take a few seconds), short enough that
     // a stuck module cannot keep a dying process around. The next start covers the rest.
@@ -38,7 +43,7 @@ public partial class App : System.Windows.Application
     private readonly FileDiagnosticLog _log = new(FileDiagnosticLog.DefaultPath);
     private readonly CrashGuard _crashGuard;
 
-    private Mutex? _singleInstance;
+    private InstanceLock? _singleInstance;
     private ThemeManager? _theme;
     private LocalizationManager? _localization;
     private AppHost? _host;
@@ -94,11 +99,14 @@ public partial class App : System.Windows.Application
         // The window is only hidden when closed; the tray's Exit is the one way out.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-        _singleInstance = new Mutex(initiallyOwned: true, SingleInstanceName, out bool createdNew);
-        if (!createdNew)
+        _singleInstance = InstanceLock.TryTake(_instanceNames, out string? takenBy);
+        if (_singleInstance is null)
         {
-            _singleInstance.Dispose();
-            _singleInstance = null;
+            if (takenBy != _instanceNames[0])
+            {
+                _log.Write(DiagnosticLevel.Warning, "app", DiagnosticEvents.OldAppOpen, "not started: the app with the old name is open");
+            }
+
             Shutdown();
             return;
         }
@@ -111,6 +119,8 @@ public partial class App : System.Windows.Application
 
         // Windows switching between light and dark while the app is open.
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+
+        await BringOldDataAsync();
 
         // TA5: with --ui-test <fake game> the controller is a script and the app drives its own overlay.
         string? uiTestGame = UiTestRequest.Parse(e.Args);
@@ -245,11 +255,7 @@ public partial class App : System.Windows.Application
         // awaits back onto this thread.
         _host?.DisposeAsync().AsTask().GetAwaiter().GetResult();
 
-        if (_singleInstance is not null)
-        {
-            _singleInstance.ReleaseMutex();
-            _singleInstance.Dispose();
-        }
+        _singleInstance?.Dispose();
 
         // Last: everything above may still log; this writes the queue and ends the log thread.
         _log.Dispose();
@@ -262,8 +268,31 @@ public partial class App : System.Windows.Application
 
     internal void ApplyTheme(string? preference) => _theme?.Apply(preference);
 
-    /// <summary>If "start with Windows" is on and the app was moved, points the entry at this copy.
-    /// A failure here must never keep the app from opening.</summary>
+    /// <summary>Before any file is read: the settings of the app's old name, and the session it left pending (ADR 0071). Nothing to
+    /// do while the name is the same. If it fails the app does not start: it would open empty, and the next start would find
+    /// settings there and never bring the person's own.</summary>
+    private async Task BringOldDataAsync()
+    {
+        OldDataResult result = await new OldDataFolder(AppDataFolder.OldPath, AppDataFolder.Path).BringAsync(CancellationToken.None);
+        if (result != OldDataResult.Nothing)
+        {
+            _log.Write(
+                result.Failure is null && result.Left + result.Skipped == 0 ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
+                "app",
+                DiagnosticEvents.OldDataBrought,
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"data of the old name: {result.Copied} copied, {result.Moved} moved, {result.Left} left, {result.Skipped} skipped, failure: {result.Failure ?? "none"}"));
+        }
+
+        if (result.Failure is not null)
+        {
+            throw new IOException("the data of the old name did not come: " + result.Failure);
+        }
+    }
+
+    /// <summary>If "start with Windows" is on and the app was moved, points the entry at this copy; an entry of the app's old name
+    /// becomes this one. A failure here must never keep the app from opening.</summary>
     private static void KeepStartupEntryCurrent()
     {
         string? exePath = Environment.ProcessPath;
@@ -274,7 +303,9 @@ public partial class App : System.Windows.Application
 
         try
         {
-            new WindowsStartupRegistration().RefreshIfStale(exePath);
+            var startup = new WindowsStartupRegistration();
+            startup.TakeOver(ProductName.OldId, exePath);
+            startup.RefreshIfStale(exePath);
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {

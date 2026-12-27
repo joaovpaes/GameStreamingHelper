@@ -371,6 +371,8 @@ continua sendo lido pelo jogo
 - `App/CloseGameAlertWindow.xaml`, `App/Services/TrayIcon.cs`, `I/Startup/WindowsStartupRegistration.cs`
 - Tema e textos: `App/Themes/`, `App/Localization/`, `D/Settings/ThemeResolver.cs`, `D/Localization/LanguageResolver.cs`
 - Nome do app (ADR 0071): `D/ProductName.cs` é o único lugar que o escreve; a pasta de dados sai de `A/Settings/AppDataFolder.cs`
+- Dados do nome antigo: `D/Settings/OldDataHandover.cs` (o que se copia e o que se move), `I/Settings/OldDataFolder.cs`; `I/Startup/InstanceLock.cs` (uma
+  cópia só do app, pelos dois nomes). Registro novo que devolve o PC: gravar em `state/`, senão ele não muda de pasta (um teste confere os de hoje)
 
 **Testes:** `D.T/Ui/` (tema, contraste e textos), `D.T/Localization/`, `I.T/Startup/`, `App.T/Rendering/`, `tools/ui/` (L1: tokens e galeria, no job `rapido`)
 **Antes de mexer:** ADRs 0005, 0006, 0007, 0009, 0033; `sunrise-ds`; `docs/regras/desempenho-e-dados.md`
