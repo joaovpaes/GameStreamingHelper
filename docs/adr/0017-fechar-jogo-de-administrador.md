@@ -291,7 +291,7 @@ pai do meio já saiu.
    transmissão não abre (P3).
 4. **Trancar antes de apagar, e link recusa tudo:** a pasta antiga recebe o mesmo cuidado da pasta nova ao instalar: conferir que não há link, devolver o dono e
    as permissões ao padrão do `%ProgramFiles%` (só administradores escrevem) e conferir os links de novo. Se um passo falhar, nenhum arquivo dela é apagado
-   (código 46). A tarefa antiga sai do mesmo jeito. A segunda conferência passa a valer também na pasta nova.
+   (código 46, ou 42 se nem deu para ler a pasta). A tarefa antiga sai do mesmo jeito. A segunda conferência passa a valer também na pasta nova.
 5. **Sobrou a tarefa antiga?** Permitir termina bem, porque a nova funciona, e a tela Geral pede **Atualizar** enquanto a antiga existir. Remover devolve
    o código da falha. **Sobrou só arquivo** (um em uso, por exemplo): os outros saem, e ao permitir a tela não avisa. É inofensivo: a pasta é só de
    administradores e nenhuma tarefa aponta para ela.
@@ -307,10 +307,11 @@ pai do meio já saiu.
 **Operações, argumentos e códigos de saída não mudam.** Continua no máximo um aviso do Windows por ação (P4).
 
 **Riscos:**
-- **Troca por link no meio do caminho.** Quem pudesse escrever na pasta antiga poderia trocá-la por um link entre a conferência e o próximo passo, e o
-  apagar feito como administrador cairia em outro lugar. Encadeando links, isso alcança qualquer arquivo e é um caminho conhecido para ganhar administrador.
-  Numa instalação normal não acontece: só administradores escrevem ali. Só existe se alguém abriu a pasta à mão para usuários comuns. O item 4 deixa a janela
-  bem menor, mas não a fecha por completo, porque ela ainda existe até a pasta ser trancada. É o mesmo risco que a instalação já tinha.
+- **Troca por link no meio do caminho.** Quem pudesse escrever na pasta antiga poderia trocá-la por um link entre a conferência e o próximo passo. O que o
+  auxiliar faz como administrador (devolver dono e permissões, apagar) cairia em outro lugar. Encadeando links, isso alcança qualquer arquivo e é um caminho
+  conhecido para ganhar administrador. Numa instalação normal não acontece: só administradores escrevem ali. Só existe se alguém abriu a pasta à mão para
+  usuários comuns. O item 4 deixa a janela bem menor, mas não a fecha por completo. Permitir já tinha esse risco nessa pasta; Remover passa a ter.
+- Se a pessoa guardou arquivos dela naquela pasta, eles ficam, mas as permissões deles também voltam ao padrão do `%ProgramFiles%`.
 - **Voltar à versão antiga** pede permitir de novo nela, e isso recria a tarefa antiga. Ao voltar para a nova, a tela pede Atualizar.
 - O programa tem nome novo, então o Windows e o antivírus não o conhecem: conferir com o arquivo da CI antes de publicar (ADR 0061, seção 3).
 
@@ -318,8 +319,9 @@ pai do meio já saiu.
 morando nela; e o programa publicado no Agendador de verdade (`scripts/ci-smoke-elevated-task.ps1`, parte 6): trocar, remover com as duas, instalação
 recusada, pasta aberta a usuários comuns, app na pasta e link.
 
-**Revisão de segurança (2026-12-27, agente separado):** aprovado com correções, todas neste PR. Vieram dela a tranca da pasta antiga, o caso do app morando
-nela e o texto do primeiro risco, que antes dizia menos do que devia.
+**Revisão de segurança (2026-12-27, agente separado):** aprovado com correções, feitas neste PR e conferidas de novo pelo mesmo agente. Vieram dela a tranca da pasta antiga, o caso do app morando
+nela e o texto do primeiro risco, que antes dizia menos do que devia. Aceitos sem mudar: se o Agendador negar a pergunta sobre a tarefa antiga, ela conta como
+apagada (o app confere de novo depois), e a tela não diz por que uma tarefa antiga não pôde ser apagada.
 
 ## Riscos aceitos
 
