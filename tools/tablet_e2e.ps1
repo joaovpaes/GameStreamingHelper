@@ -348,8 +348,15 @@ function Start-Stream {
     $script:padReady = $false
     $mark = Get-LogMark
     $script:streamMark = $mark
-    try { Invoke-Stream | Out-Null }
-    catch {
+    try {
+        # One left open would answer the tap with its menu, not with the stream. It is of this test, which starts only with Playnite closed.
+        if (Test-PcSession) {
+            Note 'a session was still open on the PC: it was ended before this stream'
+            Invoke-Quit | Out-Null
+            $script:streamMark = $mark = Get-LogMark
+        }
+        Invoke-Stream | Out-Null
+    } catch {
         if ($_.Exception.Message -in 'CANCELLED', 'BLOCK') { throw }
         # With no stream the other cases of the block would act on the person's own screen.
         Check 'the stream opened on the tablet' $false (Hide-Private $_.Exception.Message)

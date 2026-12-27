@@ -169,6 +169,7 @@ function Invoke-Stream { $script:above = $false; $script:game = $false; $script:
 function Invoke-Cleanup { Save-Playnite }
 function Get-Process { }
 function Invoke-Quit { Save-Playnite }
+function Test-PcSession { $false }
 function Get-LogMark { 0 }
 function Get-LogSince { "op 'session-start', ok True backdrop: shown curtain#1: left backdrop: taken down" }
 function Wait-Until([scriptblock]$Condition) { [bool](& $Condition) }

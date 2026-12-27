@@ -123,11 +123,22 @@ function Invoke-Pause {
     Write-Host 'pause: back in Moonlight, session left open on the PC'
 }
 
+# The PC still has the streamed app open: Sunshine's program for it is the gate, which stays until the session ends for good.
+function Test-PcSession { return [bool](Get-Process -Name SunshineHelper.LaunchWait -ErrorAction SilentlyContinue) }
+
+# The play mark on the app that is running. Moonlight shows it once the PC answers again: usually 1 s after the stream, 4 s on 2026-12-27. Taken
+# for "no session", that one stayed open, and every stream after it opened the app's menu instead. -Expected: a stream was on screen just now.
+function Find-RunningApp([switch]$Expected) {
+    $until = (Get-Date).AddSeconds(15)
+    do { $mark = Find-UiNode 'grid_overlay' 2500 } while (-not $mark -and ($Expected -or (Test-PcSession)) -and (Get-Date) -lt $until)
+    return $mark
+}
+
 function Invoke-Resume {
     Invoke-Unlock
     if (Test-StreamShown) { Write-Host 'resume: already on screen'; Wait-PadReady; return }
     Open-AppList
-    $running = Find-UiNode 'grid_overlay' 3000   # the play mark on the app that is running
+    $running = Find-RunningApp
     if (-not $running) { throw 'resume: no session running on the PC.' }
     Invoke-TapNode $running   # opens the app's menu
     $back = Find-UiNode '^(Retornar ao Jogo|Resume Session|Resume Game)\|'
@@ -142,10 +153,14 @@ function Invoke-Resume {
 # Ends the session for good, as a person does: Back, hold the running app in Moonlight's list, Quit game, Yes.
 function Invoke-Quit {
     Invoke-Unlock   # a locked tablet shows no Moonlight; the session may still be open on the PC
-    if (Test-StreamShown) { Invoke-Pause }
+    $left = Test-StreamShown
+    if ($left) { Invoke-Pause }
     Open-AppList
-    $running = Find-UiNode 'grid_overlay' 2500
-    if (-not $running) { Write-Host 'quit: no session running'; return }
+    $running = Find-RunningApp -Expected:$left
+    if (-not $running) {
+        if (Test-PcSession) { throw 'quit: the session is still open on the PC, but Moonlight does not show it.' }
+        Write-Host 'quit: no session running'; return
+    }
     Invoke-TapNode $running 900
     $quit = Find-UiNode '^(Sair do Jogo|Quit Session|Quit Game)\|'
     if (-not $quit) { throw 'quit: no "Quit game" in the app menu.' }

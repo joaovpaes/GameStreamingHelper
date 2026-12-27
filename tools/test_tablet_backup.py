@@ -76,7 +76,7 @@ $today = [datetime]'2026-12-27'; $script:now = $today.AddMinutes(30)
 $last = [datetime]'2026-12-26T02:47:20'; $auto = $true; $makes = $true; $reopens = $true; $found = $true; $knows = $true; $letsGo = $true; $closes = $true
 $games = '{"probe-game.exe":"JR2","probe-other.exe":"JR1"}' | ConvertFrom-Json; $jrMap = '{"JR2":{"right":3,"id":"id-of-jr2"}}' | ConvertFrom-Json
 # APP
-$script:last = $last; $script:log = "before`n"; $script:stream = $false; $script:game = ''; $script:overlay = $false; $script:presses = ''
+$script:last = $last; $script:log = "before`n"; $script:stream = $false; $script:game = ''; $script:overlay = $false; $script:presses = ''; $script:closedAt = $null
 function Get-Date { $script:now }
 function Start-Sleep([double]$Seconds) { $script:now = $script:now.AddSeconds($Seconds) }
 function Wait-Until([scriptblock]$Condition, [int]$TimeoutSeconds = 15) {
@@ -89,7 +89,11 @@ function Read-Shared([string]$Path) {
     ConvertTo-Json @{ AutoBackupEnabled = $auto; LastAutoBackup = $script:last.ToString('o') }
 }
 function Start-Stream { $script:stream = $true; if ($makes -and $auto) { $script:last = $script:now } }
-function Stop-Session { Write-Host 'STOP'; $script:stream = $false; $script:overlay = $false }
+# Ending presses A on Playnite's list: while Playnite still lets go of the game, that opens it again (2026-12-27).
+function Stop-Session {
+    Write-Host 'STOP'; $script:stream = $false; $script:overlay = $false
+    if ($script:closedAt -and ($script:now - $script:closedAt).TotalSeconds -lt 6) { $script:game = 'runs' }
+}
 function Get-Session { if ($script:stream) { 'session' } }
 function Test-PlayniteReopened { $reopens }
 function Open-Game([string]$Jr, [int]$Right, [string[]]$Programs) {
@@ -109,7 +113,7 @@ function Close-Overlay { $script:overlay = $false; if ($letsGo) { $script:game =
 function Press([string]$Buttons, [int]$Times = 1) {
     if ($script:game -ne 'frozen') { Write-Host 'TO THE GAME' }
     $script:presses += "$Buttons "
-    if ($script:presses -eq 'down a a ' -and $script:overlay -and $closes) { $script:game = ''; $script:overlay = $false }
+    if ($script:presses -eq 'down a a ' -and $script:overlay -and $closes) { $script:game = ''; $script:overlay = $false; $script:closedAt = $script:now }
 }
 function Get-LogMark { $script:log.Length }
 function Get-LogSince([int]$Mark) { $script:log.Substring($Mark) }

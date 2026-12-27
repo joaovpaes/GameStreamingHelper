@@ -85,6 +85,9 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   - **Depois do A, e no fim de todo caso:** se o Playnite iniciou outro jogo, o teste inteiro para.
   - **Lista em fileira (D-E2E-VISTA-GRADE):** o B na lista troca a fileira do Playnite pela grade, onde "direita" não passa do
     fim da linha. O roteiro põe em fileira no começo de cada transmissão e devolve a vista que a pessoa usa.
+- **Sessão esquecida (D-E2E-SESSAO-ESQUECIDA):** depois de sair da transmissão, o tablet leva de 1 a 4 s para saber que a sessão segue aberta.
+  Ao encerrar, o roteiro espera por ele enquanto o porteiro (`SunshineHelper.LaunchWait`) estiver aberto no PC. Se mesmo assim sobrar uma
+  sessão, a transmissão seguinte a encerra antes de abrir e deixa uma nota.
 - **Resoluções e quadros (D-E2E-RESOLUCOES, pedido do João, 2026-12-22):** nos casos 06, 07 e 08 o roteiro escolhe cada valor da
   aba Ajustar pelo lugar dele na lista: 1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160 e a do próprio tablet; 30, 60, 90 e
   120 quadros. A do tablet (2000x1200) a tela do PC não aceita: o app tem de avisar, devolver a tela e manter o resto. Aviso em
