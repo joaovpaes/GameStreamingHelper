@@ -18,12 +18,12 @@ namespace SunshineHelper.App.Tests.Architecture;
 /// old one: they find each other by name, and a wrong name fails without an error.</summary>
 public sealed partial class ProductNameTests
 {
-    /// <summary>Protocol cannot see Domain, and the administrator program only changes with a security review (NM3): their names
+    /// <summary>Protocol cannot see Domain, and the administrator program only changes with a security review: their names
     /// stay where they are, and <see cref="The_programs_agree_on_the_name"/> holds them to the same one.</summary>
     [Fact]
     public void The_name_is_written_in_one_place() =>
         SourceCode.FilesWith(LiteralName()).Distinct().ShouldBe(
-            ["ChannelPipe.cs", "ElevatedCloseContract.cs", "ElevatedCloseReason.cs", "ElevatedCloseRules.cs", "ProductName.cs"]);
+            ["ChannelPipe.cs", "ElevatedCloseContract.cs", "ElevatedCloseRules.cs", "ProductName.cs"]);
 
     [Fact]
     public void No_window_writes_the_name_by_itself()
@@ -39,7 +39,9 @@ public sealed partial class ProductNameTests
     public void The_programs_agree_on_the_name()
     {
         ChannelPipe.Name.ShouldBe(ProductName.Id + ".v1");
-        ElevatedCloseContract.InstallFolderName.ShouldBe(ProductName.Id);
+        // The helper has the new name before the app (NM3); in NM4 this becomes ProductName.Id.
+        (ElevatedCloseContract.InstallFolderName + ".Elevated").ShouldBe(ProductName.ElevatedProgram);
+        ElevatedCloseContract.OldInstallFolderName.ShouldBe(ProductName.OldId);
         ElevatedCloseContract.ExecutableName.ShouldBe(ProductName.ElevatedProgram + ".exe");
 
         AssemblyNameOf("src", "SunshineHelper.App", "SunshineHelper.App.csproj").ShouldBe(ProductName.Id);
@@ -86,10 +88,10 @@ public sealed partial class ProductNameTests
     private static string Read(params string[] parts) =>
         File.ReadAllText(Path.Combine([ReferencePictures.RepositoryRoot, .. parts]));
 
-    [GeneratedRegex("""(?<!//[^\n]*)"[^"\n]*[Ss]unshine[ -]?[Hh]elper[^"\n]*(?=")""")]
+    [GeneratedRegex("""(?<!//[^\n]*)"[^"\n]*([Ss]unshine|[Gg]ame[ -]?[Ss]treaming)[ -]?[Hh]elper[^"\n]*(?=")""")]
     private static partial Regex LiteralName();
 
-    [GeneratedRegex("""\bTitle="SunshineHelper""")]
+    [GeneratedRegex("""\bTitle="(SunshineHelper|Game ?Streaming ?Helper)""")]
     private static partial Regex WindowTitle();
 
     [GeneratedRegex("<AssemblyName>([^<]+)</AssemblyName>")]

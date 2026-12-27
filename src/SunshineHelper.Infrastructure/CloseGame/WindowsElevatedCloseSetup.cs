@@ -42,13 +42,13 @@ public sealed class WindowsElevatedCloseSetup
         bool bundledPresent = File.Exists(BundledPath);
         bool installedPresent = File.Exists(installed);
         // The COM calls are synchronous; keep them off the screen's thread.
-        (bool registered, ElevatedCloseTaskTarget target) = await Task.Run(ElevatedCloseTaskReader.Read, cancellationToken)
+        (bool registered, ElevatedCloseTaskTarget target, bool oldRegistered) = await Task.Run(ElevatedCloseTaskReader.Read, cancellationToken)
             .WaitAsync(_queryTimeout, cancellationToken)
             .ConfigureAwait(false);
-        // Only the current copy is ever opened; the old Trigger is never read (ADR 0061).
+        // Only the current copy is ever opened; what the app left under its old name is never read (ADR 0017, section 10).
         bool sameFile = bundledPresent && installedPresent && SameContent(BundledPath, installed);
 
-        return new ElevatedCloseSetupFacts(IsAdminAccount(), bundledPresent, installedPresent, registered, sameFile, target).Decide();
+        return new ElevatedCloseSetupFacts(IsAdminAccount(), bundledPresent, installedPresent, registered, sameFile, target, oldRegistered).Decide();
     }
 
     /// <summary>Allows (or updates): asks UAC, then the auxiliary copies itself and registers the task.</summary>

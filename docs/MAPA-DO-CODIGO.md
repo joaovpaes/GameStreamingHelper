@@ -279,7 +279,7 @@ continua sendo lido pelo jogo
 ### Tarefa de administrador
 
 - `El/ElevatedClose/ElevatedCloseMode.cs`, `El/ElevatedClose/ElevatedCloseRules.cs`, `El/ElevatedClose/WindowsElevatedProcessSystem.cs`: o que roda como administrador;
-  `El/ElevatedClose/ElevatedCloseSetupMode.cs`: instalar e remover; `El/Program.cs`: a entrada
+  `El/ElevatedClose/ElevatedCloseSetupMode.cs`: instalar, remover e retirar a permissão do nome antigo; `El/Program.cs`: a entrada
 - `P/ElevatedCloseContract.cs`: o combinado entre os dois lados
 - Do lado do app: `A/CloseGame/ElevatedCloseTaskTarget.cs`, `I/CloseGame/ElevatedCloseTaskReader.cs`, `I/CloseGame/WindowsElevatedGameCloser.cs`,
   `I/CloseGame/WindowsElevatedCloseSetup.cs`; `I/CloseGame/ProcessAncestry.cs`: a linhagem do jogo no log, pelo mesmo caminho do auxiliar

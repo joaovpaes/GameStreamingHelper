@@ -275,6 +275,54 @@ os programas publicados, com um Playnite de mentira que se reabre (`scripts/ci-s
 recusada sem ele. Revisão de segurança por um agente separado em 2026-12-26: nenhum tipo novo de alvo; só passa a alcançar o jogo cujo
 pai do meio já saiu.
 
+### 10. Adendo (2026-12-27, decidido pelo autor no ADR 0071, item 6): o nome novo e a retirada da permissão antiga
+
+**Problema:** o app passa a se chamar Game Streaming Helper. A permissão que a pessoa já deu está no PC com o nome antigo: a tarefa
+`SunshineHelper Close Elevated Game` e a pasta `%ProgramFiles%\SunshineHelper`. Se ficassem, haveria duas tarefas de administrador, uma sem dono.
+
+**Decisão:**
+1. **Nomes definitivos do auxiliar:** programa `GameStreamingHelper.Elevated.exe`, pasta `%ProgramFiles%\GameStreamingHelper`, tarefa
+   `GameStreamingHelper Close Elevated Game`. Valem já no NM3; o app muda de nome no NM4 sem tocar no auxiliar.
+2. **Permitir e Remover apagam também a permissão antiga**, no mesmo aviso do Windows. Primeiro a tarefa, para nada mais apontar para a pasta;
+   depois os arquivos. Ao permitir, isso é o último passo, com a permissão nova já pronta.
+3. **Só nomes fixos no programa** (`ElevatedCloseContract.OldFileNames`): os dois auxiliares de antes, as cópias interrompidas e o `task.xml`. A pasta só
+   sai se ficar vazia. Nada é apagado em subpastas, e nada antigo é lido nem executado. **Se o próprio app mora naquela pasta** (há um
+   `SunshineHelper.exe` nela, ou o auxiliar está rodando dela), só a tarefa sai: o Sunshine ainda pode abrir aquele Trigger, e sem ele a
+   transmissão não abre (P3).
+4. **Trancar antes de apagar, e link recusa tudo:** a pasta antiga recebe o mesmo cuidado da pasta nova ao instalar: conferir que não há link, devolver o dono e
+   as permissões ao padrão do `%ProgramFiles%` (só administradores escrevem) e conferir os links de novo. Se um passo falhar, nenhum arquivo dela é apagado
+   (código 46, ou 42 se nem deu para ler a pasta). A tarefa antiga sai do mesmo jeito. A segunda conferência passa a valer também na pasta nova.
+5. **Sobrou a tarefa antiga?** Permitir termina bem, porque a nova funciona, e a tela Geral pede **Atualizar** enquanto a antiga existir. Remover devolve
+   o código da falha. **Sobrou só arquivo** (um em uso, por exemplo): os outros saem, e ao permitir a tela não avisa. É inofensivo: a pasta é só de
+   administradores e nenhuma tarefa aponta para ela.
+6. **No app, sem administrador:** só se pergunta ao Windows se existe uma tarefa com o nome antigo; o que ela roda não é lido. Só com a antiga, a tela pede
+   **Reinstalar**, e o app não a usa. Tarefa antiga que o Windows não deixa ler (de outra conta, por exemplo) conta como presente.
+7. **Listas protegidas** com os nomes novos e os antigos. A do auxiliar já está completa; a do app recebe o nome novo do programa e do Trigger no NM4,
+   quando eles passam a existir.
+8. **`focus` aceita os dois nomes do app.** Assim o auxiliar é revisto uma vez só, e não outra vez no NM4. O alcance não aumenta: o nome nunca provou nada
+   (qualquer programa já podia se chamar `SunshineHelper`), e quem limita são as outras regras da seção 7, iguais.
+9. **Mudança pequena em Remover:** a conferência de link na pasta instalada passa a vir antes de apagar, e não depois. O valor `Legacy` da seção 2 do ADR 0061
+   sai: a tarefa com o nome novo nunca apontou para o Trigger. Remover também leva o que uma instalação interrompida deixou na pasta nova.
+
+**Operações, argumentos e códigos de saída não mudam.** Continua no máximo um aviso do Windows por ação (P4).
+
+**Riscos:**
+- **Troca por link no meio do caminho.** Quem pudesse escrever na pasta antiga poderia trocá-la por um link entre a conferência e o próximo passo. O que o
+  auxiliar faz como administrador (devolver dono e permissões, apagar) cairia em outro lugar. Encadeando links, isso alcança qualquer arquivo e é um caminho
+  conhecido para ganhar administrador. Numa instalação normal não acontece: só administradores escrevem ali. Só existe se alguém abriu a pasta à mão para
+  usuários comuns. O item 4 deixa a janela bem menor, mas não a fecha por completo. Permitir já tinha esse risco nessa pasta; Remover passa a ter.
+- Se a pessoa guardou arquivos dela naquela pasta, eles ficam, mas as permissões deles também voltam ao padrão do `%ProgramFiles%`.
+- **Voltar à versão antiga** pede permitir de novo nela, e isso recria a tarefa antiga. Ao voltar para a nova, a tela pede Atualizar.
+- O programa tem nome novo, então o Windows e o antivírus não o conhecem: conferir com o arquivo da CI antes de publicar (ADR 0061, seção 3).
+
+**Prova na CI:** pastas de verdade com arquivo alheio, subpasta, link no lugar da pasta, link dentro dela (antes e durante a tranca), arquivo em uso e o app
+morando nela; e o programa publicado no Agendador de verdade (`scripts/ci-smoke-elevated-task.ps1`, parte 6): trocar, remover com as duas, instalação
+recusada, pasta aberta a usuários comuns, app na pasta e link.
+
+**Revisão de segurança (2026-12-27, agente separado):** aprovado com correções, feitas neste PR e conferidas de novo pelo mesmo agente. Vieram dela a tranca da pasta antiga, o caso do app morando
+nela e o texto do primeiro risco, que antes dizia menos do que devia. Aceitos sem mudar: se o Agendador negar a pergunta sobre a tarefa antiga, ela conta como
+apagada (o app confere de novo depois), e a tela não diz por que uma tarefa antiga não pôde ser apagada.
+
 ## Riscos aceitos
 
 - **Qualquer programa rodando como o usuário pode disparar a tarefa.** O Windows não deixa restringir isso só ao app. O

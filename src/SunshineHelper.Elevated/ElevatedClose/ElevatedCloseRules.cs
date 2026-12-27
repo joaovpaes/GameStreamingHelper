@@ -6,7 +6,7 @@ namespace SunshineHelper.Elevated.ElevatedClose;
 /// process id and start time, reads no file of the user, and refuses at the first rule that fails.
 /// The user's own lists (launcher, protected names, started before the session) are the app's job,
 /// before it starts the task (ADR 0016). The <c>focus</c> operation (section 7) has rules of its own:
-/// its only possible target is the SunshineHelper app itself, never a game.
+/// its only possible target is the app itself, never a game.
 /// </summary>
 internal static class ElevatedCloseRules
 {
@@ -17,14 +17,25 @@ internal static class ElevatedCloseRules
     /// <summary>The executable name the ancestry walk looks for.</summary>
     public const string SunshineName = "sunshine";
 
-    /// <summary>The executable name of the app, the only process <c>focus</c> accepts.</summary>
-    public const string AppName = "SunshineHelper";
+    /// <summary>The executable names of the app, the only process <c>focus</c> accepts: the new one and the one it had up to
+    /// <c>v0.2.0-rc.1</c> (section 10). A name proves nothing, any program can have it; what limits <c>focus</c> are the
+    /// rules after it (<see cref="CheckFocus"/>).</summary>
+    public static IReadOnlySet<string> AppNames { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "GameStreamingHelper",
+        "SunshineHelper",
+    };
 
     /// <summary>Names never closed, compiled in because this mode reads no settings. Must contain every
     /// name of <c>LauncherSettings.ForbiddenNames</c> and <c>CloseGameProtection.ExtraFixedNames</c>;
     /// a test keeps them in step.</summary>
     public static IReadOnlySet<string> ForbiddenNames { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
+        "GameStreamingHelper",
+        "GameStreamingHelper.Trigger",
+        "GameStreamingHelper.Elevated",
+
+        // The app's names up to v0.2.0-rc.1 (section 10).
         "SunshineHelper",
         "SunshineHelper.Trigger",
         "SunshineHelper.Elevated",
@@ -169,8 +180,7 @@ internal static class ElevatedCloseRules
     }
 
     /// <summary>Whether <paramref name="name"/> is the app's executable, with or without <c>.exe</c>.</summary>
-    public static bool IsTheApp(string name) =>
-        string.Equals(NormalizeName(name), AppName, StringComparison.OrdinalIgnoreCase);
+    public static bool IsTheApp(string name) => AppNames.Contains(NormalizeName(name));
 
     /// <summary>
     /// Whether a running <c>sunshine.exe</c> that runs as LocalSystem or elevated is among the ancestors
@@ -256,7 +266,7 @@ internal static class ElevatedCloseRules
 
     /// <summary>
     /// The rules of <c>focus</c> (docs/adr/0017-fechar-jogo-de-administrador.md, section 7). The target
-    /// must be the app: named <see cref="AppName"/>, not elevated (the app never runs as administrator),
+    /// must be the app: named as in <see cref="AppNames"/>, not elevated (the app never runs as administrator),
     /// of the same user and session, with exactly one always-on-top window to bring forward (the
     /// overlay). The app is started by the user, not by Sunshine, so the ancestry rule does not apply;
     /// the most this operation can do is put that one window of the app in front.

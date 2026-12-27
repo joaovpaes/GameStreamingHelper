@@ -9,7 +9,7 @@ namespace SunshineHelper.Infrastructure.Tests.CloseGame;
 public sealed class ElevatedCloseTaskReaderTests
 {
     private const int ExecAction = 0;
-    private const string Program = @"C:\Program Files\SunshineHelper\SunshineHelper.Elevated.exe";
+    private const string Program = @"C:\Program Files\GameStreamingHelper\GameStreamingHelper.Elevated.exe";
 
     [Fact]
     public void Le_o_programa_de_uma_definicao_com_uma_acao()
@@ -22,6 +22,25 @@ public sealed class ElevatedCloseTaskReaderTests
     {
         ReadPathOf().ShouldBeNull();
         ReadPathOf(Program, Program).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Tarefa_antiga_que_o_Windows_nao_deixa_ler_conta_como_presente()
+    {
+        // Made by another Windows account, for instance. Failing here would lock both buttons of the screen.
+        ElevatedCloseTaskReader.IsThere(() => throw new UnauthorizedAccessException()).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Tarefa_antiga_que_nao_existe_nao_esta_la()
+    {
+        ElevatedCloseTaskReader.IsThere(() => null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Outra_falha_ao_procurar_a_tarefa_antiga_nao_vira_resposta()
+    {
+        Should.Throw<InvalidOperationException>(() => ElevatedCloseTaskReader.IsThere(() => throw new InvalidOperationException()));
     }
 
     private static string? ReadPathOf(params string[] programs)

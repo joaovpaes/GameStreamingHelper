@@ -443,7 +443,7 @@ jobs:
           --runtime win-x64
           -v q -bl:binlogs/trigger.binlog 2>&1 | tee -a ci.log
 
-      - name: Publish SunshineHelper.Elevated with NativeAOT
+      - name: Publish GameStreamingHelper.Elevated with NativeAOT
         # The only program that runs elevated (ADR 0017, ADR 0061). Published on its own for the same
         # reason as the trigger above.
         run: >
@@ -512,7 +512,7 @@ jobs:
         run: |
           $gate = Get-ChildItem -Path src/SunshineHelper.LaunchWait/bin/Release -Recurse -Filter SunshineHelper.LaunchWait.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
-          $elevated = Get-ChildItem -Path src/SunshineHelper.Elevated/bin/Release -Recurse -Filter SunshineHelper.Elevated.exe |
+          $elevated = Get-ChildItem -Path src/SunshineHelper.Elevated/bin/Release -Recurse -Filter GameStreamingHelper.Elevated.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
           $fake = Get-ChildItem -Path tests/tools/FakePlaynite/bin/Release -Recurse -Filter Playnite.FullscreenApp.exe | Select-Object -First 1
           $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe | Select-Object -First 1
@@ -523,8 +523,9 @@ jobs:
       - name: The published programs are all unsigned or all signed (ADR 0047)
         shell: pwsh
         run: |
+          # The helper already has the new name (ADR 0071, NM3); the others get it in NM4.
           $programs = foreach ($name in 'Trigger', 'Elevated', 'LaunchWait') {
-            Get-ChildItem -Path "src/SunshineHelper.$name/bin/Release" -Recurse -Filter "SunshineHelper.$name.exe" |
+            Get-ChildItem -Path "src/SunshineHelper.$name/bin/Release" -Recurse -Filter "*Helper.$name.exe" |
               Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
           }
           if (@($programs).Count -ne 3) { throw 'A published program was not found.' }
@@ -538,9 +539,9 @@ jobs:
         # 10 (bad arguments).
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path src/SunshineHelper.Elevated/bin/Release -Recurse -Filter SunshineHelper.Elevated.exe |
+          $exe = Get-ChildItem -Path src/SunshineHelper.Elevated/bin/Release -Recurse -Filter GameStreamingHelper.Elevated.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
-          if (-not $exe) { throw 'Published SunshineHelper.Elevated.exe not found.' }
+          if (-not $exe) { throw 'Published GameStreamingHelper.Elevated.exe not found.' }
           # Set here, not in the step's env: PowerShell is .NET too and must start normally first.
           $env:DOTNET_GCName = 'nope-gc.dll'
           $env:DOTNET_GCPath = 'C:\nope\nope-gc.dll'
@@ -564,9 +565,9 @@ jobs:
       - name: The published auxiliary installs, runs and removes its scheduled task (ADR 0017)
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path src/SunshineHelper.Elevated/bin/Release -Recurse -Filter SunshineHelper.Elevated.exe |
+          $exe = Get-ChildItem -Path src/SunshineHelper.Elevated/bin/Release -Recurse -Filter GameStreamingHelper.Elevated.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
-          if (-not $exe) { throw 'Published SunshineHelper.Elevated.exe not found.' }
+          if (-not $exe) { throw 'Published GameStreamingHelper.Elevated.exe not found.' }
           ./scripts/ci-smoke-elevated-task.ps1 -ElevatedExe $exe.FullName
 
       - name: Upload test results
@@ -600,7 +601,7 @@ jobs:
           Copy-Item 'publish/app/SunshineHelper.exe', 'publish/app/PresentationFramework.dll' $stage
           Copy-Item 'publish/launchwait/SunshineHelper.LaunchWait.exe' $stage
           Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
-          Copy-Item 'publish/elevated/SunshineHelper.Elevated.exe' $stage
+          Copy-Item 'publish/elevated/GameStreamingHelper.Elevated.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
           Copy-Item 'LICENSE' $stage
           dotnet build playnite-extension/SunshineHelper.PlayniteBridge/SunshineHelper.PlayniteBridge.csproj --configuration Release --output publish/playnite -v q

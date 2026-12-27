@@ -35,7 +35,7 @@ não confia em nada que recebe e, na dúvida, **recusa**.
 - [ ] Tem janela visível de primeiro nível
 - [ ] **Listas protegidas** compiladas no auxiliar (Windows, Sunshine, o app, `ApplicationFrameHost`, consoles e
       instaladores) e não é processo crítico
-- [ ] `focus`: só o próprio `SunshineHelper`, não elevado, com **uma única** janela visível, habilitada e sempre por
+- [ ] `focus`: só o próprio app (`GameStreamingHelper` ou o nome antigo, `SunshineHelper`), não elevado, com **uma única** janela visível, habilitada e sempre por
       cima; só a tecla `0xE8`, uma vez
 - [ ] `suspend-focus` (adendo 8 do ADR 0017): todas as regras de `suspend` no jogo e as de `focus` no app (o app aberto
       sem direito de congelar) antes de congelar; só a janela do app é olhada depois, por até 0,5 s
@@ -54,11 +54,12 @@ não confia em nada que recebe e, na dúvida, **recusa**.
 - [ ] Entrada enviada pelo lado elevado é a mínima descrita no ADR
 
 ## Instalação e tarefa
-- [ ] Cópia só em `%ProgramFiles%\SunshineHelper\`, recusada se for link, com gravação só de administradores
+- [ ] Cópia só em `%ProgramFiles%\GameStreamingHelper\`, recusada se for link, com gravação só de administradores
 - [ ] Tarefa de mesmo nome pré-existente é apagada antes de criar; conta do usuário, sem senha guardada, sob demanda,
       limite de 30 s, sem segunda instância
 - [ ] SID de quem clicou conferido (recusa se o UAC for aprovado por outra conta)
 - [ ] Remover desfaz tarefa e cópia
+- [ ] O que é do nome antigo só é apagado: nomes fixos, sem subpastas, nunca através de link (adendo 10 do ADR 0017)
 
 ## Fechamento
 - [ ] Regras numa parte pura com testes de processos falsos, incluindo cada recusa

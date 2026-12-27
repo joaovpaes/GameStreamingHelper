@@ -14,6 +14,7 @@ public static class ElevatedCloseTaskReader
     private const int ExecAction = 0;
     private const int FileNotFound = unchecked((int)0x80070002);
     private const int PathNotFound = unchecked((int)0x80070003);
+    private const int AccessDenied = unchecked((int)0x80070005);
 
     /// <summary>The connected service, or null when this Windows has none.</summary>
     public static object? Connect()
@@ -30,17 +31,42 @@ public static class ElevatedCloseTaskReader
     }
 
     /// <summary>The registered task, or null when it is not there.</summary>
-    public static object? Find(object service)
+    public static object? Find(object service) => Find(service, ElevatedCloseContract.TaskName);
+
+    private static object? Find(object service, string name)
     {
         try
         {
             dynamic folder = ((dynamic)service).GetFolder("\\");
-            return folder.GetTask(ElevatedCloseContract.TaskName);
+            return folder.GetTask(name);
         }
         catch (Exception ex) when (ex.HResult is FileNotFound or PathNotFound)
         {
             // The binder raises FileNotFoundException (or a COMException) for a missing task.
             return null;
+        }
+    }
+
+    /// <summary>Whether <paramref name="find"/> finds a task. One that Windows does not let this account read (made by another
+    /// account, for instance) is there all the same: taking it away is up to the auxiliary, as administrator.</summary>
+    public static bool IsThere(Func<object?> find)
+    {
+        ArgumentNullException.ThrowIfNull(find);
+
+        try
+        {
+            object? task = find();
+            if (task is null)
+            {
+                return false;
+            }
+
+            Marshal.FinalReleaseComObject(task);
+            return true;
+        }
+        catch (Exception ex) when (ex.HResult == AccessDenied)
+        {
+            return true;
         }
     }
 
@@ -65,9 +91,7 @@ public static class ElevatedCloseTaskReader
             // Unreadable means untrusted: it stays null and classifies as Other.
         }
 
-        string installed = WindowsElevatedCloseSetup.InstalledPath;
-        string legacy = Path.Combine(Path.GetDirectoryName(installed)!, ElevatedCloseContract.LegacyExecutableName);
-        return ElevatedCloseTaskTargets.Classify(path, installed, legacy);
+        return ElevatedCloseTaskTargets.Classify(path, WindowsElevatedCloseSetup.InstalledPath);
     }
 
     /// <summary>The program of a task definition that has exactly one action, a program to run;
@@ -99,26 +123,28 @@ public static class ElevatedCloseTaskReader
         }
     }
 
-    /// <summary>Whether the task is registered and, if so, which program it runs.</summary>
-    public static (bool Registered, ElevatedCloseTaskTarget Target) Read()
+    /// <summary>Whether the task is registered and, if so, which program it runs; and whether the one of the app's old name is
+    /// there, by its name alone (docs/adr/0017-fechar-jogo-de-administrador.md, section 10).</summary>
+    public static (bool Registered, ElevatedCloseTaskTarget Target, bool OldRegistered) Read()
     {
         object? service = Connect();
         if (service is null)
         {
-            return (false, ElevatedCloseTaskTarget.Other);
+            return (false, ElevatedCloseTaskTarget.Other, false);
         }
 
         try
         {
+            bool oldRegistered = IsThere(() => Find(service, ElevatedCloseContract.OldTaskName));
             object? task = Find(service);
             if (task is null)
             {
-                return (false, ElevatedCloseTaskTarget.Other);
+                return (false, ElevatedCloseTaskTarget.Other, oldRegistered);
             }
 
             try
             {
-                return (true, TargetOf(task));
+                return (true, TargetOf(task), oldRegistered);
             }
             finally
             {

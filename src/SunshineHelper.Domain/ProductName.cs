@@ -22,7 +22,8 @@ public static class ProductName
 
     public const string TriggerProgram = Id + ".Trigger";
 
-    public const string ElevatedProgram = Id + ".Elevated";
+    /// <summary>The administrator helper already has the new name (ADR 0071, NM3); the app gets it in NM4.</summary>
+    public const string ElevatedProgram = "GameStreamingHelper.Elevated";
 
     public const string LaunchWaitProgram = Id + ".LaunchWait";
 

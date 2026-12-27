@@ -100,6 +100,7 @@ public static class CloseGameProtection
     {
         string name = LauncherSettings.NormalizeName(processName);
         return name.StartsWith(ProductName.Id, StringComparison.OrdinalIgnoreCase)
+            || name.StartsWith(ProductName.OldId, StringComparison.OrdinalIgnoreCase)
             || name.Equals("sunshine", StringComparison.OrdinalIgnoreCase)
             || name.Equals("sunshinesvc", StringComparison.OrdinalIgnoreCase)
             || CheckName(name, settings) == CloseGameProtectionReason.Launcher;

@@ -35,7 +35,7 @@ public static class ElevatedCloseReasons
         ElevatedCloseReason.BadArguments => "the request was malformed",
         ElevatedCloseReason.NotFound => "the process is gone, or its id now belongs to another process",
         ElevatedCloseReason.NotInspectable => "Windows did not let it look at the process",
-        ElevatedCloseReason.ForbiddenName => "it is a Windows, Sunshine or SunshineHelper program",
+        ElevatedCloseReason.ForbiddenName => "it is a program of Windows, of Sunshine or of this app",
         ElevatedCloseReason.Critical => "Windows marks the process as critical",
         ElevatedCloseReason.NotElevated => "the process does not run as administrator",
         ElevatedCloseReason.OtherUser => "the process belongs to another user or session",
