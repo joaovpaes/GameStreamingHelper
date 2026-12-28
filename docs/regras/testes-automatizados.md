@@ -70,6 +70,8 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   em "Encerrar sessão" e a pergunta quando a pessoa sai pelo menu do jogo e ele fica preso.
 - **Bloco `antes` (CE4, adendo 9 do ADR 0021):** fora da lista padrão; `-Only antes`, cerca de 5 min, com um programa de mentira aberto antes da transmissão. Precisa
   do interruptor `overlay.endOpenedBefore` ligado. Só confirma uma pergunta depois de ler nela o nome do programa do teste: nos seus programas, a resposta é sempre B.
+- **Bloco `aba-janelas` (adendo 10 do ADR 0021):** fora da lista padrão; `-Only aba-janelas`, cerca de 3 min, com o jogo de mentira. X e Y no próprio jogo:
+  o overlay sai antes de o jogo ser fechado, e o Playnite volta à frente e responde ao controle.
 - **Bloco `desktop` (CE5, ADR 0070):** fora da lista padrão; `-Only desktop`, cerca de 5 min, sem abrir jogo; `-Only desktop-JR1` (3 min) é o modo com o jogo
   aberto, e `desktop-JR2` confere que jogo de administrador não abre o modo. Precisa do interruptor `overlay.desktopMode` ligado. Confere a barra, o fundo e o mouse na
   ida e na volta, o cartão clicado pelo tablet (toque, e controle no modo mouse do Moonlight), o Gerenciador de Tarefas e as saídas sozinhas (jogo, pausa e fim).

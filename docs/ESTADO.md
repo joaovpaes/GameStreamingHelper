@@ -2,7 +2,9 @@
 Última atualização: 2026-12-28 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: escolher o defeito** entre D-MODO-JANELA-NAO-VOLTA-NO-SAIR, D-OVERLAY-TRANCO-PLAYNITE e D-JANELAS-FECHAR-JOGO
+- **Próximo: escolher o defeito** entre D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
+- **D-JANELAS-FECHAR-JOGO:** o overlay sai e o Playnite volta (ADR 0021, adendo 10); sai na próxima versão. Falta provar no AP4
+  (`-Only aba-janelas`, 3 min, jogo de mentira, com autorização)
 - **Tela que caía ao fechar o jogo: corrigida (PR #656) e provada pelo João** no notebook em 2026-12-28. Piscadas com o jogo aberto não
   serão tratadas (decisão dele, ADR 0010); o guia recomenda janela sem borda. A correção sai na próxima versão
 - **`v0.2.0` publicada em 2026-12-28**, do mesmo commit da `rc.2` (`main` a0a121aa). NB1 decidido: ouvir 5 pessoas (opção A)

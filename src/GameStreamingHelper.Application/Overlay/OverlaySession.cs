@@ -71,9 +71,9 @@ public sealed class OverlaySession
         _profiles = new OverlayProfileSaving(host, _screen, _changes);
         _features = new OverlayFeatureRows(host, clock, _screen);
         _watch = new OverlayStatusWatch(host, desktop, clock, _fireLog, _screen, _freeze, _changes, _features, Close);
-        _windows = new OverlayWindowsTab(host, desktop, clock, _fireLog, _screen, _input, _freeze, _focus, CloseAsync);
-        _control = new OverlayControlTab(host, _actions, _screen, _input);
         _leaving = new OverlayLeaving(host, clock, _fireLog, _screen, _input, _focus, CloseAsync, CloseBeforeTheGameAsync);
+        _windows = new OverlayWindowsTab(host, desktop, clock, _fireLog, _screen, _input, _freeze, _focus, _leaving, CloseAsync);
+        _control = new OverlayControlTab(host, _actions, _screen, _input);
         _problem = new OverlayProblemTab(host, desktop, _screen, package => PackageCreated?.Invoke(package));
         _desktopMode = new OverlayDesktopMode(host, _screen, _input, _freeze, _focus, CloseAsync);
         _timer.Tick += OnTick;
@@ -377,7 +377,9 @@ public sealed class OverlaySession
             case OverlayRequest.CloseWindow:
             case OverlayRequest.EndWindow:
                 _actions.Start(() => _windows.RunActionAsync(request), "run window action", "Overlay.Windows.Error");
-                break;
+
+                // With the button already up, the overlay may be on its way out by now: the window was the game's.
+                return _screen.Window is not null;
             case OverlayRequest.SendShortcut:
                 if (_screen.Model.PendingShortcut is { } shortcut)
                 {

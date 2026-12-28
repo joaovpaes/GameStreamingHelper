@@ -1,13 +1,15 @@
 using GameStreamingHelper.Application.CloseGame;
+using GameStreamingHelper.Application.DesktopWindows;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Domain.Keyboard;
+using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 
 namespace GameStreamingHelper.Application.Overlay;
 
 /// <summary>
-/// What closes the overlay and only then does its work (ROADMAP REF2g): "Close the game", "End session" and the
-/// shortcuts. It begins on the overlay's thread, and what comes after the close runs with no overlay
+/// What closes the overlay and only then does its work (ROADMAP REF2g): "Close the game", X and Y on the game in the Windows
+/// tab, "End session" and the shortcuts. It begins on the overlay's thread, and what comes after the close runs with no overlay
 /// on screen.
 /// </summary>
 internal sealed class OverlayLeaving
@@ -72,27 +74,41 @@ internal sealed class OverlayLeaving
             return;
         }
 
-        _screen.Busy = true;
+        await LeaveAndCloseAsync(closeGame, name: null, () => closeGame.HandleOverlayAsync(targets, CancellationToken.None));
+    }
 
-        // The A that confirmed is still down, and the game reads the controller too.
-        await _input.WaitForReleaseAsync();
+    /// <summary>
+    /// X or Y on the game in the Windows tab, already confirmed there (addendum 10 of
+    /// docs/adr/0021-tela-janelas-do-overlay.md): the same way out as <see cref="CloseGameAsync"/>, because the overlay would stay
+    /// open over the picture of a game that is gone (D-JANELAS-FECHAR-JOGO). Only what is asked of the window is of that tab.
+    /// </summary>
+    /// <param name="closeGame">The service that follows the game until it is gone.</param>
+    /// <param name="window">The window chosen.</param>
+    /// <param name="game">Its program, the game.</param>
+    /// <param name="end">Y: ends it instead of asking.</param>
+    public Task CloseGameWindowAsync(CloseGameService closeGame, DesktopWindow window, ProcessIdentity game, bool end) =>
+        LeaveAndCloseAsync(
+            closeGame,
+            _host.GameNames.Display(game.Name),
+            () => closeGame.HandleWindowAsync(
+                game,
+                window.Elevated,
+                () => end ? _host.WindowActions.EndAsync(window, CancellationToken.None) : _host.WindowActions.CloseAsync(window, CancellationToken.None),
+                CancellationToken.None));
 
-        if (_screen.Window is null)
+    /// <summary>Closes the overlay, runs <paramref name="round"/> with the game free again and says how it went.</summary>
+    private async Task LeaveAndCloseAsync(CloseGameService closeGame, string? name, Func<Task<CloseGameOutcome>> round)
+    {
+        if (!await LeaveAsync("the game is closed from the overlay"))
         {
-            // Closed meanwhile (the stream ended).
-            _screen.Busy = false;
             return;
         }
 
-        _focus.ForgetPrevious();
-        _screen.Busy = false;
-        await _closeBeforeTheGame("the game is closed from the overlay");
-
         var alert = _host.CloseGameAlert;
-        alert?.RoundStartedFromOverlay(null);
+        alert?.RoundStartedFromOverlay(name);
         try
         {
-            CloseGameOutcome outcome = await closeGame.HandleOverlayAsync(targets, CancellationToken.None);
+            CloseGameOutcome outcome = await round();
             _host.Log(DiagnosticLevel.Info, "overlay", "close the game: " + outcome.Result);
             alert?.Completed(outcome with { ProcessName = outcome.ProcessName is null ? null : _host.GameNames.Display(outcome.ProcessName) });
             if (outcome.Result is CloseGameResult.Closed or CloseGameResult.Forced)
@@ -121,21 +137,10 @@ internal sealed class OverlayLeaving
     /// </summary>
     public async Task EndSessionAsync()
     {
-        _screen.Busy = true;
-
-        // The A that confirmed is still down, and the game reads the controller too.
-        await _input.WaitForReleaseAsync();
-
-        if (_screen.Window is null)
+        if (!await LeaveAsync("the session is ended from the overlay"))
         {
-            // Closed meanwhile (the stream ended).
-            _screen.Busy = false;
             return;
         }
-
-        _focus.ForgetPrevious();
-        _screen.Busy = false;
-        await _closeBeforeTheGame("the session is ended from the overlay");
 
         // A curtain covers it from start to end (I43b): the alert does not say it too. In the desktop mode there is none.
         var alert = _host.CloseGameAlert;
@@ -151,6 +156,27 @@ internal sealed class OverlayLeaving
             _host.Log(DiagnosticLevel.Warning, "overlay", "end session failed: " + ex.GetType().Name);
             alert?.EndSessionCompleted(new EndSessionOutcome(EndSessionResult.PlayniteStillOpen));
         }
+    }
+
+    /// <summary>Closes the overlay with the game paused until the window is gone; nobody gets the focus back.</summary>
+    /// <param name="why">Why the game runs again, for the log.</param>
+    /// <returns>False when the overlay closed meanwhile (the stream ended): nothing is left to do.</returns>
+    private async Task<bool> LeaveAsync(string why)
+    {
+        _screen.Busy = true;
+
+        // The A that confirmed is still down, and the game reads the controller too.
+        await _input.WaitForReleaseAsync();
+
+        bool open = _screen.Window is not null;
+        _screen.Busy = false;
+        if (open)
+        {
+            _focus.ForgetPrevious();
+            await _closeBeforeTheGame(why);
+        }
+
+        return open;
     }
 
     /// <summary>Closes the overlay so the focus goes back to the game, waits a moment for Windows

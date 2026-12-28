@@ -36,7 +36,14 @@ internal sealed class QuitFakes
     {
         public string? Text { get; set; }
 
-        public PlayniteGameRecord? GameThatMayBeOpen() => PlayniteGameRecord.TryParse(Text);
+        /// <summary>When set, the record is read only after the test lets it: for what looks for the game in another thread.</summary>
+        public ManualResetEventSlim? Hold { get; set; }
+
+        public PlayniteGameRecord? GameThatMayBeOpen()
+        {
+            Hold?.Wait(TimeSpan.FromSeconds(30));
+            return PlayniteGameRecord.TryParse(Text);
+        }
 
         /// <summary>Whoever looks for the game never asks whether a game is open: the one left behind counts too.</summary>
         public bool GameIsOpen() => throw new NotSupportedException();

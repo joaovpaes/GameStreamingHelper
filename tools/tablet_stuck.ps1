@@ -1,11 +1,12 @@
-﻿# A game that does not leave (CE1, addendum 14 of ADR 0016) and a program that was open before the stream (CE4, addendum 9 of ADR 0021), in
-# the tablet test (tablet_e2e.ps1): the blocks `preso` and `antes`. Both use programs of pretend: no game is opened and nothing of the person
+﻿# A game that does not leave (CE1, addendum 14 of ADR 0016), a program that was open before the stream (CE4, addendum 9 of ADR 0021) and the
+# game closed on the Windows tab (addendum 10 of ADR 0021), in the tablet test (tablet_e2e.ps1): the blocks `preso`, `antes` and
+# `aba-janelas`. They use programs of pretend: no game is opened and nothing of the person
 # is closed. Only functions; the settings of the run, Check and Note come from tablet_e2e.ps1, and the program left behind from
 # tablet_leftovers.ps1.
 
 # ---- The programs of pretend -------------------------------------------------------------------------------------------
 
-# "keep": a game over the whole screen that refuses to close. "hide": one whose window goes, and that stays running without it. "old": a
+# "leave": a game over the whole screen that closes when asked. "keep": one that refuses to close. "hide": one whose window goes, and that stays running without it. "old": a
 # minimized window that refuses to close and has started "child", which shows none. Each ends by itself after 5 min, so that nothing is
 # left behind if the test is cut short.
 function New-PretendProgram([string]$Path) {
@@ -24,7 +25,7 @@ static class Pretend {
         var form = new Form { Text = "Game Streaming Helper: programa de teste", BackColor = Color.FromArgb(24, 48, 72), Width = 900, Height = 500 };
         if (mode == "old") form.WindowState = FormWindowState.Minimized;
         else { form.FormBorderStyle = FormBorderStyle.None; form.WindowState = FormWindowState.Maximized; }
-        form.FormClosing += delegate(object sender, FormClosingEventArgs e) { e.Cancel = true; if (mode == "hide") form.Hide(); };
+        form.FormClosing += delegate(object sender, FormClosingEventArgs e) { e.Cancel = mode != "leave"; if (mode == "hide") form.Hide(); };
         Application.Run(form);
         GC.KeepAlive(end);
     }
@@ -183,11 +184,11 @@ function Get-ProgramQuestion {
 
 # X or Y down the list until the question is about the program of the test. The other rows are the person's: about them the answer is
 # always B, and A is only pressed by whoever got the question from here.
-function Find-OldProgram([string]$Button) {
+function Find-OldProgram([string]$Button, [string]$Name = 'ShTestOld') {
     foreach ($row in 1..15) {
         Press $Button; Start-Sleep -Milliseconds 700
         $question = Get-ProgramQuestion
-        if ($question -match "^\S+ 'ShTestOld'\?") { return $question }
+        if ($question -match "^\S+ '($Name)'\?") { return $question }
         if ($question) { Press b }   # a row that may not be closed asks nothing, and B would leave the tab
         Press down
     }
@@ -241,5 +242,37 @@ function Invoke-OldProgramBlock {
             foreach ($one in $script:oldChild, $script:old) { if (Test-OldRunning $one) { $one.Kill() } }
             if (Get-Session) { Stop-Session 'after the program' }
         }
+    }
+}
+
+# ---- The game closed on the Windows tab (D-JANELAS-FECHAR-JOGO) ----------------------------------------------------------
+
+# X or Y on the game: the overlay has to be gone before the game is touched, and Playnite comes back with nobody pressing anything else.
+function Test-GameOnTab([string]$Button, [string]$Done) {
+    $mark = Get-LogMark
+    Open-Tab 3
+    # The question names the game as Playnite does, or its program.
+    $asked = Find-OldProgram $Button "ShTestGame|$pretendName"
+    Check 'the question is about the game' ([bool]$asked)
+    if (-not $asked) { return }
+    Press a
+    Check 'the game was closed' (Wait-Until { (Get-LogSince $mark) -match $Done } 8)
+    Check 'the overlay left by itself' (Wait-Until { (Get-LogSince $mark) -match 'overlay(#\d+)?: closed' } 3)
+    $wait = Get-SecondsBetween (Get-LogSince $mark) 'overlay(#\d+)?: closed' $Done
+    Check 'and before the game was closed' ($null -ne $wait -and $wait -ge 0) "$wait s"
+    Check 'the game is gone' (Wait-Until { -not (Test-LeftoverOpen) } 5)
+    Stop-PretendGame
+    Test-PlayniteIsBack
+    Test-PlayniteResponds 'after the game was closed'
+}
+
+function Invoke-GameOnTabBlock {
+    Test-StuckCase '26' 'X no jogo, na aba Janelas: o overlay sai, o jogo fecha e o Playnite volta' {
+        Start-PretendGame 'leave'
+        Test-GameOnTab x "asked 'ShTestGame' to close its window"
+    }
+    Test-StuckCase '26b' 'Y no jogo, na aba Janelas: o overlay sai e o jogo é encerrado' {
+        Start-PretendGame 'keep'
+        Test-GameOnTab y "ended 'ShTestGame'"
     }
 }
