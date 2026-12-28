@@ -359,6 +359,12 @@ faz sozinho. A exceção é só o **Y da aba Janelas**, onde a pessoa escolhe o 
 adendo 9. No código, a exceção mora na `WindowActionPolicy`; a `CloseGameProtection.Check`, que os outros usam, continua igual, com teste que
 reprova se ela seguir o interruptor.
 
+### 16. Adendo (2026-12-28, D-PAUSA-PROGRAMA-DE-LOJA; aceito com o "pode mesclar" do PR): a loja cede a vez ao jogo
+
+Um programa de loja (`KnownLaunchers`) aberto pelo Playnite não conta quando há um jogo com janela: o alvo é o jogo, onde antes eram dois candidatos e
+nada fechava. Sem jogo, a loja continua podendo ser o alvo, como sempre: em 2026-12-21, "Fechar o jogo" foi a saída de uma abertura travada na janela
+da Xbox. A pausa é diferente e nunca pega a loja (ADR 0029, adendo 5).
+
 ## Alternativas consideradas
 
 - **Encerrar direto, como o AutoHotkey:** mais simples, mas perde o progresso dos jogos que salvam ao fechar e

@@ -83,7 +83,8 @@ A lista completa, com o que cada chave faz, fica em `docs/interruptores.md`, no 
 ### Jogo que não deve ser pausado
 
 O overlay sempre congela o jogo enquanto está aberto (a tela **Controle** mostra "Obrigatório"). Jogos online podem cair, e
-alguns com anticheat não podem ser congelados. Para um jogo específico não ser congelado:
+alguns com anticheat não podem ser congelados. Um programa de loja (Steam, Battle.net, Xbox) nunca é congelado: se o jogo ainda está
+abrindo, o overlay aparece sem pausar nada. Para um jogo específico não ser congelado:
 
 1. Feche o Game Streaming Helper (bandeja, **Sair**) e abra `%LOCALAPPDATA%\GameStreamingHelper\settings.json` no Bloco de Notas.
 2. Dentro de `"controller"` › `"overlay"`, ponha o nome do programa do jogo (como no Gerenciador de Tarefas, sem `.exe`):

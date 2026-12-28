@@ -1,6 +1,7 @@
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Domain.Settings;
+using GameStreamingHelper.Domain.Transitions;
 
 namespace GameStreamingHelper.Application.Pause;
 
@@ -22,7 +23,10 @@ public static class PauseTargetSources
 /// <param name="Refused">Why nothing is paused (protection, or more than one candidate).</param>
 /// <param name="Source">One of <see cref="PauseTargetSources"/>.</param>
 /// <param name="Prepared">Found while the overlay combo was held and only checked when it opened (PV2).</param>
-public sealed record PauseTargetResult(GameCandidate? Game, PauseOutcome? Refused, string Source, bool Prepared = false);
+/// <param name="OnlyStores">What Playnite's record leads to is a store's program (<see cref="KnownLaunchers"/>), with no game yet.
+/// It may be closed, to leave an opening that got stuck, but never paused: that can hold the game back.</param>
+public sealed record PauseTargetResult(
+    GameCandidate? Game, PauseOutcome? Refused, string Source, bool Prepared = false, bool OnlyStores = false);
 
 /// <summary>
 /// Finds the game to pause from what Playnite says about it, so the app does not depend on which
@@ -34,7 +38,8 @@ public sealed record PauseTargetResult(GameCandidate? Game, PauseOutcome? Refuse
 /// </summary>
 /// <remarks>A game found this way may have been open before the stream began (that is the point:
 /// the person started it from Playnite), so only that protection is skipped. Windows, Sunshine,
-/// this app, the launcher, the user's list and known anti-cheat programs are still refused.</remarks>
+/// this app, the launcher, the user's list and known anti-cheat programs are still refused. A store's
+/// program gives way to the game and, alone, comes marked (<see cref="PauseTargetResult.OnlyStores"/>).</remarks>
 public sealed class PauseTargetResolver
 {
     /// <summary>How long a game found while the combo was held stays good: the longest hold plus some margin.</summary>
@@ -70,7 +75,7 @@ public sealed class PauseTargetResolver
 
         PlayniteTargetHint? hint = _names.TargetHint();
         PauseTargetResult? result = hint is null ? null : Resolve(hint, settings);
-        Interlocked.Exchange(ref _prepared, result?.Game is null ? null : new Prepared(hint!, result, _time.GetUtcNow()));
+        Interlocked.Exchange(ref _prepared, result is { Game: not null, OnlyStores: false } ? new Prepared(hint!, result, _time.GetUtcNow()) : null);
     }
 
     /// <summary>The combo was let go before it fired: what <see cref="Prepare"/> found is dropped.</summary>
@@ -115,19 +120,25 @@ public sealed class PauseTargetResolver
     private PauseTargetResult? Resolve(PlayniteTargetHint hint, AppSettings settings)
     {
         FoundProcess? reported = hint.ConfirmedProcessId > 0 ? _search.Find(hint.ConfirmedProcessId) : null;
-        if (reported is not null && (reported.Window != 0 || reported.Elevated))
+        if (reported is not null && IsOnScreen(reported) && !IsStore(reported))
         {
             return Judge(reported, settings, PauseTargetSources.Extension);
         }
 
         // No window on the reported program: it may be only the starter of the game
         // (a windowless 'game-launcher' starts 'game-shipping', which owns the window; F-12). Look for the one
-        // with the window; when there is none, keep the reported program, as before.
+        // with the window; when there is none, keep the reported program, as before. The same when Playnite
+        // recorded the store that opens the game.
         PauseTargetResult? fromTree = FromTree(hint, settings);
-        return fromTree is null && reported is not null
-            ? Judge(reported, settings, PauseTargetSources.Extension)
+        return reported is not null && (fromTree is null || (fromTree.OnlyStores && IsOnScreen(reported)))
+            ? Judge(reported, settings, PauseTargetSources.Extension) with { OnlyStores = IsStore(reported) }
             : fromTree;
     }
+
+    /// <summary>It has a window, or runs as administrator, where the window cannot be read.</summary>
+    private static bool IsOnScreen(FoundProcess process) => process.Window != 0 || process.Elevated;
+
+    private static bool IsStore(FoundProcess process) => KnownLaunchers.Of(process.Process.Name) is not null;
 
     private PauseTargetResult? FromTree(PlayniteTargetHint hint, AppSettings settings)
     {
@@ -143,11 +154,17 @@ public sealed class PauseTargetResolver
         }
 
         List<FoundProcess> allowed = [.. candidates.Where(candidate => Refusal(candidate.Process.Name, settings) is null)];
+        bool onlyStores = allowed.TrueForAll(IsStore);
+        if (!onlyStores)
+        {
+            allowed.RemoveAll(IsStore);
+        }
+
         return allowed.Count switch
         {
             0 => null,
-            1 => Found(allowed[0], PauseTargetSources.Tree),
-            _ => new PauseTargetResult(null, new PauseOutcome(PauseResult.AmbiguousTarget), PauseTargetSources.Tree),
+            1 => Found(allowed[0], PauseTargetSources.Tree) with { OnlyStores = onlyStores },
+            _ => new PauseTargetResult(null, new PauseOutcome(PauseResult.AmbiguousTarget), PauseTargetSources.Tree, OnlyStores: onlyStores),
         };
     }
 

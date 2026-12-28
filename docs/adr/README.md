@@ -20,7 +20,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0013 | Restaurar sozinho quando o Sunshine encerra no meio da sessão (PR 16) | aceita | 2026-11-23 |
 | 0014 | Registro dos aparelhos que conectaram (`devices.json`) | aceita | 2026-11-23 |
 | 0015 | Overlay pelo controle: leitura do controle (XInput), máquina de estados do combo e janela (Fase 2); adendo I33: aviso "Aguardando conexão com o Controle…" e ícone de controle desconectado; adendo I32: telemetria do RTSS na aba Atalhos | aceita | 2026-11-23 |
-| 0016 | Fechar o jogo pelo controle sem atingir outro programa (Select + Y, proteções, confirmação, pausa); adendo 8: a retomada do mesmo cliente mantém o início da transmissão (F-8); adendo 9: pedir para o jogo fechar no "Sair do Jogo" (M35); adendo 10: "Fechar o jogo" pelo overlay, com pergunta (E19c-2); adendo 12: cartões do canto opacos e maiores (PV9); adendo 13: o jogo volta a rodar só depois que o overlay sai (FL4); adendo 14: encerra sozinho só o jogo mandado fechar e sem janela há 45 s, no resto pergunta (CE1); adendo 15: a aba Janelas pode encerrar o que já estava aberto, o resto não (CE4) | aceita | 2026-11-27 |
+| 0016 | Fechar o jogo pelo controle sem atingir outro programa (Select + Y, proteções, confirmação, pausa); adendo 8: a retomada do mesmo cliente mantém o início da transmissão (F-8); adendo 9: pedir para o jogo fechar no "Sair do Jogo" (M35); adendo 10: "Fechar o jogo" pelo overlay, com pergunta (E19c-2); adendo 12: cartões do canto opacos e maiores (PV9); adendo 13: o jogo volta a rodar só depois que o overlay sai (FL4); adendo 14: encerra sozinho só o jogo mandado fechar e sem janela há 45 s, no resto pergunta (CE1); adendo 15: a aba Janelas pode encerrar o que já estava aberto, o resto não (CE4); adendo 16: com jogo e loja abertos, vale o jogo | aceita | 2026-11-27 |
 | 0017 | Fechar jogos de administrador: modo elevado do auxiliar, chamado por tarefa agendada (seção 1 substituída por 0061); adendo 9: um Playnite que se reabriu sozinho continua valendo como aberto pelo Sunshine (D-PAUSA-ADMIN-PLAYNITE-BACKUP); adendo 10: nome novo do auxiliar e retirada da permissão antiga | aceita | 2026-11-27 |
 | 0018 | Trocar de perfil e ajustar no meio da sessão sem refazer a foto de antes (PR G do 0015) | aceita | 2026-11-28 |
 | 0019 | Pausar o jogo com o overlay aberto (também os de administrador) e combos que incomodam menos (LT e RT) | aceita | 2026-11-29 |
@@ -33,7 +33,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0026 | Monitor virtual como complemento opcional por provedor (Nenhum e Driver; sem hardware) | planejada | — |
 | 0027 | Instalação completa e smart wizard (dependências, apps do Sunshine, Playnite, modo resgate) | planejada | — |
 | 0028 | Instalador e atualização com Velopack | planejada | — |
-| 0029 | Overlay congela antes de aparecer; pausa obrigatória; alvo pela extensão | aceita | 2026-12-06 |
+| 0029 | Overlay congela antes de aparecer; pausa obrigatória; alvo pela extensão; adendo 5: programa de loja nunca é pausado | aceita | 2026-12-06 |
 | 0030 | Congelar o Playnite com o overlay aberto | aceita | 2026-12-06 |
 | 0031 | Leitura de controles HID / Windows.Gaming.Input | planejada | — |
 | 0032 | Memória do projeto em camadas, protocolo de sessão e relatório de progresso | aceita | — |

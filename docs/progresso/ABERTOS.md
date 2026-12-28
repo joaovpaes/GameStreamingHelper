@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 18**
+**Em aberto: 17**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -11,7 +11,6 @@ cada ID; a história inteira está no log.
 | E18a | 2026-12-10 | 2026-12-10 | 1 | CI windows: OverlayRenderingTests.An_overlay_screen_draws_the_same_picture_twice falha so no runner (1a tela difere entre 2 desenhos); local passa; aquecimento nao resolveu | runs 48461461641 e 48462731820 |
 | D-CI-CONSUMO-LIMITE | 2026-12-12 | 2026-12-19 | 6 | Causa: contador de tempo em passos de 15,6 ms; teste passa a contar ciclos (inclui a falha de 2026-12-18, 0,217, que nao estava anotada) | 78 medicoes: media 0,128, 2 falhas (runs 50414593970 e 50500494554); no PC do autor, variacao 7,8 -… |
 | D-E2E-PLAYNITE-SAFEMODE | 2026-12-15 | 2026-12-15 | 1 | Queda de energia deixou o Playnite com a pergunta de modo seguro aberta: ele ignora --shutdown e o roteiro falha com sintomas enganosos (controle recusado, PC fora da lista). O roteiro deveria avisar… | app.log 2026-12-15 21:39:30 e 21:41:47 not reopening ... did not close within 15 s; janela Startup… |
-| D-MODO-JANELA-NAO-VOLTA-NO-SAIR | 2026-12-15 | 2026-12-25 | 3 | Adiado para depois da v0.2.0 (Joao, 2026-12-25): raro (em 53 fins, 1 nao voltou e 2 so voltaram no fim da transmissao seguinte) e contornavel (abrir o Playnite de novo); mexer no fim da transmissao o… | app-20261211.log a app.log (2026-12-11 a 2026-12-25); docs/releases/v0.2.0-rc.1.md |
 | D-CI-FATAL-NAO-SAI-20S | 2026-12-16 | 2026-12-27 | 3 | Voltou uma vez no PR #646: WerFault segurou o processo por 37 s, com o PC ja devolvido em 0,02 s. O NM4 desliga o relatorio de erros do Windows so durante a prova na CI. Fechar se nao voltar nos prox… | run 52177530428, job windows: others=WerFault#5968, left after 37 s |
 | CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2026-12-28 | 2 | Voltou no PR #660, que nao mexe no overlay: overlay-open-time mediana 175 ms (limite 150), 1a abertura 220. Nas 2 execucoes anteriores da main, 68 e 79 ms, com 1a abertura igual (216 e 223). Limite m… | run 52392319835, job 162059836260; main 52387760274 e 52378772961 |
 | D-OVERLAY-JOGO-SEM-FOCO | 2026-12-20 | 2026-12-20 | 1 | Isolado para depois do marco 0.2 (Joao, 2026-12-20): Mario Kart World (recompilacao) segue com entrada ~75 a 78 quadros/s mesmo com a foto do jogo (saida ~145) e muitas vezes nem vem para o foco; Joa… | app.log 2026-12-20 22:41:07 a 22:41:16 (mkw, over the picture of the game) |

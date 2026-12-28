@@ -18,8 +18,8 @@ public enum PauseResult
     /// <summary>The program in front could not be identified.</summary>
     NotInspectable,
 
-    /// <summary>The program in front is protected (Windows, Sunshine, this app, the launcher,
-    /// the user's list, or it was open before the stream).</summary>
+    /// <summary>The program in front is protected (Windows, Sunshine, this app, the launcher, a store's
+    /// program, the user's list, or it was open before the stream).</summary>
     Protected,
 
     /// <summary>The launcher is in front and started more than one program with a window.</summary>
