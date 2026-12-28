@@ -138,13 +138,14 @@ class RegrasPorPasta(unittest.TestCase):
 
 class NomeDoApp(unittest.TestCase):
     def test_nome_antigo_sem_explicacao_falha(self):
-        for linha in ("Abra o `SunshineHelper.exe`.", r"Tudo em `%LOCALAPPDATA%\SunshineHelper`.", "SunshineHelper looks after the PC."):
+        for linha in ("Abra o `SunshineHelper.exe`.", r"Tudo em `%LOCALAPPDATA%\SunshineHelper`.", "SunshineHelper looks after the PC.",
+                      r"Abra `C:\Projetos\SunshineHelper` no VS Code."):
             with self.subTest(linha):
                 self.assertEqual(len(cd.conferir_nome("# Guia\n" + linha)), 1)
 
     def test_nome_antigo_explicado_passa(self):
         for linha in ("Até a `v0.2.0-rc.1` ele se chamava SunshineHelper.", "apague a pasta antiga, `SunshineHelper`",
-                      "`GameStreamingHelper` or `SunshineHelper` (the old name)", r"`C:\Projetos\SunshineHelper` no PC do autor"):
+                      "`GameStreamingHelper` or `SunshineHelper` (the old name)", r"o PDF `C:\Projetos\plano\SunshineHelper_Telas_Prototipo.pdf`"):
             with self.subTest(linha):
                 self.assertEqual(cd.conferir_nome(linha), [])
 

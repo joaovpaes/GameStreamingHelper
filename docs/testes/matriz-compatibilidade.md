@@ -16,4 +16,6 @@ Ubisoft, Epic, Battle.net, Riot, CD Projekt RED, Rockstar, Amazon, itch.io e HoY
 | AP4 | JR4 | normal | 14 de 14 | 14 de 14 | a confirmar | a confirmar | v0.2.0-rc.2 | 2026-12-28 |
 | AP1 (uso do dia a dia) | JR1 | normal | 5 de 5 | 5 de 5 | a confirmar | nenhum | v0.2.0-rc.1 | 2026-12-27 |
 | AP1 (uso do dia a dia) | JR2 | administrador | 2 de 2 | 2 de 2 | a confirmar | nenhum | v0.2.0-rc.1 | 2026-12-27 |
-| AP2 (uso do dia a dia) | JR1 | normal | a confirmar | a confirmar | falhou | a confirmar | v0.1.0-preview.21 | 2026-12-05 |
+| AP2 (uso do dia a dia) | JR1 | normal | 1 de 1 | 1 de 1 | a confirmar | nenhum | v0.2.0-rc.2 | 2026-12-28 |
+| AP2 (uso do dia a dia) | JR2 | administrador | 1 de 1 | 1 de 1 | a confirmar | nenhum | v0.2.0-rc.2 | 2026-12-28 |
+| AP2 (uso do dia a dia) | JR3 | normal | 1 de 1 | 1 de 1 | a confirmar | nenhum | v0.2.0-rc.2 | 2026-12-28 |

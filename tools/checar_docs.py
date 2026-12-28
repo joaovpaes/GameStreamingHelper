@@ -136,8 +136,8 @@ def conferir_mapa(texto, arquivos):
 
 
 NOME_ANTIGO = re.compile(r"SunshineHelper")
-# A linha diz que o nome é o antigo, ou é a pasta do projeto no PC do autor.
-DIZ_QUE_E_ANTIGO = re.compile(r"antig[ao]|\bold\b|se chamava|was called|v0\.2\.0-rc\.1|C:\\Projetos\\", re.I)
+# A linha diz que o nome é o antigo, ou cita um documento da pasta de planejamento, que guarda o nome da época.
+DIZ_QUE_E_ANTIGO = re.compile(r"antig[ao]|\bold\b|se chamava|was called|v0\.2\.0-rc\.1|C:\\Projetos\\plano\\", re.I)
 PASSADO = re.compile(r"^docs/(historico|progresso|adr|releases|plano)/")
 
 
