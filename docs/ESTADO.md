@@ -4,7 +4,7 @@
 ## Agora
 - **Próximo: a decidir pelo João** (`docs/progresso/ABERTOS.md`)
 - **D-MODO-JANELA-NAO-VOLTA-NO-SAIR: corrigido** (ADR 0062, adendo 15): o app espera a tela cheia fechar (até 60 s) e reabre o modo janela sem a
-  pergunta de modo seguro. Falta a prova no AP4: `tablet_e2e.ps1 -Only sair-cedo -DesktopFirst`
+  pergunta de modo seguro. Provado com o Playnite de verdade no PC (fechou em 8 s) e no AP4 (3 de 3)
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms), mas a parada rara não se repetiu.
   Fechar após 2 testes completos sem ela
 - **Overlay aberto ao fechar o jogo pela aba Janelas: corrigido (PR #658) e provado no AP4**

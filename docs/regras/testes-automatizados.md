@@ -74,6 +74,7 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   o overlay sai antes de o jogo ser fechado, e o Playnite volta à frente e responde ao controle.
 - **Bloco `sair-cedo` (adendo 15 do ADR 0062):** fora da lista padrão; `-Only sair-cedo -DesktopFirst`, cerca de 5 min, sem abrir jogo. Três vezes: abre a
   transmissão e sai logo, com o Playnite ainda começando. O modo janela, aberto antes, tem de voltar, e sem a pergunta de modo seguro.
+  Nem sempre o Playnite ainda está fechando na hora do "Sair": o bloco avisa quando isso não aconteceu, e aí ele não prova a espera.
 - **Bloco `desktop` (CE5, ADR 0070):** fora da lista padrão; `-Only desktop`, cerca de 5 min, sem abrir jogo; `-Only desktop-JR1` (3 min) é o modo com o jogo
   aberto, e `desktop-JR2` confere que jogo de administrador não abre o modo. Precisa do interruptor `overlay.desktopMode` ligado. Confere a barra, o fundo e o mouse na
   ida e na volta, o cartão clicado pelo tablet (toque, e controle no modo mouse do Moonlight), o Gerenciador de Tarefas e as saídas sozinhas (jogo, pausa e fim).
