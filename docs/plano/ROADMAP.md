@@ -99,7 +99,7 @@ As linhas estão na ordem de execução.
 | NM4 | A virada: programas, pacote, telas, textos, extensão, aviso no Painel, logo e favicon | — | 0.2 | Candidata | feito | NM2, NM3 | 0071 | — |
 | NM5 | Nome por dentro do código (pastas, projetos, espaços de nomes), sem mudar comportamento | — | 0.2 | Candidata | feito | NM4 | 0071 | — |
 | NM6 | README, guia, regras, skills, inscrição da SignPath e nome do repositório | — | 0.2 | Candidata | feito | NM5 | 0071 | — |
-| NM7 | Portão da `v0.2.0-rc.2` e atualização do PC do João | — | 0.2 | Candidata | a fazer | NM6 | 0071 | — |
+| NM7 | Portão da `v0.2.0-rc.2` e atualização do PC do João | — | 0.2 | Candidata | feito | NM6 | 0071 | — |
 | T10 | **Aparelhos de referência AP1 a AP6 e a matriz** (`docs/matriz-dispositivos.md`, criada no A5): bateria BT-A e BT-B **só no AP4** (tablet Redmi; adendo 2 do ADR 0053); os outros aparelhos são uso do dia a dia e complementam a matriz (seção 31) | — | 0.2 | contínuo | em andamento | — | 0053 | — |
 | PF7 | **Comparação com e sem o app** por aparelho (mesma resolução, HDR e FPS; Prep Command desligado): prova de que o app não piora a latência nem a fluidez (P13); feita no AP4 (adendo 2 do ADR 0053) | — | 0.2 | contínuo | em andamento | — | 0043 | — |
 | S4 | Teste dos controles do autor (Xbox Series e Elite 2): todos os botões, traseiros, Share, vibração e resposta, pelo ViGEmBus como Xbox 360; resultado na matriz. **Estendido (ADR 0053):** o caminho do controle no AP4; AP1 e AP3 viram uso do dia a dia (adendo 2); e o possível conflito dos combos com **View** com o Menu rápido do Moonlight Xbox (seção 31.7). **Só teste, sem código** (ADR 0042) | — | 0.2 | contínuo | em andamento | — | 0042, 0053 | — |

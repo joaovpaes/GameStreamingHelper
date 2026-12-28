@@ -2,8 +2,8 @@
 Última atualização: 2026-12-28 · estável `v0.1.0` · candidata `v0.2.0-rc.2` (teste: #653)
 
 ## Agora
-- **Próximo: a `v0.2.0` estável**, do mesmo commit da `rc.2` (`main` a0a121aa, publicada em 2026-12-28, aprovada no #653): notas prontas para
-  mesclar, decisão do NB1 e "pode promover". O João decide se D-JANELAS-FECHAR-JOGO é corrigido antes (pede `rc.3`) ou depois
+- **Próximo: notas da `v0.2.0` estável** (ramo `docs/v0.2.0-notes`, a partir do rascunho): sai do mesmo commit da `rc.2` (`main` a0a121aa),
+  aprovada no #653. Antes: decisão do NB1; depois: "pode promover"
 - **Provado na `rc.2`:** dois testes completos seguidos (72 de 72 nos dois) e, com o arquivo publicado, o JR2 (12 de 12), com o auxiliar
   renovado e sem alerta do Defender
 - **A `rc.1` não vira estável.** Rascunho das notas da estável: `notas-v0.2.0-rascunho.md` (briefings)
@@ -12,7 +12,8 @@
   (AP2, 2026-12-28), só na `rc.2`; D-TELA-VOLTA-APOS-JOGO é a 1ª correção depois da `v0.2.0`
 - **Exceções aceitas pelo João:** a parada rara do overlay (limite 250 ms) sobre o Playnite (2026-12-26; até 378 ms, em 27/12 chegou a 442) e, na
   `rc.2`, também sobre jogo (2026-12-28; 318 ms)
-- **Adiados para depois da `v0.2.0` (João), avisados nas notas:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
+- **Adiados para depois da `v0.2.0` (João), avisados nas notas:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR, D-OVERLAY-TRANCO-PLAYNITE e
+  D-JANELAS-FECHAR-JOGO (2026-12-28)
 - **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
