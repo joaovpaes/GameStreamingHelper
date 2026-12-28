@@ -15,6 +15,7 @@
 #   sessao  pause, resume, quit and reconnect, with no game
 #   JR1..   one reference game each: launch, adjust, pause, back to Playnite, close, and leaving from inside the game
 #   janela  Playnite's "switch to window mode" must end the stream and leave window mode open
+#   sair-cedo  quits right after the stream opened, 3 times; needs -DesktopFirst, never run by default: about 5 min, with no game
 #   jogos   finds every reference game on Playnite's list and opens none (about 4 min). It also runs first, by itself,
 #           whenever a game is going to be opened: one that is not found stops the test there
 #   saida   the way out of a curtain that takes long (CE2), never run by default: about 4 min, with no game. Needs the switch
@@ -130,6 +131,7 @@ if ($Only -contains 'animacao') { $plan += [ordered]@{ '14' = 1; '14b' = 1.2 } }
 if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1.2; '07' = 1.1; '10a' = 1; '10b' = 0.5; '10e' = 0.7; '10c' = 0.5; '10d' = 0.5 } }
 if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
 if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
+if ($Only -contains 'sair-cedo') { $plan += [ordered]@{ '27-1' = 1.5; '27-2' = 1.5; '27-3' = 1.5 } }
 if ($Only -contains 'saida') { $plan += [ordered]@{ '19' = 1.8; '19b' = 1.5; '19c' = 0.5 } }
 if ($Only -contains 'encerrar') { $plan += [ordered]@{ '20' = 1.5; '20b' = 1.5; '20c' = 1.7; '20d' = 1.5; '20e' = 1.7 } }
 if ($Only -contains 'preso') { $plan += [ordered]@{ '23' = 3; '23b' = 2; '23c' = 2; '23d' = 2 } }
@@ -471,6 +473,7 @@ try {
     if ($Only -contains 'lista') { Invoke-Block { Invoke-ListBlock } }
     if ($Only -contains 'sessao') { Invoke-Block { Invoke-SessionBlock } }
     if ($Only -contains 'janela') { Invoke-Block { Invoke-DesktopModeBlock } }
+    if ($Only -contains 'sair-cedo') { Invoke-Block { Invoke-EarlyQuitBlock } }
     if ($Only -contains 'saida') { Invoke-Block { Invoke-ExitBlock } }
     if ($Only -contains 'encerrar') { Invoke-Block { Invoke-LeftoversBlock } }
     if ($Only -contains 'preso') { Invoke-Block { Invoke-StuckBlock } }

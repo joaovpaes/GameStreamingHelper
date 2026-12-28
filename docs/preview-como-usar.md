@@ -230,8 +230,8 @@ funcionam:** esconder o mouse, a barra de tarefas e a área de trabalho, **Encer
 3. Salve.
 
 Se o Playnite já estiver aberto quando a transmissão começa, sem jogo rodando, o porteiro pede para ele fechar e o abre de novo
-em tela cheia. Se ele estava em modo janela, a área de trabalho pode aparecer por alguns segundos, e o modo janela volta no fim.
-Em casos raros ele não volta: basta abrir o Playnite de novo.
+em tela cheia. Se ele estava em modo janela, a área de trabalho pode aparecer por alguns segundos, e o modo janela volta no fim,
+alguns segundos depois de a tela cheia fechar.
 
 Para voltar ao que era, recoloque no campo **Command** só o caminho do Playnite. No `app.log` o porteiro grava uma
 linha `launchWait:` ao abrir e outra ao sair. Se o Playnite não aparecer em 30 s, ele sai e a transmissão acaba. Se

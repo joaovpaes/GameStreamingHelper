@@ -51,7 +51,7 @@ public sealed partial class TriggerChannelHandler : IDisposable
     private readonly DeviceRegistry? _devices;
     private readonly QuitGameCloser? _quitCloser;
     private readonly SilentLaunchersModule? _silentLaunchers;
-    private readonly PlayniteDesktopModule? _playniteDesktop;
+    private readonly PlayniteDesktopReturn? _playniteDesktop;
     private readonly IGatedAppCheck? _gatedApp;
 
     /// <summary>The stream a plain disconnect just reverted, for a <c>/resume</c>: when it began, for the same
@@ -69,7 +69,7 @@ public sealed partial class TriggerChannelHandler : IDisposable
         DeviceRegistry? devices = null,
         QuitGameCloser? quitCloser = null,
         SilentLaunchersModule? silentLaunchers = null,
-        PlayniteDesktopModule? playniteDesktop = null,
+        PlayniteDesktopReturn? playniteDesktop = null,
         IGatedAppCheck? gatedApp = null)
     {
         _orchestrator = orchestrator;
@@ -102,7 +102,11 @@ public sealed partial class TriggerChannelHandler : IDisposable
     /// <summary>Raised when the apply announced by <see cref="SessionApplying"/> is over; false when it failed.</summary>
     public event Action<bool>? SessionApplyFinished;
 
-    public void Dispose() => _gate.Dispose();
+    public void Dispose()
+    {
+        _playniteDesktop?.Dispose();
+        _gate.Dispose();
+    }
 
     /// <summary>What did not work at the start of the stream in progress, in plain words (PV10), handed over once:
     /// the overlay shows it the first time it opens. Empty when everything went in, or after the stream ended.</summary>

@@ -13,6 +13,8 @@ public sealed partial class TriggerChannelHandler
 {
     private async Task<ChannelResponse> StartAsync(TriggerRequest request, CancellationToken cancellationToken)
     {
+        _playniteDesktop?.StreamStarted();
+
         // Sunshine only runs the Prep Command for a new launch, so a snapshot still on disk
         // at that point belongs to a session that is over without its Undo ever running —
         // Sunshine restarted or crashed. It is put back first, with the same restore the

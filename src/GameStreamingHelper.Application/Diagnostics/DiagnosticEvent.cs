@@ -491,6 +491,7 @@ public static class DiagnosticEvents
         PlayniteRescueIgnored,
         PlayniteActivation,
         PlayniteQuiet,
+        PlayniteDesktopReopen,
         LauncherGameReport,
         CurtainShown,
         CurtainLeft,

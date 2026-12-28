@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using GameStreamingHelper.Application.Diagnostics;
+using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Domain.Launcher;
 using GameStreamingHelper.Domain.Session;
@@ -21,9 +22,16 @@ public interface IPlayniteDesktop
 
     bool FullscreenRunning();
 
+    /// <summary>Removes the safe-start marker a Playnite ended while it opened leaves behind (<see cref="IPlayniteSafeStart"/>), for
+    /// the desktop Playnite at <paramref name="program"/>. Only with no Playnite running: then it can only be a leftover.</summary>
+    SafeStartClearResult ClearSafeStart(string program);
+
     /// <summary>Starts desktop Playnite as the person would. Null on success, or an exception's type name.</summary>
     string? Start(string program);
 }
+
+/// <summary>What was decided about desktop Playnite, and how it went.</summary>
+public sealed record PlayniteReopenResult(PlayniteReopenDecision Decision, RevertOutcome Outcome);
 
 /// <summary>
 /// Opens desktop Playnite again at the end of the stream when the launch-wait gate closed it
@@ -44,6 +52,9 @@ public sealed class PlayniteDesktopModule(IPlayniteDesktop desktop, IDiagnosticL
     /// <summary>A restart of the PC closes every program anyway.</summary>
     public bool SurvivesReboot => false;
 
+    /// <summary>Whether fullscreen Playnite still runs.</summary>
+    public bool FullscreenOpen => desktop.FullscreenRunning();
+
     public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken) =>
         Task.FromResult(new ModuleSnapshot { PayloadVersion = CurrentPayloadVersion, Payload = new JsonObject() });
 
@@ -51,12 +62,12 @@ public sealed class PlayniteDesktopModule(IPlayniteDesktop desktop, IDiagnosticL
         Task.FromResult(ApplyOutcome.Changed());
 
     public Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken) =>
-        Task.FromResult(ReopenIfMarked());
+        Task.FromResult(ReopenIfMarked().Outcome);
 
-    /// <summary>Also called on "Quit" after a disconnect: the disconnect reverted the session with fullscreen
-    /// Playnite still open, so only now can desktop Playnite come back. Does nothing without a mark.
+    /// <summary>Also called on "Quit" after a disconnect (<see cref="PlayniteDesktopReturn"/>): the disconnect reverted the
+    /// session with fullscreen Playnite still open, so only now can desktop Playnite come back. Does nothing without a mark.
     /// Never fails: a Playnite that does not open must not keep the snapshot and block the next session.</summary>
-    public RevertOutcome ReopenIfMarked()
+    public PlayniteReopenResult ReopenIfMarked()
     {
         PlayniteDesktopMark? mark = desktop.ReadMark();
         PlayniteReopenDecision decision = PlayniteReopenRule.Decide(
@@ -64,10 +75,10 @@ public sealed class PlayniteDesktopModule(IPlayniteDesktop desktop, IDiagnosticL
 
         if (decision == PlayniteReopenDecision.NoMark)
         {
-            return RevertOutcome.Success();
+            return new PlayniteReopenResult(decision, RevertOutcome.Success());
         }
 
-        string? failure = decision == PlayniteReopenDecision.Reopen ? desktop.Start(mark!.Program) : null;
+        string? failure = decision == PlayniteReopenDecision.Reopen ? Open(mark!.Program) : null;
         if (decision != PlayniteReopenDecision.KeepForLater)
         {
             desktop.DeleteMark();
@@ -76,10 +87,27 @@ public sealed class PlayniteDesktopModule(IPlayniteDesktop desktop, IDiagnosticL
         if (failure is not null)
         {
             log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PlayniteDesktopReopen, $"could not reopen desktop Playnite ({failure})");
-            return RevertOutcome.SucceededWithWarning("Não foi possível reabrir o Playnite em modo janela.");
+            return new PlayniteReopenResult(decision, RevertOutcome.SucceededWithWarning("Não foi possível reabrir o Playnite em modo janela."));
         }
 
         log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteDesktopReopen, $"desktop Playnite closed by the gate: {decision}");
-        return RevertOutcome.Success();
+        return new PlayniteReopenResult(decision, RevertOutcome.Success());
+    }
+
+    /// <summary>The stream may have ended Playnite while it opened: the marker that leaves would make this one ask about safe mode and
+    /// wait for a click on the PC (addendum 15 of ADR 0062).</summary>
+    private string? Open(string program)
+    {
+        SafeStartClearResult marker = desktop.ClearSafeStart(program);
+        if (marker.Failure is { } failure)
+        {
+            log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PlayniteDesktopReopen, $"could not remove Playnite's safe-start marker ({failure})");
+        }
+        else if (marker.Removed > 0)
+        {
+            log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteDesktopReopen, "removed Playnite's safe-start marker before opening desktop Playnite");
+        }
+
+        return desktop.Start(program);
     }
 }

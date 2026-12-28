@@ -120,6 +120,34 @@ function Invoke-DesktopModeBlock {
     }
 }
 
+# "Quit" right after the stream opened (D-MODO-JANELA-NAO-VOLTA-NO-SAIR): Playnite, still busy with its start, is ended by Sunshine, and the app
+# hears of the end with it still there. Window mode was open before the stream (-DesktopFirst), so it must come back, and with no question.
+function Invoke-EarlyQuitBlock {
+    $script:waited = 0
+    foreach ($round in 1..3) {
+        Test-Case "27-$round" 'Sair do Jogo logo no começo: o modo janela volta' {
+            if (-not $DesktopFirst) { Check 'the test was started with -DesktopFirst' $false; throw 'BLOCK' }
+            $mark = Get-LogMark
+            $script:streamMark = $mark
+            $script:padReady = $false
+            $script:holdPad = $true
+            try { Invoke-Stream | Out-Null } finally { $script:holdPad = $false }
+            $opened = Wait-Until { (Get-LogSince $mark) -match "launchWait: started 'Playnite\.FullscreenApp" } 40
+            Check 'the stream opened Playnite in fullscreen' $opened
+            if (-not $opened) { throw 'BLOCK' }
+            Invoke-Quit | Out-Null
+            $back = Wait-Until { Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue } 75
+            Check 'window mode back after an early quit' $back
+            Start-Sleep 5
+            $asks = [bool](Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq 'Startup Error')
+            Check 'and it does not ask about safe mode' (-not $asks)
+            Test-Restored 'after an early quit'
+            if ((Get-LogSince $mark) -match 'fullscreen Playnite is still closing') { $script:waited++ }
+        }
+    }
+    if (-not $script:waited) { Note 'Playnite was never still closing at "Quit": this run says nothing about that defect' }
+}
+
 # app.log of a closing: from the curtain going up to Playnite saying the game stopped, the curtain never left.
 $coveredUntilStopped = '(?s)curtain#\d+: (shown \(Close\)|now Close)(?:(?!curtain#\d+: left).)*?curtain#\d+: notice: Stopped'
 
