@@ -26,6 +26,44 @@ engenharia que o projeto não vai assumir. Em vez disso, o Game Streaming Helper
 | **No Game Streaming Helper** | O perfil do aparelho: resolução, HDR, limite de FPS, monitores |
 | **No Sunshine** | Só se a imagem ou o som não ficarem bons; veja a documentação oficial do Sunshine |
 
+## Recomendado: prepare o jogo antes de transmitir
+
+São boas práticas, não exigências: a transmissão funciona sem elas. Elas ajudam você a ver só o jogo, sem janelas do
+Windows no meio. Faça uma vez por jogo, no PC, **antes** de transmitir:
+
+1. **Instale o jogo direto na loja dele** (Steam, app Xbox e outras). Pelo Playnite também dá, mas ele costuma abrir a loja, e a
+   instalação continua na janela dela.
+2. **Abra o jogo pelo menos uma vez.** É na primeira vez que costumam aparecer login, termos de uso, instalação de componentes e pedidos
+   de permissão do Windows.
+3. **Ajuste o vídeo do jogo** nessa mesma hora: janela sem borda (abaixo). É o que dá a melhor experiência.
+4. **Feche o jogo no PC** e abra-o de novo pelo Playnite, já na transmissão.
+
+De vez em quando, confira também se as **lojas estão com a conta conectada** e os **jogos, atualizados**: uma loja que pede senha ou
+atualiza na hora pode aparecer por cima.
+
+**Apareceu uma janela do Windows ou da loja no meio da transmissão?** Não precisa ir até o PC: abra o overlay (L3 + R3) › **Problema** ›
+**Modo desktop**, resolva e escolha "Voltar ao Playnite". Só não abra jogos por ali. Ele depende do porteiro
+(`GameStreamingHelper.LaunchWait.exe`); veja [como usar](preview-como-usar.md#problema-consertar-sem-sair-da-transmissão).
+
+### No jogo: janela sem borda
+
+| Opção do jogo | Recomendado |
+|---|---|
+| Modo de tela | **Janela sem borda** (alguns jogos chamam de "tela cheia em janela" ou "borderless") |
+| Frequência (Hz), se o jogo oferecer essa opção em janela sem borda | A **do monitor do PC**, não a do aparelho: para o aparelho, use o limite de FPS do perfil |
+
+São ajustes comuns de otimização do próprio jogo, não uma exigência do Game Streaming Helper.
+
+**E em tela cheia exclusiva?** O app também funciona: aplica o perfil e devolve o PC ao normal no fim. Só que, nesse modo, o
+próprio jogo muda a resolução do monitor, e isso pode aparecer na transmissão:
+
+- **Piscadas** quando a resolução muda: ao abrir ou fechar o jogo, ao sair dele por um instante ou ao mexer nas opções de vídeo.
+  Varia muito de jogo para jogo.
+- **Imagem na resolução do PC**, e não na do perfil, às vezes até o jogo fechar. Também pode acontecer se você trocar para janela
+  sem borda no meio da transmissão. Na `v0.2.0`, a resolução do perfil só volta na transmissão seguinte; nas versões depois dela,
+  volta quando o jogo fecha.
+- **Overlay escondido:** o Windows pode não mostrá-lo por cima do jogo.
+
 ## Exemplo real (o setup do autor)
 
 | | Jogando no PC | Transmitindo para a TV |
@@ -54,7 +92,7 @@ Isso é o que funcionou para esse conjunto. O seu pode pedir outros valores.
    o FPS ao Hz da tela do aparelho.
 3. **No Moonlight**, escolha resolução, taxa de quadros e taxa de transmissão que a rede aguente; ligue HDR e surround
    só se o aparelho suportar.
-4. **Abra um jogo de teste.** No jogo, confira resolução, qualidade, geração de quadros (com o FPS limitado ela costuma
+4. **Abra um jogo de teste.** No jogo, confira modo de tela (janela sem borda), resolução, qualidade, geração de quadros (com o FPS limitado ela costuma
    piorar: teste com ela desligada), HDR do jogo e áudio.
 5. **Jogue 10 minutos** e observe imagem, fluidez, resposta dos comandos e som.
 6. **Se algo ficar ruim, mude uma coisa de cada vez** e teste de novo (tabela abaixo).
@@ -68,6 +106,8 @@ Isso é o que funcionou para esse conjunto. O seu pode pedir outros valores.
 | Travadinhas, mesmo com FPS alto | Limite de FPS do perfil (igual ao Hz do aparelho); geração de quadros no jogo |
 | Cores lavadas ou escuras | HDR do perfil e do jogo: os dois ligados ou os dois desligados |
 | Sem som surround | Canais de áudio no jogo e no Moonlight |
+| A imagem pisca quando o jogo abre, fecha ou muda a resolução | Modo de tela do jogo: janela sem borda, ajustada antes de transmitir |
+| Aparece uma janela do Windows ou da loja | Abra o jogo uma vez fora da transmissão; na hora, overlay › Problema › Modo desktop |
 | O jogo abre na tela errada | Perfil de monitores (assistente › Monitores) |
 
 # Per-game and per-device tuning
@@ -98,6 +138,44 @@ engineering effort the project will not spend. Instead, Game Streaming Helper gi
 | **In Game Streaming Helper** | The device profile: resolution, HDR, FPS cap, monitors |
 | **In Sunshine** | Only if image or sound are not good enough; see Sunshine's official documentation |
 
+## Recommended: get the game ready before you stream
+
+These are good practices, not requirements: streaming works without them. They help you see only the game, with no Windows
+windows in between. Do this once per game, on the PC, **before** you stream:
+
+1. **Install the game directly from its store** (Steam, Xbox app and others). You can also start from Playnite, but it usually opens
+   the store, and the installation goes on in the store's window.
+2. **Open the game at least once.** The first run is when sign-in, terms of use, component installs and Windows permission prompts
+   usually show up.
+3. **Set the game's video options** while you are there: borderless window (below). That gives the best experience.
+4. **Close the game on the PC**, and open it again from Playnite once you are streaming.
+
+From time to time, also check that the **stores are signed in** and the **games are up to date**: a store that asks for a password or
+updates right then may show up on top.
+
+**Did a window from Windows or a store show up during the stream?** No need to walk to the PC: open the overlay (L3 + R3) › **Problem** ›
+**Desktop mode**, sort it out and choose "Back to Playnite". Just do not open games from there. It needs
+`GameStreamingHelper.LaunchWait.exe` as the Sunshine app's command (see the [README](../README.md#setup-you-have-to-do)).
+
+### In the game: borderless window
+
+| Game option | Recommended |
+|---|---|
+| Display mode | **Borderless window** (some games call it "windowed full screen" or "borderless") |
+| Refresh rate (Hz), if the game offers it in borderless window | The **PC monitor's**, not the device's: for the device, use the profile's FPS cap |
+
+These are common optimization settings of the game itself, not something Game Streaming Helper requires.
+
+**What about exclusive full screen?** The app works there too: it applies the profile and puts the PC back at the end. In that
+mode, though, the game itself changes the monitor's resolution, and that can show on the stream:
+
+- **Flicker** when the resolution changes: opening or closing the game, leaving it for a moment, or changing its video options.
+  It varies a lot from game to game.
+- **Picture at the PC's resolution** instead of the profile's, sometimes until the game closes. It can also happen if you switch
+  to borderless window in the middle of a stream. In `v0.2.0`, the profile's resolution only comes back on the next stream; in
+  later versions, it comes back when the game closes.
+- **Hidden overlay:** Windows may not show it over the game.
+
 ## Real example (the author's setup)
 
 | | Playing on the PC | Streaming to the TV |
@@ -127,7 +205,7 @@ This is what worked for that combination. Yours may need different values.
    the device screen's Hz.
 3. **In Moonlight**, pick the resolution, frame rate and bitrate your network can handle; turn on HDR and surround only
    if the device supports them.
-4. **Open a test game.** In the game, check resolution, quality, frame generation (with a capped FPS it tends to look
+4. **Open a test game.** In the game, check display mode (borderless window), resolution, quality, frame generation (with a capped FPS it tends to look
    worse: try it off), in-game HDR and audio.
 5. **Play for 10 minutes** and watch image, smoothness, input response and sound.
 6. **If something looks bad, change one thing at a time** and test again (table below).
@@ -141,4 +219,6 @@ This is what worked for that combination. Yours may need different values.
 | Stutter even with high FPS | The profile's FPS cap (same as the device's Hz); frame generation in the game |
 | Washed-out or dark colors | HDR in the profile and in the game: both on or both off |
 | No surround sound | Audio channels in the game and in Moonlight |
+| The picture flickers when the game opens, closes or changes resolution | The game's display mode: borderless window, set before streaming |
+| A window from Windows or a store shows up | Open the game once outside the stream; right then, overlay › Problem › Desktop mode |
 | The game opens on the wrong screen | Monitor profile (wizard › Monitors) |

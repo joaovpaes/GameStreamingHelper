@@ -441,3 +441,4 @@
 2026-12-27 | - | D-EXTENSAO-AVISO-LONGE | feito | #650 | - | fix(settings): Say next to the button why the Playnite extension did not change | 116 | 0 | nao
 2026-12-27 | - | D-SITUACAO-PRETA-NO-ESCURO | feito | #650 | - | fix(settings): Say next to the button why the Playnite extension did not change | 116 | 0 | nao
 2026-12-28 | - | NM7 | feito | #654 | - | docs(release): Record the approval of v0.2.0-rc.2 | 63 | 0 | nao
+2026-12-28 | - | D-TELA-VOLTA-APOS-JOGO | feito | #656 | - | fix(display): Set the stream resolution again after a game closes | 259 | 0 | nao
