@@ -53,6 +53,8 @@
 - 2026-12-23 · `main` 92be585 no celular, uso livre do João: 10 transmissões, 18 inícios de jogo, 0 ERROR
 - (movida em 2026-12-25) 2026-12-24 · medição no AP4 com o JR5 (FL2, FL3 e FL4): 0 falhas; provas em `provas-fl3.zip` e `provas-fl4.zip` (briefings)
 - (movida em 2026-12-26) **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
+- (movida em 2026-12-28) **Provado na `rc.2`:** dois testes completos seguidos (72 de 72 nos dois) e, com o arquivo publicado, o JR2 (12 de 12), com o auxiliar renovado e sem alerta do Defender
+- (movida em 2026-12-28) **Versões e etiquetas anteriores apagadas do GitHub** (João, 2026-12-28). Cópia das 6 versões e o commit das 11 etiquetas em `C:\Projetos\backup-versoes-anteriores-a-v0.2.0`; os números já usados estão em `docs/releases/`
 - (movida em 2026-12-26) 2026-12-23 · **linha de base**, teste completo no AP4, código do app igual ao da `main` a818cdf: 72 de 72 casos em 1h26. Overlay em jogo comum: 1ª abertura 70 ms, seguintes 69 ms (medianas). 26 quadros acima de 100 ms, 19 deles em duas aberturas sem jogo
 
 ## Retirado do ESTADO em 2026-12-28 (limite de tamanho)

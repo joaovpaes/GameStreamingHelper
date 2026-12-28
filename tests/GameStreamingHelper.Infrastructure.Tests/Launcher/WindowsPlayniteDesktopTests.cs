@@ -1,3 +1,4 @@
+using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Infrastructure.Launcher;
 using Shouldly;
@@ -46,6 +47,46 @@ public sealed class WindowsPlayniteDesktopTests : IDisposable
         }
 
         new WindowsPlayniteDesktop(MarkPath).Start(Path.Combine(_folder, file)).ShouldBe(nameof(FileNotFoundException));
+    }
+
+    [Fact]
+    public void RemovesOnlyTheSafeStartMarkerOfTheDesktopPlayniteTheMarkNames()
+    {
+        string installed = Path.Combine(_folder, "appdata");
+        string portable = Path.Combine(_folder, "playnite");
+        Directory.CreateDirectory(installed);
+        Directory.CreateDirectory(portable);
+        string program = Path.Combine(portable, "Playnite.DesktopApp.exe");
+        string[] kept = [program, Path.Combine(portable, "config.json"), Path.Combine(installed, "config.json")];
+        string[] markers = [Path.Combine(portable, "safestart.flag"), Path.Combine(installed, "safestart.flag")];
+        foreach (string file in kept.Concat(markers))
+        {
+            File.WriteAllText(file, "x");
+        }
+
+        SafeStartClearResult result = new WindowsPlayniteDesktop(MarkPath, installed).ClearSafeStart(program);
+
+        result.ShouldBe(new SafeStartClearResult(2, null));
+        kept.ShouldAllBe(file => File.Exists(file));
+        markers.ShouldAllBe(file => !File.Exists(file));
+    }
+
+    [Theory]
+    [InlineData("other.exe", true)]
+    [InlineData("Playnite.DesktopApp.exe", false)]
+    public void RemovesNothingForAnyOtherProgram(string file, bool exists)
+    {
+        // The mark is a file the user can write.
+        string marker = Path.Combine(_folder, "safestart.flag");
+        File.WriteAllText(marker, "x");
+        if (exists)
+        {
+            File.WriteAllText(Path.Combine(_folder, file), "x");
+        }
+
+        new WindowsPlayniteDesktop(MarkPath, _folder).ClearSafeStart(Path.Combine(_folder, file)).ShouldBe(new SafeStartClearResult(0, null));
+
+        File.Exists(marker).ShouldBeTrue();
     }
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);

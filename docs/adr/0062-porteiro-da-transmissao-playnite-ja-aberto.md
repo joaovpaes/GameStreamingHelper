@@ -256,6 +256,30 @@ dele em grupo próprio.
 transmissão do dia ficaria mais longa: esperar o segundo Playnite ficar pronto, fechá-lo (1,1 a 6,4 s em 53 vezes) e abri-lo de novo (de
 6,5 a 13 s). E um `--shutdown` cedo demais pode acabar na caixa de erro do Playnite, que só o mouse fecha.
 
+### 15. Adendo (2026-12-28, João, opção A): o app espera a tela cheia fechar para reabrir o modo janela (D-MODO-JANELA-NAO-VOLTA-NO-SAIR)
+
+**Problema:** o módulo `playnite-desktop` (adendo 10) olhava uma vez só no fim. No "Sair do Jogo" do Moonlight, a tela cheia às vezes ainda está
+fechando: a decisão era `KeepForLater`, e o modo janela só voltava no fim da transmissão seguinte. De 53 fins com o modo janela aberto antes
+(`app.log`, 2026-12-11 a 2026-12-25), 3 ficaram assim (12-14 17:52:43, 12-15 18:37:01 e 12-22 18:31:31). Nos dois em que veio outra
+transmissão logo depois (4 e 9 s), o porteiro achou o Playnite já fechado e apagou o `safestart.flag`: o Playnite tinha sido encerrado enquanto
+abria. O código do Playnite faz a pergunta de modo seguro também no modo janela, e ela só aceita mouse, no PC.
+
+**Decisão:**
+1. **Esperar:** no fim de verdade (nunca na desconexão, que ainda pode ser retomada), com a marca do porteiro e a tela cheia aberta, o app olha de
+   novo a cada 2 s, por até 60 s. Quando ela fecha, vale a regra do adendo 10.
+2. **Uma transmissão que começa ganha:** ela para a espera e a marca fica para o fim dela. O app só reabre na vez dele, sem começo nem fim de
+   transmissão ao lado, e confere o cancelamento de novo já dentro da vez.
+3. **Não fechou em 60 s:** aviso no log, e a marca fica para o próximo fim, como antes. Nada é encerrado à força (P5).
+4. **Marca de modo seguro:** antes de reabrir o modo janela, sem nenhum Playnite aberto, o app apaga o `safestart.flag`, só esse arquivo e só nas pastas
+   do adendo 9. É a mesma exceção estreita ao P5, agora também no fim da transmissão. Aberto pela pessoa, o Playnite continua perguntando.
+5. **Sem interruptor:** corrige o adendo 10, que já vale sempre, e não acrescenta recurso.
+6. **Registro:** `playnite#6205`, em todos os passos.
+
+**Descartada: reabrir sem apagar a marca (opção B).** O Playnite voltaria, mas às vezes parado na pergunta, esperando um clique no PC.
+
+**Riscos:** se uma extensão quebrou a abertura do Playnite durante a transmissão, a pergunta não aparece nessa volta; aparece na abertura seguinte, se
+ele quebrar de novo. Com o app fechado durante a espera, o modo janela volta só no próximo fim, como antes.
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,

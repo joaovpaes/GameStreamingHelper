@@ -86,10 +86,10 @@ public sealed partial class TriggerChannelHandler
         }
 
         // "Quit" after a disconnect has nothing left to revert, but the stream only ends for good here
-        // (E24; addendum 10 of ADR 0062 for desktop Playnite).
+        // (E24; addenda 10 and 15 of ADR 0062 for desktop Playnite).
         if (!disconnect)
         {
-            _playniteDesktop?.ReopenIfMarked();
+            _playniteDesktop?.StreamEnded(RunInTurnAsync, cancellationToken);
         }
 
         if (!disconnect && _silentLaunchers is not null)

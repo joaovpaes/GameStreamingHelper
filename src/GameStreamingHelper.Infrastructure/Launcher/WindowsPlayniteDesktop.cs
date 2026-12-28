@@ -1,12 +1,13 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Playnite;
 
 namespace GameStreamingHelper.Infrastructure.Launcher;
 
 /// <summary><see cref="IPlayniteDesktop"/> over Windows: the mark is the file written by
 /// <see cref="WindowsPlayniteRestartProbe.MarkDesktopClosed"/>, holding desktop Playnite's path.</summary>
-public sealed class WindowsPlayniteDesktop(string? markPath = null) : IPlayniteDesktop
+public sealed class WindowsPlayniteDesktop(string? markPath = null, string? playniteDataFolder = null) : IPlayniteDesktop
 {
     private const string FullscreenProcessName = "Playnite.FullscreenApp";
 
@@ -47,12 +48,13 @@ public sealed class WindowsPlayniteDesktop(string? markPath = null) : IPlayniteD
 
     public bool FullscreenRunning() => WindowsPlayniteRestartProbe.IsRunningInThisSession(FullscreenProcessName);
 
+    public SafeStartClearResult ClearSafeStart(string program) => IsDesktopPlaynite(program)
+        ? new WindowsPlayniteSafeStart(program, playniteDataFolder ?? WindowsPlayniteSafeStart.DefaultAppDataFolder).Clear()
+        : default;
+
     public string? Start(string program)
     {
-        // The mark is a file the user can write: only ever start desktop Playnite from it.
-        if (!Path.GetFileName(program).Equals(WindowsPlayniteRestartProbe.DesktopProcessName + ".exe", StringComparison.OrdinalIgnoreCase)
-            || !Path.IsPathFullyQualified(program)
-            || !File.Exists(program))
+        if (!IsDesktopPlaynite(program))
         {
             return nameof(FileNotFoundException);
         }
@@ -71,4 +73,10 @@ public sealed class WindowsPlayniteDesktop(string? markPath = null) : IPlayniteD
             return ex.GetType().Name;
         }
     }
+
+    /// <summary>The mark is a file the user can write: only ever act on desktop Playnite because of it.</summary>
+    private static bool IsDesktopPlaynite(string program) =>
+        Path.GetFileName(program).Equals(WindowsPlayniteRestartProbe.DesktopProcessName + ".exe", StringComparison.OrdinalIgnoreCase)
+        && Path.IsPathFullyQualified(program)
+        && File.Exists(program);
 }

@@ -320,8 +320,8 @@ continua sendo lido pelo jogo
   como peça do snapshot
 - Reabrir o Playnite já aberto (F-7): `D/Launcher/PlayniteRestartRule.cs`, `I/Launcher/WindowsPlayniteRestartProbe.cs`
 - Reabrir o modo janela no fim (módulo `playnite-desktop`): `D/Launcher/PlayniteReopenRule.cs`, `A/Playnite/PlayniteDesktopModule.cs`,
-  `I/Launcher/WindowsPlayniteDesktop.cs`
-- `I/Launcher/WindowsPlayniteSafeStart.cs`: apaga o `safestart.flag` que sobrou (adendo 9)
+  `I/Launcher/WindowsPlayniteDesktop.cs`. A espera pela tela cheia que ainda fecha (adendo 15): `A/Playnite/PlayniteDesktopReturn.cs`
+- `I/Launcher/WindowsPlayniteSafeStart.cs`: apaga o `safestart.flag` que sobrou (adendo 9; no fim, também pelo app, adendo 15)
 - Quem ainda segura a transmissão (adendo 13): `I/Launcher/WindowsStreamGroupReport.cs`, `A/Launcher/StreamGroupFile.cs`
 - O Playnite que se reabre sozinho (adendo 14): `WindowsLaunchWaitTarget` mantém aberto todo Playnite que abriu ou viu
 

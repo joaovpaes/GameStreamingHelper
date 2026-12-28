@@ -1,5 +1,6 @@
 using GameStreamingHelper.Application.Channel;
 using GameStreamingHelper.Application.Diagnostics;
+using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Tests.Channel;
@@ -15,7 +16,7 @@ namespace GameStreamingHelper.Application.Tests.Playnite;
 
 public sealed class PlayniteDesktopModuleTests
 {
-    private readonly FakeDesktop _desktop = new();
+    private readonly FakePlayniteDesktop _desktop = new();
 
     [Fact]
     public async Task IsAlwaysRevertedAtTheEnd()
@@ -82,6 +83,43 @@ public sealed class PlayniteDesktopModuleTests
     }
 
     [Fact]
+    public async Task RemovesTheSafeStartMarkerBeforeOpeningPlaynite()
+    {
+        // A Playnite ended while it opens leaves it, and the next one asks about safe mode, waiting for a click.
+        _desktop.Mark = new PlayniteDesktopMark("x", FromThisBoot: true);
+
+        await RevertAsync();
+
+        _desktop.Calls.ShouldBe(["clear x", "start x"]);
+    }
+
+    [Fact]
+    public async Task OpensPlayniteEvenWhenTheSafeStartMarkerStays()
+    {
+        _desktop.Mark = new PlayniteDesktopMark("x", FromThisBoot: true);
+        _desktop.SafeStart = new SafeStartClearResult(0, "IOException");
+
+        RevertOutcome outcome = await RevertAsync();
+
+        outcome.Reverted.ShouldBeTrue();
+        _desktop.Started.ShouldBe(["x"]);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task LeavesTheSafeStartMarkerOfAPlayniteThatRuns(bool desktopOpen, bool fullscreenOpen)
+    {
+        _desktop.Mark = new PlayniteDesktopMark("x", FromThisBoot: true);
+        _desktop.DesktopOpen = desktopOpen;
+        _desktop.FullscreenOpen = fullscreenOpen;
+
+        await RevertAsync();
+
+        _desktop.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task DoesNothingWithoutAMark()
     {
         RevertOutcome outcome = await RevertAsync();
@@ -135,7 +173,8 @@ public sealed class PlayniteDesktopModuleTests
         PlayniteDesktopModule module = Module();
         var orchestrator = new SessionOrchestrator(
             [module], new FakeSessionSnapshotStore(), new FakeBootIdentityProvider(), new FakeTimeProvider(DateTimeOffset.UnixEpoch));
-        return new TriggerChannelHandler(orchestrator, new FakeCurrentSettingsProvider(settings), playniteDesktop: module);
+        var desktopReturn = new PlayniteDesktopReturn(module, TimeProvider.System, Task.Delay, new RecordingLog());
+        return new TriggerChannelHandler(orchestrator, new FakeCurrentSettingsProvider(settings), playniteDesktop: desktopReturn);
     }
 
     private static Task<ChannelResponse> SendAsync(TriggerChannelHandler handler, string op, string? reason = null) =>
@@ -156,33 +195,6 @@ public sealed class PlayniteDesktopModuleTests
     {
         public void Write(DiagnosticLevel level, string area, string message)
         {
-        }
-    }
-
-    private sealed class FakeDesktop : IPlayniteDesktop
-    {
-        public PlayniteDesktopMark? Mark { get; set; }
-
-        public bool DesktopOpen { get; set; }
-
-        public bool FullscreenOpen { get; set; }
-
-        public string? StartFailure { get; set; }
-
-        public List<string> Started { get; } = [];
-
-        public PlayniteDesktopMark? ReadMark() => Mark;
-
-        public void DeleteMark() => Mark = null;
-
-        public bool DesktopRunning() => DesktopOpen;
-
-        public bool FullscreenRunning() => FullscreenOpen;
-
-        public string? Start(string program)
-        {
-            Started.Add(program);
-            return StartFailure;
         }
     }
 }

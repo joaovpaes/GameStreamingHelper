@@ -396,7 +396,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             TimeProvider.System,
             diagnosticLog,
             leavingGame);
-        var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers, offline ? null : playniteDesktop, new GatedAppCheck(new TriggerFiles(), settings));
+        var playniteReturn = new PlayniteDesktopReturn(playniteDesktop, TimeProvider.System, Task.Delay, diagnosticLog);
+        var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers, offline ? null : playniteReturn, new GatedAppCheck(new TriggerFiles(), settings));
         var pipeServer = new NamedPipeChannelServer(handler, diagnosticLog);
 
         // T1: the session report, written off the channel's thread so the end of a session never waits for it.
