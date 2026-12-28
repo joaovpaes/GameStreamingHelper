@@ -149,6 +149,69 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
         return Task.FromResult(sent);
     }
 
+    /// <summary>
+    /// A game closed and the stream goes on: if it left the display in the mode Windows has saved, the streaming
+    /// resolution is set again (D-TELA-VOLTA-APOS-JOGO, addendum of docs/adr/0010-hdr-antes-da-resolucao.md). Does nothing
+    /// outside a session, or when this module changed nothing in it.
+    /// </summary>
+    /// <remarks>Only with the game gone: a game in exclusive full screen that lost the focus sets its own mode again when it
+    /// comes back, and this app must not fight it.</remarks>
+    public void CheckAfterGame()
+    {
+        Resolution expected;
+        Resolution saved;
+        DisplayMode found;
+        ApplyOutcome? reapplied = null;
+        int turn = 0;
+        try
+        {
+            lock (_gate)
+            {
+                if (_lastChangedTo is not { } target)
+                {
+                    return;
+                }
+
+                expected = target;
+                found = _display.ReadCurrent();
+                DisplayMode kept = _display.ReadSaved();
+                saved = new Resolution(kept.Width, kept.Height);
+                if (DisplayModeRecovery.DecideAfterGame(expected, saved, new Resolution(found.Width, found.Height)) == LateModeAction.Reapply)
+                {
+                    turn = _turns.Next();
+                    reapplied = _display.Change(expected.Width, expected.Height, found.RefreshRateHz);
+                }
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            Log(DiagnosticLevel.Warning, "check after a game failed: " + ex.Message);
+            return;
+        }
+
+        if (reapplied is not { } sent)
+        {
+            Log(
+                DiagnosticLevel.Info,
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"a game closed: {found.Width}x{found.Height} (the stream asks for {expected.Width}x{expected.Height}), nothing sent to Windows"));
+            return;
+        }
+
+        Log(
+            sent.Status == ApplyStatus.Failed ? DiagnosticLevel.Error : DiagnosticLevel.Info,
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"a game closed and left {found.Width}x{found.Height}, the mode Windows has saved: set {expected.Width}x{expected.Height} again: {sent.Status}{(sent.ErrorMessage is { } failure ? " - " + failure : string.Empty)}"));
+
+        if (sent.Status == ApplyStatus.Changed)
+        {
+            ReadBackLaterAsync(expected, saved, found.RefreshRateHz, turn, alreadyReapplied: false)
+                .Observe(_log, "display", "late display readback after a game");
+        }
+    }
+
     private async Task ReadBackLaterAsync(Resolution expected, Resolution previous, int refreshRateHz, int turn, bool alreadyReapplied)
     {
         try

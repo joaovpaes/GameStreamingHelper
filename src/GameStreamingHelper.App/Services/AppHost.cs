@@ -314,6 +314,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
 
         // One count of display changes for HDR and resolution (D-TELA-CONFERENCIA-ANTIGA).
         var displayTurns = new DisplayChangeTurns();
+        var streamDisplay = new PrimaryDisplayModule(diagnosticLog, displayTurns);
 
         // What the session hides of Windows, which the desktop mode shows for a while (CE5, ADR 0070).
         var hideTaskbar = new HideTaskbarModule(new WindowsTaskbar(), new FeatureFlags(settings), diagnosticLog);
@@ -323,7 +324,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             offline
                 ? []
                 : [
-                    new PrimaryDisplayModule(diagnosticLog, displayTurns),
+                    streamDisplay,
                     new HdrModule(displayTurns),
                     new RtssFpsLimitModule(),
                     new LauncherModule(new WindowsProcessController(), settings),
@@ -416,6 +417,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             RestoreNotices = restore.Notices,
             PlayniteMuteNote = muteNote,
             LeavingGame = leavingGame,
+            StreamDisplay = offline ? null : streamDisplay,
             SessionCovers = blackBackdrop is null ? [hideTaskbar, hideCursor] : [hideTaskbar, blackBackdrop, hideCursor],
             EndSession = offline
                 ? null

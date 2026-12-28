@@ -135,6 +135,10 @@ public sealed partial class CurtainService
     /// still be on its way out (CE1).</summary>
     public event Action<ProcessIdentity>? GameLeftAlone;
 
+    /// <summary>A game is over and the stream goes on, with or without a curtain (D-TELA-VOLTA-APOS-JOGO). Can come twice for
+    /// the same game: when the app closed it, and when Playnite says it stopped.</summary>
+    public event Action? GameGone;
+
     /// <summary>What is held on the controllers while the curtain asks something.</summary>
     public void Buttons(GamepadButtons held)
     {
@@ -250,6 +254,12 @@ public sealed partial class CurtainService
     public void EndSessionFinished(EndSessionResult result)
     {
         _live.EndingFinished(ended: result == EndSessionResult.Ended);
+        if (_live.Current.Game.FollowedByPlaynite == false)
+        {
+            // An ending that stopped halfway may have closed the game before it did.
+            TellGameGone();
+        }
+
         if (result != EndSessionResult.Ended && _state.Kind == CurtainKind.EndSession)
         {
             Do(CurtainRule.End(_state), "ending the session stopped");
@@ -277,6 +287,11 @@ public sealed partial class CurtainService
         if (!Streaming)
         {
             return;
+        }
+
+        if (notice.Kind == PlayniteNoticeKind.Stopped)
+        {
+            TellGameGone();
         }
 
         switch (notice.Kind)
@@ -335,6 +350,11 @@ public sealed partial class CurtainService
     /// at once.</summary>
     public void CloseSettled(bool gone, bool stillClosing = false)
     {
+        if (gone)
+        {
+            TellGameGone();
+        }
+
         if (!IsActive || _state.Kind != CurtainKind.Close)
         {
             return;
@@ -508,6 +528,20 @@ public sealed partial class CurtainService
         _picture.ChooseCover(_state, processId: 0);
         Open(CurtainKind.GameEnded);
         GameLeftAlone?.Invoke(game.Process);
+        if (_live.Current.Game.FollowedByPlaynite != true)
+        {
+            // Playnite already said "stopped", too early, or does not follow this game: nothing else will tell its end.
+            TellGameGone();
+        }
+    }
+
+    /// <summary>Not while the session is ending: the PC goes back to the person's own settings in a moment.</summary>
+    private void TellGameGone()
+    {
+        if (Streaming && _live.Current.Ending is null)
+        {
+            GameGone?.Invoke();
+        }
     }
 
     private void LogLauncherReport()

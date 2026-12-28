@@ -59,4 +59,15 @@ public static class DisplayModeRecovery
             ? LateModeAction.Reapply
             : LateModeAction.LeaveAlone;
     }
+
+    /// <summary>Decides what to do when a game closed and the stream goes on (D-TELA-VOLTA-APOS-JOGO). A game that leaves
+    /// exclusive full screen makes Windows put back the mode it has saved, and the streaming resolution is never saved
+    /// (P2). Any other mode was chosen by someone.</summary>
+    /// <param name="expected">The streaming resolution this app set.</param>
+    /// <param name="saved">The mode Windows has saved, which is the user's own.</param>
+    /// <param name="now">The mode the display has now.</param>
+    public static LateModeAction DecideAfterGame(Resolution expected, Resolution saved, Resolution now) =>
+        now == expected ? LateModeAction.Keep
+        : now == saved ? LateModeAction.Reapply
+        : LateModeAction.LeaveAlone;
 }
