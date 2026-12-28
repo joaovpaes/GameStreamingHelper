@@ -310,6 +310,26 @@ public sealed class LeavingGameWaitTests : StuckGameTest
         _waits.Advance(46);
         (await Over(wait)).ShouldBe(LeavingGameResult.Ended);
         _live.Current.Game.CloseRequest!.GoneAt.ShouldBeNull();
+        _live.Current.Game.CloseRequest!.LeftAt.ShouldNotBeNull();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_rest_of_the_app_knows_that_the_game_left_but_not_of_one_that_stays(bool leaves)
+    {
+        Task<LeavingGameResult> wait = Ask();
+        _waits.Advance(30);
+        _live.Current.Game.CloseRequest!.LeftAt.ShouldBeNull();
+        if (leaves)
+        {
+            _env.Running.Remove(_game);
+        }
+
+        _waits.Advance(16);
+
+        (await Over(wait)).ShouldBe(leaves ? LeavingGameResult.Left : LeavingGameResult.StillOpen);
+        _live.Current.Game.CloseRequest!.LeftAt.ShouldBe(leaves ? _streamStart.AddMinutes(37).AddSeconds(30) : null);
     }
 
     // P13: at most one look every 2 s, and only while the game leaves.

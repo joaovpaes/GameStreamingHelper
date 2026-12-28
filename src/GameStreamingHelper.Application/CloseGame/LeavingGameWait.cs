@@ -177,7 +177,15 @@ public sealed class LeavingGameWait(
             Withdraw(question);
         }
 
-        live.GameLeaving(process, goneAt: null);
+        if (result is LeavingGameResult.Left or LeavingGameResult.Ended)
+        {
+            live.GameLeft(process, time.GetUtcNow());
+        }
+        else
+        {
+            live.GameLeaving(process, goneAt: null);
+        }
+
         return result.Value;
     }
 

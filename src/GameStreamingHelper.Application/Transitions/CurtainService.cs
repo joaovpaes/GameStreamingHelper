@@ -396,6 +396,11 @@ public sealed partial class CurtainService
         CurtainKind kind = _state.Kind;
         LiveCloseRequest? request = _live.Current.Game.CloseRequest;
         _state = CurtainRule.GameEnds(_state, request?.GoneAt + LeavingGameRule.WithoutWindow);
+        if (request?.LeftAt is { } left)
+        {
+            Do(CurtainRule.GameLeft(_state, left, Timings), "the game left");
+        }
+
         if (front != CurtainFront.Question)
         {
             Do(CurtainRule.AskAboutGame(_state, request?.Question ?? _live.Current.Ending?.HeldBy?.Question, _time.GetUtcNow(), Timings), "the game does not leave");

@@ -42,7 +42,7 @@ function Invoke-BackupBlock([string]$Jr) {
             Open-Overlay
             if (-not (Wait-Until { Test-Frozen $game } 10)) { throw 'the second time the overlay did not freeze the game.' }
             Press down; Press a; Press a   # Close game, and yes
-            Check 'the overlay closed the game' (Wait-Until { -not (Get-Process -Name $programs -ErrorAction SilentlyContinue) } 40)
+            Check 'the overlay closed the game' (Wait-Until { -not (Get-Process -Name $programs -ErrorAction SilentlyContinue) } 60)
             Check 'Playnite back in front' (Wait-Until { (Get-ForegroundName) -match 'Playnite' } 15) (Get-ForegroundName)
             Start-Sleep 8   # until Playnite lets go of the game: the A of the session's end would open it again (2026-12-27)
         } finally { if (Get-Session) { Stop-Session 'after the first stream of the day' } }

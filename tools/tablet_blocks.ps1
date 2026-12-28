@@ -191,7 +191,8 @@ function Invoke-GameBlock([string]$Jr) {
             Test-CloseBar $looks
             Test-NoConsole $looks "while $Jr closed by the combo"
         }
-        Check 'game closed' (Wait-Until { -not (Get-Process -Name $script:game -ErrorAction SilentlyContinue) } 40)
+        # 60 s here and wherever a game is closed: the app itself ends one that stays 45 s without a window (CE1).
+        Check 'game closed' (Wait-Until { -not (Get-Process -Name $script:game -ErrorAction SilentlyContinue) } 60)
         Start-Sleep 8
         # The stream was paused and resumed before this case: the app must still know that Playnite runs the game.
         Check 'the curtain waited for Playnite to let go of the game' ((Get-LogSince $mark) -match $coveredUntilStopped) 'known: D-CORTINA-FECHAR-APOS-RETOMADA'
@@ -311,7 +312,7 @@ function Invoke-CurtainRound([string]$Jr, [int]$Number, [int]$Right, [string[]]$
                             Check 'Back to Playnite puts Playnite in front' (Wait-Until { (Get-ForegroundName) -match 'Playnite' } 15) (Get-ForegroundName)
                             Open-Overlay; Press down; Press a; Press a   # Close game, and yes
                         } else { Press 'view,y' -Hold 6500 }
-                        Check 'game closed' (Wait-Until { -not (Get-Process -Name $Programs -ErrorAction SilentlyContinue) } 40) "in front before: $game"
+                        Check 'game closed' (Wait-Until { -not (Get-Process -Name $Programs -ErrorAction SilentlyContinue) } 60) "in front before: $game"
                         Check 'the curtain left after the game' (Wait-Until { (Get-LogSince $closing) -match '(?s)curtain#\d+: (shown \(Close\)|now Close).*curtain#\d+: left' } 40)
                         Start-Sleep 5
                         Check 'the curtain waited for Playnite to let go of the game' ((Get-LogSince $closing) -match $coveredUntilStopped)

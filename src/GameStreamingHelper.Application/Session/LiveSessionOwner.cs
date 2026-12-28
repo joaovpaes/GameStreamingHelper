@@ -81,6 +81,10 @@ public sealed class LiveSessionOwner
     public void GameLeaving(ProcessIdentity process, DateTimeOffset? goneAt) =>
         Change("game leaving", known => LiveSessionRule.GameLeaving(known, process, goneAt));
 
+    /// <inheritdoc cref="LiveSessionRule.GameLeft"/>
+    public void GameLeft(ProcessIdentity process, DateTimeOffset at) =>
+        Change("game left", known => LiveSessionRule.GameLeft(known, process, at));
+
     /// <inheritdoc cref="LiveSessionRule.GameAskedAbout"/>
     public void GameAskedAbout(ProcessIdentity process, LiveGameQuestion? question) =>
         Change("game asked about", known => LiveSessionRule.GameAskedAbout(known, process, question));
@@ -148,7 +152,14 @@ public sealed class LiveSessionOwner
         string folder = known.Game.Folder is null ? "unknown" : "known";
         string playnite = known.Game.FollowedByPlaynite switch { true => "yes", false => "no", null => "unknown" };
         string window = known.Game.Window switch { null => "unknown", { GoneAt: null } => "watched", _ => "gone" };
-        string close = known.Game.CloseRequest switch { null => "no", { Question: not null } => "asking", { GoneAt: null } => "requested", _ => "without-window" };
+        string close = known.Game.CloseRequest switch
+        {
+            null => "no",
+            { LeftAt: not null } => "left",
+            { Question: not null } => "asking",
+            { GoneAt: null } => "requested",
+            _ => "without-window",
+        };
         string held = known.Ending?.HeldBy switch { null => string.Empty, { Question: not null } => "(asking)", _ => "(held)" };
         string ending = known.Ending is { } end ? end.Stage + held : "no";
         string store = known.Store?.Place switch { LiveStorePlace.InFront => "in-front", LiveStorePlace.Hidden => "hidden", _ => "unknown" };
