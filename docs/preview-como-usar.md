@@ -1,6 +1,6 @@
 # Game Streaming Helper: como usar
 
-Este guia vale para a `v0.2.0-rc.2`, uma **candidata**: a versão que pode virar a `v0.2.0` definitiva. Quando uma transmissão do
+Este guia vale para a `v0.2.0`, uma versão **estável** (o mesmo código da candidata `v0.2.0-rc.2`). Quando uma transmissão do
 Sunshine começa, o app aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando ela acaba, devolve tudo
 como estava. Durante a transmissão, um painel aberto pelo controle (o **overlay**) deixa você cuidar do PC sem teclado nem mouse.
 O app ainda **não tem instalador** e **não é assinado**.
@@ -16,7 +16,7 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 |---|---|---|
 | **Preview** (prévia) | `v0.2.0-preview.8` | Versão de teste, publicada para experimentar o que é novo |
 | **Candidata** | `v0.2.0-rc.2` | A que pode virar a definitiva; daqui em diante só entram correções |
-| **Estável** | `v0.1.0` | A aprovada no teste; é a última candidata, sem mudanças |
+| **Estável** | `v0.2.0` | A aprovada no teste; é a última candidata, sem mudanças |
 
 ## Baixar e instalar
 
@@ -92,7 +92,7 @@ alguns com anticheat não podem ser congelados. Para um jogo específico não se
 
 ## Voltar à versão anterior
 
-Todas as versões anteriores a esta têm o nome antigo, SunshineHelper, e usam a pasta de configurações antiga. O que você mudou
+As versões até a `v0.2.0-rc.1` têm o nome antigo, SunshineHelper, e usam a pasta de configurações antiga. O que você mudou
 depois de atualizar não está nela.
 
 1. Na tela **Geral** do app novo, desmarque **Iniciar com o Windows** e clique em **Remover** na permissão de administrador e na
@@ -418,6 +418,8 @@ Enquanto a transmissão conecta e um jogo abre ou fecha, uma tela do app cobre o
   jogo.
 - **Logo depois de abrir:** em casos raros o overlay para uma vez por até cerca de meio segundo, quase sempre sobre o Playnite sem jogo
   aberto. Os botões apertados nesse tempo não se perdem.
+- **Fechar o jogo pela aba Janelas:** o jogo fecha, mas o overlay continua aberto, com a última imagem do jogo. Feche-o com o **B**, ou
+  use o **Fechar o jogo** da aba **Início**, que não tem isso.
 
 ## O que o app não cobre
 
