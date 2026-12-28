@@ -1,17 +1,16 @@
 # Estado do projeto
-Última atualização: 2026-12-27 · estável `v0.1.0` · candidata `v0.2.0-rc.1` (teste: #642)
+Última atualização: 2026-12-28 · estável `v0.1.0` · candidata `v0.2.0-rc.1` (teste: #642)
 
 ## Agora
-- **Próximo: NM7, o portão da `v0.2.0-rc.2`** (nome novo, Game Streaming Helper; ADR 0071 e `docs/plano/plano-troca-de-nome.md`): NM1 a
-  NM6 prontos (#644 a #649) e o PC do João já trocado. Faltam: o aviso da extensão (D-EXTENSAO-AVISO-LONGE, no PR), dois testes completos no
-  AP4 (o João marca a hora), as notas e o "pode promover"
-- **A `rc.1` não vira estável:** a próxima candidata é a `v0.2.0-rc.2`. Rascunho das notas: `notas-v0.2.0-rascunho.md` (briefings)
+- **Próximo: NM7, publicar a `v0.2.0-rc.2`** (nome novo; ADR 0071 e `docs/plano/plano-troca-de-nome.md`): notas prontas; faltam a issue e o
+  "pode promover". Depois: instalar o arquivo publicado no PC do João e provar o auxiliar (JR2)
+- **Portão da `rc.2` (`main` 5fccacaf, #650):** dois testes completos seguidos, 70 de 72 em cada. JR6 falhou nos dois
+  (D-CORTINA-SAI-ANTES-AO-ENCERRAR, menor, já na `rc.1`); os outros 2 pararam por fora do app e passaram no outro teste
+- **A `rc.1` não vira estável.** Rascunho das notas da estável: `notas-v0.2.0-rascunho.md` (briefings)
 - **`rc.1` (`main` 7b4fdd55, #641) aprovada no AP4 em 2026-12-27 (#642 completa):** 29 de 31 e, repetindo JR2 e JR4, 21 de 21
 - **Aceito pelo João (2026-12-27):** o uso livre no Xbox vale pelo teste de 15 min, só na `rc.1`; D-TELA-VOLTA-APOS-JOGO é
   a 1ª correção depois da `v0.2.0`
-- **Portão da `v0.2.0-rc.1` (#637 a #639):** dois testes completos seguidos, 72 e 70 de 72 casos; os 2 que faltaram pararam por
-  fora do app (Wi-Fi do tablet, D-E2E-WIFI-PISCA; Playnite, D-PLAYNITE-SURDO-DESBLOQUEIO) e passaram ao repetir. Exceção aceita pelo João
-  (2026-12-26): a parada rara do overlay sobre o Playnite (até 378 ms; limite 250; no uso de 27/12 chegou a 442)
+- **Exceção aceita pelo João (2026-12-26):** a parada rara do overlay sobre o Playnite (até 378 ms; limite 250; em 27/12 chegou a 442)
 - **Adiados para depois da `v0.2.0` (João), avisados nas notas:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
 - **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
@@ -19,14 +18,14 @@
   `overlay.desktopMode` (0070)
 - **O app publicado são dois arquivos** (`GameStreamingHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: build local da `rc.2` (`main` 30387302) em `C:\Projetos\GameStreamingHelper-App`, dados em
+- App de uso do João: build local da `rc.2` (`main` 5fccacaf) em `C:\Projetos\GameStreamingHelper-App`, dados em
   `%LOCALAPPDATA%\GameStreamingHelper`, extensão 1.7.0; para voltar: `C:\Projetos\backup-antes-do-GSH-2026-12-27.zip`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
-- 2026-12-27 · **portão da rc.1**, dois testes completos seguidos no AP4 (`main` 825266fd), 1h27 cada: nenhuma falha do app. Overlay em jogo comum: 1ª
-  abertura 71 ms nos dois, seguintes 68 e 60 ms (medianas), p95 até 101 ms. Provas em `portao-rc1-teste-3-2026-12-27`, `-4-` e `-5-` (briefings)
+- 2026-12-28 · **portão da rc.2**, dois testes completos no AP4 (`main` 5fccacaf), 1h28 cada. Overlay em jogo comum: 1ª abertura 70 ms nos
+  dois, seguintes 69 e 59 ms (medianas), p95 até 103 ms. Provas em `portao-rc2-teste-1-2026-12-27` e `-2-2026-12-28` (briefings)
 - 2026-12-27 · **uso livre do João no Xbox com a `rc.1`** (1h45, 18 jogos, 20 aberturas): nada incomodou, 0 ERROR, PC devolvido sempre; o log
   mostrou D-TELA-VOLTA-APOS-JOGO e D-PAUSA-PROGRAMA-DE-LOJA
 
