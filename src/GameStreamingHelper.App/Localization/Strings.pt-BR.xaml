@@ -276,8 +276,8 @@
     <sys:String x:Key="General.CloseGame.Admin.Canceled">Cancelado no aviso do Windows. Nada mudou.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Failed">Não deu para mudar a permissão dos jogos de administrador. Veja a situação mostrada aqui e tente de novo. Se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
 
-    <sys:String x:Key="General.Playnite">Extensão do Playnite (nome do jogo)</sys:String>
-    <sys:String x:Key="General.Playnite.Hint">Faz os avisos mostrarem o nome do jogo como está no Playnite (por exemplo "Super Mario Odyssey") em vez do nome do programa. O app copia uma extensão pequena para a pasta de extensões do Playnite; ela só anota o jogo que abriu num arquivo do app. Depois de instalar, reinicie o Playnite. Informe a pasta de dados do Playnite (no instalado, %AppData%\Playnite; no portátil, a própria pasta do programa).</sys:String>
+    <sys:String x:Key="General.Playnite">Extensão do Playnite</sys:String>
+    <sys:String x:Key="General.Playnite.Hint">Conta ao app quando um jogo abre ou fecha no Playnite. Com isso, os avisos mostram o nome do jogo (por exemplo "Super Mario Odyssey") em vez do nome do programa, e a cortina aparece enquanto ele abre. Durante a transmissão, a extensão também ajusta opções do Playnite, como a de continuar na tela quando um jogo abre, e as devolve no fim. Ela ainda segura por um instante os cliques do LS e do RS, para o combo do overlay não abrir os filtros do Playnite, e põe o item "Restaurar o PC" no menu dele. O app copia a extensão para a pasta de extensões do Playnite. Depois de instalar, reinicie o Playnite. Informe a pasta de dados do Playnite (no instalado, %AppData%\Playnite; no portátil, a própria pasta do programa).</sys:String>
     <sys:String x:Key="General.Playnite.Browse">Escolher…</sys:String>
     <sys:String x:Key="General.Playnite.BrowseTitle">Pasta de dados do Playnite</sys:String>
     <sys:String x:Key="General.Playnite.Install">Instalar</sys:String>

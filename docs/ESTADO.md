@@ -3,7 +3,8 @@
 
 ## Agora
 - **Próximo: a decidir pelo João** (`docs/progresso/ABERTOS.md`)
-- **Loja congelada ao abrir o overlay (D-PAUSA-PROGRAMA-DE-LOJA): corrigida** e provada no PC com programas de mentira (6 situações)
+- **Dica da extensão na tela Geral: corrigida**
+- **Loja congelada ao abrir o overlay: corrigida (PR #661)** e provada no PC (6 situações)
 - **Modo janela do Playnite que não voltava no "Sair do Jogo": corrigido (PR #660)** e provado com o Playnite de verdade no PC (AP4: 3 de 3)
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms), mas a parada rara não se repetiu.
   Fechar após 2 testes completos sem ela
