@@ -173,8 +173,9 @@ tem de ser igual ao do arquivo).
   Atenção: o Windows abre o app a partir da pasta em que ele está; se você mover a pasta, abra o `.exe` de lá
   uma vez e o app corrige o caminho sozinho.
 - **Só o monitor principal** é tratado: resolução, HDR e telas de espera.
-- **A imagem pode ficar menos nítida com alguns jogos da loja da Microsoft:** a tela cai para a resolução do PC e fica assim até a
-  próxima transmissão. O PC volta ao normal no fim.
+- **Jogo em tela cheia exclusiva:** a imagem pode piscar quando a resolução muda, e a tela pode cair para a resolução do PC. Na
+  `v0.2.0`, ela fica assim até a próxima transmissão; nas versões depois dela, volta quando o jogo fecha. O PC volta ao normal no
+  fim. Para evitar, deixe o jogo em janela sem borda (passo 7 de **Configurar**).
 - Testado até agora só em Windows 11 com o Sunshine para Windows, RTSS 7.3.x e Playnite.
 
 ## Configurar (uma vez)
@@ -206,6 +207,8 @@ tem de ser igual ao do arquivo).
    Perfis mostra um aviso com o botão **Reparar**. O Windows pede confirmação uma vez e libera só esse arquivo.
    O RTSS precisa estar aberto para o limite valer.
 6. **Recomendado:** use o porteiro e instale a extensão do Playnite, nas seções abaixo. Vários recursos dependem deles.
+7. **Recomendado nos jogos:** antes de transmitir, deixe cada jogo em **janela sem borda** e, se ele oferecer a frequência (Hz)
+   nesse modo, na do monitor do PC. O motivo e os detalhes estão em `docs/ajuste-por-jogo.md`, no GitHub.
 
 ## Fechar o Playnite encerra a transmissão (porteiro, opcional)
 
@@ -415,8 +418,8 @@ Enquanto a transmissão conecta e um jogo abre ou fecha, uma tela do app cobre o
 
 - **Foco:** o app põe o overlay na frente e devolve o jogo quando você fecha. Se o Windows recusar, o overlay funciona assim
   mesmo, mas o jogo também pode receber os botões. Sobre um jogo de administrador, é preciso a permissão da tela **Geral**.
-- **Jogo em tela cheia exclusiva:** nesse modo o Windows pode esconder o overlay. Se acontecer, use a tela cheia em janela do
-  jogo.
+- **Jogo em tela cheia exclusiva:** nesse modo o Windows pode esconder o overlay. Se acontecer, use a janela sem borda do jogo (ou
+  "tela cheia em janela").
 - **Logo depois de abrir:** em casos raros o overlay para uma vez por até cerca de meio segundo, quase sempre sobre o Playnite sem jogo
   aberto. Os botões apertados nesse tempo não se perdem.
 - **Fechar o jogo pela aba Janelas:** o jogo fecha, mas o overlay continua aberto, com a última imagem do jogo. Feche-o com o **B**, ou

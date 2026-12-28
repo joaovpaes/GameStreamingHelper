@@ -91,3 +91,7 @@ brigaria com o jogo aberto e faria a tela piscar com o overlay por cima.
 **Riscos aceitos.** Um jogo que pede uma terceira resolução ao Windows e fecha sem desfazer deixa a transmissão nela até o fim: não dá
 para distinguir de uma escolha da pessoa. Hz trocados à mão, sem gravar, durante a transmissão voltam aos gravados quando um jogo fecha. Com o jogo em tela cheia exclusiva aberto e sem o foco (overlay por cima), a transmissão continua a cair para o modo
 gravado até o jogo voltar à frente. Sem interruptor de recurso: é correção de defeito (ADR 0046).
+
+**Decisão do João (2026-12-28), depois do teste no notebook.** As piscadas e a queda **com o jogo aberto** não serão tratadas: variam
+de jogo a jogo, e mexer na tela com o jogo aberto brigaria com ele. O caminho é a recomendação de janela sem borda, ajustada antes de
+transmitir (`docs/ajuste-por-jogo.md`). Rever se muitos usuários relatarem.

@@ -54,3 +54,8 @@
 - (movida em 2026-12-25) 2026-12-24 · medição no AP4 com o JR5 (FL2, FL3 e FL4): 0 falhas; provas em `provas-fl3.zip` e `provas-fl4.zip` (briefings)
 - (movida em 2026-12-26) **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
 - (movida em 2026-12-26) 2026-12-23 · **linha de base**, teste completo no AP4, código do app igual ao da `main` a818cdf: 72 de 72 casos em 1h26. Overlay em jogo comum: 1ª abertura 70 ms, seguintes 69 ms (medianas). 26 quadros acima de 100 ms, 19 deles em duas aberturas sem jogo
+
+## Retirado do ESTADO em 2026-12-28 (limite de tamanho)
+- **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou
+- 2026-12-28 · **uso livre do João no celular (AP2) com a `rc.2`** (32 min, 13 jogos, 14 aberturas): "muito boa", 0 ERROR, PC devolvido;
+  achou D-JANELAS-FECHAR-JOGO; um jogo fechou sozinho 6 s depois de abrir, sem ação do app, e abriu na segunda vez
