@@ -438,3 +438,5 @@
 2026-12-27 | - | D-TESTE-RESULTADO-PERDIDO | feito | #647 | - | feat(name): Rename the app to Game Streaming Helper, with the new logo | 1026 | 1 | nao
 2026-12-27 | - | NM5 | feito | #648 | - | refactor(name): Give the folders, projects and namespaces the new name | 599 | 0 | nao
 2026-12-27 | - | NM6 | feito | #649 | - | docs(name): Give the README, the guide and the rules the new name | 497 | 0 | nao
+2026-12-27 | - | D-EXTENSAO-AVISO-LONGE | feito | #650 | - | fix(settings): Say next to the button why the Playnite extension did not change | 116 | 0 | nao
+2026-12-27 | - | D-SITUACAO-PRETA-NO-ESCURO | feito | #650 | - | fix(settings): Say next to the button why the Playnite extension did not change | 116 | 0 | nao

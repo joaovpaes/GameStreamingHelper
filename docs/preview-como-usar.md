@@ -416,8 +416,8 @@ Enquanto a transmissão conecta e um jogo abre ou fecha, uma tela do app cobre o
   mesmo, mas o jogo também pode receber os botões. Sobre um jogo de administrador, é preciso a permissão da tela **Geral**.
 - **Jogo em tela cheia exclusiva:** nesse modo o Windows pode esconder o overlay. Se acontecer, use a tela cheia em janela do
   jogo.
-- **Sobre o Playnite, sem jogo aberto:** em casos raros o overlay para por até cerca de meio segundo. Os botões apertados nesse
-  tempo não se perdem.
+- **Logo depois de abrir:** em casos raros o overlay para uma vez por até cerca de meio segundo, quase sempre sobre o Playnite sem jogo
+  aberto. Os botões apertados nesse tempo não se perdem.
 
 ## O que o app não cobre
 
