@@ -161,6 +161,28 @@ tinha aberto continuou; os itens 5 e 6 recusaram. Ler a lista com 2 janelas aber
 tenta usar. A cópia é do gerenciador de janelas (`dwm`, classe `Ghost`), aparecia como segunda linha, marcada como administrador, e não aceitava
 nada. Ela fica fora da lista; a linha do programa continua e aceita X e Y.
 
+### 10. Adendo (2026-12-28, aceito pelo autor: opção A): fechar o próprio jogo tira o overlay da tela
+
+**Problema (D-JANELAS-FECHAR-JOGO).** A seção 4 manda o overlay continuar aberto depois de X ou Y. Quando a janela é a do jogo, sobra a última imagem
+de um jogo que já não existe: no uso livre de 2026-12-28, a cortina saiu sozinha em 4 s e o overlay ficou mais 4,8 s, até a pessoa apertar B.
+
+**Decisão.** X ou Y **no jogo** seguem o caminho de "Fechar o jogo" (ADR 0016, adendo 10). A pergunta da aba não muda.
+1. Depois do A, o overlay sai com o jogo ainda congelado. Com a janela fora da tela, o jogo volta a rodar e só então é fechado ou encerrado.
+2. A cortina, a espera, o aviso do resultado e a volta ao Playnite são os de "Fechar o jogo". Se o jogo perguntar se quer salvar, a pessoa vê.
+3. **X nunca encerra**, nem na segunda vez: o aviso manda abrir o overlay e escolher "Fechar o jogo". "Encerrar sem confirmar" (Geral) vale aqui também.
+4. **Qual janela é o jogo:** a do programa que o app congelou. Sem nenhum congelado (exceção da pessoa, ou 10 min de pausa), a do jogo que o Playnite
+   informa. Quem ninguém diz que é o jogo segue a seção 4.
+5. **Jogo aberto antes da transmissão:** o X continua valendo e o Y segue o adendo 9. O app espera por ele, mas nunca o encerra depois (ADR 0016).
+6. As proteções são as desta aba, conferidas de novo na hora de agir. Nada muda no auxiliar elevado.
+
+Fechar ou finalizar **outra** janela continua como na seção 4: o overlay fica aberto e o jogo, congelado. Sem interruptor: é correção de defeito (ADR 0046).
+
+**Descartado:** o overlay sair só depois de o jogo fechar (opção B). A pergunta "quer salvar?" ficaria escondida atrás da imagem parada.
+
+**Prova no AP4 (2026-12-28).** Transmissão de verdade, Playnite de verdade e jogo de mentira (`-Only aba-janelas`), uma vez com X e uma com Y: o
+overlay saiu primeiro, o jogo fechou cerca de 0,1 s depois, a cortina saiu em cerca de 2 s e o Playnite respondeu ao controle. Não coberto:
+jogo real que pergunta se quer salvar.
+
 ## Alternativas consideradas
 
 - **Listar só os programas da transmissão:** lista menor, mas não dá para trazer à frente um navegador ou um aviso

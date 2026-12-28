@@ -90,7 +90,24 @@ internal sealed class FakeGamepad : IGamepadReader
     /// <summary>False: the controller went away.</summary>
     public bool Connected { get; set; } = true;
 
-    public GamepadSample Read(int index) => index == 0 && Connected ? new GamepadSample(true, Held) : new GamepadSample(false, GamepadButtons.None);
+    /// <summary>What is held is up again by the next reading: a quick tap.</summary>
+    public bool Tap { get; set; }
+
+    public GamepadSample Read(int index)
+    {
+        if (index != 0 || !Connected)
+        {
+            return new GamepadSample(false, GamepadButtons.None);
+        }
+
+        GamepadButtons held = Held;
+        if (Tap)
+        {
+            Held = GamepadButtons.None;
+        }
+
+        return new GamepadSample(true, held);
+    }
 }
 
 internal sealed class JournalKeyboard(List<string> journal) : IKeyboardSender

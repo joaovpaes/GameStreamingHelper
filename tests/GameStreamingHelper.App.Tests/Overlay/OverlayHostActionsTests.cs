@@ -80,7 +80,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
     [Theory]
     [InlineData(GamepadButtons.X, "task:Close:200")]
     [InlineData(GamepadButtons.Y, "task:Kill:200")]
-    public void Fechar_ou_encerrar_o_jogo_retoma_antes_de_pedir(GamepadButtons button, string request)
+    public void Fechar_ou_encerrar_o_jogo_fecha_o_overlay_e_retoma_antes_de_pedir(GamepadButtons button, string request)
     {
         OpenReady();
         Show(Game, GameWindow, elevated: true);
@@ -90,8 +90,8 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
         Press(button);
         Press(GamepadButtons.A);
 
-        Journal.ShouldBe(["unfreeze:200", request]);
-        Host.IsOpen.ShouldBeTrue();
+        Journal.ShouldBe(["surface:close", "unfreeze:200", request]);
+        Host.IsOpen.ShouldBeFalse();
     }
 
     [Fact]

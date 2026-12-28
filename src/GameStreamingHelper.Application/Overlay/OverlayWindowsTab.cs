@@ -1,5 +1,8 @@
 using GameStreamingHelper.Application.DesktopWindows;
 using GameStreamingHelper.Application.Diagnostics;
+using GameStreamingHelper.Application.Pause;
+using GameStreamingHelper.Domain.Session;
+using GameStreamingHelper.Domain.Settings;
 
 namespace GameStreamingHelper.Application.Overlay;
 
@@ -21,6 +24,7 @@ internal sealed class OverlayWindowsTab
     private readonly OverlayInputGate _input;
     private readonly OverlayFreeze _freeze;
     private readonly OverlayFocus _focus;
+    private readonly OverlayLeaving _leaving;
     private readonly Func<Task> _close;
     private OverlayScreen _lastScreen;
     private TimeSpan _nextRefresh;
@@ -34,6 +38,7 @@ internal sealed class OverlayWindowsTab
     /// <param name="input">The controller: the A that chose a window has to be up before a frozen game runs.</param>
     /// <param name="freeze">The pause of the game.</param>
     /// <param name="focus">Told that nobody gets the focus back when another window was brought to the front.</param>
+    /// <param name="leaving">Closes the overlay before the game, when the window chosen is the game's.</param>
     /// <param name="close">Closes the overlay; ends when it is closed.</param>
     public OverlayWindowsTab(
         IOverlayServices host,
@@ -44,6 +49,7 @@ internal sealed class OverlayWindowsTab
         OverlayInputGate input,
         OverlayFreeze freeze,
         OverlayFocus focus,
+        OverlayLeaving leaving,
         Func<Task> close)
     {
         _host = host;
@@ -54,6 +60,7 @@ internal sealed class OverlayWindowsTab
         _input = input;
         _freeze = freeze;
         _focus = focus;
+        _leaving = leaving;
         _close = close;
     }
 
@@ -261,8 +268,8 @@ internal sealed class OverlayWindowsTab
         return null;
     }
 
-    /// <summary>X or Y on the Windows screen, after the confirmation. A paused game runs again
-    /// first: a frozen program does not answer a request to close.</summary>
+    /// <summary>X or Y on the Windows screen, after the confirmation. The overlay stays open on the list, except when the program
+    /// is the game: there would be only its last picture to see, so the overlay leaves first (<see cref="OverlayLeaving"/>).</summary>
     public async Task RunActionAsync(OverlayRequest request)
     {
         var windows = _screen.Model.Windows;
@@ -276,6 +283,12 @@ internal sealed class OverlayWindowsTab
         _screen.Busy = true;
         _screen.Say(OverlayNoteKind.Info, close ? "Overlay.Windows.Closing" : "Overlay.Windows.Ending");
         _screen.Render();
+
+        if (_host.CloseGame is { } closeGame && target.Process is { } process && await IsTheGameAsync(process))
+        {
+            await _leaving.CloseGameWindowAsync(closeGame, target, process, end: !close);
+            return;
+        }
 
         // Only the frozen game itself runs again first: a frozen program does not answer a
         // request to close. Closing or ending another window keeps the game paused.
@@ -325,5 +338,25 @@ internal sealed class OverlayWindowsTab
             _screen.Render();
             await RefreshAsync();
         }
+    }
+
+    /// <summary>Whether this is the game being played: the one the app froze or, with none frozen (the person took it out of the
+    /// pause, or its 10 minutes went by), the one Playnite points at. That one is looked for off this thread, which is drawing the
+    /// overlay: it reads the running programs.</summary>
+    private async Task<bool> IsTheGameAsync(ProcessIdentity process)
+    {
+        if (_host.Pause.IsPaused)
+        {
+            return _host.Pause.IsPausedGame(process);
+        }
+
+        if (_host.GameTargets is not { } targets)
+        {
+            return false;
+        }
+
+        AppSettings settings = _host.Settings.Current;
+        PauseTargetResult? found = await Task.Run(() => targets.Resolve(settings));
+        return found?.Game?.Process is { } game && game.Id == process.Id && string.Equals(game.Name, process.Name, StringComparison.OrdinalIgnoreCase);
     }
 }

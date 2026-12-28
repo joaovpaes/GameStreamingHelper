@@ -110,7 +110,7 @@ Uma peça por assunto (REF2); trabalho novo entra na peça do assunto, não na `
   `A/Overlay/RtssOsdModule.cs` (snapshot `rtss-osd`) com `I/Fps/RtssOsd.cs`
 - `A/Overlay/OverlayWindowsTab.cs`: a aba Janelas e o Voltar ao Playnite (E19c-1); `A/Overlay/OverlayControlTab.cs`: gravar e salvar um combo;
   `A/Overlay/OverlayProblemTab.cs`: pacote e marcar problema
-- `A/Overlay/OverlayLeaving.cs`: o que fecha o overlay antes de agir: fechar o jogo (E19c-2), encerrar a sessão e atalhos. Nos dois primeiros o jogo só volta a
+- `A/Overlay/OverlayLeaving.cs`: o que fecha o overlay antes de agir: fechar o jogo (E19c-2, e X ou Y nele na aba Janelas), encerrar a sessão e atalhos. Nos dois primeiros o jogo só volta a
   rodar com a janela fora da tela (`LeaveAsync` do `OverlaySession`, FL4)
 - Encerrar a sessão (I43a): `A/CloseGame/EndSessionService.cs`, `I/Launcher/WindowsEndSessionPlaynite.cs`, aviso ao porteiro em `I/Launcher/LaunchWaitRelease.cs`;
   a cortina de saída (I43b) é o `CurtainKind.EndSession`
@@ -262,7 +262,7 @@ continua sendo lido pelo jogo
 ### Fechar jogo e janelas
 
 - `A/CloseGame/CloseGameService.cs`: pede, espera e força, direto ou pela tarefa de administrador. A rodada começa em `A/CloseGame/CloseGameService.Combo.cs`
-  (segurar o combo) ou em `A/CloseGame/CloseGameService.Overlay.cs` (E19c-2) e termina em `A/CloseGame/CloseGameService.Launcher.cs` (a volta ao Playnite)
+  (segurar o combo), em `A/CloseGame/CloseGameService.Overlay.cs` (E19c-2) ou em `A/CloseGame/CloseGameService.WindowsTab.cs` (X ou Y no jogo, na aba Janelas) e termina em `A/CloseGame/CloseGameService.Launcher.cs` (a volta ao Playnite)
 - `A/CloseGame/CloseConfirmation.cs`: o jogo que espera a segunda segurada, até quando, e a pausa depois de cada rodada (REF10)
 - `D/Session/LeavingGameRule.cs`: quando o jogo que não sai é encerrado ou vira pergunta (CE1); `A/CloseGame/LeavingGameWait.cs`: a espera, uma só para o combo, o
   overlay, "Encerrar sessão" e "Sair do Jogo"; `A/CloseGame/CloseGameService.Leaving.cs`: o que se diz depois da rodada,

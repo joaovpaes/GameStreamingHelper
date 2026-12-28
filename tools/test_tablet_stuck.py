@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Os blocos `preso` (CE1) e `antes` (CE4) do teste no tablet com um app de mentira: o que aceitam, o que reprovam e em quem nunca mexem."""
+"""Os blocos `preso` (CE1), `antes` (CE4) e `aba-janelas` (D-JANELAS-FECHAR-JOGO) do teste no tablet com um app de mentira: o que aceitam, o que reprovam e em quem nunca mexem."""
 import concurrent.futures, unittest
 
 from tablet_ps import SHELL, rodar
 
-PRESO, ANTES = "Invoke-StuckBlock", "Invoke-OldProgramBlock"
+PRESO, ANTES, ABA = "Invoke-StuckBlock", "Invoke-OldProgramBlock", "Invoke-GameOnTabBlock"
 
 
 def bloco(chamada, app="", ligado="$true"):
@@ -18,7 +18,7 @@ def do_caso(linhas, caso):
 @unittest.skipUnless(SHELL, "sem PowerShell")
 class JogoPresoEProgramaAntigo(unittest.TestCase):
     def test_o_app_que_faz_tudo_certo_passa_e_nada_fica_aberto(self):
-        for chamada, casos in ((PRESO, ["CASE 23", "CASE 23b", "CASE 23c", "CASE 23d"]), (ANTES, ["CASE 24"])):
+        for chamada, casos in ((PRESO, ["CASE 23", "CASE 23b", "CASE 23c", "CASE 23d"]), (ANTES, ["CASE 24"]), (ABA, ["CASE 26", "CASE 26b"])):
             with self.subTest(chamada):
                 linhas = bloco(chamada)
                 self.assertEqual([l for l in linhas if l.startswith("FAIL")], [], linhas)
@@ -33,6 +33,7 @@ class JogoPresoEProgramaAntigo(unittest.TestCase):
         linhas = bloco(ANTES)
         self.assertIn("ASKED x editor", linhas, "o programa da pessoa vem antes na lista")
         self.assertEqual([l for l in linhas if l.startswith("TOUCHED")], [])
+        self.assertEqual([l for l in bloco(ABA) if l.startswith("TOUCHED")], [])
         # O programa do teste some da lista: o bloco reprova sem confirmar nada.
         linhas = bloco(ANTES, app="$listed = $false")
         self.assertIn("FAIL X asks about the program", linhas)
@@ -57,6 +58,12 @@ class JogoPresoEProgramaAntigo(unittest.TestCase):
             (ANTES, "$endsOnB = $true", "24", "B ends nothing"),
             (ANTES, "$endsChild = $true", "24", "what it had started goes on"),
             (ANTES, "$endsGame = $true", "24", "the game goes on, in front"),
+            # O defeito de 2026-12-28: o jogo fechava e o overlay ficava aberto.
+            (ABA, "$overlayStays = $true", "26", "the overlay left by itself"),
+            (ABA, "$overlayStays = $true", "26b", "the overlay left by itself"),
+            (ABA, "$gameFirst = $true", "26", "and before the game was closed"),
+            (ABA, "$gameStays = $true", "26", "the game is gone"),
+            (ABA, "$playniteAway = $true", "26b", "Playnite back in front"),
         )
         rodadas = list(dict.fromkeys((chamada, defeito) for chamada, defeito, _, _ in defeitos))
         with concurrent.futures.ThreadPoolExecutor(4) as juntos:
@@ -73,13 +80,14 @@ class JogoPresoEProgramaAntigo(unittest.TestCase):
 FALSO = r"""
 Get-ToolFunction 'Test-FeatureOn', 'Get-LogTime', 'Test-LeftoverOpen', 'Stop-Leftover', 'Request-EndSession', 'Get-SecondsBetween', 'Stop-PretendGame', 'Request-CloseGame',
     'Test-GameEnded', 'Test-PlayniteIsBack', 'Test-GameQuestion', 'Test-StuckCase', 'Invoke-StuckBlock', 'Find-OldProgram', 'Test-OldRunning',
-    'Invoke-OldProgramBlock' | ForEach-Object { . ([scriptblock]::Create($_)) }
+    'Invoke-OldProgramBlock', 'Test-GameOnTab', 'Invoke-GameOnTabBlock' | ForEach-Object { . ([scriptblock]::Create($_)) }
 $tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $toolsFolder 'tablet_stuck.ps1'), [ref]$null, [ref]$null)
 $tree.FindAll({ param($n) $n -is [Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -in '$askedToClose', '$gameAsked', '$pretendName' }, $true) |
     ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
 $settings = [pscustomobject]@{ features = [pscustomobject]@{ flags = [pscustomobject]@{ 'closeGame.endStuck' = LIGADO; 'overlay.endOpenedBefore' = LIGADO } } }
 $ends = $true; $endAt = 45; $asksStuck = $false; $askAt = 15; $impatient = $false; $comesBack = $false; $ignoresA = $false; $streamStays = $false
 $endsUnasked = $false; $warns = $true; $endsOnB = $false; $endsChild = $false; $endsGame = $false; $listed = $true
+$overlayStays = $false; $gameFirst = $false; $gameStays = $false; $playniteAway = $false
 # APP
 $runDir = [IO.Path]::GetTempPath()
 $recordPath = Join-Path $runDir "sh-record-$PID.json"
@@ -150,11 +158,20 @@ function Press([string]$Buttons, [int]$Times = 1) {
         'overlay down down down a a' { $script:ending = $true; Close-Game }
     }
 }
+function Close-GameOnTab([string]$Action) {
+    $leave = { if (-not $overlayStays) { Say 'overlay' 'closed'; $script:list = $null } }
+    if (-not $gameFirst) { & $leave; $script:now = $script:now.AddMilliseconds(100) }
+    if ($Action -eq 'x') { Say 'windows#8101' "asked 'ShTestGame' to close its window" } else { Say 'windows#8108' "ended 'ShTestGame'" }
+    if ($gameFirst) { $script:now = $script:now.AddMilliseconds(900); & $leave }
+    if (-not $gameStays) { $script:leftover.HasExited = $true }
+    if (-not $playniteAway) { $script:front = 'Playnite.FullscreenApp' }
+}
 # The Windows tab: a program of the person, the launcher (which may not be closed) and the one of the test.
 function Press-List([string]$Button) {
     if ($script:about) {
         $name, $action = $script:about; $script:about = $null
-        if ($Button -eq 'a' -and $name -ne 'ShTestOld') { Write-Host "TOUCHED $name" }
+        if ($Button -eq 'a' -and $name -eq 'ShTestGame') { Close-GameOnTab $action }
+        elseif ($Button -eq 'a' -and $name -ne 'ShTestOld') { Write-Host "TOUCHED $name" }
         elseif ($Button -eq 'a' -and $action -eq 'x') { Say 'windows#8101' "asked 'ShTestOld' to close its window" }
         elseif ($Button -eq 'a' -or ($action -eq 'y' -and $endsOnB -and $name -eq 'ShTestOld')) {
             $script:old.HasExited = $true
@@ -179,7 +196,7 @@ function Get-ProgramQuestion {
     "$(if ($action -eq 'x') { 'Fechar' } else { 'Finalizar' }) '$name'?`n$(if ($action -eq 'y' -and $warns) { 'Ele já estava aberto antes da transmissão.' } else { 'Encerra.' })"
 }
 function Open-Overlay { $script:presses = @('overlay') }
-function Open-Tab([int]$Index) { if ($Index -ne 3) { throw "tab $Index" }; $script:row = 0; $script:list = @('editor', 'launcher') + $(if ($listed) { 'ShTestOld' }) }
+function Open-Tab([int]$Index) { if ($Index -ne 3) { throw "tab $Index" }; $script:row = 0; $script:list = @('editor', 'launcher') + $(if ($listed) { if ($script:old) { 'ShTestOld' } else { 'ShTestGame' } }) }
 function Close-Tab { $script:list = $null }
 function Start-Process { $script:oldChild = New-Pretend 'child'; New-Pretend 'old' }
 function Get-CimInstance { [pscustomobject]@{ ProcessId = 7 } }

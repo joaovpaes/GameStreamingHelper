@@ -1,3 +1,4 @@
+using GameStreamingHelper.Application.DesktopWindows;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Overlay;
 using GameStreamingHelper.Domain.Gamepad;
@@ -82,9 +83,13 @@ public sealed class OverlayStoppedActionTests : OverlayHostTest
                 Surface.Model!.Selected.ShouldBe(OverlayItem.OpenRtss);
                 return GamepadButtons.A;
             case OverlayRequest.CloseWindow or OverlayRequest.EndWindow:
+                // Not the game: on it the overlay leaves first, and there are no buttons to give back (OverlayWindowsTabGameTests).
+                Services.WindowList.Windows.Insert(0, new DesktopWindow(OtherWindow, "Tool", Env.Start(400, "tool", Game.StartedAt), false, false));
                 GoTo(OverlayScreen.Windows);
+                Press(GamepadButtons.DPadUp);
                 Press(request == OverlayRequest.CloseWindow ? GamepadButtons.X : GamepadButtons.Y);
                 Surface.Model!.Windows!.Confirming.ShouldNotBeNull();
+                Surface.Model.Windows.Target!.Process!.Name.ShouldBe("tool");
                 return GamepadButtons.A;
             case OverlayRequest.BringWindowToFront:
                 GoTo(OverlayScreen.Windows);

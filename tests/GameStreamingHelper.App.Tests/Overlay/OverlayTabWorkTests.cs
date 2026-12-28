@@ -188,18 +188,21 @@ public sealed class OverlayTabWorkTests : OverlayHostTest
     public void Closing_or_ending_is_told_on_screen_before_it_begins(GamepadButtons button, string note)
     {
         OpenReady();
-        Show(Game, GameWindow);
+        Show(Env.Start(400, "tool", Game.StartedAt), OtherWindow);
         GoTo(OverlayScreen.Windows);
         Press(button);
         Windows.Confirming.ShouldNotBeNull();
-        OverlayView? during = null;
-        Services.Pauser.OnUnfreeze = () => during = Surface.View;
+        SessionStore.HoldReads = true;
 
         Press(GamepadButtons.A);
 
-        during!.Note.ShouldBe(note);
-        during.Busy.ShouldBeTrue();
-        Surface.View!.Busy.ShouldBeFalse();
+        Surface.View!.Note.ShouldBe(note);
+        Surface.View.Busy.ShouldBeTrue();
+        Env.Calls.ShouldNotContain(call => call.EndsWith(":400", StringComparison.Ordinal) || call.StartsWith("closeWindow", StringComparison.Ordinal));
+
+        SessionStore.HoldReads = false;
+        SessionStore.ReleaseReads();
+        Surface.View.Busy.ShouldBeFalse();
     }
 
     [Fact]

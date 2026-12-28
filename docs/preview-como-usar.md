@@ -389,6 +389,7 @@ Enquanto a transmissão conecta e um jogo abre ou fecha, uma tela do app cobre o
 - **Janelas:** **A** traz a janela à frente, **X** pede para ela fechar, como clicar no X, e **Y** finaliza o programa. X e Y
   perguntam antes; quando um botão não vale, a tela diz por quê. O X não vale para o Windows, o Sunshine, este app e o Playnite.
   O Y também não vale para a sua lista de protegidos nem para programas de administrador abertos antes da transmissão.
+  No próprio jogo, o overlay sai da tela e o Playnite volta, como no **Fechar o jogo**.
 - **Atalhos:** de fábrica, Alt + F4, Alt + Tab, Win + D e Esc. O overlay fecha, o foco volta ao jogo e as teclas são enviadas.
   Você cria, edita e apaga na tela **Atalhos** do app. Um jogo aberto como administrador ignora essas teclas.
 
@@ -423,8 +424,6 @@ Enquanto a transmissão conecta e um jogo abre ou fecha, uma tela do app cobre o
   "tela cheia em janela").
 - **Logo depois de abrir:** em casos raros o overlay para uma vez por até cerca de meio segundo, quase sempre sobre o Playnite sem jogo
   aberto. Os botões apertados nesse tempo não se perdem.
-- **Fechar o jogo pela aba Janelas:** o jogo fecha, mas o overlay continua aberto, com a última imagem do jogo. Feche-o com o **B**, ou
-  use o **Fechar o jogo** da aba **Início**, que não tem isso.
 
 ## O que o app não cobre
 
