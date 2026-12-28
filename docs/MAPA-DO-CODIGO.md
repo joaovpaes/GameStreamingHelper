@@ -153,7 +153,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
   estado, notas e dicas), `App/OverlayWindow.Parts.cs` (peças comuns: cartão de linha, botão do controle, medalha, espaços) e uma por aba ou aviso: `.Home.cs`,
   `.Adjust.cs`, `.Profiles.cs`, `.NewProfile.cs`, `.Save.cs`, `.Shortcuts.cs`, `.Control.cs`, `.Windows.cs`, `.Confirm.cs`, `.NowPlaying.cs`, `.Rtss.cs`
 - `App/Services/OverlayHost.cs`: casca fina, cria a sessão com `App/Services/WindowsOverlayDesktop.cs` e `App/Services/DispatcherOverlayClock.cs`
-- `App/Services/StreamTimer.cs`: o relógio de tudo que aparece durante a transmissão (overlay, cortina, avisos); com a prioridade da entrada, não para sobre o Playnite
+- `App/Services/StreamTimer.cs`: o relógio de tudo que aparece durante a transmissão (overlay, cortina, avisos); com a prioridade mais alta (`Send`), não espera o desenho nem a fila do Windows
 - `App/ScreenPacedMove.cs`: a entrada e a saída do painel, um passo por atualização da tela; quem avisa cada uma é o Windows (`I/Display/ScreenRefresh.cs`). Não usar a
   animação do WPF aqui: quando um quadro não muda nada, ela cai para um relógio de 16 ms (FL4)
 - `I/Overlay/GlassWindow.cs`: janela misturada pelo Windows (D-OVERLAY-PAUSA-QUADROS)
