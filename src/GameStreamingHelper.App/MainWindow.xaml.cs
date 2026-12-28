@@ -233,8 +233,13 @@ public partial class MainWindow : Window
     /// Scheduler), so the buttons stay off until the answer is in.</summary>
     private void RefreshElevatedClose() => _host.Fire(RefreshElevatedCloseAsync(), "ui", "RefreshElevatedClose");
 
-    private async Task RefreshElevatedCloseAsync()
+    /// <param name="note">What just happened, shown with the state next to the buttons: at the end of this long page nobody
+    /// sees it.</param>
+    /// <param name="settled">The state that says the same as the note, which then stands alone.</param>
+    private async Task RefreshElevatedCloseAsync(string? note = null, ElevatedCloseSetupState? settled = null)
     {
+        string Say(string state) => note is null ? state : note + " " + state;
+
         // Two checks can overlap (opening the screen, then right after allowing); only the last
         // one may touch the screen, or the buttons could end up showing an older answer.
         int check = ++_elevatedCloseCheck;
@@ -249,7 +254,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            ElevatedCloseStatus.Text = Text("General.CloseGame.Admin." + state.ToString());
+            ElevatedCloseStatus.Text = note is not null && state == settled ? note : Say(Text("General.CloseGame.Admin." + state.ToString()));
             bool broken = state is ElevatedCloseSetupState.NeedsReinstall or ElevatedCloseSetupState.Removed;
             ElevatedCloseAllowButton.Content = Text(state switch
             {
@@ -265,7 +270,7 @@ public partial class MainWindow : Window
             // An event handler must never throw: it would close the app.
             if (check == _elevatedCloseCheck)
             {
-                ElevatedCloseStatus.Text = Failed("General.CloseGame.Admin.CheckFailed", ex);
+                ElevatedCloseStatus.Text = Say(Failed("General.CloseGame.Admin.CheckFailed", ex));
             }
         }
     }
@@ -278,6 +283,8 @@ public partial class MainWindow : Window
     {
         ElevatedCloseAllowButton.IsEnabled = false;
         ElevatedCloseRemoveButton.IsEnabled = false;
+        string note;
+        ElevatedCloseSetupState? settled = null;
         try
         {
             ElevatedCloseSetupResult result = install
@@ -288,7 +295,10 @@ public partial class MainWindow : Window
                 _host.Log(DiagnosticLevel.Warning, "ui", "administrator games setup failed: " + (result.ExitCode?.ToString() ?? "did not start"));
             }
 
-            GeneralMessage.Text = result.Outcome switch
+            settled = result.Outcome == ElevatedCloseSetupOutcome.Done
+                ? install ? ElevatedCloseSetupState.Allowed : ElevatedCloseSetupState.NotAllowed
+                : null;
+            note = result.Outcome switch
             {
                 ElevatedCloseSetupOutcome.Done => Text(install ? "General.CloseGame.Admin.Done.Allowed" : "General.CloseGame.Admin.Done.Removed"),
                 ElevatedCloseSetupOutcome.Canceled => Text("General.CloseGame.Admin.Canceled"),
@@ -298,10 +308,10 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             // An event handler must never throw: it would close the app.
-            GeneralMessage.Text = Failed("General.CloseGame.Admin.Error", ex);
+            note = Failed("General.CloseGame.Admin.Error", ex);
         }
 
-        RefreshElevatedClose();
+        await RefreshElevatedCloseAsync(note, settled);
     }
 
     /// <summary>Saves through the host; a disk problem is shown on screen, never thrown

@@ -42,7 +42,10 @@ public enum PlayniteExtensionOutcome
 }
 
 /// <summary>The outcome and the state afterwards.</summary>
-public sealed record PlayniteExtensionResult(PlayniteExtensionOutcome Outcome, PlayniteExtensionState State, string? Error = null, string? CauseKey = null);
+/// <param name="PlayniteOpen">Only after a failure: Playnite is running, and it holds the files of its extensions. Closing its
+/// window is not enough, because it can stay in the tray.</param>
+public sealed record PlayniteExtensionResult(
+    PlayniteExtensionOutcome Outcome, PlayniteExtensionState State, string? Error = null, string? CauseKey = null, bool PlayniteOpen = false);
 
 /// <summary>The few disk operations the service needs, behind an interface so the rules are
 /// tested without a disk.</summary>
@@ -60,6 +63,9 @@ public interface IPlayniteFiles
     void ReplaceDirectory(string source, string destination);
 
     void DeleteDirectory(string path);
+
+    /// <summary>Playnite is running, in any mode, even without a window.</summary>
+    bool IsPlayniteOpen();
 }
 
 /// <summary>
@@ -161,7 +167,7 @@ public sealed class PlayniteExtensionService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new PlayniteExtensionResult(PlayniteExtensionOutcome.Failed, GetState(folder), ex.Message, FailureCause.Key(ex));
+            return Failure(folder, ex);
         }
 
         return new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, GetState(folder));
@@ -187,10 +193,18 @@ public sealed class PlayniteExtensionService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new PlayniteExtensionResult(PlayniteExtensionOutcome.Failed, GetState(folder), ex.Message, FailureCause.Key(ex));
+            return Failure(folder, ex);
         }
 
         return new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, GetState(folder));
+    }
+
+    /// <summary>Playnite open explains a file that Windows does not let go, not a full disk.</summary>
+    private PlayniteExtensionResult Failure(string? folder, Exception error)
+    {
+        string cause = FailureCause.Key(error);
+        bool held = cause is FailureCause.Access or FailureCause.File && _files.IsPlayniteOpen();
+        return new PlayniteExtensionResult(PlayniteExtensionOutcome.Failed, GetState(folder), error.Message, cause, held);
     }
 
     private bool HasOld(string folder) =>

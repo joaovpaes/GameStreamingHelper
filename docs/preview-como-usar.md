@@ -38,7 +38,8 @@ O Windows, o Sunshine e o Playnite ainda conhecem o app pelo nome antigo. Por is
    `GameStreamingHelper.exe`. Deu certo se os seus perfis estão lá: o app copia as configurações na primeira abertura.
 3. Troque os comandos no Sunshine. O **Painel** mostra cada comando com o nome antigo, onde ele fica e o texto novo, com um
    botão **Copiar**. Deu certo se o aviso some do Painel. **Até trocar, a transmissão começa sem perfil.**
-4. Se você usa a extensão do Playnite: feche o Playnite e, na tela **Geral**, clique em **Atualizar**. A antiga sai e a nova entra.
+4. Se você usa a extensão do Playnite: feche o Playnite, também na bandeja (perto do relógio: clique direito, **Sair**), e, na tela
+   **Geral**, clique em **Atualizar**. A antiga sai e a nova entra.
 5. Se você permitiu fechar jogos de administrador: na tela **Geral**, clique em **Reinstalar** e confirme o aviso do Windows. A
    tarefa e a cópia antigas são apagadas junto.
 6. Depois de uma transmissão completa sem problemas, você pode apagar a pasta antiga do app e a pasta `%LOCALAPPDATA%\SunshineHelper`.

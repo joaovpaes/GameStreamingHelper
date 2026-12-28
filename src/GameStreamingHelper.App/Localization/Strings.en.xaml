@@ -288,11 +288,12 @@
     <sys:String x:Key="General.Playnite.State.SourceMissing">Unavailable: the playnite-extension folder is not next to the app.</sys:String>
     <sys:String x:Key="General.Playnite.State.NotInstalled">Not installed.</sys:String>
     <sys:String x:Key="General.Playnite.State.Installed">Installed. If you just installed it, restart Playnite.</sys:String>
-    <sys:String x:Key="General.Playnite.State.Outdated">Installed, but the app brings a newer version. Click Update and restart Playnite.</sys:String>
+    <sys:String x:Key="General.Playnite.State.Outdated">Installed, but the app brings a newer version. Close Playnite, also in the tray (next to the clock), and click Update.</sys:String>
     <sys:String x:Key="General.Playnite.State.NotOurs">A folder with the extension's name already exists and it is not this one. The app does not touch it.</sys:String>
     <sys:String x:Key="General.Playnite.Done.Installed">Done: extension installed. Restart Playnite for it to work.</sys:String>
     <sys:String x:Key="General.Playnite.Done.Removed">Extension removed. Restart Playnite.</sys:String>
-    <sys:String x:Key="General.Playnite.Error">Could not change the Playnite extension: {0} Close Playnite and try again.</sys:String>
+    <sys:String x:Key="General.Playnite.Error">Could not change the Playnite extension: {0} Try again; if this repeats, make a diagnostic package on the Log screen.</sys:String>
+    <sys:String x:Key="General.Playnite.Error.Open">Playnite is still open, maybe only in the tray, next to the clock. Right-click its icon, choose Exit and try again. Nothing changed.</sys:String>
     <sys:String x:Key="General.Report">Diagnostic report</sys:String>
     <sys:String x:Key="General.Report.Hint">Describe the problem in your own words (what you did, what you expected and what happened). The button gathers that with your settings and the end of the logs into a text file you choose where to save. IP and MAC addresses, Sunshine keys and your Windows user name are replaced by placeholders. Nothing is sent over the internet: read the file before sharing it.</sys:String>
     <sys:String x:Key="General.Report.Generate">Generate diagnostic report</sys:String>

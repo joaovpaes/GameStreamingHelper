@@ -300,8 +300,50 @@ public sealed class PlayniteExtensionServiceTests
         _files.Files[OldTarget + "\\extension.yaml"] = Manifest("1.6.0", OldId);
     }
 
+    // Playnite stays in the tray after its window closes, and then the person does not know that it is what holds the files.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Quando_falha_diz_se_o_playnite_esta_aberto(bool open)
+    {
+        _files.Directories.Add(OldTarget);
+        _files.Files[OldTarget + "\\extension.yaml"] = Manifest("1.6.0", OldId);
+        _files.Throw = new UnauthorizedAccessException("denied");
+        _files.PlayniteOpen = open;
+
+        foreach (PlayniteExtensionResult result in new[] { _service.Install(Folder), _service.Remove(Folder) })
+        {
+            result.Outcome.ShouldBe(PlayniteExtensionOutcome.Failed);
+            result.PlayniteOpen.ShouldBe(open);
+        }
+    }
+
+    [Fact]
+    public void Disco_cheio_nao_e_culpa_do_playnite_aberto()
+    {
+        _files.Throw = new IOException("full", unchecked((int)0x80070070));
+        _files.PlayniteOpen = true;
+
+        PlayniteExtensionResult result = _service.Install(Folder);
+
+        result.CauseKey.ShouldBe("Cause.DiskFull");
+        result.PlayniteOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Com_o_playnite_aberto_instalar_pela_primeira_vez_funciona()
+    {
+        _files.PlayniteOpen = true;
+
+        _service.Install(Folder).ShouldBe(new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, PlayniteExtensionState.Installed));
+    }
+
     private sealed class FakeFiles : IPlayniteFiles
     {
+        public bool PlayniteOpen { get; set; }
+
+        public bool IsPlayniteOpen() => PlayniteOpen;
+
         public HashSet<string> Directories { get; } = new(StringComparer.OrdinalIgnoreCase);
 
         public Dictionary<string, string> Files { get; } = new(StringComparer.OrdinalIgnoreCase);

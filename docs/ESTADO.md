@@ -2,9 +2,9 @@
 Última atualização: 2026-12-27 · estável `v0.1.0` · candidata `v0.2.0-rc.1` (teste: #642)
 
 ## Agora
-- **Próximo: trocar o nome para Game Streaming Helper (GSH) antes da `v0.2.0`** (decisão do João, 2026-12-27; ADR 0071 e
-  `docs/plano/plano-troca-de-nome.md`): NM1 (#644), NM2 (#645) e
-  NM3 (#646), NM4 (a virada e a logo, #647) e NM5 (nomes internos, #648) prontos; NM6 (textos e repositório) no PR; depois NM7, já autorizado
+- **Próximo: NM7, o portão da `v0.2.0-rc.2`** (nome novo, Game Streaming Helper; ADR 0071 e `docs/plano/plano-troca-de-nome.md`): NM1 a
+  NM6 prontos (#644 a #649) e o PC do João já trocado. Faltam: o aviso da extensão (D-EXTENSAO-AVISO-LONGE, no PR), dois testes completos no
+  AP4 (o João marca a hora), as notas e o "pode promover"
 - **A `rc.1` não vira estável:** a próxima candidata é a `v0.2.0-rc.2`. Rascunho das notas: `notas-v0.2.0-rascunho.md` (briefings)
 - **`rc.1` (`main` 7b4fdd55, #641) aprovada no AP4 em 2026-12-27 (#642 completa):** 29 de 31 e, repetindo JR2 e JR4, 21 de 21
 - **Aceito pelo João (2026-12-27):** o uso livre no Xbox vale pelo teste de 15 min, só na `rc.1`; D-TELA-VOLTA-APOS-JOGO é
@@ -13,14 +13,14 @@
   fora do app (Wi-Fi do tablet, D-E2E-WIFI-PISCA; Playnite, D-PLAYNITE-SURDO-DESBLOQUEIO) e passaram ao repetir. Exceção aceita pelo João
   (2026-12-26): a parada rara do overlay sobre o Playnite (até 378 ms; limite 250; no uso de 27/12 chegou a 442)
 - **Adiados para depois da `v0.2.0` (João), avisados nas notas:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
-- **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou; o pacote confere a assinatura.
-  Na `rc.1` o auxiliar mudou (ADR 0017, seção 9): provado em 2026-12-27, sem alerta
+- **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
   `overlay.desktopMode` (0070)
 - **O app publicado são dois arquivos** (`GameStreamingHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: `v0.2.0-rc.1` da página desde 2026-12-27, extensão 1.6.0; para voltar: `C:\Projetos\volta-825266fd`
+- App de uso do João: build local da `rc.2` (`main` 30387302) em `C:\Projetos\GameStreamingHelper-App`, dados em
+  `%LOCALAPPDATA%\GameStreamingHelper`, extensão 1.7.0; para voltar: `C:\Projetos\backup-antes-do-GSH-2026-12-27.zip`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 

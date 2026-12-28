@@ -110,6 +110,37 @@ public sealed class VisualRulesTests : IDisposable
     }
 
     [Fact]
+    public void A_text_that_disappears_in_its_background_is_caught()
+    {
+        var found = Sta.Run(() =>
+        {
+            Sta.EnsureApplication();
+            var texts = new StackPanel { Background = System.Windows.Media.Brushes.Black };
+            texts.Children.Add(new TextBlock { Text = "black on black" });
+            texts.Children.Add(new TextBlock { Text = "white on black", Foreground = System.Windows.Media.Brushes.White });
+            texts.Children.Add(new TextBlock { Text = "disabled", IsEnabled = false });
+            texts.Children.Add(Key(new System.Windows.Shapes.Ellipse { Fill = System.Windows.Media.Brushes.White }, 100));
+            texts.Children.Add(Key(new System.Windows.Shapes.Ellipse { Fill = System.Windows.Media.Brushes.White }, 8));
+            texts.Measure(new Size(300, 200));
+            texts.Arrange(new Rect(0, 0, 300, 200));
+            return VisualRules.FaintTexts(texts);
+        });
+
+        found.Count.ShouldBe(2);
+        found[0].ShouldContain("black on black");
+        found[1].ShouldContain("on a shape of 8", customMessage: "the dot is beside the text; the one of 100 is behind it");
+
+        static Grid Key(System.Windows.Shapes.Ellipse shape, double size)
+        {
+            (shape.Width, shape.Height, shape.HorizontalAlignment) = (size * 2, size, HorizontalAlignment.Left);
+            var key = new Grid { HorizontalAlignment = HorizontalAlignment.Left };
+            key.Children.Add(shape);
+            key.Children.Add(new TextBlock { Text = "on a shape of " + size.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+            return key;
+        }
+    }
+
+    [Fact]
     public async Task Every_screen_stays_within_its_rule_baseline()
     {
         var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
@@ -137,6 +168,8 @@ public sealed class VisualRulesTests : IDisposable
                 found[page + "|names"] = VisualRules.UnnamedTargets(content);
                 found[page + "|clipped"] = VisualRules.ClippedTexts(content);
                 found[page + "|focus"] = VisualRules.FocusJumpsBack(content);
+                found[page + "|faint-dark"] = VisualRules.FaintTexts(content);
+                found[page + "|faint-light"] = VisualRules.FaintTexts(PageLayout.Open(host, new FakeMainWindowEnvironment(), page, "Light"));
             }
 
             foreach (string screen in OverlayLayout.ScreenNames)

@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using GameStreamingHelper.App.Services;
+using GameStreamingHelper.Application.CloseGame;
+using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Domain.Transitions;
 using Shouldly;
@@ -36,6 +38,63 @@ public sealed class GeneralPageTests : IDisposable
             });
 
             environment.Calls.ShouldBe(["OpenLink " + MainWindow.TuningGuide.AbsoluteUri]);
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    /// <summary>The page is long: a failure told at its end is never seen, and the person clicks again (D-EXTENSAO-AVISO-LONGE).</summary>
+    [Theory]
+    [InlineData(true, "General.Playnite.Error.Open")]
+    [InlineData(false, null)]
+    public async Task An_extension_that_did_not_change_says_why_next_to_its_button(bool playniteOpen, string? key)
+    {
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            var environment = new FakeMainWindowEnvironment { Playnite = new(new OldExtensionInUse(playniteOpen), @"X:\extension") };
+            var seen = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, environment, "General");
+                ((System.Windows.Controls.TextBox)content.FindName("PlayniteFolderBox")).Text = OldExtensionInUse.Folder;
+                ((Button)content.FindName("PlayniteInstallButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                string Say(string name) => ((System.Windows.Controls.TextBlock)content.FindName(name)).Text;
+                string T(string text) => (string)content.FindResource(text);
+                return (Status: Say("PlayniteStatus"), End: Say("GeneralMessage"),
+                    Expected: key is null ? string.Format(System.Globalization.CultureInfo.CurrentCulture, T("General.Playnite.Error"), T("Cause.Access"))
+                        + " " + T("General.Playnite.State.Outdated") : T(key));
+            });
+
+            seen.Status.ShouldBe(seen.Expected);
+            seen.End.ShouldBeEmpty();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task A_canceled_administrator_permission_says_so_next_to_its_button()
+    {
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            var environment = new FakeMainWindowEnvironment { SetupOutcome = ElevatedCloseSetupOutcome.Canceled };
+            var seen = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, environment, "General");
+                ((Button)content.FindName("ElevatedCloseAllowButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                string Say(string name) => ((System.Windows.Controls.TextBlock)content.FindName(name)).Text;
+                string T(string text) => (string)content.FindResource(text);
+                return (Status: Say("ElevatedCloseStatus"), End: Say("GeneralMessage"),
+                    Expected: T("General.CloseGame.Admin.Canceled") + " " + T("General.CloseGame.Admin.NotAllowed"));
+            });
+
+            seen.Status.ShouldBe(seen.Expected);
+            seen.End.ShouldBeEmpty();
         }
         finally
         {
@@ -235,5 +294,25 @@ public sealed class GeneralPageTests : IDisposable
         {
             await host.DisposeAsync();
         }
+    }
+
+    /// <summary>A Playnite with the extension of the old name, whose files Windows does not let go.</summary>
+    private sealed class OldExtensionInUse(bool playniteOpen) : IPlayniteFiles
+    {
+        public const string Folder = @"X:\Playnite";
+
+        public bool DirectoryExists(string path) => path is Folder;
+
+        public bool FileExists(string path) => path is Folder + @"\config.json" or @"X:\extension\extension.yaml";
+
+        public string? ReadText(string path) => path.EndsWith(@"\SunshineHelper.PlayniteBridge\extension.yaml", StringComparison.Ordinal)
+            ? "Id: SunshineHelper_PlayniteBridge\nVersion: 1.6.0"
+            : null;
+
+        public void ReplaceDirectory(string source, string destination) => throw new UnauthorizedAccessException("in use");
+
+        public void DeleteDirectory(string path) => throw new UnauthorizedAccessException("in use");
+
+        public bool IsPlayniteOpen() => playniteOpen;
     }
 }

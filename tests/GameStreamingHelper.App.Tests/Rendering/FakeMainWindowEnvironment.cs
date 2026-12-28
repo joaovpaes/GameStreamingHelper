@@ -11,7 +11,10 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
 {
     public List<string> Calls { get; } = [];
 
-    public PlayniteExtensionService Playnite { get; } = new(new NothingOnDisk(), @"X:\playnite-extension");
+    public PlayniteExtensionService Playnite { get; init; } = new(new NothingOnDisk(), @"X:\playnite-extension");
+
+    /// <summary>How allowing or removing the administrator permission ends.</summary>
+    public ElevatedCloseSetupOutcome SetupOutcome { get; init; } = ElevatedCloseSetupOutcome.Done;
 
     public string AppDataFolder => @"X:\AppData";
 
@@ -29,7 +32,7 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
     public Task<ElevatedCloseSetupResult> InstallElevatedCloseAsync(CancellationToken cancellationToken)
     {
         Calls.Add("InstallElevatedClose");
-        return Task.FromResult(new ElevatedCloseSetupResult(ElevatedCloseSetupOutcome.Done));
+        return Task.FromResult(new ElevatedCloseSetupResult(SetupOutcome));
     }
 
     public Task<ElevatedCloseSetupResult> UninstallElevatedCloseAsync(CancellationToken cancellationToken)
@@ -68,5 +71,7 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
         public void ReplaceDirectory(string source, string destination) => throw new InvalidOperationException("the fake disk is read only");
 
         public void DeleteDirectory(string path) => throw new InvalidOperationException("the fake disk is read only");
+
+        public bool IsPlayniteOpen() => false;
     }
 }
