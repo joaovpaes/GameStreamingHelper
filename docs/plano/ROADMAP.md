@@ -253,12 +253,12 @@ matriz AP1 a AP6 coberta; nenhum interruptor vencido; E14 feito ou ViGEmBus aind
 
 | ID | O quê | Quando |
 |---|---|---|
-| NB1 | Números de corte de `docs/validacao/hipotese-e-criterios.md` (decisão do João) | antes da `v0.2.0` pública |
+| NB1 | Números de corte de `docs/validacao/hipotese-e-criterios.md`: ouvir 5 pessoas; 3 ou mais "sim" valida, 1 ou 2 é nicho, nenhum revê o escopo (decisão do João) | decidido em 2026-12-28 |
 | NB4 | Uso do nome "Sunshine": sem regra publicada (a lista oficial aceita nomes de terceiros). O João decidiu trocar o nome do app: ADR 0071, itens NM1 a NM7 | decidido em 2026-12-27 |
-| NB5 | Frase de valor do README no que só o app faz | antes da `v0.2.0` pública |
+| NB5 | Frase de valor do README no que só o app faz | feito em 2026-12-28, com o README da `v0.2.0` |
 | RV1 | Congelar o plano até a rc.1: revisão só por defeito ou fato novo do Sunshine, Moonlight ou Playnite (decisão do João) | agora |
 | RV2 | 3 a 5 testadores externos antes da `v0.2.0` (decisão do João) | até a rc.1 |
-| RV3 | Decidir NB4 e NB1 antes de divulgar (decisão do João) | antes da rc.1 |
+| RV3 | Decidir NB4 e NB1 antes de divulgar (decisão do João) | cumprido: os dois decididos até 2026-12-28 |
 | RV5 | Marcar os itens do 0.3 em diante como hipóteses, sem remover nada (decisão do João) | Fase 0 |
 | NB3 | `v0.2.0` → divulgação → nova tentativa na SignPath. Contradição aberta com o RV2 (3 a 5 testadores antes da `v0.2.0`): falta dizer de onde viriam | depois da `v0.2.0` |
 | NB2, NB7 | Avisar "não suportado, pode funcionar" em Apollo, Vibepollo ou Foundation; 3 a 5 "good first issues" reais | depois da `v0.2.0` |

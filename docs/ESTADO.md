@@ -3,7 +3,7 @@
 
 ## Agora
 - **Próximo: promover a `v0.2.0` estável**, do mesmo commit da `rc.2` (`main` a0a121aa), aprovada no #653. Notas prontas
-  (`docs/releases/v0.2.0.md`), com o README e o guia. Falta: a decisão do NB1, mesclar o PR das notas e o "pode promover"
+  (`docs/releases/v0.2.0.md`), com o README e o guia. NB1 decidido (opção A). Falta: mesclar o PR das notas (#655) e o "pode promover"
 - **Provado na `rc.2`:** dois testes completos seguidos (72 de 72 nos dois) e, com o arquivo publicado, o JR2 (12 de 12), com o auxiliar
   renovado e sem alerta do Defender
 - **A `rc.1` não vira estável**
@@ -32,7 +32,7 @@
   achou D-JANELAS-FECHAR-JOGO; um jogo fechou sozinho 6 s depois de abrir, sem ação do app, e abriu na segunda vez
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- RV1, RV2, RV3, RV5 e NB1 · recomendações da revisão 40 e validação · DECISÃO · NB1 antes da `v0.2.0`
+- RV1, RV2 e RV5 · recomendações da revisão 40 · DECISÃO · não bloqueia
 - SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos · DECISÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 

@@ -6,6 +6,8 @@
 
 **A console layer for [Sunshine](https://github.com/LizardByte/Sunshine) + [Moonlight](https://moonlight-stream.org) (official), on Windows.** Control the whole PC from the gamepad during a stream — open an overlay, close or pause the game, restore the screen — and let the host switch to the resolution, HDR setting and FPS cap each device needs, then put everything back the way you had it when the session ends.
 
+**One app instead of a set of separate scripts.** It puts the PC back the way it was even after a crash, and closes the game from the gamepad, including one that runs as administrator (after a one-time permission). Your games start from Playnite, so it is not tied to a single store (tested so far with Steam and the Xbox app).
+
 Until `v0.2.0-rc.1` the app was called **SunshineHelper**. It is an independent project, a companion to Sunshine and Moonlight, not a replacement for either. Nothing in them is patched, bundled or reconfigured behind your back.
 
 > **Status:** the latest stable version is on the [Releases page](https://github.com/joaovpaes/GameStreamingHelper/releases). It has **no installer and no code signing yet** (Windows shows a SmartScreen warning). The step-by-step setup is in [docs/preview-como-usar.md](docs/preview-como-usar.md) (Portuguese; it also ships inside the zip as `LEIA-ME.md`).
@@ -218,6 +220,8 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Português
 
 **Uma camada de console para o [Sunshine](https://github.com/LizardByte/Sunshine) + [Moonlight](https://moonlight-stream.org) (oficiais), no Windows.** Controle o PC inteiro pelo controle durante a transmissão — abra um overlay, feche ou pause o jogo, restaure a tela — e deixe o PC de origem mudar para a resolução, o HDR e o limite de FPS que cada aparelho precisa, devolvendo tudo como estava quando a sessão termina.
+
+**Um app no lugar de vários scripts separados.** Ele devolve o PC como estava mesmo depois de uma queda e fecha o jogo pelo controle, inclusive um que roda como administrador (depois de uma permissão, dada uma vez só). Os jogos abrem pelo Playnite, então ele não fica preso a uma loja só (testado até agora com a Steam e o app Xbox).
 
 Até a `v0.2.0-rc.1` o app se chamava **SunshineHelper**. É um projeto independente, um complemento ao Sunshine e ao Moonlight, não um substituto para nenhum dos dois. Nada neles é alterado, embutido ou reconfigurado sem você saber.
 
