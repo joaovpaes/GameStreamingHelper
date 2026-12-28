@@ -4,8 +4,8 @@
 ## Agora
 - **Próximo: NM7, publicar a `v0.2.0-rc.2`** (nome novo; ADR 0071 e `docs/plano/plano-troca-de-nome.md`): notas prontas; faltam a issue e o
   "pode promover". Depois: instalar o arquivo publicado no PC do João e provar o auxiliar (JR2)
-- **Portão da `rc.2` (`main` 5fccacaf, #650):** dois testes completos seguidos, 70 de 72 em cada. JR6 falhou nos dois
-  (D-CORTINA-SAI-ANTES-AO-ENCERRAR, menor, já na `rc.1`); os outros 2 pararam por fora do app e passaram no outro teste
+- **Portão da `rc.2` (`main` be610f19, #652):** dois testes completos seguidos, 72 de 72 nos dois; a tela de espera do JR6 foi corrigida.
+  Uma parada do overlay de 318 ms **sobre jogo** (limite 250), fora da exceção abaixo: o João decide ao mesclar o #651
 - **A `rc.1` não vira estável.** Rascunho das notas da estável: `notas-v0.2.0-rascunho.md` (briefings)
 - **`rc.1` (`main` 7b4fdd55, #641) aprovada no AP4 em 2026-12-27 (#642 completa):** 29 de 31 e, repetindo JR2 e JR4, 21 de 21
 - **Aceito pelo João (2026-12-27):** o uso livre no Xbox vale pelo teste de 15 min, só na `rc.1`; D-TELA-VOLTA-APOS-JOGO é
@@ -18,14 +18,14 @@
   `overlay.desktopMode` (0070)
 - **O app publicado são dois arquivos** (`GameStreamingHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: build local da `rc.2` (`main` 5fccacaf) em `C:\Projetos\GameStreamingHelper-App`, dados em
+- App de uso do João: build local da `rc.2` (`main` be610f19) em `C:\Projetos\GameStreamingHelper-App`, dados em
   `%LOCALAPPDATA%\GameStreamingHelper`, extensão 1.7.0; para voltar: `C:\Projetos\backup-antes-do-GSH-2026-12-27.zip`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
-- 2026-12-28 · **portão da rc.2**, dois testes completos no AP4 (`main` 5fccacaf), 1h28 cada. Overlay em jogo comum: 1ª abertura 70 ms nos
-  dois, seguintes 69 e 59 ms (medianas), p95 até 103 ms. Provas em `portao-rc2-teste-1-2026-12-27` e `-2-2026-12-28` (briefings)
+- 2026-12-28 · **portão da rc.2**, dois testes completos no AP4 (`main` be610f19), 1h29 cada. Overlay em jogo comum: 1ª abertura 74 e
+  75 ms, seguintes 61 e 62 ms (medianas), p95 até 105 ms. Provas em `portao-rc2-teste-3-2026-12-28` e `-4-2026-12-28` (briefings)
 - 2026-12-27 · **uso livre do João no Xbox com a `rc.1`** (1h45, 18 jogos, 20 aberturas): nada incomodou, 0 ERROR, PC devolvido sempre; o log
   mostrou D-TELA-VOLTA-APOS-JOGO e D-PAUSA-PROGRAMA-DE-LOJA
 
