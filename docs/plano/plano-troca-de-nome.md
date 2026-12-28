@@ -29,4 +29,5 @@ Decisão: ADR 0071. Um PR por item, na ordem; cada um deixa a `main` funcionando
 
 ## O que fica para o fim
 - Prefixo `sh-` das skills: serve para "Streaming Helper"; não muda.
-- Pasta `C:\Projetos\SunshineHelper` no PC do João: opcional. O Claude guarda a memória do projeto pelo caminho; mudar pede levar essa memória junto.
+- Pasta do projeto no PC do João: pedida por ele em 2026-12-28. Passa de `C:\Projetos\SunshineHelper` para `C:\Projetos\GameStreamingHelper`, por cópia;
+  a memória do Claude, guardada pelo caminho, vai junto, e a pasta antiga só sai com "pode apagar".
