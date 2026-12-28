@@ -26,9 +26,26 @@ engenharia que o projeto não vai assumir. Em vez disso, o Game Streaming Helper
 | **No Game Streaming Helper** | O perfil do aparelho: resolução, HDR, limite de FPS, monitores |
 | **No Sunshine** | Só se a imagem ou o som não ficarem bons; veja a documentação oficial do Sunshine |
 
-## Recomendado no jogo: janela sem borda
+## Recomendado: prepare o jogo antes de transmitir
 
-**Deixe o jogo configurado antes de transmitir:** abra-o uma vez no PC, ajuste e feche. É o que dá a melhor experiência.
+São boas práticas, não exigências: a transmissão funciona sem elas. Elas ajudam você a ver só o jogo, sem janelas do
+Windows no meio. Faça uma vez por jogo, no PC, **antes** de transmitir:
+
+1. **Instale o jogo direto na loja dele** (Steam, app Xbox e outras). Pelo Playnite também dá, mas ele costuma abrir a loja, e a
+   instalação continua na janela dela.
+2. **Abra o jogo pelo menos uma vez.** É na primeira vez que costumam aparecer login, termos de uso, instalação de componentes e pedidos
+   de permissão do Windows.
+3. **Ajuste o vídeo do jogo** nessa mesma hora: janela sem borda (abaixo). É o que dá a melhor experiência.
+4. **Feche o jogo no PC** e abra-o de novo pelo Playnite, já na transmissão.
+
+De vez em quando, confira também se as **lojas estão com a conta conectada** e os **jogos, atualizados**: uma loja que pede senha ou
+atualiza na hora pode aparecer por cima.
+
+**Apareceu uma janela do Windows ou da loja no meio da transmissão?** Não precisa ir até o PC: abra o overlay (L3 + R3) › **Problema** ›
+**Modo desktop**, resolva e escolha "Voltar ao Playnite". Só não abra jogos por ali. Ele depende do porteiro
+(`GameStreamingHelper.LaunchWait.exe`); veja [como usar](preview-como-usar.md#problema-consertar-sem-sair-da-transmissão).
+
+### No jogo: janela sem borda
 
 | Opção do jogo | Recomendado |
 |---|---|
@@ -90,6 +107,7 @@ Isso é o que funcionou para esse conjunto. O seu pode pedir outros valores.
 | Cores lavadas ou escuras | HDR do perfil e do jogo: os dois ligados ou os dois desligados |
 | Sem som surround | Canais de áudio no jogo e no Moonlight |
 | A imagem pisca quando o jogo abre, fecha ou muda a resolução | Modo de tela do jogo: janela sem borda, ajustada antes de transmitir |
+| Aparece uma janela do Windows ou da loja | Abra o jogo uma vez fora da transmissão; na hora, overlay › Problema › Modo desktop |
 | O jogo abre na tela errada | Perfil de monitores (assistente › Monitores) |
 
 # Per-game and per-device tuning
@@ -120,9 +138,26 @@ engineering effort the project will not spend. Instead, Game Streaming Helper gi
 | **In Game Streaming Helper** | The device profile: resolution, HDR, FPS cap, monitors |
 | **In Sunshine** | Only if image or sound are not good enough; see Sunshine's official documentation |
 
-## Recommended in the game: borderless window
+## Recommended: get the game ready before you stream
 
-**Set the game up before you stream:** open it once on the PC, change the options and close it. That gives the best experience.
+These are good practices, not requirements: streaming works without them. They help you see only the game, with no Windows
+windows in between. Do this once per game, on the PC, **before** you stream:
+
+1. **Install the game directly from its store** (Steam, Xbox app and others). You can also start from Playnite, but it usually opens
+   the store, and the installation goes on in the store's window.
+2. **Open the game at least once.** The first run is when sign-in, terms of use, component installs and Windows permission prompts
+   usually show up.
+3. **Set the game's video options** while you are there: borderless window (below). That gives the best experience.
+4. **Close the game on the PC**, and open it again from Playnite once you are streaming.
+
+From time to time, also check that the **stores are signed in** and the **games are up to date**: a store that asks for a password or
+updates right then may show up on top.
+
+**Did a window from Windows or a store show up during the stream?** No need to walk to the PC: open the overlay (L3 + R3) › **Problem** ›
+**Desktop mode**, sort it out and choose "Back to Playnite". Just do not open games from there. It needs
+`GameStreamingHelper.LaunchWait.exe` as the Sunshine app's command (see the [README](../README.md#setup-you-have-to-do)).
+
+### In the game: borderless window
 
 | Game option | Recommended |
 |---|---|
@@ -185,4 +220,5 @@ This is what worked for that combination. Yours may need different values.
 | Washed-out or dark colors | HDR in the profile and in the game: both on or both off |
 | No surround sound | Audio channels in the game and in Moonlight |
 | The picture flickers when the game opens, closes or changes resolution | The game's display mode: borderless window, set before streaming |
+| A window from Windows or a store shows up | Open the game once outside the stream; right then, overlay › Problem › Desktop mode |
 | The game opens on the wrong screen | Monitor profile (wizard › Monitors) |

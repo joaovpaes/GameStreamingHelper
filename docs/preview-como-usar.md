@@ -207,8 +207,9 @@ tem de ser igual ao do arquivo).
    Perfis mostra um aviso com o botão **Reparar**. O Windows pede confirmação uma vez e libera só esse arquivo.
    O RTSS precisa estar aberto para o limite valer.
 6. **Recomendado:** use o porteiro e instale a extensão do Playnite, nas seções abaixo. Vários recursos dependem deles.
-7. **Recomendado nos jogos:** antes de transmitir, deixe cada jogo em **janela sem borda** e, se ele oferecer a frequência (Hz)
-   nesse modo, na do monitor do PC. O motivo e os detalhes estão em `docs/ajuste-por-jogo.md`, no GitHub.
+7. **Recomendado nos jogos (boa prática, não obrigatório):** antes de transmitir, instale o jogo pela loja dele, abra-o uma vez no PC e
+   deixe-o em **janela sem borda**, com a frequência (Hz) do monitor do PC se ele oferecer essa opção nesse modo. O passo a passo e os
+   motivos estão em `docs/ajuste-por-jogo.md`, no GitHub.
 
 ## Fechar o Playnite encerra a transmissão (porteiro, opcional)
 
