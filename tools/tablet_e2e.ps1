@@ -25,7 +25,7 @@
 #           switch closeGame.endStuck on
 #   antes   ends a program that was open before the stream (CE4), never run by default: about 5 min, with programs of pretend. Needs the
 #           switch overlay.endOpenedBefore on
-#   aba-janelas  closes the game on the Windows tab of the overlay (addendum 10 of ADR 0021), never run by default: about 3 min, with a game
+#   aba-janelas  closes the game on the Windows tab of the overlay (addendum 10 of ADR 0021), never run by default: about 4 min, with a game
 #           of pretend
 #   desktop  the desktop mode (CE5), never run by default: about 5 min, with no game. Needs the switch overlay.desktopMode on; with
 #           transitions.curtainExit on the third case is shorter. "desktop-JR1" is the mode over that game, about 3 min
@@ -134,7 +134,7 @@ if ($Only -contains 'saida') { $plan += [ordered]@{ '19' = 1.8; '19b' = 1.5; '19
 if ($Only -contains 'encerrar') { $plan += [ordered]@{ '20' = 1.5; '20b' = 1.5; '20c' = 1.7; '20d' = 1.5; '20e' = 1.7 } }
 if ($Only -contains 'preso') { $plan += [ordered]@{ '23' = 3; '23b' = 2; '23c' = 2; '23d' = 2 } }
 if ($Only -contains 'antes') { $plan += [ordered]@{ '24' = 5 } }
-if ($Only -contains 'aba-janelas') { $plan += [ordered]@{ '26' = 1.5; '26b' = 1.5 } }
+if ($Only -contains 'aba-janelas') { $plan += [ordered]@{ '26' = 2.2; '26b' = 1.8 } }
 if ($Only -contains 'desktop') { $plan += [ordered]@{ '21' = 1.5; '21b' = 0.8; '21c' = 1; '21d' = 0.8; '21e' = 0.7 } }
 foreach ($block in $Only | Where-Object { $_ -match '^desktop-JR\d$' }) { $plan["22-$($block -replace '^desktop-')"] = 3 }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {

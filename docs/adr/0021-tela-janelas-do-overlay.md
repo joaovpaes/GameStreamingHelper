@@ -179,6 +179,10 @@ Fechar ou finalizar **outra** janela continua como na seção 4: o overlay fica 
 
 **Descartado:** o overlay sair só depois de o jogo fechar (opção B). A pergunta "quer salvar?" ficaria escondida atrás da imagem parada.
 
+**Prova no AP4 (2026-12-28).** Transmissão de verdade, Playnite de verdade e jogo de mentira (`-Only aba-janelas`), uma vez com X e uma com Y: o
+overlay saiu primeiro, o jogo fechou cerca de 0,1 s depois, a cortina saiu em cerca de 2 s e o Playnite respondeu ao controle. Não coberto:
+jogo real que pergunta se quer salvar.
+
 ## Alternativas consideradas
 
 - **Listar só os programas da transmissão:** lista menor, mas não dá para trazer à frente um navegador ou um aviso
