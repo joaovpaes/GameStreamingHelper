@@ -301,20 +301,23 @@ public static partial class CurtainRule
     public static CurtainState GameEnds(CurtainState state, DateTimeOffset? endsBy) =>
         state.Phase != CurtainPhase.Hidden && state is { Kind: CurtainKind.Close or CurtainKind.GameEnded, GameLeftAt: null } ? state with { GameEndsBy = endsBy } : state;
 
-    /// <summary>The game that was asked to close left. Only Playnite is missing now: it is asked to the front, and the wait for
-    /// it has the limit of going back to Playnite instead of what is left of <see cref="Linger"/>
-    /// (D-CORTINA-JANELA-NA-FRENTE).</summary>
-    public static CurtainStep GameLeft(CurtainState state, DateTimeOffset now, CurtainTimings timings)
+    /// <summary>The game left at <paramref name="at"/>, and only Playnite is missing now. The wait for it has the whole limit of going
+    /// back to Playnite, whatever was left of the one of the request: Playnite says the game stopped some seconds later
+    /// (D-CORTINA-JANELA-NA-FRENTE, D-CORTINA-SAI-ANTES-AO-ENCERRAR). A game that was asked to close brings Playnite to the front; one
+    /// the person left by its own menu may be starting again, so its curtain keeps the limit it had if that is later. Said more than
+    /// once, only the first one counts.</summary>
+    public static CurtainStep GameLeft(CurtainState state, DateTimeOffset at, CurtainTimings timings)
     {
-        if (state.Phase == CurtainPhase.Hidden || state.Kind != CurtainKind.Close)
+        DateTimeOffset limit = at + timings.BackToPlaynite;
+        return state switch
         {
-            return new(state, CurtainActions.None);
-        }
-
-        DateTimeOffset limit = now + timings.BackToPlaynite;
-        return new(
-            state with { GameLeftAt = now, PlayniteAskedAt = now, GameEndsBy = null, Deadline = limit < state.Deadline ? limit : state.Deadline },
-            CurtainActions.FocusPlaynite);
+            { Phase: CurtainPhase.Hidden } => new(state, CurtainActions.None),
+            { Kind: CurtainKind.Close, GameLeftAt: null } => new(
+                state with { GameLeftAt = at, PlayniteAskedAt = at, GameEndsBy = null, Deadline = limit },
+                CurtainActions.FocusPlaynite),
+            { Kind: CurtainKind.GameEnded } when limit > state.Deadline => new(state with { Deadline = limit }, CurtainActions.None),
+            _ => new(state, CurtainActions.None),
+        };
     }
 
     /// <summary>Whether Playnite may still say the game stopped, so its "game running" screen is worth waiting out.</summary>

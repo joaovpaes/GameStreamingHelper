@@ -165,12 +165,13 @@ public static class LiveSessionRule
     }
 
     /// <summary>Somebody is about to ask the game to close, and says its name; null when nobody knows it. Its window is not
-    /// watched any more, and one that went is not expected back.</summary>
+    /// watched any more, and one that went is not expected back. A request to a game that already left is over.</summary>
     public static LiveSession GameClosing(LiveSession session, string? name)
     {
         ArgumentNullException.ThrowIfNull(session);
 
-        return session with { Game = session.Game with { Name = name, Window = null } };
+        LiveCloseRequest? request = session.Game.CloseRequest is { LeftAt: null } open ? open : null;
+        return session with { Game = session.Game with { Name = name, Window = null, CloseRequest = request } };
     }
 
     /// <summary>The request to close reached the game. It outlives the stream, which can end before the game
@@ -193,6 +194,17 @@ public static class LiveSessionRule
 
         return session.Game.CloseRequest is { } request && request.Process == process
             ? session with { Game = session.Game with { CloseRequest = request with { GoneAt = goneAt } } }
+            : session;
+    }
+
+    /// <summary>The program that was asked to close is gone: from now on only Playnite is missing. Like <see cref="GameLeaving"/>, only
+    /// the request it got learns it.</summary>
+    public static LiveSession GameLeft(LiveSession session, ProcessIdentity process, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session.Game.CloseRequest is { } request && request.Process == process
+            ? session with { Game = session.Game with { CloseRequest = request with { GoneAt = null, LeftAt = at } } }
             : session;
     }
 

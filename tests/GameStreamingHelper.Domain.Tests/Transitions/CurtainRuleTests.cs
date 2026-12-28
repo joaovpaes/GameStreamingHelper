@@ -227,20 +227,55 @@ public sealed class CurtainRuleTests : CurtainRuleTest
     public void A_stuck_game_only_holds_the_curtains_of_a_game_that_is_leaving(CurtainKind kind) =>
         CurtainRule.GameEnds(Open(kind), _t0.AddSeconds(60)).ShouldBe(Open(kind));
 
+    // D-CORTINA-SAI-ANTES-AO-ENCERRAR: the limit of the request was over, or almost, and the curtain left before Playnite said the
+    // game stopped. Whenever the game leaves, Playnite has the time it may take.
     [Fact]
-    public void A_game_that_left_at_once_keeps_the_limit_of_the_request()
+    public void Whenever_the_game_leaves_the_curtain_waits_for_the_slowest_stopped_notice()
     {
-        var closing = Open(CurtainKind.Close);
+        DateTimeOffset endsBy = _t0.AddSeconds(47);
+        for (double left = 0; left < 47 + _timings.StuckGame.TotalSeconds; left += 0.25)
+        {
+            CurtainState leaving = left < 5 ? Open(CurtainKind.Close) : CurtainRule.Linger(Open(CurtainKind.Close), _timings);
+            CurtainState state = CurtainRule.GameLeft(CurtainRule.GameEnds(leaving, endsBy), _t0.AddSeconds(left), _timings).State;
+            for (TimeSpan after = TimeSpan.Zero; after < _timings.StoppedNotice; after += TimeSpan.FromSeconds(0.25))
+            {
+                state = CurtainRule.Tick(CurtainRule.GameEnds(state, null), CurtainFront.NotInTheWay, _t0.AddSeconds(left) + after, _timings).State;
+                state.Phase.ShouldNotBe(CurtainPhase.Hidden, $"left after {left} s, {after.TotalSeconds} s ago");
+            }
 
-        CurtainRule.GameLeft(closing, _t0.AddSeconds(1), _timings).State.Deadline.ShouldBe(closing.Deadline);
+            CurtainRule.Tick(state, CurtainFront.NotInTheWay, _t0.AddSeconds(left) + _timings.BackToPlaynite, _timings).State.Phase
+                .ShouldBe(CurtainPhase.Hidden, "it never stays forever");
+        }
+    }
+
+    [Fact]
+    public void Told_twice_that_the_game_left_the_curtain_counts_from_the_first()
+    {
+        CurtainState state = CurtainRule.GameLeft(Open(CurtainKind.Close), _t0.AddSeconds(1), _timings).State;
+
+        CurtainRule.GameLeft(state, _t0.AddSeconds(3), _timings).ShouldBe(new CurtainStep(state, CurtainActions.None));
+    }
+
+    // It may be starting again: Playnite is not asked to the front, and the limit it had only gets longer.
+    [Theory]
+    [InlineData(2, 45)]
+    [InlineData(30, 45)]
+    [InlineData(44, 59)]
+    public void A_game_left_by_its_menu_only_gives_Playnite_the_time_that_was_missing(double left, double limit)
+    {
+        CurtainState state = Open(CurtainKind.GameEnded);
+
+        CurtainRule.GameLeft(state, _t0.AddSeconds(left), _timings)
+            .ShouldBe(new CurtainStep(state with { Deadline = _t0.AddSeconds(limit) }, CurtainActions.None));
     }
 
     [Theory]
     [InlineData(CurtainKind.Connect)]
     [InlineData(CurtainKind.Launch)]
-    [InlineData(CurtainKind.GameEnded)]
+    [InlineData(CurtainKind.BackToPlaynite)]
     [InlineData(CurtainKind.EndSession)]
-    public void A_game_that_left_only_matters_to_the_curtain_of_a_close_request(CurtainKind kind)
+    [InlineData(CurtainKind.PlayniteLeft)]
+    public void A_game_that_left_only_matters_to_the_curtains_of_a_game_that_is_leaving(CurtainKind kind)
     {
         var state = Open(kind);
 

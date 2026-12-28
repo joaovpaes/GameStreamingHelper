@@ -150,6 +150,29 @@ public class LiveSessionLeavingTests
         LiveSessionRule.GameLeaving(Playing(), _charlie, _now).ShouldBe(Playing());
     }
 
+    // D-CORTINA-SAI-ANTES-AO-ENCERRAR: what the curtain needs to know to wait only for Playnite.
+    [Fact]
+    public void Only_the_game_that_was_asked_says_when_it_left()
+    {
+        LiveSession leaving = LiveSessionRule.GameLeaving(Asked(), _charlie, _now.AddSeconds(4));
+
+        LiveSession left = LiveSessionRule.GameLeft(leaving, _charlie, _now.AddSeconds(49));
+
+        left.ShouldBe(Asked() with { Game = Asked().Game with { CloseRequest = new LiveCloseRequest(_charlie, _now, LeftAt: _now.AddSeconds(49)) } });
+        LiveSessionRule.GameLeft(leaving, _charlie with { Id = 201 }, _now).ShouldBe(leaving);
+        LiveSessionRule.GameLeft(Playing(), _charlie, _now).ShouldBe(Playing());
+    }
+
+    [Fact]
+    public void A_request_to_a_game_that_left_says_nothing_about_the_next_one()
+    {
+        LiveSession left = LiveSessionRule.GameLeft(Asked(), _charlie, _now);
+
+        LiveSessionRule.GameClosing(left, "Echo").Game.CloseRequest.ShouldBeNull();
+        LiveSessionRule.GameClosing(Asked(), "Echo").Game.CloseRequest.ShouldBe(Asked().Game.CloseRequest, "a second hold: whoever follows it goes on");
+        LiveSessionRule.CloseRequested(left, _charlie, _now).ShouldBe(Asked());
+    }
+
     // CE1b: what the curtain needs to know to ask.
     [Fact]
     public void Only_the_game_that_was_asked_to_close_is_asked_about()

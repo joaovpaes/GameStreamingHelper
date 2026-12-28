@@ -199,10 +199,10 @@ function Invoke-Quit {
     $yes = Find-UiNode 'android:id/button1'
     if (-not $yes) { throw 'quit: no confirmation button.' }
     Invoke-TapNode $yes
-    # Moonlight clears the "running" mark only after Sunshine answers: wait up to 10 s for it to go.
-    $until = (Get-Date).AddSeconds(10)
+    # Moonlight clears the "running" mark only after Sunshine answers, and one try that fails takes 5 s: up to 20 s.
+    $until = (Get-Date).AddSeconds(20)
     while (Get-UiNodes | Where-Object { $_.Id -match 'grid_overlay' }) {
-        if ((Get-Date) -gt $until) { throw 'quit: the app still shows as running after 10 s.' }
+        if ((Get-Date) -gt $until) { throw 'quit: the app still shows as running after 20 s.' }
         Start-Sleep -Milliseconds 800
     }
     Write-Host 'quit: session ended on the PC'
