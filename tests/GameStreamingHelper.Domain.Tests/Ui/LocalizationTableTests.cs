@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using GameStreamingHelper.Domain.Tests.TestSupport;
 using Shouldly;
 using Xunit;
 
@@ -117,6 +118,19 @@ public class LocalizationTableTests
         var technical = new Regex(@"app\.log|[Vv]eja o log|[Ss]ee the log|\(c[oó]digo \{0\}\)|\(code \{0\}\)|^(Erro|Error): \{0\}");
 
         XamlDictionary.ReadTexts(table).Where(t => technical.IsMatch(t.Value)).Select(t => t.Key).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_dica_da_extensao_cita_o_item_que_ela_poe_no_menu_do_Playnite()
+    {
+        // The hint once said the extension "only" noted the game, long after it did more (D-TEXTO-DICA-EXTENSAO).
+        var item = Regex.Match(
+            RepoFiles.ReadText("playnite-extension/GameStreamingHelper.PlayniteBridge/PlayniteBridgePlugin.cs"),
+            @"Description = portuguese \? ""(?<pt>[^""]+)"" : ""(?<en>[^""]+)""");
+
+        item.Success.ShouldBeTrue();
+        XamlDictionary.ReadTexts(Portuguese)["General.Playnite.Hint"].ShouldContain(item.Groups["pt"].Value);
+        XamlDictionary.ReadTexts(English)["General.Playnite.Hint"].ShouldContain(item.Groups["en"].Value);
     }
 
     [Theory]

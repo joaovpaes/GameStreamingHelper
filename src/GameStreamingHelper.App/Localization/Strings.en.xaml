@@ -276,8 +276,8 @@
     <sys:String x:Key="General.CloseGame.Admin.Canceled">Canceled at the Windows prompt. Nothing changed.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Failed">Could not change the permission for administrator games. Check the status shown here and try again. If this repeats, make a diagnostic package on the Log screen.</sys:String>
 
-    <sys:String x:Key="General.Playnite">Playnite extension (game name)</sys:String>
-    <sys:String x:Key="General.Playnite.Hint">Makes the alerts show the game's name as in Playnite (for example "Super Mario Odyssey") instead of the program name. The app copies a small extension into Playnite's extensions folder; it only notes the game it started in a file of the app. After installing, restart Playnite. Enter Playnite's data folder (installed version: %AppData%\Playnite; portable version: the program's own folder).</sys:String>
+    <sys:String x:Key="General.Playnite">Playnite extension</sys:String>
+    <sys:String x:Key="General.Playnite.Hint">Tells the app when a game opens or closes in Playnite. The alerts then show the game's name (for example "Super Mario Odyssey") instead of the program name, and the curtain shows while it opens. During the stream, the extension also adjusts some Playnite options, such as staying on screen when a game opens, and puts them back at the end. It also holds LS and RS clicks for an instant, so the overlay combo does not open Playnite's filters, and adds "Restore the PC" to Playnite's menu. The app copies the extension into Playnite's extensions folder. After installing, restart Playnite. Enter Playnite's data folder (installed version: %AppData%\Playnite; portable version: the program's own folder).</sys:String>
     <sys:String x:Key="General.Playnite.Browse">Choose…</sys:String>
     <sys:String x:Key="General.Playnite.BrowseTitle">Playnite data folder</sys:String>
     <sys:String x:Key="General.Playnite.Install">Install</sys:String>

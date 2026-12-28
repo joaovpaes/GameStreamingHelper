@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 17**
+**Em aberto: 16**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -21,6 +21,5 @@ cada ID; a história inteira está no log.
 | D-AJUSTE-VALOR-A-MAIS | 2026-12-27 | 2026-12-27 | 2 | Menor. Teste do tablet com a rc.1 da página: na tela Ajustes, de 30 para 60 FPS, o overlay andou um valor a mais e aplicou 90. 1 de 54 trocas; 0 de 480 nos quatro testes completos de 25 e 27/12. A pe… | caso 08-JR4 de e2e-20261227-155802; app.log 16:28:38.572 (fps limit 90, pedido 60) e overlay#2011 1… |
 | D-CI-GRUPO-DA-TRANSMISSAO | 2026-12-27 | 2026-12-27 | 1 | Teste A_program_that_ended_is_not_in_the_group_even_while_someone_holds_it falhou 2 vezes na CI da main (#644 e #645): o Windows ainda listava no grupo o programa que tinha acabado. Suspeita de corri… | runs 52173804255 e 52175136012 |
 | D-E2E-WIFI-PISCA | 2026-12-27 | 2026-12-27 | 2 | Menor, só do roteiro do tablet; corrigido nele, falta ver no aparelho. Às vezes o Wi-Fi do tablet some quando a tela da transmissão abre: 1 s, sem efeito; uma vez passou de 5 s, o Moonlight desistiu… | caso 16 de e2e-20261227-110826 (falhou) e de e2e-20261227-124905 (passou); test_tablet_moonlight.Wi… |
-| D-PAUSA-PROGRAMA-DE-LOJA | 2026-12-27 | 2026-12-27 | 1 | Menor. Overlay aberto sobre o Playnite com um programa de loja aberto por ele: o app o toma por jogo e o pausa (Battle.net sem jogo; gamingservicesui, do Xbox, no meio da abertura de um jogo, por 5 s… | app.log 2026-12-27 14:55:51 e 15:12:36 (pause#3001), 15:12:53 (curtain#6304 could not restore Xbox)… |
 | D-PLAYNITE-SURDO-DESBLOQUEIO | 2026-12-27 | 2026-12-27 | 3 | Raro, do Playnite e não do app. Um A no instante em que o Playnite mostra a janela de progresso do fim da atualização da biblioteca (menos de 0,1 s) o deixa sem foco: ele ignora o controle até ser fe… | caso 13 de e2e-20261227-110826, playnite.log 11:18:08.867 a 11:18:09.952; caso 02-JR2 de e2e-202612… |
 | CI-APP-ESPERA-5S | 2026-12-28 | 2026-12-28 | 1 | Menor, so de teste. Dois testes do App (OverlayPackageTests.Choosing_again_while_a_package_is_made_says_again_that_it_is_working e OverlayPlayniteQuietTests.An_error_while_telling_Playnite_goes_to_th… | CI 52360885258, 1a tentativa, 2026-12-28 18:48 |
