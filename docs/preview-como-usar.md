@@ -98,7 +98,8 @@ depois de atualizar não está nela.
 1. Na tela **Geral** do app novo, desmarque **Iniciar com o Windows** e clique em **Remover** na permissão de administrador e na
    extensão do Playnite, se você as usa.
 2. Feche o app novo (bandeja, **Sair**): os dois não abrem juntos.
-3. Abra o `SunshineHelper.exe` da pasta antiga. Se você a apagou, baixe a versão em **Releases** e descompacte o zip.
+3. Abra o `SunshineHelper.exe` da pasta antiga. Se você a apagou, não dá para voltar: as versões com o nome antigo
+   não estão mais na página **Releases**.
 4. No Sunshine, troque `GameStreamingHelper` pelo nome antigo, `SunshineHelper`, nos comandos, e ajuste o caminho da pasta.
 5. Na tela **Geral** do app antigo, ligue de novo o que você usava: iniciar com o Windows, extensão e permissão de administrador.
 

@@ -20,7 +20,8 @@ Numeração:
 - As previews continuam a sequência atual (0.1.0-preview.21, .22…) e recomeçam em 1 a cada marco
   (0.2.0-preview.1).
 - Correção urgente de estável: `vX.Y.1`, `vX.Y.2`…
-- **Nunca** republique um número já usado: correção sai no número seguinte.
+- **Nunca** republique um número já usado: correção sai no número seguinte. As etiquetas anteriores à `v0.2.0` não existem mais no
+  GitHub, e o `checar_publicacao.py` não as vê: os números usados estão em `docs/releases/`.
 
 ## Fechamento do ciclo (quando o objetivo estiver pronto)
 Quando o objetivo do ciclo estiver pronto, ou o usuário informar cerca de 92% da cota semanal (quando a cota for o limite), ou disser "fechar o ciclo": **sem PR novo do plano**. Ordem:
@@ -77,7 +78,7 @@ Leia a issue com `python tools/ler_teste_semana.py <etiqueta>` (5 linhas); não 
 ## Se o teste falhar
 1. Recurso novo: orientar o usuário a desligar a chave em Geral › Recursos em teste.
 2. Ainda ruim: orientar a reinstalar a versão aprovada anterior (página Releases; as três últimas previews e todas as
-   estáveis ficam publicadas).
+   estáveis ficam publicadas; as anteriores à `v0.2.0` foram apagadas a pedido do João em 2026-12-28).
 3. Registrar com `fechar_pr.py problema ...` e corrigir no número seguinte.
 
 ## Promoção para estável
