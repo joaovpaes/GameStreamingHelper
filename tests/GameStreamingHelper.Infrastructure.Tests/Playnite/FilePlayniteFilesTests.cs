@@ -52,6 +52,17 @@ public sealed class FilePlayniteFilesTests : IDisposable
         Directory.Exists(Target + ".old").ShouldBeFalse();
     }
 
+    [Fact]
+    public void Playnite_counts_as_open_only_while_one_of_its_programs_runs()
+    {
+        using var self = System.Diagnostics.Process.GetCurrentProcess();
+
+        string absent = "no-such-program-" + Guid.NewGuid().ToString("N");
+
+        new FilePlayniteFiles([absent, self.ProcessName]).IsPlayniteOpen().ShouldBeTrue();
+        new FilePlayniteFiles([absent]).IsPlayniteOpen().ShouldBeFalse();
+    }
+
     // ADR 0071, item 7, on a real disk: the extension of the old name leaves and nothing else of Playnite is touched.
     [Fact]
     public void Updating_swaps_the_extension_of_the_old_name_for_the_new_one()

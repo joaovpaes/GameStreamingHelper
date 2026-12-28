@@ -73,17 +73,20 @@ public partial class MainWindow
             await TrySaveAsync(settings => settings with { Playnite = settings.Playnite with { Folder = folder } });
         }
 
-        LogPlayniteFailure(result);
-        GeneralMessage.Text = PlayniteMessage(result, install: true);
-        RefreshPlaynite();
+        ShowPlaynite(result, install: true);
     }
 
     private void OnPlayniteRemove(object sender, RoutedEventArgs e)
     {
-        PlayniteExtensionResult result = _playnite.Remove(PlayniteFolderBox.Text);
+        ShowPlaynite(_playnite.Remove(PlayniteFolderBox.Text), install: false);
+    }
+
+    /// <summary>What happened goes next to the buttons: at the end of this long page nobody sees it.</summary>
+    private void ShowPlaynite(PlayniteExtensionResult result, bool install)
+    {
         LogPlayniteFailure(result);
-        GeneralMessage.Text = PlayniteMessage(result, install: false);
         RefreshPlaynite();
+        PlayniteStatus.Text = PlayniteMessage(result, install);
     }
 
     private void LogPlayniteFailure(PlayniteExtensionResult result)
@@ -97,7 +100,9 @@ public partial class MainWindow
     private string PlayniteMessage(PlayniteExtensionResult result, bool install) => result.Outcome switch
     {
         PlayniteExtensionOutcome.Done => Text(install ? "General.Playnite.Done.Installed" : "General.Playnite.Done.Removed"),
-        PlayniteExtensionOutcome.Failed => string.Format(CultureInfo.CurrentCulture, Text("General.Playnite.Error"), Text(result.CauseKey ?? FailureCause.Unknown)),
+        PlayniteExtensionOutcome.Failed when result.PlayniteOpen => Text("General.Playnite.Error.Open"),
+        PlayniteExtensionOutcome.Failed => string.Format(CultureInfo.CurrentCulture, Text("General.Playnite.Error"), Text(result.CauseKey ?? FailureCause.Unknown))
+            + " " + Text("General.Playnite.State." + result.State.ToString()),
         _ => Text("General.Playnite.State." + result.State.ToString()),
     };
 }

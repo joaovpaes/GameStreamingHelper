@@ -1196,7 +1196,7 @@
                     <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}" Text="{DynamicResource General.CloseGame.Admin}" />
                     <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.CloseGame.Admin.Hint}" />
-                    <TextBlock x:Name="ElevatedCloseStatus" Margin="{StaticResource Space.Top.2}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="ElevatedCloseStatus" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Body}" />
                     <StackPanel Margin="{StaticResource Space.Top.2}" Orientation="Horizontal">
                         <Button x:Name="ElevatedCloseAllowButton" IsEnabled="False"
                                 Style="{StaticResource Button.Secondary}"
@@ -1220,7 +1220,7 @@
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.Playnite.Browse}" Click="OnPlayniteBrowse" />
                     </Grid>
-                    <TextBlock x:Name="PlayniteStatus" Margin="{StaticResource Space.Top.2}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="PlayniteStatus" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Body}" />
                     <StackPanel Margin="{StaticResource Space.Top.2}" Orientation="Horizontal">
                         <Button x:Name="PlayniteInstallButton" IsEnabled="False"
                                 Style="{StaticResource Button.Secondary}"

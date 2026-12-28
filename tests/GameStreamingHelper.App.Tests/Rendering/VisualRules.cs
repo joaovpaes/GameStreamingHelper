@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace GameStreamingHelper.App.Tests.Rendering;
 
@@ -22,6 +23,9 @@ internal static class VisualRules
 
     /// <summary>Smallest text size of the overlay, read from the sofa (px).</summary>
     public const double OverlayMinimumFont = 18;
+
+    /// <summary>Smallest contrast of a text against what is behind it (WCAG AA).</summary>
+    public const double MinimumContrast = 4.5;
 
     /// <summary>A button, a box or a slider the user points at (its inner parts, like the arrow of a combo box, are not).</summary>
     public static IReadOnlyList<string> SmallTargets(DependencyObject root, double minimum) =>
@@ -78,6 +82,82 @@ internal static class VisualRules
 
     public static IReadOnlyList<string> SmallFonts(DependencyObject root, double minimum) =>
         [.. Shown(root).OfType<TextBlock>().Where(b => b.ActualWidth > 0 && b.Text.Length > 0 && b.FontSize < minimum).Select(Describe)];
+
+    /// <summary>A text that does not stand out from what is behind it (WCAG AA). One without a style of the design system takes
+    /// the black of Windows, which disappears in the dark theme (D-SITUACAO-PRETA-NO-ESCURO). What is disabled may be faint.</summary>
+    public static IReadOnlyList<string> FaintTexts(DependencyObject root) =>
+        [.. Shown(root).OfType<TextBlock>()
+            .Where(b => b.ActualWidth > 0 && b.Text.Length > 0 && b.IsEnabled && b.Foreground is SolidColorBrush && Contrast(b) < MinimumContrast)
+            .Select(b => string.Create(CultureInfo.InvariantCulture, $"{Describe(b)} contrast {Contrast(b):0.0}"))];
+
+    private static double Contrast(TextBlock block)
+    {
+        var behind = Behind(block);
+        double text = Luminance(Over(((SolidColorBrush)block.Foreground).Color, behind));
+        double back = Luminance(behind);
+        return (Math.Max(text, back) + 0.05) / (Math.Min(text, back) + 0.05);
+    }
+
+    /// <summary>The color behind a text: every background up the tree, the see-through ones mixed with what is under them.</summary>
+    private static Color Behind(TextBlock text)
+    {
+        var layers = new Stack<Color>();
+        foreach (var color in Backgrounds(text).OfType<SolidColorBrush>().Select(b => b.Color))
+        {
+            layers.Push(color);
+            if (color.A == byte.MaxValue)
+            {
+                break;
+            }
+        }
+
+        return layers.Aggregate(Colors.Black, (under, layer) => Over(layer, under));
+    }
+
+    /// <summary>What is painted behind an element, the nearest first: the round key of a controller button is a shape drawn
+    /// before the letter in the same panel, not a background. A dot or an icon beside the text is not behind it.</summary>
+    private static IEnumerable<Brush?> Backgrounds(TextBlock text)
+    {
+        for (DependencyObject? child = null, at = text; at is not null; child = at, at = VisualTreeHelper.GetParent(at))
+        {
+            if (at is Panel panel)
+            {
+                foreach (var shape in panel.Children.OfType<UIElement>().TakeWhile(c => c != child).OfType<Shape>().Where(s => IsUnder(s, text, panel)).Reverse())
+                {
+                    yield return shape.Fill;
+                }
+
+                yield return panel.Background;
+            }
+            else if (at is Border box)
+            {
+                yield return box.Background;
+            }
+        }
+    }
+
+    private static bool IsUnder(Shape shape, TextBlock text, Visual panel) =>
+        shape.Visibility == Visibility.Visible
+        && shape.TransformToAncestor(panel).TransformBounds(new Rect(shape.RenderSize))
+            .Contains(text.TransformToAncestor(panel).TransformBounds(new Rect(text.RenderSize)));
+
+    private static Color Over(Color top, Color under)
+    {
+        double alpha = top.A / 255.0;
+        byte Mix(byte a, byte b) => (byte)Math.Round((a * alpha) + (b * (1 - alpha)));
+        return Color.FromRgb(Mix(top.R, under.R), Mix(top.G, under.G), Mix(top.B, under.B));
+    }
+
+    private static double Luminance(Color color)
+    {
+        static double Linear(byte value)
+        {
+            double part = value / 255.0;
+            return part <= 0.04045 ? part / 12.92 : Math.Pow((part + 0.055) / 1.055, 2.4);
+        }
+
+        return (0.2126 * Linear(color.R)) + (0.7152 * Linear(color.G)) + (0.0722 * Linear(color.B));
+    }
 
     /// <summary>Tab must never jump back up the screen: the next stop is not above the previous one unless it starts a new column.</summary>
     public static IReadOnlyList<string> FocusJumpsBack(FrameworkElement root)

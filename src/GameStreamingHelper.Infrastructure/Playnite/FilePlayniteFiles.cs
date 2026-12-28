@@ -1,10 +1,14 @@
+using System.Diagnostics;
 using GameStreamingHelper.Application.Playnite;
 
 namespace GameStreamingHelper.Infrastructure.Playnite;
 
 /// <summary>The disk operations of <see cref="PlayniteExtensionService"/>.</summary>
-public sealed class FilePlayniteFiles : IPlayniteFiles
+/// <param name="playniteProcesses">The programs that count as Playnite; null for its own two.</param>
+public sealed class FilePlayniteFiles(IReadOnlyList<string>? playniteProcesses = null) : IPlayniteFiles
 {
+    private readonly IReadOnlyList<string> _playniteProcesses = playniteProcesses ?? ["Playnite.FullscreenApp", "Playnite.DesktopApp"];
+
     public bool DirectoryExists(string path) => Directory.Exists(path);
 
     public bool FileExists(string path) => File.Exists(path);
@@ -57,6 +61,19 @@ public sealed class FilePlayniteFiles : IPlayniteFiles
         {
             TryDelete(aside);
         }
+    }
+
+    public bool IsPlayniteOpen() => _playniteProcesses.Any(IsRunning);
+
+    private static bool IsRunning(string name)
+    {
+        Process[] found = Process.GetProcessesByName(name);
+        foreach (Process process in found)
+        {
+            process.Dispose();
+        }
+
+        return found.Length > 0;
     }
 
     /// <summary>Renames the folder next to itself; null when there is none. Throws, changing nothing, when a file in
