@@ -83,7 +83,10 @@ public sealed record LiveGameWindow(ProcessIdentity Process, nint Handle, DateTi
 /// <param name="At">When it was asked.</param>
 /// <param name="GoneAt">Since when it has no window, while the app counts the time to end it (CE1); null otherwise.</param>
 /// <param name="Question">What the app waits for the person to answer about it (CE1); null when it asks nothing.</param>
-public sealed record LiveCloseRequest(ProcessIdentity Process, DateTimeOffset At, DateTimeOffset? GoneAt = null, LiveGameQuestion? Question = null);
+/// <param name="LeftAt">When the program itself was gone, by itself or ended by the app; null while it runs, or when nobody
+/// follows it.</param>
+public sealed record LiveCloseRequest(
+    ProcessIdentity Process, DateTimeOffset At, DateTimeOffset? GoneAt = null, LiveGameQuestion? Question = null, DateTimeOffset? LeftAt = null);
 
 /// <summary>The person is asked whether to end the game, or what keeps the stream open.</summary>
 /// <param name="About">Why.</param>

@@ -289,7 +289,7 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Decisão:** quando o jogo pedido para fechar sai, o Playnite é pedido à frente com a cascata do E23d, de novo a cada 1 s
   (`CurtainTimings.AskAgain`) enquanto outra janela estiver na frente. O "jogo parou" é esperado por até 8 s
   (`CurtainTimings.StoppedNotice`; em 163 medidas, o mais lento levou 7,4 s). Depois disso basta o Playnite em tela cheia à
-  frente. O limite passa a ser de 15 s desde a saída do jogo, nunca além do limite do pedido.
+  frente. O limite passa a ser de 15 s desde a saída do jogo (o "nunca além do limite do pedido" caiu: ver o ajuste abaixo).
 - **Nada é fechado nem minimizado.** A janela que o jogo deixou fica aberta atrás do Playnite, e a pessoa a fecha pelo
   overlay › Janelas. Descartado: o app fechar essa janela (opção B), porque a pasta do aviso nunca serve para fechar
   (ADR 0035).
@@ -301,6 +301,18 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Limites conhecidos:** o app acompanha a saída por 20 s desde o pedido; jogo que demora mais do que isso **e** deixa uma
   janela segue até os 45 s. Jogo que cai sozinho, sem pedido de fechar, não muda (pode estar reiniciando). Se o Windows
   recusar sempre, a cortina sai aos 15 s com o aviso de hoje.
+
+### Ajuste D-CORTINA-SAI-ANTES-AO-ENCERRAR (jogo que sai perto do limite, 2026-12-28, pedido do autor)
+- **Problema (`app.log` de 2026-12-27 e 12-28):** o JR6 passou de 45 s sem sair e o app o encerrou (CE1, ADR 0016). A cortina saiu na mesma
+  hora, com o aviso "A cortina saiu", 2,3 e 2,6 s antes de o Playnite dizer que o jogo parou: aparecia a tela "em execução".
+- **Causa:** o limite do pedido (45 s) já tinha passado quando o jogo saiu, e a espera pelo Playnite nunca ia além dele. O mesmo acontecia com
+  jogo que saísse sozinho dos 38 s em diante, com pedido ou pelo menu do próprio jogo. Além disso, quem segue o jogo depois dos 20 s do pedido
+  não contava à cortina que ele tinha saído.
+- **Ajuste:** saiu o jogo, a cortina tem sempre os 15 s inteiros de voltar ao Playnite (`CurtainTimings.BackToPlaynite`), contados da saída. Ela lê
+  a saída nos fatos da sessão (`LiveCloseRequest.LeftAt`, ADR 0069), venha de onde vier, e isso vale uma vez só. Quem saiu pelo menu do jogo:
+  o limite só aumenta se faltava tempo, e o Playnite não é pedido à frente, porque o jogo pode estar reiniciando.
+- **Registro:** `session#1010` "game left", com `close=left`.
+- **Custo aceito:** se o Playnite nunca vier à frente, a cortina pode ficar até 15 s depois da saída do jogo, em vez de 15 s depois do pedido.
 
 ### Adendo CE2 (2026-12-24, aceito pelo autor: opção A): toda cortina com saída escrita
 - **Problema (D-LOJA-FECHADA-CORTINA; `app.log` de 2026-12-23):** a pessoa apertou A para ver a loja, saiu dela sem abrir o jogo, e a

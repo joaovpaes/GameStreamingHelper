@@ -79,6 +79,9 @@ public class LiveSessionOwnerTests
         _owner.CloseRequested(_charlie, _now);
         _owner.Current.ShouldBe(known = LiveSessionRule.CloseRequested(known, _charlie, _now));
 
+        _owner.GameLeft(_charlie, _now);
+        _owner.Current.ShouldBe(known = LiveSessionRule.GameLeft(known, _charlie, _now));
+
         _owner.EndingReached(EndSessionStage.ClosingGame);
         _owner.Current.ShouldBe(known = LiveSessionRule.EndingReached(known, EndSessionStage.ClosingGame));
 
@@ -131,6 +134,8 @@ public class LiveSessionOwnerTests
         _owner.GameClosing(null);
         _owner.CloseRequested(_charlie, _now);
         _owner.EndingReached(EndSessionStage.ClosingGame);
+        _owner.GameLeaving(_charlie, _now);
+        _owner.GameLeft(_charlie, _now);
         _owner.EndingReached(EndSessionStage.ClosingPlaynite);
         _owner.EndingHeldBy(new LiveHolder(_charlie, "Charlie", Question: new LiveGameQuestion(GameQuestion.HoldsStream, _now)));
         _owner.EndingAnswered();
@@ -152,12 +157,14 @@ public class LiveSessionOwnerTests
             "game closing: " + Unnamed + "window=unknown; close=no; ending=no" + Rest,
             "close requested: " + Unnamed + "window=unknown; close=requested; ending=no" + Rest,
             "ending the session: " + Unnamed + "window=unknown; close=requested; ending=ClosingGame" + Rest,
-            "ending the session: " + Unnamed + "window=unknown; close=requested; ending=ClosingPlaynite" + Rest,
-            "stream held: " + Unnamed + "window=unknown; close=requested; ending=ClosingPlaynite(asking)" + Rest,
-            "stream held, answered: " + Unnamed + "window=unknown; close=requested; ending=ClosingPlaynite(held)" + Rest,
-            "stream held: " + Unnamed + "window=unknown; close=requested; ending=ClosingPlaynite" + Rest,
-            "ending the session: " + Unnamed + "window=unknown; close=requested; ending=EndingStream" + Rest,
-            "ending finished: " + Unnamed + "window=unknown; close=requested; ending=no" + Rest,
+            "game leaving: " + Unnamed + "window=unknown; close=without-window; ending=ClosingGame" + Rest,
+            "game left: " + Unnamed + "window=unknown; close=left; ending=ClosingGame" + Rest,
+            "ending the session: " + Unnamed + "window=unknown; close=left; ending=ClosingPlaynite" + Rest,
+            "stream held: " + Unnamed + "window=unknown; close=left; ending=ClosingPlaynite(asking)" + Rest,
+            "stream held, answered: " + Unnamed + "window=unknown; close=left; ending=ClosingPlaynite(held)" + Rest,
+            "stream held: " + Unnamed + "window=unknown; close=left; ending=ClosingPlaynite" + Rest,
+            "ending the session: " + Unnamed + "window=unknown; close=left; ending=EndingStream" + Rest,
+            "ending finished: " + Unnamed + "window=unknown; close=left; ending=no" + Rest,
         ]);
         _log.Entries.ShouldAllBe(entry => !entry.Message.Contains("Charlie", StringComparison.Ordinal)
             && !entry.Message.Contains("4321", StringComparison.Ordinal) && !entry.Message.Contains("98765", StringComparison.Ordinal));

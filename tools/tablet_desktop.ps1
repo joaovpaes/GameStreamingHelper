@@ -245,7 +245,7 @@ function Invoke-DesktopGameBlock([string]$Jr) {
             }
             Open-Overlay; Press down
             Press a; Press a   # Close game, and yes
-            Check "$Jr closed" (Wait-Until { -not (Get-Process -Name $game -ErrorAction SilentlyContinue) } 40)
+            Check "$Jr closed" (Wait-Until { -not (Get-Process -Name $game -ErrorAction SilentlyContinue) } 60)
             Check 'Playnite back in front' (Wait-Until { (Get-ForegroundName) -match 'Playnite' } 20) (Get-ForegroundName)
         } finally { if (Get-Session) { Stop-Session "after $Jr" } }
     }

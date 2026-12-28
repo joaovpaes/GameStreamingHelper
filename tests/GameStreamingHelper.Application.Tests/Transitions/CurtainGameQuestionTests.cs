@@ -1,13 +1,8 @@
 using GameStreamingHelper.Application.CloseGame;
-using GameStreamingHelper.Application.Pause;
-using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Tests.CloseGame;
-using GameStreamingHelper.Application.Tests.Session;
 using GameStreamingHelper.Application.Transitions;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Gamepad;
 using GameStreamingHelper.Domain.Session;
-using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Domain.Transitions;
 using Shouldly;
 using Xunit;
@@ -369,39 +364,5 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
         _env.Focus(_playnite);
         _covers = false;
         _windowGone!();
-    }
-
-    private static Task SettledAsync(CloseGameService closer) => closer.Settling.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-
-    /// <summary>The real ones, on the clock of the test, connected to the curtain as the app does.</summary>
-    private (CloseGameService Closer, EndSessionService Ending, SteppedWaits Waits) WhoClosesGames()
-    {
-        var waits = new SteppedWaits(_env, _time);
-        _env.Waits = waits;
-        _settings.Current = _settings.Current with
-        {
-            Features = new FeatureSettings().With(FeatureCatalog.EndStuckGameKey, true),
-            Controller = new ControllerSettings { CloseGame = new CloseGameSettings { Enabled = true } },
-        };
-        var store = new FakeSessionSnapshotStore
-        {
-            Content = SessionSnapshotSerializer.Serialize(
-                SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _start.AddSeconds(-1), [], "tv-4k", "Sala").WithState(SessionState.Applied)),
-        };
-        var leaving = new LeavingGameWait(_env, _env, _env, _fakes.Search, _settings, _live, () => null, _time, _log);
-        var closer = new CloseGameService(_env, _env, _settings, new SessionStatusReader(store), _live, _time, _log, _env, leaving);
-        closer.Closing += process => _service.CloseStarted("Delta", process);
-        closer.Closed += result => _service.CloseSettled(
-            result is CloseGameResult.Closed or CloseGameResult.Forced, stillClosing: result == CloseGameResult.AwaitingConfirmation);
-        _service.GameAnswered += leaving.Answer;
-        _fakes.Record(@"C:\Games\Delta");
-        if (_fakes.Search.InFolder.Count == 0)
-        {
-            _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
-        }
-
-        var ending = new EndSessionService(
-            _fakes.NewCloser(_env, _settings, _live, _time, leaving), new FakePlaynite(), new FakeSignal(), new SessionStatusReader(store), _time, (_, _) => Task.CompletedTask, _log);
-        return (closer, ending, waits);
     }
 }
