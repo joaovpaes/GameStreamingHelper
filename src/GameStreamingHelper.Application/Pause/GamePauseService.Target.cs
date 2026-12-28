@@ -8,6 +8,19 @@ namespace GameStreamingHelper.Application.Pause;
 /// <summary>Which game to freeze: the one Playnite points at, or the one in front when the overlay opened.</summary>
 public sealed partial class GamePauseService
 {
+    /// <summary>Whether the window in front may be a game to freeze, by its name alone: a quick look before the opening, with
+    /// no line in the log. The pause itself decides again, with everything it knows.</summary>
+    public bool MayPause(ForegroundWindow foreground)
+    {
+        ArgumentNullException.ThrowIfNull(foreground);
+
+        AppSettings settings = _settings.Current;
+        return foreground is { Status: ForegroundStatus.Found or ForegroundStatus.Elevated, Process.Name: { } name }
+            && CloseGameProtection.CheckName(name, settings) == CloseGameProtectionReason.None
+            && KnownLaunchers.Of(name) is null
+            && !settings.Controller.Overlay.IsPauseException(name);
+    }
+
     /// <summary>What Playnite says first, the window in front otherwise.
     /// Every outcome says where the target came from.</summary>
     private (GameCandidate? Game, PauseOutcome Refused, string Source) FindTarget(

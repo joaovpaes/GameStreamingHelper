@@ -76,7 +76,7 @@ public abstract class OverlayHostTest : IDisposable
     /// <summary>Makes the host, not open yet. It reads the controller at each frame, not on a thread of its own as the
     /// app does, so what a test presses is read at once.</summary>
     /// <param name="exceptGame">The game is in the pause exceptions: since PV13c the only way to open without the pause.</param>
-    internal void Start(bool exceptGame = false, bool takeFocus = true, bool markProblem = false, int? fpsLimit = null, bool hideCursor = false, bool playniteLauncher = false, string clientName = "Sala")
+    internal void Start(bool exceptGame = false, bool takeFocus = true, bool markProblem = false, int? fpsLimit = null, bool hideCursor = false, bool playniteLauncher = false, string clientName = "Sala", bool windowFirst = false)
     {
         if (fpsLimit is not null || clientName != "Sala")
         {
@@ -95,7 +95,7 @@ public abstract class OverlayHostTest : IDisposable
             // With a name of their own: the factory names are read from the app's resources,
             // which ShortcutNames still asks WPF for directly.
             Shortcuts = new ShortcutsSettings { Items = [.. new ShortcutsSettings().Effective().Select(shortcut => shortcut with { Name = shortcut.Id })] },
-            Features = new FeatureSettings().With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.HideCursorKey, hideCursor),
+            Features = new FeatureSettings().With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.HideCursorKey, hideCursor).With(FeatureCatalog.WindowBeforeFreezeKey, windowFirst),
             Launcher = playniteLauncher ? new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] } : new LauncherSettings(),
             Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseExceptions = exceptGame ? [Game.Name] : [], TakeFocus = takeFocus } },
         };

@@ -2,9 +2,9 @@
 Última atualização: 2026-12-28 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: a decidir pelo João** (`docs/progresso/ABERTOS.md`)
-- **Dica da extensão na tela Geral: corrigida**
-- **Loja congelada ao abrir o overlay: corrigida (PR #661)** e provada no PC (6 situações)
+- **Próximo: provar D-OVERLAY-JOGO-SEM-FOCO no AP4** (JR5, com `overlay.windowBeforeFreeze` ligada; medir `open-ms`, meta 150)
+- **Entrada lenta do overlay em jogo a 60:** conserto pronto, desligado (ADR 0029, adendo 6); no PC, com o jogo real, presas 4 de 5 -> 0 de 5
+- **Loja congelada ao abrir o overlay: corrigida (PR #661)** e provada no PC
 - **Modo janela do Playnite que não voltava no "Sair do Jogo": corrigido (PR #660)** e provado com o Playnite de verdade no PC (AP4: 3 de 3)
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms), mas a parada rara não se repetiu.
   Fechar após 2 testes completos sem ela
@@ -12,7 +12,6 @@
 - **Tela que caía ao fechar o jogo: corrigida (PR #656) e provada pelo João** no notebook. Piscadas com o jogo aberto não
   serão tratadas (decisão dele, ADR 0010). As correções saem na próxima versão
 - **`v0.2.0` publicada em 2026-12-28**, do mesmo commit da `rc.2` (`main` a0a121aa). NB1 decidido: ouvir 5 pessoas (opção A)
-- **Versões anteriores apagadas do GitHub** (João); cópia em `C:\Projetos\backup-versoes-anteriores-a-v0.2.0`, números usados em `docs/releases/`
 - **Exceções aceitas pelo João, só na `v0.2.0`:** a parada rara do overlay (limite 250 ms) sobre o Playnite (até 442 ms) e sobre jogo (318 ms);
   uso livre no celular (AP2) no lugar dos 15 min no AP4
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):

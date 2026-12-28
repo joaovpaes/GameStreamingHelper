@@ -123,3 +123,39 @@ estava na frente continuou rodando.
 
 **Descartado:** pôr as lojas na lista de protegidos (`CloseGameProtection`): tiraria também o "Fechar o jogo", que em 2026-12-21 foi a saída de uma
 abertura travada na janela da Xbox.
+
+### 6. Adendo (2026-12-28, D-OVERLAY-JOGO-SEM-FOCO, opção A do autor): a janela abre, sem nada para ver, antes de congelar
+
+**Problema.** Mesmo com a foto do jogo (ADR 0015), a entrada do overlay ficava em ~76 quadros por segundo em alguns jogos, contra 130 a 170 nos outros;
+a saída, sempre normal. No `app.log` de 27 e 28/12: 22 de 33 aberturas no `mkw`, 1 de 1 no `lasrecomp`, e um mesmo jogo com 1 de 1 no limite de 60 e
+0 de 4 no de 120. No jogo de administrador, em que a janela já existe quando o jogo congela, 0 de 38.
+
+**Causa.** Reproduzida com um programa separado (FreeSync ligado, 180 Hz, jogo de mentira em Direct3D 11, 4 aberturas por linha):
+
+| Jogo | Ordem | Entrada (quadros por segundo) | Presas |
+|---|---|---|---|
+| 60 quadros por segundo | congela, depois abre a janela (antes) | 71 a 75 | 4 de 4 |
+| 60 quadros por segundo | janela 1 quadro antes | 75 a 133 | 2 de 4 |
+| 60 quadros por segundo | janela 50 ms antes | 118 a 160 | 0 de 4 |
+| 120 quadros por segundo | congela, depois abre a janela (antes) | 163 a 168 | 0 de 4 |
+| `mkw` de verdade (5 aberturas) | congela, depois abre a janela (antes) | 74 a 76, e uma de 138 | 4 de 5 |
+| `mkw` de verdade (5 aberturas) | janela 50 ms antes | 118 a 136 | 0 de 5 |
+
+Nas 10 aberturas sobre o `mkw`, a janela pegou a frente do jogo nas duas ordens.
+
+O jogo congela com a tela ainda no ritmo dele. Explicação provável, não provada por dentro do Windows: a tela só volta ao Windows quando uma janela
+aparece por cima com o jogo ainda desenhando.
+
+**Decisão.** Com `overlay.windowBeforeFreeze` (desligada na primeira preview), a janela abre sem nada para ver e sem foco, espera 50 ms, o jogo congela,
+a foto entra e o painel aparece. A pessoa continua vendo o overlay só com o jogo congelado, como manda este ADR.
+1. Vale só quando o programa da frente pode ser pausado: sobre o Playnite, o Windows ou uma exceção da pessoa, nada espera.
+2. Fechar o overlay durante a espera tira a janela, e o jogo nem chega a congelar.
+3. Pausa que falha ou demora: a janela aparece com o aviso de antes, sem foto.
+4. O jogo de administrador não muda.
+
+**Custo.** ~50 ms a mais por abertura no programa separado (mediana de 104 para 153 ms sobre o `mkw`). No app, a mediana de hoje no jogo comum é 85 ms e o
+p95, 108; a estimativa é ~135 e ~158, com a meta em 150 (ADR 0043). **Medir no aparelho antes de ligar por padrão**; se passar, encurtar a espera. O
+`overlay#2007` ganha `unseen-ms`.
+
+**Descartado:** abrir a janela enquanto o combo é segurado, sem custo de tempo (mexeria com o jogo também quando a pessoa desiste do combo); esperar só
+1 quadro (não basta).
