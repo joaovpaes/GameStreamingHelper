@@ -1,7 +1,7 @@
 # Hipótese e critérios de validação
 
 Objetivo: validar com testadores a premissa do ADR 0065 (objetivo 2), **antes** de investir mais nela. Este arquivo é
-definido **antes da pesquisa**; os números de corte são do João.
+definido **antes da pesquisa**; os números de corte são do João (NB1).
 
 ## Hipótese (uma frase)
 
@@ -23,13 +23,15 @@ Sempre sobre o que a pessoa **já fez**, nunca "você usaria?".
 
 ## Tabela de decisão
 
-Definida **antes** da pesquisa. Números de corte: **a definir pelo João**.
+Definida **antes** da pesquisa. Números de corte decididos pelo João em 2026-12-28 (NB1): ouvir **5 pessoas** que transmitem com o
+Moonlight, sem contar o autor. Conta como "sim" quem, na pergunta 3, teve que ir ao PC arrumar algo depois de transmitir pelo menos uma
+vez no último mês. Com menos de 5 respostas, ainda não há resultado.
 
 | Resultado | Critério (corte) | O que fazer |
 |---|---|---|
-| **Validado** | a definir pelo João | Manter o objetivo 2 como diferencial; priorizar os três problemas do overlay; usar os relatos no README e nas notas de versão |
-| **Nicho** | a definir pelo João | Manter o recurso, sem prometer para todos; mostrar como opcional; manter o objetivo 1 como prioridade |
-| **Não validado** | a definir pelo João | Rever o escopo (ADR 0065): o objetivo 1 e a experiência com monitor físico passam a ser o centro; registrar adendo datado com os relatos |
+| **Validado** | 3 ou mais "sim" em 5 | Manter o objetivo 2 como diferencial; priorizar os três problemas do overlay; usar os relatos no README e nas notas de versão |
+| **Nicho** | 1 ou 2 "sim" em 5 | Manter o recurso, sem prometer para todos; mostrar como opcional; manter o objetivo 1 como prioridade |
+| **Não validado** | nenhum "sim" em 5 | Rever o escopo (ADR 0065): o objetivo 1 e a experiência com monitor físico passam a ser o centro; registrar adendo datado com os relatos |
 
 ## Como registrar
 
