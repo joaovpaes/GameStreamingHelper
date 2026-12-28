@@ -3,7 +3,7 @@
 
 ## Agora
 - **Próximo: mesclar o PR do D-TELA-VOLTA-APOS-JOGO** (ramo `fix/d-tela-volta-apos-jogo`): causa provada com programa de teste em
-  tela cheia exclusiva; quando o jogo fecha, o app pede de novo a resolução do perfil (adendo do ADR 0010). Falta ver no AP4 com um jogo
+  tela cheia exclusiva; quando o jogo fecha, o app pede de novo a resolução do perfil e os Hz do PC (adendo do ADR 0010). Falta ver no AP4 com um jogo
   da loja da Microsoft
 - **Depois:** escolher entre D-MODO-JANELA-NAO-VOLTA-NO-SAIR, D-OVERLAY-TRANCO-PLAYNITE, D-JANELAS-FECHAR-JOGO e D-TELA-CAI-DENTRO-DO-JOGO
 - **`v0.2.0` publicada em 2026-12-28**, do mesmo commit da `rc.2` (`main` a0a121aa). NB1 decidido: ouvir 5 pessoas (opção A)
