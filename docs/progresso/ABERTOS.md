@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 19**
+**Em aberto: 20**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -26,3 +26,4 @@ cada ID; a história inteira está no log.
 | D-PLAYNITE-SURDO-DESBLOQUEIO | 2026-12-27 | 2026-12-27 | 3 | Raro, do Playnite e não do app. Um A no instante em que o Playnite mostra a janela de progresso do fim da atualização da biblioteca (menos de 0,1 s) o deixa sem foco: ele ignora o controle até ser fe… | caso 13 de e2e-20261227-110826, playnite.log 11:18:08.867 a 11:18:09.952; caso 02-JR2 de e2e-202612… |
 | D-TELA-VOLTA-APOS-JOGO | 2026-12-27 | 2026-12-27 | 1 | Importante, não bloqueia; não nasceu na rc.1. Com 2 jogos da loja da Microsoft, a tela da transmissão caiu de 3840x2160 (perfil) para 2560x1440 (a do PC) sem o app pedir: ao fechar um deles e várias… | sunshine.log 2026-12-27 'Desktop resolution' 14:54:34 a 15:12:22, 15:29:13, 15:31:33 e 15:38:18; ap… |
 | D-JANELAS-FECHAR-JOGO | 2026-12-28 | 2026-12-28 | 1 | Menor. Fechar o jogo pela aba Janelas do overlay: o jogo fecha e a tela de espera aparece, mas ela sai e o overlay continua aberto, com a imagem congelada do jogo que já não existe (4,8 s, até o João… | uso livre no AP2 com a rc.2; app.log 2026-12-28 13:44:39 (windows#8101, curtain#6307) a 13:44:48; O… |
+| D-TELA-CAI-DENTRO-DO-JOGO | 2026-12-28 | 2026-12-28 | 1 | Importante, não bloqueia; metade que sobra do D-TELA-VOLTA-APOS-JOGO. Com o jogo ainda aberto, em tela cheia exclusiva, a transmissão cai do 4K do perfil para a resolução do PC quando o jogo perde o… | sunshine.log 2026-12-27 15:29:13, 15:30:05, 15:30:19 e 15:31:33 a 15:33:39 (2 min em 2560x1440 com… |

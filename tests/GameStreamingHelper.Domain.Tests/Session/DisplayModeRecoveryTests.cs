@@ -47,6 +47,36 @@ public class DisplayModeRecoveryTests
             .ShouldBe(LateModeAction.LeaveAlone);
     }
 
+    // D-TELA-VOLTA-APOS-JOGO: a game in exclusive full screen leaves, and Windows puts back the mode it has saved.
+    [Fact]
+    public void Jogo_fechado_com_a_tela_no_modo_gravado_pede_de_novo_a_resolucao_da_transmissao()
+    {
+        DisplayModeRecovery.DecideAfterGame(_stream, saved: _native, now: _native, sameRefreshRate: true).ShouldBe(LateModeAction.Reapply);
+    }
+
+    [Fact]
+    public void Jogo_fechado_com_a_tela_ainda_na_resolucao_da_transmissao_nao_muda_nada()
+    {
+        DisplayModeRecovery.DecideAfterGame(_stream, saved: _native, now: _stream, sameRefreshRate: true).ShouldBe(LateModeAction.Keep);
+        DisplayModeRecovery.DecideAfterGame(_native, saved: _native, now: _native, sameRefreshRate: true).ShouldBe(LateModeAction.Keep);
+    }
+
+    // A game that asks Windows for 60 Hz and closes without undoing it.
+    [Fact]
+    public void Jogo_fechado_que_deixou_outros_hz_recebe_de_novo_o_modo_da_transmissao()
+    {
+        DisplayModeRecovery.DecideAfterGame(_stream, saved: _native, now: _stream, sameRefreshRate: false).ShouldBe(LateModeAction.Reapply);
+        DisplayModeRecovery.DecideAfterGame(_native, saved: _native, now: _native, sameRefreshRate: false).ShouldBe(LateModeAction.Reapply);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Jogo_fechado_com_outro_modo_escolhido_por_outra_pessoa_nao_briga_com_ele(bool sameRefreshRate)
+    {
+        DisplayModeRecovery.DecideAfterGame(_stream, saved: _native, now: new Resolution(1920, 1080), sameRefreshRate).ShouldBe(LateModeAction.LeaveAlone);
+    }
+
     [Theory]
     [InlineData(0, 300)]
     [InlineData(58, 242)]

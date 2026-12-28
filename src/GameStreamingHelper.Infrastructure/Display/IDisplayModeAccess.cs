@@ -15,6 +15,10 @@ public interface IDisplayModeAccess
     /// <exception cref="InvalidOperationException">The mode could not be read.</exception>
     DisplayMode ReadCurrent();
 
+    /// <summary>The mode Windows has saved and goes back to by itself: the user's own, never the one of the stream.</summary>
+    /// <exception cref="InvalidOperationException">The mode could not be read.</exception>
+    DisplayMode ReadSaved();
+
     /// <summary>Sets the mode for this Windows session only and reads it back.</summary>
     ApplyOutcome Change(int width, int height, int refreshRateHz);
 }

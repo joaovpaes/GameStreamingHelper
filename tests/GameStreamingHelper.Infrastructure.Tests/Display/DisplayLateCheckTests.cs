@@ -12,7 +12,8 @@ namespace GameStreamingHelper.Infrastructure.Tests.Display;
 /// <summary>
 /// The late readback a few seconds after a resolution change (D-HDR-RES, F-3), against a fake
 /// display. D-TELA-CONFERENCIA-ANTIGA: the readback of an older change must never undo a newer
-/// request that found the display already in the right mode.
+/// request that found the display already in the right mode. D-TELA-VOLTA-APOS-JOGO: a game in exclusive full screen that
+/// closed left the display in the mode Windows has saved.
 /// </summary>
 public class DisplayLateCheckTests
 {
@@ -117,6 +118,156 @@ public class DisplayLateCheckTests
         display.Current.ShouldBe(_native);
     }
 
+    [Fact]
+    public async Task Jogo_fechado_com_a_tela_no_modo_gravado_recebe_de_novo_a_resolucao_da_transmissao()
+    {
+        var display = new FakeDisplay(_native);
+        var log = new ListLog();
+        var module = new PrimaryDisplayModule(log, display, _shortDelay);
+        await module.ApplyAsync(Wants(3840, 2160), TestContext.Current.CancellationToken);
+        await log.WaitForLateChecksAsync(1);
+
+        display.Current = _native; // the game left exclusive full screen
+        module.CheckAfterGame();
+
+        display.Current.ShouldBe(new DisplayMode(3840, 2160, 180));
+        log.Lines.ShouldContain("a game closed and left 2560x1440 at 180 Hz: set 3840x2160 at 180 Hz again: Changed");
+
+        // Once more, if the last program of the game leaves later.
+        display.Current = _native;
+        await log.WaitForLateChecksAsync(3);
+        display.Changes.ShouldBe(["3840x2160", "3840x2160", "3840x2160"]);
+        display.Current.Width.ShouldBe(3840);
+    }
+
+    // The mode of the profile before does not count: Windows only puts back the one it has saved.
+    [Fact]
+    public async Task Jogo_fechado_depois_de_trocar_de_perfil_volta_para_a_resolucao_do_perfil_novo()
+    {
+        var display = new FakeDisplay(_native);
+        var module = new PrimaryDisplayModule(new ListLog(), display, _shortDelay);
+        var ct = TestContext.Current.CancellationToken;
+        await module.ApplyAsync(Wants(1920, 1080), ct);
+        await module.ApplyAsync(Wants(3840, 2160), ct);
+
+        display.Current = _native;
+        module.CheckAfterGame();
+
+        display.Changes.ShouldBe(["1920x1080", "3840x2160", "3840x2160"]);
+    }
+
+    [Theory]
+    [InlineData(3840, 2160)] // still there: a game in a borderless window
+    [InlineData(1920, 1080)] // someone else chose it
+    public async Task Jogo_fechado_sem_a_tela_no_modo_gravado_nao_manda_nada_ao_windows(int width, int height)
+    {
+        var display = new FakeDisplay(_native);
+        var log = new ListLog();
+        var module = new PrimaryDisplayModule(log, display, _shortDelay);
+        await module.ApplyAsync(Wants(3840, 2160), TestContext.Current.CancellationToken);
+
+        display.Current = new DisplayMode(width, height, 180);
+        module.CheckAfterGame();
+
+        display.Changes.ShouldBe(["3840x2160"]);
+        log.Lines.ShouldContain($"a game closed: {width}x{height} at 180 Hz (the stream has 3840x2160 at 180 Hz), nothing sent to Windows");
+    }
+
+    // The game asked Windows for 60 Hz and closed without undoing it: the stream would stay at 60 Hz until its end.
+    [Theory]
+    [InlineData(3840, 2160, 3840, 2160)]
+    [InlineData(3840, 2160, 2560, 1440)]
+    [InlineData(2560, 1440, 2560, 1440)] // the profile asks for the PC's own resolution: nothing was sent at the start
+    public async Task Jogo_que_fecha_deixando_60_hz_devolve_os_hz_da_transmissao(int width, int height, int leftWidth, int leftHeight)
+    {
+        var display = new FakeDisplay(_native);
+        var module = new PrimaryDisplayModule(new ListLog(), display, _shortDelay);
+        await module.ApplyAsync(Wants(width, height), TestContext.Current.CancellationToken);
+
+        display.Current = new DisplayMode(leftWidth, leftHeight, 60);
+        module.CheckAfterGame();
+
+        display.Current.ShouldBe(new DisplayMode(width, height, 180));
+    }
+
+    // The profile changed with the game open, at the rate the game had forced: the one from the start of the stream counts.
+    [Theory]
+    [InlineData(3840, 2160)]
+    [InlineData(1920, 1080)] // only the FPS cap changed
+    public async Task Perfil_trocado_com_o_jogo_a_60_hz_ainda_devolve_os_hz_do_comeco(int width, int height)
+    {
+        var display = new FakeDisplay(_native);
+        var module = new PrimaryDisplayModule(new ListLog(), display, _shortDelay);
+        var ct = TestContext.Current.CancellationToken;
+        await module.ApplyAsync(Wants(1920, 1080), ct);
+        display.Current = new DisplayMode(1920, 1080, 60);
+        await module.ApplyAsync(Wants(width, height), ct);
+
+        module.CheckAfterGame();
+
+        display.Current.ShouldBe(new DisplayMode(width, height, 180));
+    }
+
+    // The stream came back to a game already at 60 Hz: that rate is the game's, and the person's own is the one Windows has saved.
+    [Fact]
+    public async Task Transmissao_retomada_com_o_jogo_a_60_hz_nao_guarda_os_hz_do_jogo()
+    {
+        var display = new FakeDisplay(_native) { Current = new DisplayMode(2560, 1440, 60) };
+        var module = new PrimaryDisplayModule(new ListLog(), display, _shortDelay);
+        await module.ApplyAsync(Wants(3840, 2160), TestContext.Current.CancellationToken);
+
+        display.Current = _native; // the game left exclusive full screen
+        module.CheckAfterGame();
+
+        display.Current.ShouldBe(new DisplayMode(3840, 2160, 180));
+    }
+
+    // Windows can round a rate (60 asked, 59 told): what it told right after the change is what counts, or every game would blink.
+    [Fact]
+    public async Task Hz_arredondados_pelo_windows_nao_fazem_a_tela_piscar_a_cada_jogo()
+    {
+        var display = new FakeDisplay(new DisplayMode(2560, 1440, 60)) { Told = 59 };
+        var module = new PrimaryDisplayModule(new ListLog(), display, _shortDelay);
+        await module.ApplyAsync(Wants(3840, 2160), TestContext.Current.CancellationToken);
+
+        module.CheckAfterGame();
+
+        display.Changes.ShouldBe(["3840x2160"]);
+    }
+
+    // P2: once the end of the stream put the PC back, a game that closes late changes nothing.
+    [Fact]
+    public async Task Jogo_fechado_depois_do_fim_da_transmissao_nao_muda_a_tela()
+    {
+        var display = new FakeDisplay(_native);
+        var module = new PrimaryDisplayModule(new ListLog(), display, _shortDelay);
+        var ct = TestContext.Current.CancellationToken;
+        var before = await module.CaptureAsync(ct);
+        module.CheckAfterGame(); // before anything was applied
+        await module.ApplyAsync(Wants(3840, 2160), ct);
+        await module.RevertAsync(before, ct);
+
+        module.CheckAfterGame();
+
+        display.Changes.ShouldBe(["3840x2160", "2560x1440"]);
+        display.Current.ShouldBe(_native);
+    }
+
+    [Fact]
+    public async Task Tela_que_nao_pode_ser_lida_depois_do_jogo_so_deixa_uma_linha_no_log()
+    {
+        var display = new FakeDisplay(_native);
+        var log = new ListLog();
+        var module = new PrimaryDisplayModule(log, display, _shortDelay);
+        await module.ApplyAsync(Wants(3840, 2160), TestContext.Current.CancellationToken);
+
+        display.SavedCannotBeRead = true;
+        module.CheckAfterGame();
+
+        log.Lines.ShouldContain("check after a game failed: no saved mode");
+        display.Changes.ShouldBe(["3840x2160"]);
+    }
+
     private static DesiredEnvironment Wants(int width, int height) => new() { Resolution = new Resolution(width, height) };
 
     private sealed class FakeDisplay(DisplayMode initial) : IDisplayModeAccess
@@ -132,12 +283,22 @@ public class DisplayLateCheckTests
             set { lock (_gate) { _current = value; } }
         }
 
+        /// <summary>The mode Windows has saved: the one before the stream, never changed by the app.</summary>
+        private readonly DisplayMode _saved = initial;
+
+        public bool SavedCannotBeRead { get; set; }
+
+        /// <summary>The rate Windows tells after a change, when it is not the one asked for.</summary>
+        public int? Told { get; init; }
+
         public DisplayMode ReadCurrent() => Current;
+
+        public DisplayMode ReadSaved() => SavedCannotBeRead ? throw new InvalidOperationException("no saved mode") : _saved;
 
         public ApplyOutcome Change(int width, int height, int refreshRateHz)
         {
             Changes.Enqueue($"{width}x{height}");
-            Current = new DisplayMode(width, height, refreshRateHz);
+            Current = new DisplayMode(width, height, Told ?? refreshRateHz);
             return ApplyOutcome.Changed();
         }
     }

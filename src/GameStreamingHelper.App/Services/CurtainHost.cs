@@ -35,6 +35,7 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
         _noticeTimeout = noticeTimeout;
         _service = host.CreateCurtain(this, action => Post(_ => action()), out var notices);
         _service.GameLeftAlone += process => host.FollowLeftGame(process);
+        _service.GameGone += host.CheckDisplayAfterGame;
         if (host.LeavingGame is { } leavingGame)
         {
             _service.GameAnswered += leavingGame.Answer;

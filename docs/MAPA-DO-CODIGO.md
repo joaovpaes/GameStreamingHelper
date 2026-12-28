@@ -355,8 +355,10 @@ continua sendo lido pelo jogo
 - `I/Display/PrimaryDisplayModule.cs` (Win32 em `I/Display/WindowsDisplayModeAccess.cs`, falso nos testes por `I/Display/IDisplayModeAccess.cs`),
   `I/Display/HdrModule.cs`, `I/Display/WindowsScreenResolutions.cs`
 - `D/Session/DesiredEnvironmentResolver.cs`, `D/Session/DisplayModeRecovery.cs`
+- Jogo fechou e a tela voltou ao modo gravado (adendo do ADR 0010): o `CurtainService` avisa (`GameGone`), o `AppHost.Curtain` põe na fila da transmissão, e o
+  `PrimaryDisplayModule.CheckAfterGame` confere e pede de novo
 
-**Testes:** `I.T/Display/`, `D.T/Session/`, `tools/manual-tests/hdr-module/`
+**Testes:** `I.T/Display/`, `D.T/Session/`, `A.T/Transitions/CurtainGameGoneTests.cs`, `tools/manual-tests/hdr-module/`
 **Antes de mexer:** ADRs 0010, 0045, 0050; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
 **Armadilhas:** a resolução é temporária; o Windows mantém o HDR; comportamento só se prova no PC
 

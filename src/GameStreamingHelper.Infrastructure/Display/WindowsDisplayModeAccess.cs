@@ -26,20 +26,21 @@ public sealed class WindowsDisplayModeAccess : IDisplayModeAccess
     {
     }
 
-    public DisplayMode ReadCurrent()
+    public DisplayMode ReadCurrent() =>
+        Read(ENUM_DISPLAY_SETTINGS_MODE.ENUM_CURRENT_SETTINGS)
+        ?? throw new InvalidOperationException("Não foi possível ler o modo de vídeo atual (EnumDisplaySettingsEx).");
+
+    public DisplayMode ReadSaved() =>
+        Read(ENUM_DISPLAY_SETTINGS_MODE.ENUM_REGISTRY_SETTINGS)
+        ?? throw new InvalidOperationException("Não foi possível ler o modo de vídeo gravado no Windows (EnumDisplaySettingsEx).");
+
+    private static DisplayMode? Read(ENUM_DISPLAY_SETTINGS_MODE which)
     {
         var mode = new DEVMODEW { dmSize = (ushort)Marshal.SizeOf<DEVMODEW>() };
 
-        if (!PInvoke.EnumDisplaySettingsEx(
-            null,
-            ENUM_DISPLAY_SETTINGS_MODE.ENUM_CURRENT_SETTINGS,
-            ref mode,
-            0))
-        {
-            throw new InvalidOperationException("Não foi possível ler o modo de vídeo atual (EnumDisplaySettingsEx).");
-        }
-
-        return new DisplayMode((int)mode.dmPelsWidth, (int)mode.dmPelsHeight, (int)mode.dmDisplayFrequency);
+        return PInvoke.EnumDisplaySettingsEx(null, which, ref mode, 0)
+            ? new DisplayMode((int)mode.dmPelsWidth, (int)mode.dmPelsHeight, (int)mode.dmDisplayFrequency)
+            : null;
     }
 
     public unsafe ApplyOutcome Change(int width, int height, int refreshRateHz)

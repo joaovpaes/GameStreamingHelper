@@ -5,6 +5,7 @@ using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Application.Transitions;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
+using GameStreamingHelper.Infrastructure.Display;
 using GameStreamingHelper.Infrastructure.Launcher;
 using GameStreamingHelper.Infrastructure.Pause;
 using GameStreamingHelper.Infrastructure.Playnite;
@@ -32,6 +33,27 @@ internal sealed partial class AppHost
     {
         add => _handler.SessionEndAnswered += value;
         remove => _handler.SessionEndAnswered -= value;
+    }
+
+    /// <summary>The resolution of the stream; null when the app changes nothing on this PC (offline).</summary>
+    internal PrimaryDisplayModule? StreamDisplay { get; init; }
+
+    /// <summary>A game closed and the stream goes on (D-TELA-VOLTA-APOS-JOGO). Off the UI thread, and with no start, change or end
+    /// of a stream next to it: the resolution can never be set again after the PC was put back (P2).</summary>
+    internal void CheckDisplayAfterGame()
+    {
+        if (StreamDisplay is not { } display)
+        {
+            return;
+        }
+
+        Task Check(CancellationToken cancellationToken)
+        {
+            display.CheckAfterGame();
+            return Task.CompletedTask;
+        }
+
+        Fire(Task.Run(() => _handler.RunInTurnAsync(Check, _stopping.Token)), "display", "check the resolution after a game");
     }
 
     /// <summary>The curtain service over the real windows and processes; <paramref name="notices"/> is Playnite's

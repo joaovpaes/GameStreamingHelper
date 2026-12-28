@@ -14,7 +14,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0007 | Tela Geral: idioma e caminho do log (PR 9c) | aceita | 2026-11-23 |
 | 0008 | Módulo do launcher (PR 10) | aceita | 2026-11-23 |
 | 0009 | Tela de perfis (PR 11) | aceita | 2026-11-23 |
-| 0010 | HDR é aplicado antes da resolução | aceita | 2026-11-23 |
+| 0010 | HDR é aplicado antes da resolução; adendo: a resolução da transmissão é pedida de novo quando um jogo em tela cheia exclusiva fecha | aceita | 2026-11-23 |
 | 0011 | Falha de um módulo vira aviso e sessão anterior presa é restaurada (complementa o 0002) | aceita | 2026-11-23 |
 | 0012 | Permissão de escrita só no perfil global do RTSS; o app não é elevado | aceita | 2026-11-23 |
 | 0013 | Restaurar sozinho quando o Sunshine encerra no meio da sessão (PR 16) | aceita | 2026-11-23 |

@@ -56,3 +56,38 @@ ser lido como ligado antes de a tela terminar de se reconectar.
 A regra fica em `DisplayModeRecovery` (Domain), com testes; o comportamento real no Windows se prova pelo roteiro
 `docs/testes/f3-hdr-e-resolucao.md`. Sem interruptor de recurso: é correção de defeito (ADR 0046).
 
+## Adendo (2026-12-28, proposto; aceito com o "pode mesclar"): pedir de novo quando um jogo fecha (D-TELA-VOLTA-APOS-JOGO)
+
+**Problema.** Em 2026-12-27, com jogos da loja da Microsoft, a tela da transmissão caiu de 3840x2160 para 2560x1440 ao fechar o
+jogo, e ficou 18 min assim, até a transmissão seguinte. O app não pediu a troca nem a desfez: a releitura de 3 s só olha logo
+depois de uma troca do próprio app.
+
+**Causa, provada com um programa de teste (Direct3D 11) no PC do autor.** Quando um jogo em **tela cheia exclusiva** fecha ou perde
+o foco, o Windows volta ao modo **gravado**, e a resolução do app é de propósito só da sessão (P2):
+
+| Com 4K temporário no lugar | Tela depois |
+|---|---|
+| Sem jogo, ou jogo em janela sem borda que fecha | continua em 4K |
+| Tela cheia exclusiva que fecha, normal ou à força (dois modos de troca de imagem) | modo gravado |
+| Tela cheia exclusiva que perde o foco, ainda aberta | modo gravado |
+| Pedir 4K de novo, com o jogo já fechado | 4K, e continua 3 s depois |
+
+Um jogo também pode mandar o Windows trocar os Hz e fechar **sem desfazer**: a tela fica, por exemplo, em 60 Hz até a transmissão
+acabar. Em tela cheia exclusiva isso não acontece, porque o Windows devolve o modo gravado inteiro.
+
+**Decisão.** Quando um jogo acaba e a transmissão segue, o módulo de vídeo lê a tela uma vez. O modo da transmissão é pedido de novo
+(temporário, como sempre) e relido 3 s depois se a tela está na resolução gravada do Windows e a sessão pede outra, ou se o jogo
+deixou outros Hz. O app continua sem escolher Hz: pede os que estão gravados no Windows, que são os da pessoa.
+
+- **Quando:** o app fechou o jogo (ainda debaixo da cortina), o Playnite avisou que ele parou, ou a janela dele sumiu e o Playnite
+  não vai avisar mais nada. Sem relógio nem consulta periódica (P13).
+- **Quando não:** com o jogo aberto, mesmo sem o foco (ele volta ao modo dele sozinho, e o app não briga); durante o "Encerrar
+  sessão" (a tela já vai voltar); depois do fim da transmissão; e com qualquer outra resolução, que alguém escolheu.
+- Roda na fila da transmissão, sem começo, troca nem fim ao lado.
+
+**Alternativas descartadas.** Gravar a resolução no Windows durante a transmissão: contraria o P2. Reagir a toda mudança de tela:
+brigaria com o jogo aberto e faria a tela piscar com o overlay por cima.
+
+**Riscos aceitos.** Um jogo que pede uma terceira resolução ao Windows e fecha sem desfazer deixa a transmissão nela até o fim: não dá
+para distinguir de uma escolha da pessoa. Hz trocados à mão, sem gravar, durante a transmissão voltam aos gravados quando um jogo fecha. Com o jogo em tela cheia exclusiva aberto e sem o foco (overlay por cima), a transmissão continua a cair para o modo
+gravado até o jogo voltar à frente. Sem interruptor de recurso: é correção de defeito (ADR 0046).

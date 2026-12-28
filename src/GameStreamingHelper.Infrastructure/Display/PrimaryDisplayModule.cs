@@ -44,6 +44,10 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
     // The resolution of the change this module made last, if it sent one.
     private Resolution? _lastChangedTo;
 
+    // What a game that closes must leave in place: the resolution of the stream, and the refresh rate Windows told when it was
+    // first set, which this app never chooses. Null outside a session.
+    private DisplayMode? _streamMode;
+
     /// <param name="turns">Shared with <see cref="HdrModule"/>, so an HDR switch of a newer
     /// change ends the readback of an older one.</param>
     public PrimaryDisplayModule(IDiagnosticLog? log = null, DisplayChangeTurns? turns = null)
@@ -112,12 +116,19 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
                     _turns.Next();
                     _lastChangedTo = null;
                 }
+
+                _streamMode = current with { RefreshRateHz = _streamMode?.RefreshRateHz ?? current.RefreshRateHz };
             }
             else
             {
                 turn = _turns.Next();
                 outcome = _display.Change(target.Width, target.Height, current.RefreshRateHz);
                 _lastChangedTo = outcome.Status == ApplyStatus.Changed ? target : null;
+
+                // The rate as Windows tells it now, which can be a rounded one.
+                _streamMode = outcome.Status == ApplyStatus.Changed
+                    ? new DisplayMode(target.Width, target.Height, _streamMode?.RefreshRateHz ?? _display.ReadCurrent().RefreshRateHz)
+                    : null;
             }
         }
 
@@ -147,6 +158,77 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
         }
 
         return Task.FromResult(sent);
+    }
+
+    /// <summary>
+    /// A game closed and the stream goes on: if it left the display in the mode Windows has saved, or at another refresh
+    /// rate, the mode of the stream is set again (D-TELA-VOLTA-APOS-JOGO, addendum of
+    /// docs/adr/0010-hdr-antes-da-resolucao.md). Does nothing outside a session, or when the profile leaves the resolution alone.
+    /// </summary>
+    /// <remarks>Only with the game gone: a game in exclusive full screen that lost the focus sets its own mode again when it
+    /// comes back, and this app must not fight it.</remarks>
+    public void CheckAfterGame()
+    {
+        DisplayMode stream;
+        Resolution expected;
+        Resolution saved;
+        DisplayMode found;
+        int ownRate;
+        ApplyOutcome? reapplied = null;
+        int turn = 0;
+        try
+        {
+            lock (_gate)
+            {
+                if (_streamMode is not { } mode)
+                {
+                    return;
+                }
+
+                stream = mode;
+                expected = new Resolution(stream.Width, stream.Height);
+                found = _display.ReadCurrent();
+                DisplayMode kept = _display.ReadSaved();
+                saved = new Resolution(kept.Width, kept.Height);
+
+                // The person's own rate is the saved one: a stream that began with a game open can have begun at the game's.
+                // The one told after the change counts too, because Windows can round it.
+                ownRate = kept.RefreshRateHz;
+                bool sameRate = found.RefreshRateHz == ownRate || found.RefreshRateHz == stream.RefreshRateHz;
+                if (DisplayModeRecovery.DecideAfterGame(expected, saved, new Resolution(found.Width, found.Height), sameRate) == LateModeAction.Reapply)
+                {
+                    turn = _turns.Next();
+                    reapplied = _display.Change(stream.Width, stream.Height, ownRate);
+                }
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            Log(DiagnosticLevel.Warning, "check after a game failed: " + ex.Message);
+            return;
+        }
+
+        if (reapplied is not { } sent)
+        {
+            Log(
+                DiagnosticLevel.Info,
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"a game closed: {found.Width}x{found.Height} at {found.RefreshRateHz} Hz (the stream has {stream.Width}x{stream.Height} at {stream.RefreshRateHz} Hz), nothing sent to Windows"));
+            return;
+        }
+
+        Log(
+            sent.Status == ApplyStatus.Failed ? DiagnosticLevel.Error : DiagnosticLevel.Info,
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"a game closed and left {found.Width}x{found.Height} at {found.RefreshRateHz} Hz: set {stream.Width}x{stream.Height} at {ownRate} Hz again: {sent.Status}{(sent.ErrorMessage is { } failure ? " - " + failure : string.Empty)}"));
+
+        if (sent.Status == ApplyStatus.Changed)
+        {
+            ReadBackLaterAsync(expected, saved, ownRate, turn, alreadyReapplied: false)
+                .Observe(_log, "display", "late display readback after a game");
+        }
     }
 
     private async Task ReadBackLaterAsync(Resolution expected, Resolution previous, int refreshRateHz, int turn, bool alreadyReapplied)
@@ -214,6 +296,7 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
         {
             _turns.Next();
             _lastChangedTo = null;
+            _streamMode = null;
         }
 
         if (snapshot.PayloadVersion != CurrentPayloadVersion)
