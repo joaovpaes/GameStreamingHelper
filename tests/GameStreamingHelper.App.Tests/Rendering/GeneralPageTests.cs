@@ -103,7 +103,7 @@ public sealed class GeneralPageTests : IDisposable
     }
 
     [Fact]
-    public async Task The_switches_sit_in_features_and_debug_and_the_empty_testing_card_is_hidden()
+    public async Task Each_switch_sits_in_the_card_of_its_group()
     {
         var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
         try
@@ -122,10 +122,10 @@ public sealed class GeneralPageTests : IDisposable
             seen.Preferences.Length.ShouldBe(4);
             seen.Stores.ShouldBe(["transitions.silentLaunchers"]);
             seen.Debug.ShouldBe(["diagnostics.markProblem", "diagnostics.eventIds"]);
-            seen.Testing.ShouldBeEmpty("no switch waits for a device test now");
+            seen.Testing.ShouldBe(["overlay.windowBeforeFreeze"]);
             seen.PreferencesShown.ShouldBe(Visibility.Visible);
             seen.DebugShown.ShouldBe(Visibility.Visible);
-            seen.TestingShown.ShouldBe(Visibility.Collapsed);
+            seen.TestingShown.ShouldBe(Visibility.Visible);
             environment.Calls.ShouldBeEmpty("showing the page changes nothing");
         }
         finally

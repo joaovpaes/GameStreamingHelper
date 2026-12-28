@@ -94,7 +94,8 @@ Uma peça por assunto (REF2); trabalho novo entra na peça do assunto, não na `
 
 - `A/Overlay/OverlaySession.cs`: abre, fecha e reparte os botões entre as peças. **Exemplo de referência de serviço de aplicação com tomadas** (Q1c)
 - `A/Overlay/IOverlayServices.cs`, `A/Overlay/IOverlayDesktop.cs`, `A/Overlay/IOverlayClock.cs`: as tomadas, o único caminho para o Windows
-- `A/Overlay/OverlayOpening.cs`: a abertura, da janela na frente até o overlay na tela (Q2b: congela antes de mostrar)
+- `A/Overlay/OverlayOpening.cs`: a abertura, da janela na frente até o overlay na tela (Q2b: congela antes de mostrar; adendo 6 do ADR 0029: a janela
+  já existe, sem nada para ver, quando o jogo congela)
 - `A/Overlay/OverlayWarmUp.cs`: janela preparada no começo da transmissão (`overlay#2008`); `A/Overlay/StepTimes.cs`: tempo de cada etapa (`overlay#2007`)
 - `A/Overlay/OverlayFocus.cs`: quem está na frente: pede, confere e devolve o foco, cala o Playnite; `A/Overlay/OverlayFrontService.cs` pede a frente pela tarefa
   de administrador; `A/Overlay/OverlayOpenReport.cs` é a linha da abertura no log; `I/Overlay/WindowsForegroundFocus.cs` fala com o Windows

@@ -445,3 +445,4 @@
 2026-12-28 | - | D-JANELAS-FECHAR-JOGO | feito | #658 | - | fix(overlay): Leave the overlay when the game is closed on the Windows tab | 328 | 0 | nao
 2026-12-28 | - | D-MODO-JANELA-NAO-VOLTA-NO-SAIR | feito | #660 | - | fix(playnite): Wait for fullscreen Playnite to close before window mode comes back | 327 | 0 | nao
 2026-12-28 | - | D-PAUSA-PROGRAMA-DE-LOJA | feito | #661 | - | fix(pause): Never freeze a store's program as if it were the game | 123 | 0 | nao
+2026-12-28 | - | D-TEXTO-DICA-EXTENSAO | feito | #662 | - | fix(general): Say everything the Playnite extension does | 16 | 0 | nao

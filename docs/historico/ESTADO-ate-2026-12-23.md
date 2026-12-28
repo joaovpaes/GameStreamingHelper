@@ -61,3 +61,5 @@
 - **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou
 - 2026-12-28 · **uso livre do João no celular (AP2) com a `rc.2`** (32 min, 13 jogos, 14 aberturas): "muito boa", 0 ERROR, PC devolvido;
   achou D-JANELAS-FECHAR-JOGO; um jogo fechou sozinho 6 s depois de abrir, sem ação do app, e abriu na segunda vez
+- **Dica da extensão: corrigida (PR #662)**
+- **Versões anteriores apagadas do GitHub** (João); cópia em `C:\Projetos\backup-versoes-anteriores-a-v0.2.0`, números usados em `docs/releases/`
