@@ -1,6 +1,7 @@
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Domain.Settings;
+using GameStreamingHelper.Domain.Transitions;
 
 namespace GameStreamingHelper.Application.Pause;
 
@@ -14,8 +15,15 @@ public sealed partial class GamePauseService
     {
         // A game found while the overlay combo was held is only checked here (PV2).
         PauseTargetResult? fromPlaynite = targets.Resolve(settings, usePrepared: true);
-        if (fromPlaynite is null)
+        if (fromPlaynite is null or { OnlyStores: true })
         {
+            if (fromPlaynite is not null)
+            {
+                // Another game may be in front meanwhile.
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseTarget, "target: the game Playnite points at is still in its store ('"
+                    + (fromPlaynite.Game?.Process.Name ?? "more than one") + "'); the window in front decides");
+            }
+
             (GameCandidate? front, PauseOutcome frontOutcome) = FindGame(foreground, sessionStartedAt, settings);
             return (front, frontOutcome with { Source = PauseTargetSources.Front }, PauseTargetSources.Front);
         }
@@ -51,6 +59,13 @@ public sealed partial class GamePauseService
         CloseGameProtectionReason reason = CloseGameProtection.Check(process, sessionStartedAt, settings);
         if (reason == CloseGameProtectionReason.None)
         {
+            if (KnownLaunchers.Of(process.Name) is not null)
+            {
+                // Frozen on the way to a game, a store can hold the game back.
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: '" + process.Name + "' is a store's program, not the game");
+                return (null, new PauseOutcome(PauseResult.Protected, "a store's program"));
+            }
+
             return (new GameCandidate(process, foreground.Window, foreground.Status == ForegroundStatus.Elevated), new PauseOutcome(PauseResult.Paused));
         }
 

@@ -136,6 +136,46 @@ public sealed class CloseGameTargetTests : CloseGameServiceTest
     }
 
     [Fact]
+    public async Task A_store_the_launcher_opened_still_closes_when_there_is_no_game()
+    {
+        // How the person leaves an opening that got stuck in the store (D-PAUSA-PROGRAMA-DE-LOJA).
+        ProcessIdentity store = _env.StartWindowedChild(_playnite, 300, "Battle.net", _sessionStart.AddMinutes(5));
+        _env.ClosesPolitely.Add(store.Id);
+        _env.Focus(_playnite);
+
+        var outcome = await HoldAsync();
+
+        outcome.Result.ShouldBe(CloseGameResult.Closed);
+        outcome.ProcessName.ShouldBe("Battle.net");
+    }
+
+    [Fact]
+    public async Task The_game_is_closed_with_its_store_still_open()
+    {
+        ProcessIdentity store = _env.StartWindowedChild(_playnite, 300, "Battle.net", _sessionStart.AddMinutes(5));
+        ProcessIdentity game = _env.StartWindowedChild(_playnite, 400, "Echo", _sessionStart.AddMinutes(6));
+        _env.ClosesPolitely.Add(game.Id);
+        _env.Focus(_playnite);
+
+        var outcome = await HoldAsync();
+
+        outcome.Result.ShouldBe(CloseGameResult.Closed);
+        outcome.ProcessName.ShouldBe("Echo");
+        _env.Running.ShouldContain(store);
+    }
+
+    [Fact]
+    public async Task A_store_in_front_still_closes_with_the_combo()
+    {
+        // The person sees the store and holds the combo: the window in front is the target (ADR 0016, section 1).
+        ProcessIdentity store = _env.Start(300, "Battle.net", _sessionStart.AddMinutes(5));
+        _env.ClosesPolitely.Add(store.Id);
+        _env.Focus(store);
+
+        (await HoldAsync()).Result.ShouldBe(CloseGameResult.Closed);
+    }
+
+    [Fact]
     public async Task Jogo_do_launcher_que_nao_pode_ser_identificado_nao_fecha_nada()
     {
         _env.HiddenChildren[_playnite.Id] = 1;

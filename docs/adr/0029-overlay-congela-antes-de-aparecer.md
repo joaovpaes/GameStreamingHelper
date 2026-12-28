@@ -104,3 +104,22 @@ continuam buscando). O log diz `found while the combo was held`.
 |---|---|---|
 | desligada | 57 e 33 a 38 ms | 168, 94 e 90 ms |
 | ligada | 37 e 16 a 18 ms | 139, 56 e 51 ms |
+
+### 5. Adendo (2026-12-28, D-PAUSA-PROGRAMA-DE-LOJA; aceito com o "pode mesclar" do PR): loja nunca é pausada
+
+**Problema.** Com o overlay aberto enquanto uma loja abria o jogo, o app tomava a loja por jogo e a congelava. No `app.log`: `gamingservicesui`
+(Xbox) em 2026-12-21, 23 e 27, e `Battle.net` em 2026-12-27. No dia 27, o jogo só veio para a frente 60 s depois, trazido pela aba Janelas; sem
+overlay no meio, o mesmo jogo abriu em 14 s (que a pausa causou a demora é provável, não provado). No dia 23, a loja foi congelada e o jogo que
+estava na frente continuou rodando.
+
+**Decisão.** Os programas das lojas são os do `KnownLaunchers`, os mesmos que a cortina já não trata como jogo.
+1. A pausa nunca congela um programa de loja, venha ele do registro do Playnite, dos programas que o Playnite abriu ou da janela da frente.
+2. Loja e jogo com janela ao mesmo tempo: vale o jogo (antes, eram dois candidatos, e nada era pausado).
+3. Só a loja, sem jogo ainda: decide a janela da frente. O iniciador sem janela que o Playnite registrou também não é congelado, porque ele está
+   abrindo o jogo.
+4. Fechar não muda: sem jogo, "Fechar o jogo" e o combo ainda pedem para a loja fechar (ADR 0016, adendo 16).
+
+**Limite.** Só conta o nome que é só de loja. `Launcher`, da Rockstar, também é nome de jogo e continua podendo ser pausado.
+
+**Descartado:** pôr as lojas na lista de protegidos (`CloseGameProtection`): tiraria também o "Fechar o jogo", que em 2026-12-21 foi a saída de uma
+abertura travada na janela da Xbox.

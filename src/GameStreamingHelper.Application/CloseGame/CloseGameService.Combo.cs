@@ -108,7 +108,9 @@ public sealed partial class CloseGameService
     {
         LauncherGames found = GameTargetFinder.FindLauncherGames(_windows, launcher, sessionStartedAt, settings);
         var games = new List<(Target Game, nint Window)>();
-        foreach (var candidate in found.Games)
+
+        // A store counts only when there is no game: closing it is how the person leaves an opening that got stuck.
+        foreach (var candidate in found.Games.Count > 0 ? found.Games : found.Stores)
         {
             games.Add((new Target(candidate.Process, candidate.Elevated), candidate.Window));
         }

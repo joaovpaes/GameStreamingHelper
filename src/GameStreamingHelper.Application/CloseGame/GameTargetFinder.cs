@@ -1,5 +1,6 @@
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
+using GameStreamingHelper.Domain.Transitions;
 
 namespace GameStreamingHelper.Application.CloseGame;
 
@@ -13,7 +14,8 @@ public sealed record GameCandidate(ProcessIdentity Process, nint Window, bool El
 /// <summary>The games a launcher started during the stream.</summary>
 /// <param name="Games">The programs with a window that pass every protection.</param>
 /// <param name="NotInspectable">Programs with a window that could not be identified at all.</param>
-public sealed record LauncherGames(IReadOnlyList<GameCandidate> Games, int NotInspectable);
+/// <param name="Stores">The same, of a store (<see cref="KnownLaunchers"/>): on the way to a game, never the game.</param>
+public sealed record LauncherGames(IReadOnlyList<GameCandidate> Games, int NotInspectable, IReadOnlyList<GameCandidate> Stores);
 
 /// <summary>
 /// Finds "the game" when the launcher is the one in front: some launchers (Playnite in
@@ -39,11 +41,12 @@ public static class GameTargetFinder
 
         LaunchedWindows launched = windows.GetWindowedDescendants(launcher);
         var games = new List<GameCandidate>();
+        var stores = new List<GameCandidate>();
         foreach (var candidate in launched.Windows)
         {
             if (CloseGameProtection.Check(candidate.Process, sessionStartedAt, settings) == CloseGameProtectionReason.None)
             {
-                games.Add(new GameCandidate(candidate.Process, candidate.Window, Elevated: false));
+                Add(new GameCandidate(candidate.Process, candidate.Window, Elevated: false));
             }
         }
 
@@ -51,10 +54,12 @@ public static class GameTargetFinder
         {
             if (CloseGameProtection.Check(candidate.Process, sessionStartedAt, settings) == CloseGameProtectionReason.None)
             {
-                games.Add(new GameCandidate(candidate.Process, candidate.Window, Elevated: true));
+                Add(new GameCandidate(candidate.Process, candidate.Window, Elevated: true));
             }
         }
 
-        return new LauncherGames(games, launched.NotInspectable);
+        return new LauncherGames(games, launched.NotInspectable, stores);
+
+        void Add(GameCandidate candidate) => (KnownLaunchers.Of(candidate.Process.Name) is null ? games : stores).Add(candidate);
     }
 }

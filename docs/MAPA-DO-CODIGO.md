@@ -245,8 +245,11 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 **Testes:** `A.T/Pause/` (bases `GamePauseServiceTest`, janela da frente, e `GamePauseServiceTargetTest`, jogo pelo Playnite), `I.T/Pause/`,
 `scripts/ci-smoke-restore.ps1` (o app cai com o jogo congelado)
 **Antes de mexer:** ADRs 0016, 0019, 0029, 0030; `sh-padroes-codigo` e, em jogo de administrador, `sh-revisao-elevado`; `docs/regras/escopo-e-aparelhos.md`
-**Armadilhas:** `paused.json` é gravado antes de congelar (jogo e, depois, a loja; retomar desfaz os dois); nunca congelar Windows, Sunshine ou o app; o XInput
-continua sendo lido pelo jogo
+**Armadilhas:**
+- `paused.json` é gravado antes de congelar (jogo e, depois, o Playnite; retomar desfaz os dois); nunca congelar Windows, Sunshine ou o app; o XInput continua
+  sendo lido pelo jogo
+- Programa de loja (`KnownLaunchers`) nunca é pausado, mas pode ser fechado: o `PauseTargetResolver` o marca com `OnlyStores`, e só a pausa olha a marca
+  (ADR 0029, adendo 5)
 
 ### Áudio do Playnite (Q4)
 

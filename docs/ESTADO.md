@@ -3,13 +3,13 @@
 
 ## Agora
 - **Próximo: a decidir pelo João** (`docs/progresso/ABERTOS.md`)
-- **D-MODO-JANELA-NAO-VOLTA-NO-SAIR: corrigido** (ADR 0062, adendo 15): o app espera a tela cheia fechar (até 60 s) e reabre o modo janela sem a
-  pergunta de modo seguro. Provado com o Playnite de verdade no PC (fechou em 8 s) e no AP4 (3 de 3)
+- **Loja congelada ao abrir o overlay (D-PAUSA-PROGRAMA-DE-LOJA): corrigida** e provada no PC com programas de mentira (6 situações)
+- **Modo janela do Playnite que não voltava no "Sair do Jogo": corrigido (PR #660)** e provado com o Playnite de verdade no PC (AP4: 3 de 3)
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms), mas a parada rara não se repetiu.
   Fechar após 2 testes completos sem ela
 - **Overlay aberto ao fechar o jogo pela aba Janelas: corrigido (PR #658) e provado no AP4**
 - **Tela que caía ao fechar o jogo: corrigida (PR #656) e provada pelo João** no notebook. Piscadas com o jogo aberto não
-  serão tratadas (decisão dele, ADR 0010). As três correções saem na próxima versão
+  serão tratadas (decisão dele, ADR 0010). As correções saem na próxima versão
 - **`v0.2.0` publicada em 2026-12-28**, do mesmo commit da `rc.2` (`main` a0a121aa). NB1 decidido: ouvir 5 pessoas (opção A)
 - **Versões anteriores apagadas do GitHub** (João); cópia em `C:\Projetos\backup-versoes-anteriores-a-v0.2.0`, números usados em `docs/releases/`
 - **Exceções aceitas pelo João, só na `v0.2.0`:** a parada rara do overlay (limite 250 ms) sobre o Playnite (até 442 ms) e sobre jogo (318 ms);

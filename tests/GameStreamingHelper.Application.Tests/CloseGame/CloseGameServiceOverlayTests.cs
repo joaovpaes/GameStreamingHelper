@@ -64,6 +64,31 @@ public sealed class CloseGameServiceOverlayTests
     private Task<CloseGameOutcome> ChooseAsync() => _service.HandleOverlayAsync(_resolver, TestContext.Current.CancellationToken);
 
     [Fact]
+    public async Task A_store_that_holds_the_game_back_still_closes()
+    {
+        // 2026-12-21: the Xbox window got stuck, and "Close the game" was the way out.
+        ProcessIdentity store = GameInFolder(name: "gamingservicesui");
+        _env.ClosesPolitely.Add(store.Id);
+
+        (await ChooseAsync()).Result.ShouldBe(CloseGameResult.Closed);
+
+        _env.Running.ShouldNotContain(store);
+    }
+
+    [Fact]
+    public async Task The_game_closes_and_its_store_stays()
+    {
+        ProcessIdentity store = GameInFolder(id: 901, name: "gamingservicesui");
+        ProcessIdentity game = GameInFolder();
+        _env.ClosesPolitely.Add(game.Id);
+
+        (await ChooseAsync()).Result.ShouldBe(CloseGameResult.Closed);
+
+        _env.Running.ShouldContain(store);
+        _env.Running.ShouldNotContain(game);
+    }
+
+    [Fact]
     public async Task Works_with_the_combo_turned_off_and_asks_the_game_like_the_X()
     {
         ProcessIdentity game = GameInFolder();
