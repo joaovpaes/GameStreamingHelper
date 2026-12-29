@@ -14,6 +14,7 @@ on:
       - .github/workflows/semanal.yml
       - tools/relatorio_progresso.py
       - tools/checar_semanal.py
+      - tools/checar_componentes.py
       - tools/comparar_benchmarks.py
       - tools/relatorio_performance.py
       - tools/quarentena.py
@@ -64,6 +65,12 @@ jobs:
 
       - name: Expired feature switches and documentation links
         run: python3 tools/checar_semanal.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # E21 (ADR 0027): the approved list lives in the code, so a new version of Sunshine, Playnite, ViGEmBus or RTSS needs a PR.
+      - name: Approved versions of the programs the app installs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/checar_componentes.py | tee -a "$GITHUB_STEP_SUMMARY"
 
       # CI1: how many green runs in a row each quarantined test has on main; 20 lets it out.
       - name: Quarantined tests

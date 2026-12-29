@@ -450,3 +450,6 @@
 2026-12-28 | - | S5 | feito | #666 | - | docs(installer): Decide how the installer and the updates work | 266 | 0 | nao
 2026-12-29 | - | E4a | feito | #667 | - | feat(sunshine): Keep the Trigger and the gate in a folder no update touches (E4a) | 649 | 1 | nao
 2026-12-29 | - | E4b | feito | #668 | - | feat(installer): Make a Setup.exe and answer the installer when the app starts (E4b) | 546 | 0 | nao
+2026-12-29 | - | E4c | feito | #671 | - | feat(updates): Check, download and update from the General screen (E4c, T8) | 231 | 0 | nao
+2026-12-29 | - | T8 | feito | #671 | - | feat(updates): Check, download and update from the General screen (E4c, T8) | 231 | 0 | nao
+2026-12-29 | - | E4 | feito | #671 | - | feat(updates): Check, download and update from the General screen (E4c, T8) | 231 | 0 | nao

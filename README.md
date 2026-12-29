@@ -214,7 +214,7 @@ There is no installer, so removing the app is manual:
 
 ## Contributing
 
-Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under the [MIT License](LICENSE).
+Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under the [MIT License](LICENSE); the work of others is in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ---
 
@@ -413,4 +413,4 @@ O app não tem instalador; a remoção é manual. O passo a passo está em
 
 ### Contribuir
 
-Issues e pull requests são bem-vindos — veja o [CONTRIBUTING.md](CONTRIBUTING.md). Licença [MIT](LICENSE).
+Issues e pull requests são bem-vindos — veja o [CONTRIBUTING.md](CONTRIBUTING.md). Licença [MIT](LICENSE); o que é de outros autores está em [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
