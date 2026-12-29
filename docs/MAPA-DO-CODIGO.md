@@ -106,7 +106,8 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 
 **Testes:** `A.T/Updates/`, `I.T/Updates/`, `scripts/ci-smoke-update.ps1` (o app instalado se atualiza de verdade)
 **Antes de mexer:** ADR 0028 (seção 3 e adendo do E4c); `docs/regras/dependencias-e-plataforma.md`
-**Armadilhas:** o pedido não leva nada do usuário (P11); o pacote pequeno só sobre a versão de onde ele saiu; no zip nada disto existe
+**Armadilhas:** o pedido não leva nada do usuário (P11); o pacote pequeno só sobre a versão de onde ele saiu; no zip nada disto existe; o desinstalador
+volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um app instalado nesse meio-tempo
 
 ### Monitor do log do Sunshine
 
