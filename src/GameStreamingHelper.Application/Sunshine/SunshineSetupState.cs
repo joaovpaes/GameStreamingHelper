@@ -24,8 +24,8 @@ public enum SunshineStanding
     Ready,
 }
 
-/// <summary>Why the commands of Sunshine, or part of them, are left out.</summary>
-public enum SunshineCommandsNote
+/// <summary>Why something is left out.</summary>
+public enum SunshineNote
 {
     None,
 
@@ -37,6 +37,9 @@ public enum SunshineCommandsNote
 
     /// <summary>Sunshine keeps its applications in another file.</summary>
     AppsElsewhere,
+
+    /// <summary>The driver of the controller is not on the PC: Sunshine told to use it would create no controller at all.</summary>
+    NoViGEmBus,
 }
 
 /// <summary>How the last thing the person asked for ended. The UI string is <c>SunshineSetup.Answer.&lt;name&gt;</c>.</summary>
@@ -60,13 +63,13 @@ public enum SunshineAnswer
 /// <summary>What the card of Sunshine shows (docs/adr/0027-instalacao-completa-e-smart-wizard.md, decision of E52).</summary>
 /// <param name="Standing">Where the configuration stands.</param>
 /// <param name="Changes">What would change, in order.</param>
-/// <param name="Note">Why something about the commands is left out.</param>
+/// <param name="Note">Why something is left out; only the first reason, in the order of <see cref="SunshineNote"/>.</param>
 /// <param name="CanUndo">The app changed something before, and it can be taken back.</param>
 /// <param name="Answer">How the last request ended; null after a new look.</param>
 public sealed record SunshineSetupState(
     SunshineStanding Standing,
     IReadOnlyList<SunshineChange> Changes,
-    SunshineCommandsNote Note = SunshineCommandsNote.None,
+    SunshineNote Note = SunshineNote.None,
     bool CanUndo = false,
     SunshineAnswer? Answer = null)
 {

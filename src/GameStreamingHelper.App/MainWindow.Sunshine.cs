@@ -44,10 +44,10 @@ public partial class MainWindow
         bool busy = sunshine.IsBusy;
         bool changes = state.Changes.Count > 0;
         SunshinePanel.Visibility = Visibility.Visible;
-        SunshineReadyChip.Visibility = Shown(state is { Standing: SunshineStanding.Ready, Note: SunshineCommandsNote.None });
+        SunshineReadyChip.Visibility = Shown(state is { Standing: SunshineStanding.Ready, Note: SunshineNote.None });
         SunshineSentence.Text = Text("SunshineSetup.Standing." + state.Standing);
-        SunshineNote.Visibility = Shown(state.Note != SunshineCommandsNote.None);
-        SunshineNote.Text = state.Note == SunshineCommandsNote.None ? string.Empty : Text("SunshineSetup.Note." + state.Note);
+        SunshineNoteText.Visibility = Shown(state.Note != SunshineNote.None);
+        SunshineNoteText.Text = state.Note == SunshineNote.None ? string.Empty : Text("SunshineSetup.Note." + state.Note);
         if (!ReferenceEquals(_sunshineDrawn, state.Changes))
         {
             _sunshineDrawn = state.Changes;

@@ -14,7 +14,7 @@ namespace GameStreamingHelper.Infrastructure.Tests.Sunshine;
 /// </summary>
 public sealed class SunshineTrialTests
 {
-    private const string Conf = "min_log_level = 1\ndd_configuration_option = ensure_primary\n";
+    private const string Conf = "min_log_level = 2\ndd_configuration_option = ensure_primary\n";
     private const string Apps = """{"apps": [{"name": "Playnite", "cmd": "C:\\Playnite\\Playnite.FullscreenApp.exe", "prep-cmd": [{"do": "cmd /c echo before", "undo": "", "elevated": true}]}], "env": {}}""";
 
     private static readonly TimeSpan _patience = TimeSpan.FromSeconds(60);
@@ -37,7 +37,7 @@ public sealed class SunshineTrialTests
         string permissions = Run("icacls.exe", $"\"{config}\\apps.json\"");
 
         var before = sunshine.Look();
-        before.ShouldBe(new SunshineLook(IsInstalled: true, new SunshineFiles(Conf, Apps), CanUndo: false));
+        before.ShouldBe(new SunshineLook(IsInstalled: true, new SunshineFiles(Conf, Apps), CanUndo: false, UsesAmd: false, HasViGEmBus: true), "the step before installs ViGEmBus too");
         (await sunshine.ApplyAsync(before.Files! with { Conf = "other" }, SunshineParts.All, token)).Outcome.ShouldBe(SunshineSetupOutcome.Changed);
         (await sunshine.ApplyAsync(before.Files!, SunshineParts.All, token)).ShouldBe(new SunshineSetupResult(SunshineSetupOutcome.Done, 0));
 
@@ -48,6 +48,9 @@ public sealed class SunshineTrialTests
         (await SaysAsync(config, "config: 'dd_configuration_option' = disabled", token)).ShouldBeTrue();
         (await SaysAsync(config, "config: 'amd_max_au_size' = 6400000", token)).ShouldBeTrue();
         (await SaysAsync(config, "config: 'av1_mode' = 1", token)).ShouldBeTrue();
+        (await SaysAsync(config, "config: 'gamepad' = x360", token)).ShouldBeTrue();
+        (await SaysAsync(config, "config: 'gamepad_driver' = vigembus", token)).ShouldBeTrue();
+        (await SaysAsync(config, "config: 'min_log_level' = 1", token)).ShouldBeTrue();
         Run("sc.exe", "query SunshineService").ShouldContain("RUNNING");
         Run("icacls.exe", $"\"{config}\\apps.json\"").ShouldBe(permissions);
 

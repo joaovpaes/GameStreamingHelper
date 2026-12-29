@@ -71,7 +71,8 @@ where a vulnerability matters most:
 - **Changing the configuration of Sunshine** (ADR 0017, section 12). Only when the user clicks, and through UAC: the auxiliary, in its modes
   `set-up-sunshine` and `undo-sunshine`, receives fixed names and a fingerprint of the two files the user saw, never a path, a value or a
   command. It finds Sunshine by its Windows service, only inside Program Files, works out the change by itself, and writes only that:
-  Sunshine's screen options off, and the commands of the Trigger and of the gate, never as administrator. The list used to undo is in a folder
+  Sunshine's screen options off, the commands of the Trigger and of the gate, never as administrator, and a few options with fixed values
+  (video of an AMD card, virtual controller, level of the log). The list used to undo is in a folder
   only administrators can write in. The scheduled task above cannot reach these modes. Anything that makes it write something else, elsewhere,
   or a command that runs as administrator, is in scope, also when undoing: a Trigger that once ran as administrator does not go back to it.
   Known and accepted: any program running as you can show you that same UAC prompt.

@@ -148,15 +148,17 @@ public sealed class SunshineSetupService(
             return new Seen(null, new SunshineSetupState(SunshineStanding.Missing, [], Answer: answer));
         }
 
-        var parts = look.UsesAmd ? SunshineParts.All : SunshineParts.All & ~SunshineParts.Video;
+        var parts = SunshineParts.All
+            & ~(look.UsesAmd ? SunshineParts.None : SunshineParts.Video)
+            & ~(look.HasViGEmBus ? SunshineParts.None : SunshineParts.Controller);
         if (look.Files is not { } files || SunshineSetup.Plan(files.Conf, files.Apps, programsFolder, parts) is not { } plan)
         {
             return new Seen(null, new SunshineSetupState(SunshineStanding.NotUnderstood, [], Answer: answer));
         }
 
         var state = new SunshineSetupState(SunshineStanding.ToChange, plan.Changes, CanUndo: look.CanUndo, Answer: answer);
-        var note = NoteOf(files, state);
-        if (note == SunshineCommandsNote.ProgramsNotThere)
+        var note = NoteOf(files, state, look.HasViGEmBus);
+        if (note == SunshineNote.ProgramsNotThere)
         {
             state = state with { Changes = state.Of(~SunshineParts.Commands) };
         }
@@ -164,16 +166,17 @@ public sealed class SunshineSetupService(
         return new Seen(files, state with { Note = note, Standing = StandingOf(files, state, note) });
     }
 
-    private SunshineCommandsNote NoteOf(SunshineFiles files, SunshineSetupState state) =>
+    private SunshineNote NoteOf(SunshineFiles files, SunshineSetupState state, bool hasViGEmBus) =>
         // The Trigger and the gate only matter when a command would change.
-        !SunshineSetup.CanRunFrom(programsFolder) ? SunshineCommandsNote.FolderName
-        : state.Of(SunshineParts.Commands).Count > 0 && !programsThere() ? SunshineCommandsNote.ProgramsNotThere
-        : SunshineSetup.KeepsAppsElsewhere(files.Conf) ? SunshineCommandsNote.AppsElsewhere
-        : SunshineCommandsNote.None;
+        !SunshineSetup.CanRunFrom(programsFolder) ? SunshineNote.FolderName
+        : state.Of(SunshineParts.Commands).Count > 0 && !programsThere() ? SunshineNote.ProgramsNotThere
+        : SunshineSetup.KeepsAppsElsewhere(files.Conf) ? SunshineNote.AppsElsewhere
+        : !hasViGEmBus ? SunshineNote.NoViGEmBus
+        : SunshineNote.None;
 
-    private static SunshineStanding StandingOf(SunshineFiles files, SunshineSetupState state, SunshineCommandsNote note) =>
+    private static SunshineStanding StandingOf(SunshineFiles files, SunshineSetupState state, SunshineNote note) =>
         state.Of(~SunshineParts.Video).Count > 0 ? SunshineStanding.ToChange
-        : note == SunshineCommandsNote.None && !SunshineSetup.CallsTheTrigger(files.Conf, files.Apps) ? SunshineStanding.NoPlaynite
+        : note is SunshineNote.None or SunshineNote.NoViGEmBus && !SunshineSetup.CallsTheTrigger(files.Conf, files.Apps) ? SunshineStanding.NoPlaynite
         : state.Changes.Count > 0 ? SunshineStanding.Suggestion
         : SunshineStanding.Ready;
 

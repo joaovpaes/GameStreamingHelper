@@ -11,6 +11,7 @@ public sealed class WindowsSunshineConfigurationTests : IDisposable
 {
     private readonly string _programFiles = Directory.CreateTempSubdirectory("gsh-program-files-").FullName;
     private readonly string _config;
+    private bool _hasViGEmBus;
 
     public WindowsSunshineConfigurationTests() => _config = Directory.CreateDirectory(Path.Combine(_programFiles, "Sunshine", "config")).FullName;
 
@@ -84,6 +85,14 @@ public sealed class WindowsSunshineConfigurationTests : IDisposable
     }
 
     [Fact]
+    public void Diz_se_o_ViGEmBus_esta_no_PC()
+    {
+        Look().HasViGEmBus.ShouldBeFalse();
+        _hasViGEmBus = true;
+        Look().HasViGEmBus.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Sem_o_auxiliar_ao_lado_do_app_nada_e_mudado()
     {
         var configuration = new WindowsSunshineConfiguration(Path.Combine(_programFiles, "missing.exe"), () => null, _programFiles);
@@ -94,5 +103,5 @@ public sealed class WindowsSunshineConfigurationTests : IDisposable
 
     private SunshineLook Look() => Look($"\"{_programFiles}\\Sunshine\\tools\\sunshinesvc.exe\"");
 
-    private SunshineLook Look(string? service) => new WindowsSunshineConfiguration("missing.exe", () => service, _programFiles).Look();
+    private SunshineLook Look(string? service) => new WindowsSunshineConfiguration("missing.exe", () => service, _programFiles, () => _hasViGEmBus).Look();
 }

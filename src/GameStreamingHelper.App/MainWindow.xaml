@@ -1173,7 +1173,7 @@
                             <TextBlock x:Name="SunshineSentence" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <TextBlock x:Name="SunshineNote" Margin="{StaticResource Space.Top.3}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="SunshineNoteText" Margin="{StaticResource Space.Top.3}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
                     <StackPanel x:Name="SunshineChanges" Margin="{StaticResource Space.Top.6}" />
                     <ContentControl x:Name="SunshineCallout" Style="{StaticResource Callout.Info}">
                         <StackPanel>

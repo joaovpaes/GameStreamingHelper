@@ -3,6 +3,7 @@ using System.Security;
 using System.Security.Principal;
 using GameStreamingHelper.Application.Sunshine;
 using GameStreamingHelper.Domain.Monitoring;
+using GameStreamingHelper.Infrastructure.Diagnostics;
 using GameStreamingHelper.Infrastructure.Monitoring;
 using GameStreamingHelper.Infrastructure.Programs;
 using GameStreamingHelper.Protocol;
@@ -17,12 +18,15 @@ namespace GameStreamingHelper.Infrastructure.Sunshine;
 /// <param name="auxiliary">The auxiliary; only the tests give another one.</param>
 /// <param name="servicePath">The program of the service of Sunshine; only the tests give another one.</param>
 /// <param name="programFiles">Program Files; only the tests give another one.</param>
-public sealed class WindowsSunshineConfiguration(string? auxiliary = null, Func<string?>? servicePath = null, string? programFiles = null) : ISunshineConfiguration
+/// <param name="hasViGEmBus">Whether ViGEmBus is on the PC; only the tests give another one.</param>
+public sealed class WindowsSunshineConfiguration(
+    string? auxiliary = null, Func<string?>? servicePath = null, string? programFiles = null, Func<bool>? hasViGEmBus = null) : ISunshineConfiguration
 {
     private const string ServiceKey = @"SYSTEM\CurrentControlSet\Services\" + SunshineSetupContract.ServiceName;
 
     private readonly string _auxiliary = auxiliary ?? Path.Combine(AppContext.BaseDirectory, ElevatedCloseContract.ExecutableName);
     private readonly Func<string?> _servicePath = servicePath ?? ServicePath;
+    private readonly Func<bool> _hasViGEmBus = hasViGEmBus ?? (() => new WindowsSystemFactsReader().VirtualGamepadDriver() is { Installed: true });
     private readonly string _programFiles = programFiles ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
 
     public SunshineLook Look()
@@ -35,7 +39,7 @@ public sealed class WindowsSunshineConfiguration(string? auxiliary = null, Func<
         }
 
         var files = Read(config);
-        return new SunshineLook(IsInstalled: true, files, File.Exists(record), files is not null && UsesAmd(config, files.Conf));
+        return new SunshineLook(IsInstalled: true, files, File.Exists(record), files is not null && UsesAmd(config, files.Conf), _hasViGEmBus());
     }
 
     public Task<SunshineSetupResult> ApplyAsync(SunshineFiles files, SunshineParts parts, CancellationToken cancellationToken) =>

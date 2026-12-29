@@ -1,4 +1,6 @@
 using System.Text.Json;
+using GameStreamingHelper.Domain.Gamepad;
+using GameStreamingHelper.Domain.Monitoring;
 using GameStreamingHelper.Protocol;
 using Shouldly;
 using Xunit;
@@ -386,15 +388,56 @@ public sealed class SunshineSetupTests
     [InlineData("amd_max_au_size = 0\n", "amd_max_au_size = 0\nav1_mode = 1\n")]
     public void Placa_AMD_ganha_so_o_ajuste_de_video_que_falta_e_desfazer_tira(string conf, string expected)
     {
-        var plan = SunshineSetup.Plan(conf, null, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(conf, null, Folder, SunshineParts.Video)!;
 
         plan.Conf.ShouldBe(expected);
         plan.Changes.ShouldAllBe(change => change.Before == null && SunshineSetup.PartOf(change) == SunshineParts.Video);
-        SunshineSetup.Plan(plan.Conf, null, Folder, SunshineParts.All)!.Changes.ShouldBeEmpty();
+        SunshineSetup.Plan(plan.Conf, null, Folder, SunshineParts.Video)!.Changes.ShouldBeEmpty();
         var undone = SunshineSetup.Undo(plan.Conf, null, plan.Changes, _ => false)!;
         undone.Conf.ShouldBe(conf);
         undone.Changes.Count.ShouldBe(plan.Changes.Count);
     }
+
+    [Theory]
+    [InlineData("", "gamepad = x360\ngamepad_driver = vigembus\n")]
+    [InlineData("gamepad = x360\r\n", "gamepad = x360\r\ngamepad_driver = vigembus\r\n")]
+    // Unlike the video, another value does not work: the overlay only reads this controller (ADR 0042).
+    [InlineData("gamepad = ds4 # meu\ngamepad_driver = all\n", "gamepad = x360 # meu\ngamepad_driver = vigembus\n")]
+    public void O_controle_passa_a_ser_o_que_o_overlay_le_e_desfazer_devolve(string conf, string expected)
+    {
+        var plan = SunshineSetup.Plan(conf, null, Folder, SunshineParts.Controller)!;
+
+        plan.Conf.ShouldBe(expected);
+        plan.Changes.ShouldAllBe(change => SunshineSetup.PartOf(change) == SunshineParts.Controller);
+        SunshineSetup.Plan(plan.Conf, null, Folder, SunshineParts.Controller)!.Changes.ShouldBeEmpty();
+        VirtualGamepadRule.Evaluate(SunshineSetup.Plan(string.Empty, null, Folder, SunshineParts.Controller)!.Conf, driverInstalled: true).IsOk.ShouldBeTrue("the check of the app agrees");
+        SunshineSetup.Undo(plan.Conf, null, plan.Changes, _ => false)!.Conf.ShouldBe(conf);
+    }
+
+    [Theory]
+    [InlineData("", null)]
+    [InlineData("min_log_level = 2\n", "2")]
+    [InlineData("min_log_level = info\n", "info")]
+    [InlineData("min_log_level = none\n", "none")]
+    public void O_registro_passa_a_ter_o_que_o_app_le_e_desfazer_devolve(string conf, string? before)
+    {
+        var plan = SunshineSetup.Plan(conf, null, Folder, SunshineParts.Log)!;
+
+        plan.Changes.ShouldHaveSingleItem().ShouldBe(new SunshineChange(SunshineChangeKind.Option, "min_log_level", before, "1"));
+        SunshineSetup.PartOf(plan.Changes[0]).ShouldBe(SunshineParts.Log);
+        plan.Conf.ShouldBe("min_log_level = 1\n");
+        SunshineLogLevelCheck.Evaluate(plan.Conf.Split('\n')).ShouldBe(LogLevelVerdict.Sufficient, "the check of the app agrees");
+        SunshineSetup.Undo(plan.Conf, null, plan.Changes, _ => false)!.Conf.ShouldBe(conf);
+    }
+
+    // More than the app needs, or the same in another word.
+    [Theory]
+    [InlineData("min_log_level = 0")]
+    [InlineData("min_log_level = 1 # para o app")]
+    [InlineData("min_log_level = debug")]
+    [InlineData("min_log_level = verbose")]
+    public void Registro_que_ja_tem_o_bastante_fica_como_esta(string conf) =>
+        SunshineSetup.Plan(conf, null, Folder, SunshineParts.Log)!.Changes.ShouldBeEmpty();
 
     [Fact]
     public void Sem_a_parte_do_video_o_video_nao_muda() => SunshineSetup.Plan(string.Empty, null, Folder, Both)!.Changes.ShouldBeEmpty();

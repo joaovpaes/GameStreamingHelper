@@ -138,7 +138,8 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
   `P/SunshineProgramText.cs`: Trigger e porteiro dentro de um comando; `P/JsonSpan.cs`: onde cada valor está escrito no JSON
 - `El/Sunshine/SunshineChanger.cs`: grava e desfaz como administrador, só pelo aviso do Windows; `El/Sunshine/WindowsSunshineService.cs`: para e liga o Sunshine;
   `P/SunshineSetupContract.cs`: o combinado entre os dois lados
-- `D/Monitoring/SunshineEncoderRule.cs`: se o Sunshine usa a placa AMD, pelo log dele; só então o ajuste de vídeo é recomendado (S-VALOR-AMD)
+- `D/Monitoring/SunshineEncoderRule.cs`: se o Sunshine usa a placa AMD, pelo log dele; só então o ajuste de vídeo é recomendado (S-VALOR-AMD);
+  o do controle só aparece com o ViGEmBus no PC (E5a)
 - `A/Sunshine/ISunshineConfiguration.cs`, `A/Sunshine/SunshineRequest.cs` e `I/Sunshine/WindowsSunshineConfiguration.cs`: o lado do app
 - `A/Sunshine/SunshineSetupService.cs` e `SunshineSetupState.cs`: o que o cartão mostra e pede; `App/MainWindow.Sunshine.cs` e `App/Services/AppHost.Sunshine.cs`: o cartão
   da tela Geral (`app.sunshineSetup`, desligado de fábrica)
