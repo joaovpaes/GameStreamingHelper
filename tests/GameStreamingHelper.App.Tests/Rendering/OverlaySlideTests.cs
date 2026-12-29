@@ -1,6 +1,7 @@
 using System.Windows.Media;
 using System.Windows.Threading;
 using GameStreamingHelper.App.Services;
+using GameStreamingHelper.App.Tests.Overlay;
 using GameStreamingHelper.Application.Overlay;
 using GameStreamingHelper.Application.Tests.Session;
 using Shouldly;
@@ -12,7 +13,7 @@ namespace GameStreamingHelper.App.Tests.Rendering;
 [Collection(Sta.Collection)]
 public sealed class OverlaySlideTests
 {
-    private static readonly TimeSpan _limit = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan _limit = OverlayHostTest.Patience;
 
     [Fact]
     public void The_panel_comes_to_its_place_and_leaves()

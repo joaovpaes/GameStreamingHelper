@@ -25,9 +25,6 @@ public sealed class OverlayInputGateTests : OverlayHostTest
         return new OverlayInputGate(Services, Clock);
     }
 
-    private static void WaitUntil(Func<bool> condition) =>
-        SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(5)).ShouldBeTrue("the condition was not met in time");
-
     [Fact]
     public void Antes_de_iniciar_nao_ha_leitura()
     {
@@ -223,7 +220,7 @@ public sealed class OverlayInputGateTests : OverlayHostTest
 
             Services.Gamepad.Held = GamepadButtons.B;
             var presses = new List<NavInput>();
-            WaitUntil(() =>
+            Eventually(() =>
             {
                 presses.AddRange(PressesNow(gate));
                 return presses.Count > 0;
@@ -249,7 +246,7 @@ public sealed class OverlayInputGateTests : OverlayHostTest
             waiting.IsCompleted.ShouldBeFalse();
 
             Services.Gamepad.Held = GamepadButtons.None;
-            WaitUntil(() =>
+            Eventually(() =>
             {
                 Wait(ButtonRelease.PollInterval);
                 return waiting.IsCompleted;

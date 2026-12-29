@@ -6,6 +6,9 @@
     <UseWPF>true</UseWPF>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- A test that draws a screen holds a thread of the pool until it ends. With them all held, .NET takes about 1 s for each one
+         to add another when the machine is busy, and the work a test waits for starts too late (CI-APP-ESPERA-5S). -->
+    <ThreadPoolMinThreads>64</ThreadPoolMinThreads>
   </PropertyGroup>
 
   <ItemGroup>

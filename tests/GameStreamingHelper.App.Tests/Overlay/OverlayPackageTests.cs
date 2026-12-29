@@ -19,7 +19,7 @@ public sealed class OverlayPackageTests : OverlayHostTest
 
         Choose(OverlayItem.Package);
 
-        SpinWait.SpinUntil(() => Logged("package from the overlay failed"), TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => Logged("package from the overlay failed"));
         Step();
         Host.Probe.Note.ShouldBe("failed: " + FailureCause.Unknown);
     }
@@ -93,7 +93,7 @@ public sealed class OverlayPackageTests : OverlayHostTest
         Step();
         Choose(OverlayItem.Package);
         Choose(OverlayItem.MarkProblem);
-        SpinWait.SpinUntil(() => Host.Probe.Note == "Overlay.MarkProblem.Saved", TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => Host.Probe.Note == "Overlay.MarkProblem.Saved");
 
         while (Host.Probe.Selected != OverlayItem.Package)
         {

@@ -29,7 +29,7 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
 
         Choose(OverlayItem.MarkProblem);
 
-        SpinWait.SpinUntil(() => Journal.Contains("app:mark-problem:Overlay"), TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => Journal.Contains("app:mark-problem:Overlay"));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
 
         Choose(OverlayItem.MarkProblem);
 
-        SpinWait.SpinUntil(() => Host.Probe.NoteKind == OverlayNoteKind.Warn, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => Host.Probe.NoteKind == OverlayNoteKind.Warn);
         Host.Probe.Note.ShouldBe("Overlay.MarkProblem.Failed");
         Host.IsOpen.ShouldBeTrue();
     }
@@ -71,18 +71,18 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
         using var ready = new ManualResetEventSlim();
         Services.MarkAnswer = () =>
         {
-            ready.Wait(TimeSpan.FromSeconds(5));
+            ready.Wait(Patience);
             return new ProblemMark(true, "problema-test", "-", 0, false);
         };
         Host.Open();
         Step();
         Choose(OverlayItem.MarkProblem);
-        SpinWait.SpinUntil(() => Journal.Contains("app:mark-problem:Overlay"), TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => Journal.Contains("app:mark-problem:Overlay"));
 
         Press(GamepadButtons.A);
         ready.Set();
 
-        SpinWait.SpinUntil(() => Host.Probe.Note == "Overlay.MarkProblem.Saved", TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => Host.Probe.Note == "Overlay.MarkProblem.Saved");
         Journal.Count(line => line == "app:mark-problem:Overlay").ShouldBe(1);
     }
 
@@ -93,7 +93,7 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
         using var ready = new ManualResetEventSlim();
         Services.MarkAnswer = () =>
         {
-            ready.Wait(TimeSpan.FromSeconds(5));
+            ready.Wait(Patience);
             return new ProblemMark(true, "problema-test", "-", 0, false);
         };
         Host.Open();
@@ -105,10 +105,10 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
         ready.Set();
 
         // On screen without another frame.
-        SpinWait.SpinUntil(() => Surface.View!.Note == "Overlay.MarkProblem.Saved", TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => Surface.View!.Note == "Overlay.MarkProblem.Saved");
 
         Press(GamepadButtons.A);
-        SpinWait.SpinUntil(() => Surface.View!.Note == "Overlay.MarkProblem.Saved", TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => Surface.View!.Note == "Overlay.MarkProblem.Saved");
         Journal.Count(line => line == "app:mark-problem:Overlay").ShouldBe(2);
     }
 
@@ -122,7 +122,7 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
 
         Choose(OverlayItem.MarkProblem);
 
-        SpinWait.SpinUntil(() => Host.Probe.NoteKind == OverlayNoteKind.Warn, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => Host.Probe.NoteKind == OverlayNoteKind.Warn);
         Warned("mark from the overlay failed: InvalidOperationException").ShouldBeTrue();
     }
 }
