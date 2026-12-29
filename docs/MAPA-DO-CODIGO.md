@@ -117,12 +117,14 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
   `I/Components/WindowsInstalledComponents.cs`: o que há no PC; `A/Components/ComponentsSource.cs`: as linhas do pacote de diagnóstico
 - `A/Components/ComponentService.cs`: baixa e instala só quando pedem e nunca com transmissão; quem diz se deu certo é o que ficou no PC
 - `I/Components/ComponentDownloads.cs`: baixa para `downloads` nos dados do app e confere tamanho e SHA-256; `PlayniteInstaller.cs`: o único sem administrador
+- `El/Components/`: instala Sunshine, ViGEmBus e RTSS como administrador, só pelo aviso do Windows; `P/ComponentSetupContract.cs`: o combinado entre os dois lados;
+  `I/Components/AdministratorInstaller.cs` e `A/Components/AdministratorRequest.cs`: o lado do app; `I/Programs/AdministratorRun.cs`: abre algo pelo aviso
 - `A/Updates/StreamStop.cs`: para um download quando uma transmissão começa (também na atualização do app)
 - `tools/checar_componentes.py`: o aviso semanal de versão nova; `THIRD_PARTY_LICENSES.md`: licenças
 
-**Testes:** `D.T/Components/`, `A.T/Components/`, `I.T/Components/`, `App.T/Architecture/ThirdPartyLicensesTests.cs`, `tools/test_checar_componentes.py`;
+**Testes:** `D.T/Components/`, `A.T/Components/`, `I.T/Components/`, `El.T/Components/`, `App.T/Architecture/ThirdPartyLicensesTests.cs`, `tools/test_checar_componentes.py`;
 `ComponentTrialTests.cs` instala de verdade numa máquina limpa (fluxo semanal e PR que muda a lista, `GSH_COMPONENT_TRIAL=1`; nunca neste PC)
-**Antes de mexer:** ADRs 0027 (decisão do E21), 0041, 0042; `docs/plano/e21-resultado.md`; `docs/regras/dependencias-e-plataforma.md`
+**Antes de mexer:** ADRs 0027 (decisão do E21), 0017 (seção 11), 0041, 0042; skill `sh-revisao-elevado`; `docs/plano/e21-resultado.md`; `docs/regras/dependencias-e-plataforma.md`
 **Armadilhas:** o `RTSS.exe` diz uma versão diferente da do instalador (vale a de "Aplicativos"); Sunshine do instalador antigo não se atualiza pelo app
 
 ### Monitor do log do Sunshine
@@ -333,7 +335,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 ### Tarefa de administrador
 
 - `El/ElevatedClose/ElevatedCloseMode.cs`, `El/ElevatedClose/ElevatedCloseRules.cs`, `El/ElevatedClose/WindowsElevatedProcessSystem.cs`: o que roda como administrador;
-  `El/ElevatedClose/ElevatedCloseSetupMode.cs`: instalar, remover e retirar a permissão do nome antigo; `El/Program.cs`: a entrada
+  `El/ElevatedClose/ElevatedCloseSetupMode.cs`: instalar, remover e retirar a permissão do nome antigo; `El/Program.cs`: a entrada; `El/ProtectedFolder.cs`: tranca a pasta
 - `P/ElevatedCloseContract.cs`: o combinado entre os dois lados
 - Do lado do app: `A/CloseGame/ElevatedCloseTaskTarget.cs`, `I/CloseGame/ElevatedCloseTaskReader.cs`, `I/CloseGame/WindowsElevatedGameCloser.cs`,
   `I/CloseGame/WindowsElevatedCloseSetup.cs`; `I/CloseGame/ProcessAncestry.cs`: a linhagem do jogo no log, pelo mesmo caminho do auxiliar

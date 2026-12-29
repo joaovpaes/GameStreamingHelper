@@ -11,7 +11,8 @@ public sealed partial class SleepingThreadTests
 {
     [Fact]
     public void Only_a_thread_without_a_window_sleeps() =>
-        SourceCode.FilesWith(Sleep()).ShouldBe(["App.xaml.cs", "FileDiagnosticLog.cs", "WindowsElevatedProcessSystem.cs", "WindowsElevatedProcessSystem.cs"]);
+        SourceCode.FilesWith(Sleep()).ShouldBe(
+            ["App.xaml.cs", "FileDiagnosticLog.cs", "WindowsComponentSetupSystem.cs", "WindowsElevatedProcessSystem.cs", "WindowsElevatedProcessSystem.cs"]);
 
     [GeneratedRegex(@"(?<!//[^\n]*)\bThread\.Sleep\(")]
     private static partial Regex Sleep();

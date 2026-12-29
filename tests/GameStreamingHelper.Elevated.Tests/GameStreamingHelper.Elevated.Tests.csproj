@@ -16,11 +16,13 @@
     <PackageReference Include="Shouldly" />
   </ItemGroup>
 
-  <!-- The auxiliary is a NativeAOT executable, so its elevated-close sources are compiled in here
+  <!-- The auxiliary is a NativeAOT executable, so its sources are compiled in here
        by link instead of referencing the project. The Windows part runs against real processes on
        the windows-latest runner. -->
   <ItemGroup>
     <Compile Include="..\..\src\GameStreamingHelper.Elevated\ElevatedClose\*.cs" Link="Linked\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\GameStreamingHelper.Elevated\Components\*.cs" Link="Linked\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\GameStreamingHelper.Elevated\ProtectedFolder.cs;..\..\src\GameStreamingHelper.Elevated\SystemTool.cs" Link="Linked\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Only for the test that keeps the auxiliary's fixed list of names in step with the app's. -->

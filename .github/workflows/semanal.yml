@@ -16,6 +16,8 @@ on:
       - tools/checar_semanal.py
       - tools/checar_componentes.py
       - src/GameStreamingHelper.Protocol/ApprovedComponents.cs
+      - src/GameStreamingHelper.Protocol/ComponentSetupContract.cs
+      - src/GameStreamingHelper.Elevated/**
       - src/GameStreamingHelper.Infrastructure/Components/**
       - tools/comparar_benchmarks.py
       - tools/relatorio_performance.py
@@ -147,11 +149,16 @@ jobs:
         with:
           global-json-file: global.json
 
+      # The program people get: NativeAOT, like in the package (ADR 0061).
+      - name: Publish the auxiliary
+        run: dotnet publish src/GameStreamingHelper.Elevated/GameStreamingHelper.Elevated.csproj -c Release -r win-x64 -o publish/elevated -v q
+
       - name: Download and install the approved programs
         id: trial
         continue-on-error: ${{ github.event_name != 'pull_request' }}
         env:
           GSH_COMPONENT_TRIAL: "1"
+          GSH_COMPONENT_AUXILIARY: ${{ github.workspace }}\publish\elevated\GameStreamingHelper.Elevated.exe
         run: >
           dotnet test tests/GameStreamingHelper.Infrastructure.Tests -c Release
           --filter "FullyQualifiedName~ComponentTrialTests" --logger "console;verbosity=detailed"

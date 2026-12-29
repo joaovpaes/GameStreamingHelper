@@ -323,6 +323,44 @@ recusada, pasta aberta a usuários comuns, app na pasta e link.
 nela e o texto do primeiro risco, que antes dizia menos do que devia. Aceitos sem mudar: se o Agendador negar a pergunta sobre a tarefa antiga, ela conta como
 apagada (o app confere de novo depois), e a tela não diz por que uma tarefa antiga não pôde ser apagada.
 
+### 11. Adendo (2026-12-29, E21c; vale com o "pode mesclar" do João no PR): instalar os programas da lista aprovada
+
+**Problema:** Sunshine, ViGEmBus e RTSS instalam para o PC inteiro e pedem administrador (ADR 0027, decisão do E21). O app não roda como administrador
+(P4), e um aviso do Windows por instalador seriam três.
+
+**Decisão:** modo novo do auxiliar, `install-programs <SID de quem clicou> <nomes>`, com um aviso do Windows para todos.
+
+1. **Só nomes fixos:** `sunshine`, `vigembus` e `rtss`, cada um no máximo uma vez. Qualquer outra coisa é recusada (código 10). O auxiliar nunca recebe caminho,
+   endereço, versão nem comando.
+2. **A lista aprovada está dentro do auxiliar** (`ApprovedComponents`, a mesma do app): tamanho e SHA-256 de cada arquivo.
+3. **Só pelo aviso do Windows.** A tarefa agendada não chega aqui: ela sempre passa `elevated-close` primeiro. Aprovado por outra conta, nada acontece (código 45).
+4. **O arquivo baixado não é de confiança.** Ele está numa pasta da pessoa, onde qualquer programa escreve. O auxiliar copia para
+   `%ProgramFiles%\GameStreamingHelper\setup`, uma pasta trancada como na seção 5, confere **a cópia** e roda a cópia. Link, tamanho ou SHA-256 diferente: recusa.
+5. **O instalador roda sem nada da pessoa:** variáveis só as do próprio Windows e pasta temporária dentro da pasta trancada, porque instaladores costumam rodar o
+   que descompactam no `TEMP`.
+6. **ViGEmBus:** o instalador dele traz um caminho em `C:\ProgramData` para descompactar, onde qualquer programa pode criar a pasta antes. O auxiliar pede que ele
+   só extraia (`/extract`, ao lado dele, na pasta trancada) e instala o pacote de 64 bits pelo Windows Installer.
+7. **RTSS:** o auxiliar diz a pasta de destino, em vez de deixar o instalador lembrar de uma. Se algum programa ou biblioteca do RTSS está em uso, nem começa: em
+   silêncio ou não, aquele instalador perguntaria se pode reiniciar o PC (`docs/plano/e21-resultado.md`).
+8. **Nunca com transmissão:** antes de cada programa, o auxiliar confere se o porteiro está rodando (P1).
+9. **Uma instalação por vez, e nada fica para trás:** a pasta `setup` é apagada no fim. Um instalador que passa de 15 minutos não é interrompido, para não deixar
+   meio driver no PC; a próxima vez limpa o que ele deixou.
+10. **A resposta é o código de saída**, com um resultado por programa. Quem diz se instalou é o app, olhando de novo o que há no PC.
+
+**O que muda nas seções 3 a 5:** a seção 4 ("não escreve em disco", "não inicia processos") segue valendo inteira para o `elevated-close`, o único modo que a tarefa
+alcança. Este modo lê um arquivo da pasta da pessoa, escreve só na pasta trancada e inicia só o `msiexec.exe` do Windows e os instaladores aprovados.
+
+**Riscos:**
+- **O alcance do auxiliar cresce:** aprovado o aviso, ele instala programas. O aviso continua sendo a barreira: quem não consegue a aprovação não chega aqui.
+- Um programa rodando como a pessoa pode pedir o mesmo aviso com o nosso auxiliar. O pior resultado é instalar uma versão aprovada, até por cima de uma mais
+  nova. O app nunca pede isso.
+- Os instaladores são de terceiros e rodam como administrador, como quando a pessoa os abre à mão. Uma falha neles continua sendo uma falha deles.
+- O arquivo do auxiliar pode ser trocado antes do aviso, como na seção "Riscos aceitos"; a assinatura (SS1) reduz isso.
+- O antivírus pode estranhar um programa sem assinatura que abre instaladores. Se tirar o auxiliar do PC, a transmissão continua (ADR 0061).
+
+**Prova na CI:** cada recusa com pastas e links de verdade; e o trabalho `components` do fluxo semanal, com o auxiliar publicado, instala os três numa máquina limpa em
+um pedido só, confere os serviços, a limpeza, o arquivo que falta e o RTSS aberto. Roda em todo PR que muda o auxiliar ou a lista.
+
 ## Riscos aceitos
 
 - **Qualquer programa rodando como o usuário pode disparar a tarefa.** O Windows não deixa restringir isso só ao app. O

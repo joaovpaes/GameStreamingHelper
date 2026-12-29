@@ -62,6 +62,12 @@ where a vulnerability matters most:
   type next; and it can change the
   auxiliary next to the app before you click "Allow" or "Update" (as with any program you approve in UAC;
   code signing is on the backlog).
+- **Installing Sunshine, ViGEmBus and RTSS** (ADR 0017, section 11). Only when the user clicks, and through UAC: the auxiliary
+  `GameStreamingHelper.Elevated.exe`, in its mode `install-programs`, receives only fixed names, never a path. The one version, size and
+  SHA-256 of each file are part of the auxiliary. The downloaded file is in the user's own folder, so it is copied to a folder only
+  administrators can write in, and the copy is what is checked and run, with a clean environment and temporary folder. The scheduled task
+  above cannot reach this mode. Anything that makes it run another file, or run it without UAC, is in scope. Known and accepted: any
+  program running as you can show you that same UAC prompt, and the worst it gets is an approved version installed, even over a newer one.
 - **The diagnostic report**, which must never leak IPs, MAC addresses, Sunshine keys or the Windows user name.
 
 Out of scope: vulnerabilities in Sunshine, Moonlight, RTSS or Windows themselves (report those to their own
@@ -137,6 +143,13 @@ importam principalmente:
   teclado da janela da frente, mesmo de uma elevada (um console de administrador, o Gerenciador de Tarefas, um
   jogo), e assim ler o que você digitar em seguida; e pode trocar o auxiliar ao lado do app antes de você clicar em "Permitir" ou
   "Atualizar" (como qualquer programa que você aprova no UAC; a assinatura de código está no backlog).
+- **Instalar Sunshine, ViGEmBus e RTSS** (ADR 0017, seção 11). Só quando o usuário clica, e pelo UAC: o auxiliar
+  `GameStreamingHelper.Elevated.exe`, no modo `install-programs`, recebe só nomes fixos, nunca um caminho. A única versão, o tamanho e o
+  SHA-256 de cada arquivo fazem parte do auxiliar. O arquivo baixado está na pasta do próprio usuário; por isso ele é copiado para uma
+  pasta onde só administradores gravam, e é a cópia que é conferida e roda, com variáveis e pasta temporária limpas. A tarefa agendada
+  acima não alcança este modo. Qualquer forma de fazê-lo rodar outro arquivo, ou rodar sem o UAC, está no escopo. Conhecido e aceito:
+  qualquer programa rodando como você pode mostrar esse mesmo aviso do UAC, e o pior que consegue é instalar uma versão aprovada, até
+  por cima de uma mais nova.
 - **O relatório de diagnóstico**, que nunca pode vazar IPs, MACs, chaves do Sunshine nem o nome de usuário do
   Windows.
 

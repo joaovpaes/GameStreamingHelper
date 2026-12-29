@@ -21,7 +21,7 @@ public sealed class PlayniteInstallerTests : IDisposable
     {
         var result = await NewInstaller().InstallAsync([Standing(program)], TestContext.Current.CancellationToken);
 
-        result.ShouldBe(new ComponentInstallResult(outcome, code));
+        result.ShouldBe([new ComponentInstallResult(outcome, code)]);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class PlayniteInstallerTests : IDisposable
 
         var result = await NewInstaller().InstallAsync([component], TestContext.Current.CancellationToken);
 
-        result.ShouldBe(new ComponentInstallResult(ComponentInstallOutcome.Failed));
+        result.ShouldBe([new ComponentInstallResult(ComponentInstallOutcome.WrongFile)]);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class PlayniteInstallerTests : IDisposable
 
         var result = await NewInstaller().InstallAsync([component], TestContext.Current.CancellationToken);
 
-        result.Outcome.ShouldBe(ComponentInstallOutcome.Failed);
+        result.Single().Outcome.ShouldBe(ComponentInstallOutcome.Failed);
     }
 
     [Fact]
@@ -58,8 +58,8 @@ public sealed class PlayniteInstallerTests : IDisposable
 
         var result = await NewInstaller().InstallAsync([Component(text)], TestContext.Current.CancellationToken);
 
-        result.Outcome.ShouldBe(ComponentInstallOutcome.Failed);
-        result.Code.ShouldNotBeNull();
+        result.Single().Outcome.ShouldBe(ComponentInstallOutcome.Failed);
+        result.Single().Code.ShouldNotBeNull();
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using GameStreamingHelper.Elevated.Components;
 using GameStreamingHelper.Elevated.ElevatedClose;
 
 // GameStreamingHelper.Elevated: the only program of this app that ever runs as administrator, and the
@@ -18,6 +19,13 @@ if (args.Length > 0 && string.Equals(args[0], ElevatedCloseRequest.Verb, StringC
 if (args.Length > 0 && ElevatedCloseSetupMode.IsSetupVerb(args[0]))
 {
     return ElevatedCloseSetupMode.Run(args);
+}
+
+// "install-programs": started by the app through UAC to install Sunshine, ViGEmBus or RTSS from the
+// approved list (ADR 0017, section 11). Out of the task's reach for the same reason.
+if (args.Length > 0 && ComponentSetupMode.IsVerb(args[0]))
+{
+    return ComponentSetupMode.Run(args);
 }
 
 // Anything else is refused: nothing is done.

@@ -61,6 +61,13 @@ não confia em nada que recebe e, na dúvida, **recusa**.
 - [ ] Remover desfaz tarefa e cópia
 - [ ] O que é do nome antigo só é apagado: nomes fixos, sem subpastas, nunca através de link (adendo 10 do ADR 0017)
 
+## Instalar programas (`install-programs`, adendo 11 do ADR 0017)
+- [ ] Só pelo UAC, com SID conferido e nomes fixos; a tarefa não alcança este modo
+- [ ] Roda só a cópia, na pasta trancada e conferida contra `ApprovedComponents`; nunca o arquivo da pasta do usuário
+- [ ] Instalador com variáveis limpas e `TEMP` na pasta trancada; nada descompactado onde o usuário escreve
+- [ ] Nada com transmissão; RTSS em uso nem começa; a pasta `setup` sai no fim
+- [ ] Provado numa máquina limpa (trabalho `components` do `semanal.yml`)
+
 ## Fechamento
 - [ ] Regras numa parte pura com testes de processos falsos, incluindo cada recusa
 - [ ] Os modos `start` e `end` continuam saindo com 0 (P3)
