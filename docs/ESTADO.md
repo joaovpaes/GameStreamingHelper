@@ -2,7 +2,7 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E40, só a linha do aparelho novo** (limite declarado nas telas). Assistente, Geral e Perfis já dizem
+- **Próximo: E22** (apps Playnite e Resgate no Sunshine, na instalação)
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. O E22 cria os apps no Sunshine. **Testado pelo João**
   em 2026-12-29: ok; o **Aplicar** só rodou na CI
@@ -25,7 +25,6 @@
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
-- 2026-12-28 · **E4a no AP4**, 3 conexões: os 6 programas que o Sunshine abriu vieram da pasta fixa; 0 falhas
 - 2026-12-28 · **teste do João no notebook (AP3)** com a `main` 8017647b (4 min 31 s, 1080p, 1 jogo da loja da Microsoft,
   em tela cheia exclusiva e depois em janela sem borda): nas 2 vezes em que o jogo fechou, a tela estava em 1440p e o app a devolveu em
   0,2 s; 13 de 13 módulos desfeitos, 0 ERROR
@@ -34,6 +33,7 @@
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - RV1, RV2 e RV5 · recomendações da revisão 40 · DECISÃO · não bloqueia
 - ADR 0050 e limpeza pós-0.1 · proposta a revisar e restos · DECISÃO · não bloqueia
+- E40 · Perfis, README e guia citam "monitores", que o app ainda não muda (E38): tirar? · DECISÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
