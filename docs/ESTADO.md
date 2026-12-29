@@ -2,8 +2,8 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E4c** (avisar, baixar e instalar versão nova, com o T8; 3ª das 4 partes do E4, ADR 0028, seção 3). Ele também publica os arquivos
-  de atualização, que hoje ficam fora
+- **Próximo: tela do E4c** (linha "Atualizações" em Geral, aviso e interruptor, com o T8; ADR 0028). O motor está pronto, sem botão.
+  Depois, E4d (assinatura), que espera a SignPath (SS0)
 - **E4b:** `Setup.exe` ao lado do zip; no app instalado a pasta fixa (E4a) vale sempre; no zip, `programs.fixedFolder` desligado de fábrica
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms), mas a parada rara não se repetiu.

@@ -1,11 +1,14 @@
 # E4b (ADR 0028, section 5): makes the installer (Setup.exe) of one version from the same folder as the zip. The only place with the
-# identity of the package: build-package.yml and the proof of the CI (ci-smoke-installer.ps1) both come here.
-# The update files that Velopack also writes stay out for now: nothing reads them before E4c.
+# identity of the package: build-package.yml and the proofs of the CI (ci-smoke-installer.ps1, ci-smoke-update.ps1) come here.
+# E4c (section 3): with -UpdatesFolder it also leaves there what the installed app reads to update itself: the list of versions, the whole
+# package and, with -PreviousPackage (the whole package of the version before, of the same channel), the small one made from it.
 param(
     [Parameter(Mandatory)][string]$Folder,
     [Parameter(Mandatory)][string]$Version,
     [Parameter(Mandatory)][ValidateSet('preview', 'stable')][string]$Channel,
-    [Parameter(Mandatory)][string]$SetupPath
+    [Parameter(Mandatory)][string]$SetupPath,
+    [string]$UpdatesFolder,
+    [string]$PreviousPackage
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,12 +34,24 @@ $options = @(
     '--noPortable'
     '--outputDir', $output
 )
+if ($PreviousPackage) {
+    New-Item -ItemType Directory -Path $output -Force | Out-Null
+    Copy-Item $PreviousPackage $output
+}
 Push-Location $root # the version of vpk is the one of .config/dotnet-tools.json
 try {
     dotnet vpk pack @options --skip-updates --yes
     if ($LASTEXITCODE -ne 0) { throw "vpk failed (exit code $LASTEXITCODE)." }
     New-Item -ItemType Directory -Path (Split-Path $SetupPath) -Force | Out-Null
     Move-Item (Join-Path $output "$packId-$Channel-Setup.exe") $SetupPath -Force
+    if ($UpdatesFolder) {
+        # The package of the version before stays out: it is in the release of its own.
+        New-Item -ItemType Directory -Path $UpdatesFolder -Force | Out-Null
+        $files = @(Get-Item (Join-Path $output "releases.$Channel.json"), (Join-Path $output "$packId-$Version-$Channel-*.nupkg"))
+        $wanted = if ($PreviousPackage) { 3 } else { 2 }
+        if ($files.Count -ne $wanted) { throw "Expected $wanted update files, found: $($files.Name -join ', ')" }
+        $files | Move-Item -Destination $UpdatesFolder -Force
+    }
 }
 finally {
     Pop-Location

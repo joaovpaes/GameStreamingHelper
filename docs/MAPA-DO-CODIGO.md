@@ -95,6 +95,18 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 **Antes de mexer:** ADR 0028 (com os adendos); `docs/plano/s5-resultado.md`
 **Armadilhas:** o nome do pacote nunca é o da pasta de dados (apagaria os perfis) e não muda mais; `Velopack` e `vpk` na mesma versão; a chamada fica no `Main`
 
+### Atualizar o app (Velopack)
+
+- `A/Updates/AppUpdateService.cs`: procurar, baixar e instalar, uma coisa por vez e nunca com transmissão; `A/Updates/AppUpdateState.cs`: em que pé está;
+  `A/Updates/IAppUpdater.cs` e `I/Updates/VelopackUpdater.cs`: quem faz
+- `I/Updates/StableReleaseSource.cs`: de onde vem a lista e o que se tira dela; `A/Updates/UpdateArguments.cs`: a linha de comando
+- Criado em `App/Services/AppHost.Updates.cs`, só na cópia instalada
+- Publicar: `scripts/make-installer.ps1` (`-UpdatesFolder`) e `scripts/get-previous-package.ps1`, só na estável
+
+**Testes:** `A.T/Updates/`, `I.T/Updates/`, `scripts/ci-smoke-update.ps1` (o app instalado se atualiza de verdade)
+**Antes de mexer:** ADR 0028 (seção 3 e adendo do E4c); `docs/regras/dependencias-e-plataforma.md`
+**Armadilhas:** o pedido não leva nada do usuário (P11); o pacote pequeno só sobre a versão de onde ele saiu; no zip nada disto existe
+
 ### Monitor do log do Sunshine
 
 - `A/Monitoring/SunshineSessionMonitor.cs`, `A/Monitoring/SunshineProcessWatchdog.cs`, `D/Monitoring/SunshineLogLineParser.cs`,

@@ -9,6 +9,7 @@ using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Settings;
+using GameStreamingHelper.Application.Updates;
 using GameStreamingHelper.Domain;
 using GameStreamingHelper.Domain.Gamepad;
 using GameStreamingHelper.Infrastructure.Diagnostics;
@@ -141,6 +142,13 @@ public partial class App : System.Windows.Application
             "tray", "warn about the virtual controller", () => _tray?.ShowWarning("Gamepad.Problem.Title", "Gamepad.Problem.Text"));
         _host.PlayniteRescued += result => Post("tray", "answer Playnite's rescue", () => ShowPlayniteRescue(result));
         _host.StartTriggerWatch();
+        Uri? updateTest = UpdateArguments.ParseTest(e.Args);
+        _host.PrepareUpdates(updateTest);
+        if (UpdateArguments.ParseUpdatedFrom(e.Args) is { } previousVersion)
+        {
+            _host.Updates?.ReopenedFrom(previousVersion);
+        }
+
         StartTrayStateTimer();
 
         // The combo fires on a background thread; the window must open on this one.
@@ -173,6 +181,11 @@ public partial class App : System.Windows.Application
         if (uiTestGame is not null && uiTestPad is not null)
         {
             _host.Fire(RunUiTestAsync(overlay, uiTestPad, uiTestGame, UiTestRequest.ParseStop(e.Args)), "uitest", "ui test");
+        }
+
+        if (updateTest is not null)
+        {
+            _host.Fire(RunUpdateTestAsync(), "app", "update test");
         }
 
         // PF3: the CI starts the app idle and asks it to measure itself, then close.
@@ -235,6 +248,23 @@ public partial class App : System.Windows.Application
         _host?.Log(result.Passed ? DiagnosticLevel.Info : DiagnosticLevel.Warning, "perf", "perf smoke: " + result.ToJson());
         IsExiting = true;
         Shutdown(result.Passed ? 0 : 1);
+    }
+
+    /// <summary>The proof of the CI (<c>--update-test</c>, ADR 0028): the three clicks of the person, one after the other. The app that the
+    /// updater opens is a common one, and its log says how it went.</summary>
+    private async Task RunUpdateTestAsync()
+    {
+        if (_host?.Updates is not { } updates)
+        {
+            return;
+        }
+
+        await updates.LookAsync(CancellationToken.None);
+        await updates.DownloadAsync(CancellationToken.None);
+        if (updates.Install())
+        {
+            ExitApp();
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)

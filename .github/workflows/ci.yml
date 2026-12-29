@@ -559,12 +559,23 @@ jobs:
             Copy-Item $program.FullName $stage
           }
           $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe | Select-Object -First 1
-          $setups = @{}
-          foreach ($version in '0.0.1', '0.0.2') {
-            $setups[$version] = Join-Path $env:RUNNER_TEMP "installer/$version-Setup.exe"
-            ./scripts/make-installer.ps1 -Folder $stage -Version $version -Channel preview -SetupPath $setups[$version]
+          $out = Join-Path $env:RUNNER_TEMP 'installer'
+          # 0.0.3 and 0.0.4 are stable, for the next step. Three at a time; the last one is made from the package of the third.
+          '0.0.1', '0.0.2', '0.0.3' | ForEach-Object -Parallel {
+            $channel = if ($_ -eq '0.0.3') { 'stable' } else { 'preview' }
+            & "$using:PWD/scripts/make-installer.ps1" -Folder $using:stage -Version $_ -Channel $channel -SetupPath "$using:out/$_-Setup.exe" -UpdatesFolder "$using:out/$_"
           }
-          ./scripts/ci-smoke-installer.ps1 -SetupExe $setups['0.0.1'] -NextSetupExe $setups['0.0.2'] -NextVersion '0.0.2' -GameExe $game.FullName
+          Set-Content (Join-Path $stage 'new-in-0.0.4.txt') 'came with the update'
+          ./scripts/make-installer.ps1 -Folder $stage -Version '0.0.4' -Channel stable -SetupPath "$out/0.0.4-Setup.exe" -UpdatesFolder "$out/0.0.4" -PreviousPackage (Get-Item "$out/0.0.3/*-full.nupkg").FullName
+          ./scripts/ci-smoke-installer.ps1 -SetupExe "$out/0.0.1-Setup.exe" -NextSetupExe "$out/0.0.2-Setup.exe" -NextVersion '0.0.2' -GameExe $game.FullName
+
+      # E4c (ADR 0028, section 3): the installed app updates itself, from a page like the one of the releases.
+      - name: The installed app updates itself, and never with a stream on (ADR 0028)
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'installer'
+          $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe | Select-Object -First 1
+          ./scripts/ci-smoke-update.ps1 -PreviewSetupExe "$out/0.0.1-Setup.exe" -StableFolder "$out/0.0.3" -NextStableFolder "$out/0.0.4" -StandInExe $game.FullName
 
       - name: The published auxiliary ignores variables that load DLLs (ADR 0017)
         # The elevated-close mode runs elevated with the user's environment, which any program of the

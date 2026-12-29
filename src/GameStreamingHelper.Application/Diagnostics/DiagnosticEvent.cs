@@ -404,6 +404,12 @@ public static class DiagnosticEvents
     /// <summary>What the app did before being uninstalled (ADR 0028, section 4).</summary>
     public static DiagnosticEvent Uninstalling { get; } = new(9009, "uninstalling");
 
+    /// <summary>A new version of the app was found, downloaded or installed (ADR 0028, section 3).</summary>
+    public static DiagnosticEvent AppUpdate { get; } = new(9020, "app-update");
+
+    /// <summary>Looking for it, downloading it or installing it did not work.</summary>
+    public static DiagnosticEvent AppUpdateFailed { get; } = new(9021, "app-update-failed");
+
     public static IReadOnlyList<DiagnosticEvent> All { get; } =
     [
         SessionStartAnswered,
@@ -565,5 +571,7 @@ public static class DiagnosticEvents
         OldDataBrought,
         OldAppOpen,
         Uninstalling,
+        AppUpdate,
+        AppUpdateFailed,
     ];
 }

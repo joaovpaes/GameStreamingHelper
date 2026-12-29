@@ -98,6 +98,21 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
 - **Limite:** uma loja (Steam e outras) que o app abriu para a transmissão continua aberta se ele for desinstalado com ela no ar. O app só a fecha 5 minutos
   depois do fim, para o jogo salvar na nuvem (ADR 0034), e desinstalar não espera. Fechar na hora poderia cortar esse salvamento.
 
+## Adendo (2026-12-29, decisões técnicas do Claude, com a autonomia dada pelo autor para o E4): de onde vem a versão nova (E4c)
+
+- **Endereço:** o app lê `releases/latest/download/releases.stable.json`, na página de Releases do projeto. O pedido é igual para todos: não leva versão,
+  Windows nem identificador (P11). Os dois leitores prontos do Velopack não servem: o do GitHub só olha as 10 últimas publicações, onde as previews podem
+  esconder a estável, e o de página comum manda a versão do app e do Windows.
+- **Só a estável publica os arquivos de atualização** (lista, pacote inteiro e pacote pequeno). Ninguém lê os de uma preview (seção 3), e cada um teria cerca de
+  75 MB. Enquanto a última estável não tiver instalador, não há lista, e o app entende que não há versão nova.
+- **Pacote pequeno:** traz só o que mudou desde a estável anterior, e nada nele diz isso. Sobre outra versão, poderia deixar arquivos das duas sem dar erro.
+  Por isso o app só o usa se a lista citar a versão instalada; se não, baixa o pacote inteiro.
+- **Instalar:** o app fecha, um programa do Velopack troca a pasta e abre o app de novo, dizendo de que versão saiu. Se a versão é a mesma, a nova não entrou, e
+  o app avisa. Provado: com outro programa preso na pasta, a versão antiga ficou inteira e abriu sozinha em 11 s.
+- **Durante a transmissão:** procurar também espera, além de baixar e instalar. Uma transmissão que começa no meio do download o interrompe em 1 s.
+- **Prova na CI:** `--update-test <endereço>` faz os três cliques sozinho e só aceita um endereço do próprio PC.
+- **Correção de uma linha antiga** (uma `0.3.2` depois da `0.4.0`): publicar sem marcar "Latest", senão o app deixa de ver a `0.4.0`.
+
 ## Alternativas consideradas
 
 - **B: Trigger e porteiro em `Program Files`.** Nenhum programa comum mexe neles, mas pede administrador a cada versão que mude um dos dois, aumenta o

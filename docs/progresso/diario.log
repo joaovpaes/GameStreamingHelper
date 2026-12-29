@@ -449,3 +449,4 @@
 2026-12-28 | - | CI-APP-ESPERA-5S | feito | #665 | - | test(app): Give the App tests spare threads and longer waits | 8 | 0 | nao
 2026-12-28 | - | S5 | feito | #666 | - | docs(installer): Decide how the installer and the updates work | 266 | 0 | nao
 2026-12-29 | - | E4a | feito | #667 | - | feat(sunshine): Keep the Trigger and the gate in a folder no update touches (E4a) | 649 | 1 | nao
+2026-12-29 | - | E4b | feito | #668 | - | feat(installer): Make a Setup.exe and answer the installer when the app starts (E4b) | 546 | 0 | nao
