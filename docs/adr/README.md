@@ -32,7 +32,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0025 | Escopo exclusivo Playnite; adendo: jogos como itens no Moonlight ficam fora (MK5) | aceita | — |
 | 0026 | Monitor virtual como complemento opcional por provedor (Nenhum e Driver; sem hardware) | planejada | — |
 | 0027 | Instalação completa e smart wizard (dependências, apps do Sunshine, Playnite, modo resgate) | planejada | — |
-| 0028 | Instalador e atualização com Velopack | planejada | — |
+| 0028 | Instalador e atualização com Velopack: app, dados e programas do Sunshine em pastas separadas; atualizar só sem transmissão; Trigger e porteiro numa pasta fixa do usuário, sem administrador | aceita | 2026-12-28 |
 | 0029 | Overlay congela antes de aparecer; pausa obrigatória; alvo pela extensão; adendo 5: programa de loja nunca é pausado; adendo 6: janela antes de congelar, testada e retirada (entrada lenta em jogo a 60 é limitação conhecida) | aceita | 2026-12-06 |
 | 0030 | Congelar o Playnite com o overlay aberto | aceita | 2026-12-06 |
 | 0031 | Leitura de controles HID / Windows.Gaming.Input | planejada | — |
