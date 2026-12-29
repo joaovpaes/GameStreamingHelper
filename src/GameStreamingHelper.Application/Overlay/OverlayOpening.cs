@@ -1,7 +1,6 @@
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Pause;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 
 namespace GameStreamingHelper.Application.Overlay;
@@ -16,18 +15,11 @@ namespace GameStreamingHelper.Application.Overlay;
 /// (through the administrator task). Past the limit, or when the pause fails, the overlay opens
 /// anyway with a warning; a pause that ends later still holds, and closing the overlay lets the
 /// game run again (the pause service runs one operation at a time, so the order is kept).
-///
-/// With <see cref="FeatureCatalog.WindowBeforeFreezeKey"/>, the window is already there while the game freezes, with nothing
-/// to see (addendum 6): the person still sees the overlay only over a frozen game.
 /// </summary>
 internal sealed class OverlayOpening
 {
     private static readonly TimeSpan _freezeLimit = TimeSpan.FromMilliseconds(300);
     private static readonly TimeSpan _freezeLimitThroughTask = TimeSpan.FromMilliseconds(1500);
-
-    /// <summary>How long the unseen window is there before the freeze. Measured with a 60 fps game: 50 ms let the screen go 4 of 4
-    /// times; one frame, 2 of 4 (D-OVERLAY-JOGO-SEM-FOCO).</summary>
-    private static readonly TimeSpan _unseenStay = TimeSpan.FromMilliseconds(50);
 
     private readonly IOverlayServices _host;
     private readonly IOverlayDesktop _desktop;
@@ -155,9 +147,8 @@ internal sealed class OverlayOpening
 
     /// <summary>Puts the window on screen and starts what follows. <paramref name="early"/> is set
     /// when the game was frozen before this (<see cref="FreezeThenShowAsync"/>); null when a game kept
-    /// paused behind another window was already frozen. <paramref name="unseen"/> is the window that was opened before the
-    /// freeze, when there is one.</summary>
-    private void Show(TimeSpan openStarted, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early, OneRun? oneRun = null, IOverlaySurface? unseen = null)
+    /// paused behind another window was already frozen.</summary>
+    private void Show(TimeSpan openStarted, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early, OneRun? oneRun = null)
     {
         if (early is not null)
         {
@@ -166,13 +157,7 @@ internal sealed class OverlayOpening
 
         // D-OVERLAY-ABRIR-ADMIN: which program is in front right after the game was frozen.
         int frontAtShow = early is not null ? _desktop.GetForegroundProcessId() : frontBefore;
-        ScreenPicture? picture = CoverFor(early);
-        IOverlaySurface window = unseen ?? _desktop.CreateSurface(_host.GameNames.Display, picture);
-        if (unseen is not null && picture is not null)
-        {
-            Cover(unseen, picture);
-        }
-
+        IOverlaySurface window = _desktop.CreateSurface(_host.GameNames.Display, CoverFor(early));
         _screen.Attach(window);
         _noteScreen();
         _warmUp.WindowMade();
@@ -181,10 +166,6 @@ internal sealed class OverlayOpening
         if (_hidden)
         {
             window.OpenHidden();
-        }
-        else if (unseen is not null)
-        {
-            window.Reveal();
         }
         else
         {
@@ -305,16 +286,7 @@ internal sealed class OverlayOpening
     /// taken once the run answered that the game is frozen, right before the window comes in.</summary>
     private void CoverLate(IOverlaySurface window)
     {
-        if (TakePicture() is { } picture)
-        {
-            Cover(window, picture);
-        }
-    }
-
-    /// <summary>Puts the picture into a window that is already on screen.</summary>
-    private void Cover(IOverlaySurface window, ScreenPicture picture)
-    {
-        if (!window.CoverWith(picture))
+        if (TakePicture() is { } picture && !window.CoverWith(picture))
         {
             _host.Log(DiagnosticLevel.Info, "overlay", "the picture of the frozen game needs the window mixed by Windows: the overlay shows the game behind it as before");
         }
@@ -402,32 +374,22 @@ internal sealed class OverlayOpening
     /// overlay was closed meanwhile, lets the game run again and shows nothing).</summary>
     private async Task FreezeThenShowAsync(TimeSpan openStarted, ForegroundWindow pauseTarget, int frontBefore)
     {
-        IOverlaySurface? unseen = null;
         try
         {
-            Task cancelled = _openCancelled!.Task;
-            if (WindowGoesFirst(pauseTarget))
-            {
-                unseen = _desktop.CreateSurface(_host.GameNames.Display, cover: null);
-                unseen.OpenHidden();
-                _ = await Task.WhenAny(cancelled, _clock.Delay(_unseenStay));
-                _steps?.Mark("unseen");
-                if (cancelled.IsCompleted)
-                {
-                    await EndUnshownAsync(unseen);
-                    return;
-                }
-            }
-
             TimeSpan freezeStarted = _clock.Elapsed;
             var report = new TaskCompletionSource<string>();
             Task<PauseOutcome?> pause = _freeze.PauseAsync(pauseTarget, report);
+            Task cancelled = _openCancelled!.Task;
+
             bool done = await WaitForPauseAsync(pause, cancelled);
             int freezeMs = (int)(_clock.Elapsed - freezeStarted).TotalMilliseconds;
 
             if (cancelled.IsCompleted)
             {
-                await EndUnshownAsync(unseen);
+                _opening = false;
+                _noteScreen();
+                await _freeze.ResumeOnCloseAsync();
+                _host.Log(DiagnosticLevel.Info, "overlay", "closed before it was shown");
                 return;
             }
 
@@ -436,7 +398,7 @@ internal sealed class OverlayOpening
             string freeze = "freeze-ms=" + freezeMs.ToString(System.Globalization.CultureInfo.InvariantCulture) + "; freeze-before-show=" + token;
             NoteFailedPause(token, outcome);
             _opening = false;
-            Show(openStarted, pauseTarget, frontBefore, new EarlyFreeze(report.Task, freeze, pause, Frozen: token == "yes"), unseen: unseen);
+            Show(openStarted, pauseTarget, frontBefore, new EarlyFreeze(report.Task, freeze, pause, Frozen: token == "yes"));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -445,26 +407,9 @@ internal sealed class OverlayOpening
             _host.Log(DiagnosticLevel.Warning, "overlay", "could not open after the pause: " + ex.Message);
             if (_screen.Window is null)
             {
-                unseen?.Close();
                 await _freeze.ResumeOnCloseAsync();
             }
         }
-    }
-
-    /// <summary>A screen with a variable rate keeps the pace of a game that stopped at 60 frames per second, and the panel came
-    /// in at ~76 instead of ~170. With the window there while the game still draws, Windows takes the screen back first. Only
-    /// over what may be frozen: elsewhere the wait would buy nothing.</summary>
-    private bool WindowGoesFirst(ForegroundWindow pauseTarget) =>
-        _host.Settings.Current.Features.IsEnabled(FeatureCatalog.WindowBeforeFreezeKey) && _host.Pause.MayPause(pauseTarget);
-
-    /// <summary>Closed before the person saw the window: it goes away and the game runs again.</summary>
-    private async Task EndUnshownAsync(IOverlaySurface? unseen)
-    {
-        unseen?.Close();
-        _opening = false;
-        _noteScreen();
-        await _freeze.ResumeOnCloseAsync();
-        _host.Log(DiagnosticLevel.Info, "overlay", "closed before it was shown");
     }
 
     /// <summary>True when the pause ended within the limit. A request that goes through the

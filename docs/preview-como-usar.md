@@ -177,6 +177,8 @@ tem de ser igual ao do arquivo).
 - **Jogo em tela cheia exclusiva:** a imagem pode piscar quando a resolução muda, e a tela pode cair para a resolução do PC. Na
   `v0.2.0`, ela fica assim até a próxima transmissão; nas versões depois dela, volta quando o jogo fecha. O PC volta ao normal no
   fim. Para evitar, deixe o jogo em janela sem borda (passo 7 de **Configurar**).
+- **Overlay sobre jogo a 60 quadros por segundo:** em monitor de taxa variável (como o FreeSync), o painel às vezes entra menos
+  fluido, a cerca de 75 quadros por segundo. A saída, os botões e a pausa do jogo não mudam.
 - Testado até agora só em Windows 11 com o Sunshine para Windows, RTSS 7.3.x e Playnite.
 
 ## Configurar (uma vez)

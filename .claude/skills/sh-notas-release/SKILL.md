@@ -127,6 +127,9 @@ Em pt-BR e em inglês, com os mesmos dados. Se o README mudou de requisito nesta
   sessão, não configura os jogos. Veja `docs/ajuste-por-jogo.md`."
 - **en:** "Per-game and per-device tuning (game, Moonlight and Sunshine settings) is up to you: Game Streaming Helper looks
   after the PC and the session and does not configure games. See `docs/ajuste-por-jogo.md`."
+- **Limite aceito em 2026-12-28 (ADR 0029, adendo 6), enquanto valer. pt-BR:** "Sobre jogo a 60 quadros por segundo, em monitor de
+  taxa variável (FreeSync), o painel do overlay às vezes entra menos fluido." **en:** "Over a 60 fps game, on a variable-rate monitor
+  (FreeSync), the overlay panel sometimes comes in less smoothly."
 
 ### Linha de aparelhos testados (da `docs/matriz-dispositivos.md`; nunca invente resultado)
 - Liste cada aparelho (AP1 a AP6) **realmente testado nesta versão**, com a cor do resultado e o cliente Moonlight com a
