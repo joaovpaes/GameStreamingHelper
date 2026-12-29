@@ -33,7 +33,7 @@ public sealed class ComponentTrialTests
 
         await service.InstallAsync([ComponentId.Playnite], TestContext.Current.CancellationToken);
 
-        service.All[0].ShouldBe(new ComponentState(ComponentId.Playnite, ComponentStanding.Ready, ApprovedComponents.Playnite.Version));
+        service.All[0].ShouldBe(new ComponentState(ComponentId.Playnite, ComponentStanding.Ready, ApprovedComponents.Playnite.Version) { JustArrived = true });
         downloads.IsHere(ApprovedComponents.Playnite).ShouldBeFalse("the installed one leaves no installer behind");
     }
 
@@ -54,7 +54,7 @@ public sealed class ComponentTrialTests
         await service.InstallAsync(wanted, TestContext.Current.CancellationToken);
 
         service.All.Where(state => wanted.Contains(state.Id)).ShouldBe(
-            wanted.Select(id => new ComponentState(id, ComponentStanding.Ready, ApprovedComponents.Of(id).Version)));
+            wanted.Select(id => new ComponentState(id, ComponentStanding.Ready, ApprovedComponents.Of(id).Version) { JustArrived = true }));
         IsRunning("SunshineService").ShouldBeTrue();
         IsRunning("ViGEmBus").ShouldBeTrue();
         string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);

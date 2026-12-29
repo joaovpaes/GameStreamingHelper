@@ -19,8 +19,11 @@ on:
       - src/GameStreamingHelper.Protocol/ComponentSetupContract.cs
       - src/GameStreamingHelper.Protocol/Sunshine*.cs
       - src/GameStreamingHelper.Elevated/**
+      - src/GameStreamingHelper.Application/Components/**
+      - src/GameStreamingHelper.Application/Sunshine/**
       - src/GameStreamingHelper.Infrastructure/Components/**
       - src/GameStreamingHelper.Infrastructure/Sunshine/**
+      - tests/GameStreamingHelper.Infrastructure.Tests/**/*TrialTests.cs
       - tools/comparar_benchmarks.py
       - tools/relatorio_performance.py
       - tools/quarentena.py
