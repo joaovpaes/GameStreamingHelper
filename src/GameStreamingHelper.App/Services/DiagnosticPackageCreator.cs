@@ -1,15 +1,23 @@
 using System.IO;
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Diagnostics;
+using GameStreamingHelper.Application.Health;
+using GameStreamingHelper.Application.Monitoring;
 using GameStreamingHelper.Application.Overlay;
 using GameStreamingHelper.Application.Settings;
+using GameStreamingHelper.Application.Sunshine;
 using GameStreamingHelper.Domain.Diagnostics;
+using GameStreamingHelper.Domain.Programs;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Infrastructure.Components;
 using GameStreamingHelper.Infrastructure.Controller;
 using GameStreamingHelper.Infrastructure.Diagnostics;
+using GameStreamingHelper.Infrastructure.Health;
+using GameStreamingHelper.Infrastructure.Monitoring;
+using GameStreamingHelper.Infrastructure.Programs;
 using GameStreamingHelper.Infrastructure.Session;
 using GameStreamingHelper.Infrastructure.Settings;
+using GameStreamingHelper.Infrastructure.Sunshine;
 
 namespace GameStreamingHelper.App.Services;
 
@@ -42,6 +50,7 @@ internal static class DiagnosticPackageCreator
             // Before the other programs: their environment lines are the first to be cut.
             new SystemSource(new WindowsSystemFactsReader(), new XInputGamepadReader(), InstalledVersions.Read(settings?.SunshineLogPath), Environment.ProcessId),
             new ComponentsSource(new WindowsInstalledComponents(() => playnite)),
+            new HealthSource(HealthOf(settings)),
             new SunshineSource(settings?.SunshineLogPath, () => new WindowsSystemFactsReader().VirtualGamepadDriver()?.Installed),
             new PlayniteSource(playnite ?? InstalledPlayniteData(), PlayniteProgramFolders(playnite)),
             new WindowsEventSource(new WindowsEventLogReader()),
@@ -61,6 +70,35 @@ internal static class DiagnosticPackageCreator
 
         string path = DiagnosticPackageFiles.Write(DiagnosticPackageFiles.DefaultFolder, now, text);
         return new CreatedPackage(path, LogRedactor.CountHidden(text));
+    }
+
+    /// <summary>What the Health screen tells, read here again: the package can be made without the app open.</summary>
+    private static HealthReader HealthOf(AppSettings? settings)
+    {
+        var fixedPrograms = new FixedProgramFiles(AppContext.BaseDirectory, Path.Combine(AppDataFolder.Path, FixedProgramRule.FolderName));
+        var sunshine = new SunshineSetupService(
+            new WindowsSunshineConfiguration(),
+            fixedPrograms.FixedFolder,
+            () => FixedProgramRule.Files.All(fixedPrograms.IsThere),
+            () => false,
+            NullDiagnosticLog.Instance);
+        var trigger = new MissingTriggerWatch(new TriggerFiles(), new CurrentSettingsHolder(settings ?? AppSettings.CreateDefault()), AppContext.BaseDirectory);
+        return new HealthReader(
+            new WindowsInstalledComponents(() => settings?.Playnite.Folder),
+            new WindowsSystemFactsReader(),
+            new WindowsHealthProbe(),
+            () => settings,
+            () =>
+            {
+                sunshine.Look();
+                return sunshine.State;
+            },
+            () =>
+            {
+                trigger.Check();
+                return trigger.Missing.Count > 0;
+            },
+            NullDiagnosticLog.Instance);
     }
 
     /// <summary>settings.json; null when unreadable.</summary>

@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.IO;
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Domain.Launcher;
@@ -63,9 +62,7 @@ internal sealed class WindowsMainWindowEnvironment : IMainWindowEnvironment
     private readonly WindowsElevatedCloseSetup _elevatedClose = new();
     private readonly WindowsLauncherPrograms _stores = new();
 
-    public PlayniteExtensionService Playnite { get; } = new(
-        new FilePlayniteFiles(),
-        Path.Combine(AppContext.BaseDirectory, "playnite-extension", PlayniteExtensionService.FolderName));
+    public PlayniteExtensionService Playnite { get; } = PlayniteExtensionFiles.Service();
 
     public string AppVersion => AppHost.AppVersion;
 

@@ -29,4 +29,13 @@ public sealed class SunshineEncoderRuleTests
         SunshineEncoderRule.IsAmd([Nvidia, Amd]).ShouldBeTrue();
         SunshineEncoderRule.IsAmd([]).ShouldBeFalse();
     }
+
+    // E5b: the Health screen warns when it is the processor that makes the video.
+    [Fact]
+    public void Diz_o_nome_do_codificador_em_uso()
+    {
+        SunshineEncoderRule.EncoderOf([Amd, Nvidia]).ShouldBe("nvenc");
+        SunshineEncoderRule.EncoderOf(["Info: Found H.264 encoder: libx264 [software]\r"]).ShouldBe("software");
+        SunshineEncoderRule.EncoderOf(["Info: Trying encoder [amdvce]"]).ShouldBeNull();
+    }
 }

@@ -349,6 +349,9 @@ public static class DiagnosticEvents
     /// <summary>It was not, or not whole.</summary>
     public static DiagnosticEvent SunshineSetupFailed { get; } = new(7023, "sunshine-setup-failed");
 
+    /// <summary>Something of the PC the Health screen tells about could not be read.</summary>
+    public static DiagnosticEvent HealthNotRead { get; } = new(7024, "health-not-read");
+
     public static DiagnosticEvent SunshineLogEvent { get; } = new(7021, "sunshine-log-event");
 
     public static DiagnosticEvent DevicesReadFailed { get; } = new(8001, "devices-read-failed");
@@ -559,6 +562,7 @@ public static class DiagnosticEvents
         FixedProgramGone,
         SunshineSetUp,
         SunshineSetupFailed,
+        HealthNotRead,
         SunshineLogEvent,
         DevicesReadFailed,
         DevicesInvalid,

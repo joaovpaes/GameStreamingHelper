@@ -20,6 +20,16 @@ public sealed class ComponentRuleTests
     public void A_versao_instalada_e_comparada_numero_a_numero(string installed, string approved, ComponentStanding expected) =>
         ComponentRule.StandingOf(new InstalledComponent(installed), approved).ShouldBe(expected);
 
+    // E5b: a program newer than the tested one is only told about.
+    [Theory]
+    [InlineData("1.22.1", "1.22.0", true)]
+    [InlineData("1.22", "1.22.0", false)]
+    [InlineData("1.21.442", "1.22.0", false)]
+    [InlineData("dev", "1.22.0", false)]
+    [InlineData(null, "1.22.0", false)]
+    public void Diz_quando_a_versao_e_mais_nova_que_a_testada(string? installed, string approved, bool expected) =>
+        ComponentRule.IsNewer(installed, approved).ShouldBe(expected);
+
     [Fact]
     public void Sem_o_programa_ele_falta() => ComponentRule.StandingOf(null, "1.22.0").ShouldBe(ComponentStanding.Missing);
 

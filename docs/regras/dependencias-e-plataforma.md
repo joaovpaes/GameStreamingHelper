@@ -20,7 +20,7 @@ Windows, e quando o ambiente do Claude (plugins e MCP) for assunto.
 - **Sistema:** só Windows 11 x64 na versão e build mais recentes, que é onde o app é desenvolvido e testado. Windows
   10, builds antigas do 11 e Arm64 estão **fora do escopo**: não escreva código de compatibilidade para eles e pode usar
   APIs do Windows 11 atual. Leia a versão deste PC em `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion`
-  (`DisplayVersion`, `CurrentBuild`, `UBR`).
+  (`DisplayVersion`, `CurrentBuild`, `UBR`). Este PC mudou de build: atualizar `HealthRule.TestedWindowsBuild`, que a tela Saúde compara (E5).
 - **Hardware:** o que o Sunshine exige na versão aprovada. Nada a mais.
 - Nunca propor runtime instalado à parte, driver, hardware ou ajuste manual além disso. Se a tarefa exigir, pare e use
   o protocolo de escalada. Requisito a mais só em recurso opcional e desligado (ADR 0051).

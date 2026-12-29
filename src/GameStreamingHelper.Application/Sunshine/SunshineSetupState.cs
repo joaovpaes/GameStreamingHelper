@@ -66,12 +66,14 @@ public enum SunshineAnswer
 /// <param name="Note">Why something is left out; only the first reason, in the order of <see cref="SunshineNote"/>.</param>
 /// <param name="CanUndo">The app changed something before, and it can be taken back.</param>
 /// <param name="Answer">How the last request ended; null after a new look.</param>
+/// <param name="HasPlaynite">Some application of Sunshine opens Playnite in full screen, or already calls the Trigger.</param>
 public sealed record SunshineSetupState(
     SunshineStanding Standing,
     IReadOnlyList<SunshineChange> Changes,
     SunshineNote Note = SunshineNote.None,
     bool CanUndo = false,
-    SunshineAnswer? Answer = null)
+    SunshineAnswer? Answer = null,
+    bool HasPlaynite = false)
 {
     /// <summary>The changes of one part, or of several.</summary>
     public IReadOnlyList<SunshineChange> Of(SunshineParts parts) => [.. Changes.Where(change => parts.HasFlag(SunshineSetup.PartOf(change)))];

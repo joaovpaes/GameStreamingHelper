@@ -58,7 +58,7 @@ as últimas 2 horas.
 |---|---|
 | Cabeçalho | Versão do app e do Windows, data, fuso e janela coletada |
 | 1 · Summary (resumo) | Erros e avisos por fonte e os 5 mais frequentes |
-| 2 · Environment (ambiente) | Telas, GPU, controle, versões, algumas chaves do `sunshine.conf`, nomes e comandos do `apps.json`, modo e extensões do Playnite |
+| 2 · Environment (ambiente) | Telas, GPU, controle, versões, algumas chaves do `sunshine.conf`, nomes e comandos do `apps.json`, modo e extensões do Playnite, e uma linha `health:` com o que a saúde do PC não achou certo (E5b) |
 | 3 · Timeline (linha do tempo) | Todas as fontes em ordem de horário (até 300 linhas) |
 | 4 · Excerpts (trechos) | Cada aviso ou erro com 5 linhas antes e depois |
 | 5 · State (estado) | Sessão ou jogo pausado pendente, processos relevantes, últimos resultados de foco |
@@ -66,7 +66,7 @@ as últimas 2 horas.
 
 Os títulos do arquivo são em inglês. Ele não passa de 200 KB. Uma fonte ausente não impede a geração: aparece na seção 6.
 
-**Ainda não entra:** aparelho, perfil e duração no resumo; itens do painel de saúde; configurações do app
+**Ainda não entra:** aparelho, perfil e duração no resumo; configurações do app
 trechos da Steam e de monitor virtual; um `.zip` com os logs inteiros.
 
 **Configurações do app (E44):** a seção 5 (Estado) traz o `settings.json`, uma linha por chave, com o valor de

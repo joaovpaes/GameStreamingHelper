@@ -123,6 +123,22 @@ public sealed class WindowsInstalledComponentsTests : IDisposable
     public void No_PC_de_verdade_so_le() =>
         Should.NotThrow(() => ApprovedComponents.All.Select(one => new WindowsInstalledComponents(() => null).Find(one.Id)).ToList());
 
+    // E5b: the Health screen tells an unofficial Sunshine by who made it.
+    [Fact]
+    public void Diz_quem_fez_o_programa()
+    {
+        const string Path = Uninstall + "Sunshine";
+        Add(_machine, Path, "Sunshine", "2026.914.233613");
+        Find(ComponentId.Sunshine)!.Publisher.ShouldBeNull();
+
+        using (RegistryKey key = _machine.CreateSubKey(Path))
+        {
+            key.SetValue("Publisher", "LizardByte");
+        }
+
+        Find(ComponentId.Sunshine)!.Publisher.ShouldBe("LizardByte");
+    }
+
     private static void Add(RegistryKey root, string path, string name, string version)
     {
         using RegistryKey key = root.CreateSubKey(path);
