@@ -2,7 +2,8 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E21** (dependências). E4 completo; a assinatura fica para o fim (SS1; João)
+- **Próximo: E21b** (baixar com conferência e instalar o Playnite); depois E21c (auxiliar de administrador) e E21d (tela e aviso)
+- **E21a:** lista aprovada e detecção dos 4 programas, só leitura (ADR 0027). E4 completo; assinatura no fim (SS1)
 - **E4c e T8:** o app instalado procura, avisa, baixa e se atualiza (tela Geral); `app.updates` desligado de fábrica
 - **E4b:** `Setup.exe` ao lado do zip; no app instalado a pasta fixa (E4a) vale sempre; no zip, `programs.fixedFolder` desligado de fábrica
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu
@@ -28,8 +29,7 @@
 - 2026-12-28 · **teste do João no notebook (AP3)** com a `main` 8017647b (4 min 31 s, 1080p, 1 jogo da loja da Microsoft,
   em tela cheia exclusiva e depois em janela sem borda): nas 2 vezes em que o jogo fechou, a tela estava em 1440p e o app a devolveu em
   0,2 s; 13 de 13 módulos desfeitos, 0 ERROR
-- 2026-12-28 · **portão da rc.2**, dois testes completos no AP4 (`main` be610f19, o mesmo código do app), 1h29 cada. Overlay em jogo comum: 1ª abertura 74 e
-  75 ms, seguintes 61 e 62 ms (medianas), p95 até 105 ms. Provas em `portao-rc2-teste-3-2026-12-28` e `-4-2026-12-28` (briefings)
+- 2026-12-28 · **portão da rc.2**, 2 testes completos no AP4: overlay 74 e 75 ms na 1ª abertura, p95 até 105 ms (números no histórico)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - RV1, RV2 e RV5 · recomendações da revisão 40 · DECISÃO · não bloqueia

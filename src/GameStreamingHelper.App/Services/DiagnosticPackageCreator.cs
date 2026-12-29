@@ -1,9 +1,11 @@
 using System.IO;
+using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Overlay;
 using GameStreamingHelper.Application.Settings;
 using GameStreamingHelper.Domain.Diagnostics;
 using GameStreamingHelper.Domain.Settings;
+using GameStreamingHelper.Infrastructure.Components;
 using GameStreamingHelper.Infrastructure.Controller;
 using GameStreamingHelper.Infrastructure.Diagnostics;
 using GameStreamingHelper.Infrastructure.Session;
@@ -39,6 +41,7 @@ internal static class DiagnosticPackageCreator
 
             // Before the other programs: their environment lines are the first to be cut.
             new SystemSource(new WindowsSystemFactsReader(), new XInputGamepadReader(), InstalledVersions.Read(settings?.SunshineLogPath), Environment.ProcessId),
+            new ComponentsSource(new WindowsInstalledComponents(() => playnite)),
             new SunshineSource(settings?.SunshineLogPath, () => new WindowsSystemFactsReader().VirtualGamepadDriver()?.Installed),
             new PlayniteSource(playnite ?? InstalledPlayniteData(), PlayniteProgramFolders(playnite)),
             new WindowsEventSource(new WindowsEventLogReader()),

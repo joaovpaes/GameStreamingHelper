@@ -163,7 +163,7 @@ jobs:
           Copy-Item 'publish/elevated/GameStreamingHelper.Elevated.exe' $stage
           Copy-Item 'publish/launchwait/GameStreamingHelper.LaunchWait.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
-          Copy-Item 'LICENSE' $stage
+          Copy-Item 'LICENSE', 'THIRD_PARTY_LICENSES.md' $stage
           # Only the DLL and the manifest: Playnite brings its own Playnite.SDK.dll.
           $extension = Join-Path $stage 'playnite-extension/GameStreamingHelper.PlayniteBridge'
           New-Item -ItemType Directory -Path $extension -Force | Out-Null

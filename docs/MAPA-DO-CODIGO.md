@@ -110,6 +110,17 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 **Armadilhas:** o pedido não leva nada do usuário (P11); o pacote pequeno só sobre a versão de onde ele saiu; no zip nada disto existe; o desinstalador
 volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um app instalado nesse meio-tempo
 
+### Programas de terceiros (componentes)
+
+- `P/ApprovedComponents.cs`: a lista aprovada (versão, endereço, tamanho e SHA-256), a mesma para o app e para o auxiliar de administrador
+- `D/Components/ComponentRule.cs`: em que pé está cada um contra a lista; `A/Components/IInstalledComponents.cs` e
+  `I/Components/WindowsInstalledComponents.cs`: o que há no PC; `A/Components/ComponentsSource.cs`: as linhas do pacote de diagnóstico
+- `tools/checar_componentes.py`: o aviso semanal de versão nova; `THIRD_PARTY_LICENSES.md`: licenças
+
+**Testes:** `D.T/Components/`, `A.T/Components/`, `I.T/Components/`, `App.T/Architecture/ThirdPartyLicensesTests.cs`, `tools/test_checar_componentes.py`
+**Antes de mexer:** ADRs 0027 (decisão do E21), 0041, 0042; `docs/plano/e21-resultado.md`; `docs/regras/dependencias-e-plataforma.md`
+**Armadilhas:** o `RTSS.exe` diz uma versão diferente da do instalador (vale a de "Aplicativos"); Sunshine do instalador antigo não se atualiza pelo app
+
 ### Monitor do log do Sunshine
 
 - `A/Monitoring/SunshineSessionMonitor.cs`, `A/Monitoring/SunshineProcessWatchdog.cs`, `D/Monitoring/SunshineLogLineParser.cs`,

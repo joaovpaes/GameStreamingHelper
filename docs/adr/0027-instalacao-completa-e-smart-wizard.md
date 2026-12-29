@@ -1,7 +1,7 @@
 # 0027. Instalação completa e smart wizard (dependências, apps do Sunshine, Playnite, modo resgate)
 
-- Status: planejada (só o registro; a decisão é tomada no marco 0.3)
-- Data: —
+- Status: planejada; a parte do E21 (programas de terceiros) decidida em 2026-12-29
+- Data: 2026-12-29 (E21)
 - Marco: 0.3 (E21, E22, E13)
 - Relacionados: 0028 (Velopack), 0041 (dependências), 0024 (RTSS), 0042 (ViGEmBus), 0058 (monitor virtual), P4, P8
 
@@ -54,13 +54,42 @@ A registrar no marco 0.3 (E21, E5 e E22). Até lá, o contexto acima é o plano,
   aprovada (ADR 0028, seção 3).
 - **Comandos do Trigger:** pasta fixa e "Run as elevated" desmarcado (ADR 0028).
 
+## Decisão do E21 (2026-12-29, decisões técnicas do Claude, com a autonomia dada pelo autor para o E21)
+
+As provas estão em `docs/plano/e21-resultado.md` (instaladores oficiais, em máquinas limpas do GitHub).
+
+1. **A lista aprovada mora no código** (`ApprovedComponents`): uma versão por programa, com endereço, tamanho e SHA-256. É a mesma lista no app e no
+   auxiliar de administrador. Num arquivo solto, quem o trocasse escolheria o que instalar como administrador.
+2. **Só quatro programas:** Playnite, Sunshine, ViGEmBus e RTSS. A extensão do Playnite já tem o botão dela; o tema é do E22; o monitor virtual, do E11.
+3. **O app não usa o winget**, nem para conferir. Versão nova entra por PR. O fluxo semanal avisa quando sai uma (`tools/checar_componentes.py`) e
+   quando um endereço deixa de entregar o arquivo aprovado.
+4. **Em que pé está cada um:** falta; antigo; antigo, mas só a pessoa atualiza; pronto; versão ilegível. O app nunca volta para uma versão mais antiga e não
+   mexe no que não soube ler.
+5. **Sunshine do instalador antigo (`.exe`):** o app não troca. O `.msi` instala por cima, mas ficam duas entradas em "Aplicativos", e remover a antiga
+   para o serviço da nova.
+6. **Playnite portátil:** conta como instalado; quem o atualiza é ele mesmo.
+7. **Falta um programa:** um clique baixa e instala. **Atualizar** segue o ADR 0028, seção 3: avisar, autorizar o download e clicar para instalar.
+8. **Desfazer:** o app não desinstala programas de terceiros; o caminho é a lista "Aplicativos" do Windows (o ViGEmBus pode estar em uso por outro programa,
+   ADR 0042).
+
+**Divisão do E21 (um PR por parte):**
+- **E21a:** lista, detecção, licenças (NB9) e aviso semanal. Só lê.
+- **E21b:** baixar com conferência e instalar o Playnite, que não pede administrador.
+- **E21c:** instalar Sunshine, ViGEmBus e RTSS pelo auxiliar de administrador, em um UAC (adendo do ADR 0017).
+- **E21d:** a tela e o aviso de atualização.
+
 ## Alternativas consideradas
 
-A registrar no marco 0.3.
+- **Lista baixada da internet (E21):** uma correção de segurança do Sunshine chegaria sem versão nova do app, mas quem controlasse esse endereço instalaria o
+  que quisesse, como administrador, em todos os PCs. Exigiria assinatura própria.
+- **winget (E21):** instala sempre a versão mais nova, que pode não ter sido aprovada; pode faltar ou estar bloqueado; e não pode rodar como administrador (S5).
+- As do E5 e do E22: a registrar com eles.
 
 ## Consequências
 
 Itens E21, E22 e E13 no ROADMAP (marco 0.3), dependentes do ADR 0028.
+
+Do E21: uma versão nova de Sunshine, Playnite, ViGEmBus ou RTSS só chega a quem usa o app com uma versão nova do app.
 
 ## Adendo (2026-12-08, decisão do João): monitor virtual na tabela e princípios do assistente
 
