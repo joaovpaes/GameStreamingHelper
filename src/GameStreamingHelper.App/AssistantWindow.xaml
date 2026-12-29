@@ -55,14 +55,15 @@
                            AutomationProperties.LiveSetting="Polite" />
                 <!-- The conclusion: what still needs the person. -->
                 <StackPanel x:Name="LeftList" Margin="{StaticResource Space.Top.6}" />
+                <!-- What the app does not do (ADR 0052): said in the first step and, with other words, in the conclusion. -->
                 <ContentControl x:Name="GuideCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Info}">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}"
+                        <Button x:Name="GuideButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}"
                                 Style="{StaticResource Button.Secondary}" Padding="{StaticResource Space.Button}"
-                                Content="{DynamicResource General.Tuning.Open}" Click="OnOpenGuide" />
+                                Content="{DynamicResource Assistant.Detect.Limit.Open}" Click="OnOpenGuide" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock x:Name="GuideTitle" Style="{StaticResource Text.Strong}" Text="{DynamicResource General.Tuning.Title}" />
-                            <TextBlock x:Name="GuideText" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource General.Tuning.Body}" />
+                            <TextBlock x:Name="GuideTitle" Style="{StaticResource Text.Strong}" Text="{DynamicResource Assistant.Detect.Limit}" />
+                            <TextBlock x:Name="GuideText" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource Assistant.Detect.Limit.Text}" />
                         </StackPanel>
                     </DockPanel>
                 </ContentControl>

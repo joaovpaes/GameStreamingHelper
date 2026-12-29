@@ -2,7 +2,7 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E40** (limite declarado nas telas). O assistente e a tela Geral já dizem; faltam Perfis e o aparelho novo
+- **Próximo: E40, só a linha do aparelho novo** (limite declarado nas telas). Assistente, Geral e Perfis já dizem
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. O E22 cria os apps no Sunshine. **Testado pelo João**
   em 2026-12-29: ok; o **Aplicar** só rodou na CI

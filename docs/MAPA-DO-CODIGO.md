@@ -174,6 +174,7 @@ transmissão (P3)
 - `A/Setup/ScreenTrial.cs`: o passo Verificar; muda a tela com um registro só dele e cede a vez à transmissão (`TriggerChannelHandler.SessionStarting`)
 - `El/Setup/`: instala e configura o Sunshine como administrador, com um aviso do Windows só; `P/PcSetupContract.cs`: o combinado entre os dois lados;
   `A/Setup/PcSetupRequest.cs`: o lado do app; `A/Setup/TogetherInstaller.cs`: a instalação que leva junto o ajuste do Sunshine
+- O limite declarado (ADR 0052) fica em `GuideCallout`, no Detectar e na Conclusão; nas telas Geral e Perfis, no `App/MainWindow.xaml`
 - `App/AssistantWindow.xaml(.cs)` só desenha. Peças comuns com os cartões: `App/RowParts.cs`, `App/SunshineChangeRow.cs`, `App/HealthLook.cs`
 
 **Testes:** `A.T/Setup/`, `El.T/Setup/`, `App.T/Rendering/AssistantWindowTests.cs`; `I.T/Setup/PcSetupTrialTests.cs` instala e configura de verdade numa
