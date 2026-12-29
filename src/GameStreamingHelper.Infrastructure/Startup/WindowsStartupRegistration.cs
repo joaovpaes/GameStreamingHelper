@@ -70,6 +70,19 @@ public sealed class WindowsStartupRegistration
         key?.DeleteValue(_valueName, throwOnMissingValue: false);
     }
 
+    /// <summary>Turns it off only when the entry is of this program: the one being uninstalled leaves the entry of another copy alone.
+    /// Returns true when it did.</summary>
+    public bool DisableFor(string exePath)
+    {
+        if (!string.Equals(ReadCommand(), BuildCommand(exePath), StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        Disable();
+        return true;
+    }
+
     /// <summary>If it is on but points at an old place (the user moved the folder), points
     /// it at the running copy. Returns true when it rewrote the value. Never turns it on.</summary>
     public bool RefreshIfStale(string exePath)

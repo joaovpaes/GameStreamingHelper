@@ -84,6 +84,20 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
   0071, item 8) já trazem a pasta fixa.
 - **Risco aceito:** se o porteiro sumir, só o log diz; o aviso do Painel olha apenas o Trigger.
 
+## Adendo (2026-12-29, aceito pelo autor): a pasta fixa e a despedida na cópia instalada (E4b)
+
+- **Problema:** o interruptor `programs.fixedFolder` nasceu desligado. Com o app instalado e ele desligado, os comandos prontos para colar no Sunshine
+  apontariam para a pasta do Velopack: atualizar derrubaria a transmissão, e desinstalar deixaria o Sunshine sem o Trigger.
+- **Decisão:** na cópia instalada a pasta fixa vale sempre, e o interruptor não manda. No zip nada muda.
+- **Desinstalar:** o Velopack encerra o app à força e só depois o chama. O app então devolve o PC pelo que está gravado no disco, como depois de uma
+  queda, em até 20 s; se outra cópia está aberta (a do zip), a sessão é dela e fica como está. A entrada de iniciar com o Windows só sai se for desta cópia.
+- **No zip o Velopack não é chamado:** ele gravaria um registro próprio, com pastas do usuário, a cada abertura (P11).
+- **Pacote:** só o atalho do Menu Iniciar; Windows 11 como mínimo (P14). Os arquivos de atualização só vão para os Releases no E4c, com o código que os lê.
+- **Limite:** o comando opcional do Sunshine que abre o app aponta para a pasta do Velopack e pode falhar depois de desinstalar. O guia passou a dar a
+  forma que só abre se o programa existir.
+- **Limite:** uma loja (Steam e outras) que o app abriu para a transmissão continua aberta se ele for desinstalado com ela no ar. O app só a fecha 5 minutos
+  depois do fim, para o jogo salvar na nuvem (ADR 0034), e desinstalar não espera. Fechar na hora poderia cortar esse salvamento.
+
 ## Alternativas consideradas
 
 - **B: Trigger e porteiro em `Program Files`.** Nenhum programa comum mexe neles, mas pede administrador a cada versão que mude um dos dois, aumenta o

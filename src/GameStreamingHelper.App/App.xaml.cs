@@ -29,7 +29,7 @@ public partial class App : System.Windows.Application
 {
     // One copy only: a second would fail to open the pipe and fight over the snapshot.
     // The old name counts too (ADR 0071): the app before the change of name would fight just the same.
-    private static readonly string[] _instanceNames =
+    internal static readonly string[] InstanceNames =
         [@"Local\" + ProductName.Id + ".SingleInstance", @"Local\" + ProductName.OldId + ".SingleInstance"];
 
     // Enough to put the screen back (HDR plus resolution take a few seconds), short enough that
@@ -106,10 +106,10 @@ public partial class App : System.Windows.Application
         _localization = new LocalizationManager(new DictionarySlot(Resources));
         _localization.Apply();
 
-        _singleInstance = InstanceLock.TryTake(_instanceNames, out string? takenBy);
+        _singleInstance = InstanceLock.TryTake(InstanceNames, out string? takenBy);
         if (_singleInstance is null)
         {
-            if (takenBy != _instanceNames[0])
+            if (takenBy != InstanceNames[0])
             {
                 await SayOldAppIsOpenAsync();
             }

@@ -58,7 +58,7 @@ public sealed partial class ProductNameTests
     {
         Read("scripts", "ci-smoke-launchwait.ps1").ShouldContain($"'{LaunchWaitRelease.DefaultName}.LeaveLast'");
         Read("scripts", "ci-smoke-launchwait.ps1").ShouldContain($"'{LaunchWaitRelease.DefaultName}.PlayniteClosed'");
-        foreach (string script in new[] { "ci-smoke-published.ps1", "ci-smoke-restore.ps1", "ci-smoke-fixed-folder.ps1" })
+        foreach (string script in new[] { "ci-smoke-published.ps1", "ci-smoke-restore.ps1", "ci-smoke-fixed-folder.ps1", "ci-smoke-installer.ps1" })
         {
             Read("scripts", script).ShouldContain($@"\\.\pipe\{ChannelPipe.Name}'");
         }

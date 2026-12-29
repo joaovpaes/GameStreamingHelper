@@ -2,9 +2,9 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E4b** (Velopack no começo do programa e `Setup.exe` na CI; 2ª das 4 partes do E4, ADR 0028). O pacote do instalador nunca pode
-  ter o nome da pasta de dados: apagaria os perfis (`docs/plano/s5-resultado.md`)
-- **E4a:** pasta fixa do Trigger e do porteiro, `programs.fixedFolder`, desligado de fábrica; provado no AP4
+- **Próximo: E4c** (avisar, baixar e instalar versão nova, com o T8; 3ª das 4 partes do E4, ADR 0028, seção 3). Ele também publica os arquivos
+  de atualização, que hoje ficam fora
+- **E4b:** `Setup.exe` ao lado do zip; no app instalado a pasta fixa (E4a) vale sempre; no zip, `programs.fixedFolder` desligado de fábrica
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms), mas a parada rara não se repetiu.
   Fechar após 2 testes completos sem ela

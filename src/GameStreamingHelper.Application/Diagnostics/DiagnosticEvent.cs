@@ -401,6 +401,9 @@ public static class DiagnosticEvents
     /// <summary>The app with the old name is open, so this one did not start (ADR 0071).</summary>
     public static DiagnosticEvent OldAppOpen { get; } = new(9008, "old-app-open");
 
+    /// <summary>What the app did before being uninstalled (ADR 0028, section 4).</summary>
+    public static DiagnosticEvent Uninstalling { get; } = new(9009, "uninstalling");
+
     public static IReadOnlyList<DiagnosticEvent> All { get; } =
     [
         SessionStartAnswered,
@@ -561,5 +564,6 @@ public static class DiagnosticEvents
         CostSample,
         OldDataBrought,
         OldAppOpen,
+        Uninstalling,
     ];
 }

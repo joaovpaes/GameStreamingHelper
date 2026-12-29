@@ -285,7 +285,8 @@ jobs:
       - name: Restore
         run: dotnet restore -v q 2>&1 | tee -a ci.log
 
-      # coverlet.console (E48a): measures the app while it runs as its own process (the --ui-test and FlaUI steps).
+      # coverlet.console (E48a): measures the app while it runs as its own process (the --ui-test and FlaUI steps). vpk (E4b): makes the
+      # installer.
       - name: Restore tools
         run: dotnet tool restore 2>&1 | tee -a ci.log
 
@@ -543,6 +544,28 @@ jobs:
           if (@($programs).Count -ne 3) { throw 'A published program was not found.' }
           ./scripts/ci-check-signature.ps1 -Path $programs.FullName
 
+      # E4b (ADR 0028): the installer made like the one of a version, from the app of the performance step and the programs published
+      # above: installed, the next version over it, and uninstalled in the middle of a stream.
+      - name: The installer keeps the data and the uninstaller puts the PC back (ADR 0028)
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'installer-files'
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'perf-smoke-app/GameStreamingHelper.exe'), (Join-Path $env:RUNNER_TEMP 'perf-smoke-app/PresentationFramework.dll') $stage
+          foreach ($name in 'Trigger', 'Elevated', 'LaunchWait') {
+            $program = Get-ChildItem -Path "src/GameStreamingHelper.$name/bin/Release" -Recurse -Filter "GameStreamingHelper.$name.exe" |
+              Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
+            if (-not $program) { throw "Published GameStreamingHelper.$name.exe not found." }
+            Copy-Item $program.FullName $stage
+          }
+          $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe | Select-Object -First 1
+          $setups = @{}
+          foreach ($version in '0.0.1', '0.0.2') {
+            $setups[$version] = Join-Path $env:RUNNER_TEMP "installer/$version-Setup.exe"
+            ./scripts/make-installer.ps1 -Folder $stage -Version $version -Channel preview -SetupPath $setups[$version]
+          }
+          ./scripts/ci-smoke-installer.ps1 -SetupExe $setups['0.0.1'] -NextSetupExe $setups['0.0.2'] -NextVersion '0.0.2' -GameExe $game.FullName
+
       - name: The published auxiliary ignores variables that load DLLs (ADR 0017)
         # The elevated-close mode runs elevated with the user's environment, which any program of the
         # user can change. A .NET runtime that honored a custom GC, a startup hook or a profiler from
@@ -598,7 +621,8 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
-          $version = "0.0.0-pr.$env:PR_NUMBER.$env:RUN_NUMBER"
+          # 0.0.1: the installer takes nothing lower.
+          $version = "0.0.1-pr.$env:PR_NUMBER.$env:RUN_NUMBER"
           $stage = "dist/GameStreamingHelper-pr$env:PR_NUMBER-win-x64"
           dotnet publish src/GameStreamingHelper.App/GameStreamingHelper.App.csproj --configuration Release --runtime win-x64 --self-contained true --output publish/app -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false "-p:Version=$version" -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -622,6 +646,7 @@ jobs:
           $extension = Join-Path $stage 'playnite-extension/GameStreamingHelper.PlayniteBridge'
           New-Item -ItemType Directory -Path $extension -Force | Out-Null
           Copy-Item 'publish/playnite/GameStreamingHelper.PlayniteBridge.dll', 'publish/playnite/extension.yaml' $extension
+          ./scripts/make-installer.ps1 -Folder (Resolve-Path $stage) -Version $version -Channel preview -SetupPath (Join-Path $PWD "$stage-Setup.exe")
 
       - name: Upload the pull request package
         if: contains(github.event.pull_request.labels.*.name, 'testar-pr')

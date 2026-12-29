@@ -85,6 +85,16 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 **Antes de mexer:** ADRs 0028 (seção 2 e adendo), 0061 (seção 3); `docs/plano/s5-resultado.md`
 **Armadilhas:** nunca trocar com transmissão no ar; não repor o que o antivírus tirou; o app não muda o Sunshine (P5); nenhuma pasta no log (P11)
 
+### Instalador (Velopack)
+
+- `App/Program.cs`: a entrada do app; só na cópia instalada (`I/Startup/InstalledCopy.cs`) ele responde ao Velopack, antes de qualquer janela
+- Desinstalar: `A/Programs/UninstallFarewell.cs` (devolver o PC, sair do início do Windows) e `PutPcBackAsync`, no `App/Services/AppHost.cs`
+- `scripts/make-installer.ps1`: o único lugar com a identidade do pacote; usado pelo `build-package.yml` e pela prova da CI
+
+**Testes:** `App.T/Architecture/InstallerTests.cs`, `A.T/Programs/`, `I.T/Startup/`, `scripts/ci-smoke-installer.ps1` (instala, atualiza por cima e desinstala)
+**Antes de mexer:** ADR 0028 (com os adendos); `docs/plano/s5-resultado.md`
+**Armadilhas:** o nome do pacote nunca é o da pasta de dados (apagaria os perfis) e não muda mais; `Velopack` e `vpk` na mesma versão; a chamada fica no `Main`
+
 ### Monitor do log do Sunshine
 
 - `A/Monitoring/SunshineSessionMonitor.cs`, `A/Monitoring/SunshineProcessWatchdog.cs`, `D/Monitoring/SunshineLogLineParser.cs`,

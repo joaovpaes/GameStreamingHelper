@@ -35,6 +35,10 @@
     <!-- Windows event logs for the diagnostic package (ADR 0038). -->
     <PackageVersion Include="System.Diagnostics.EventLog" Version="11.0.1" />
 
+    <!-- Installer and updates (ADR 0028). MIT, ships inside the app. The packer (vpk, in .config/dotnet-tools.json) has to be on the same
+         version: a test holds them together. -->
+    <PackageVersion Include="Velopack" Version="1.2.161" />
+
     <!-- Async analyzers (M13c). MIT, build time only: nothing ships. A rule that fires enters as a warning (see
          WarningsNotAsErrors in Directory.Build.props) until its baseline is cleared. -->
     <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
