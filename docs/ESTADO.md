@@ -2,8 +2,8 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E52c** (tela com o antes e depois, Aplicar e Desfazer, desligada de fábrica)
-- **E52a e E52b:** a menor mudança no Sunshine, gravada e desfeita pelo auxiliar (ADRs 0027 e 0017, seção 12); ainda sem tela
+- **Próximo: E5** (assistente de configuração; o passo 2 usa o cartão Programas, o 3 usa o do Sunshine)
+- **E52:** cartão Configuração do Sunshine (tela Geral): antes e depois, Aplicar e Desfazer, 1 UAC (ADRs 0027 e 0017, seção 12); `app.sunshineSetup` desligado de fábrica
 - **E21:** cartão Programas (tela Geral) instala e atualiza os 4 programas, 1 UAC (ADRs 0027 e 0017, seção 11); `app.components` desligado de fábrica
 - **E4c e T8:** o app instalado procura, avisa, baixa e se atualiza (tela Geral); `app.updates` desligado de fábrica
 - **E4b:** `Setup.exe` ao lado do zip; no app instalado a pasta fixa (E4a) vale sempre; no zip, `programs.fixedFolder` desligado de fábrica

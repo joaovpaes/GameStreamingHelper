@@ -49,6 +49,23 @@ public class FixedProgramsServiceTests
         _log.Events.ShouldBe([DiagnosticEvents.FixedProgramPut, DiagnosticEvents.FixedProgramPut]);
     }
 
+    // The card of Sunshine points the commands to this folder (E52).
+    [Fact]
+    public async Task O_cartao_do_Sunshine_tambem_mantem_a_pasta_e_e_avisado_quando_eles_chegam()
+    {
+        Switch(on: false);
+        _settings.Current = _settings.Current with { Features = _settings.Current.Features.With(FeatureCatalog.SunshineSetupKey, true) };
+        var service = NewService();
+        List<bool> there = [];
+        service.Arrived += () => there.Add(service.AreThere);
+        service.AreThere.ShouldBeFalse();
+
+        await service.CheckAsync(CancellationToken.None);
+
+        there.ShouldBe([false, true], "one, then both");
+        service.CommandsFolder.ShouldBe(service.FixedFolder);
+    }
+
     [Fact]
     public async Task Versao_nova_troca_so_o_que_mudou()
     {

@@ -343,6 +343,12 @@ public static class DiagnosticEvents
     /// <summary>One of them was there and is gone; the app does not put the same file back (ADR 0061, section 3).</summary>
     public static DiagnosticEvent FixedProgramGone { get; } = new(7020, "fixed-program-gone");
 
+    /// <summary>The configuration of Sunshine was changed, or changed back, because the person asked (ADR 0027, E52).</summary>
+    public static DiagnosticEvent SunshineSetUp { get; } = new(7022, "sunshine-set-up");
+
+    /// <summary>It was not, or not whole.</summary>
+    public static DiagnosticEvent SunshineSetupFailed { get; } = new(7023, "sunshine-setup-failed");
+
     public static DiagnosticEvent SunshineLogEvent { get; } = new(7021, "sunshine-log-event");
 
     public static DiagnosticEvent DevicesReadFailed { get; } = new(8001, "devices-read-failed");
@@ -551,6 +557,8 @@ public static class DiagnosticEvents
         FixedProgramPut,
         FixedProgramFailed,
         FixedProgramGone,
+        SunshineSetUp,
+        SunshineSetupFailed,
         SunshineLogEvent,
         DevicesReadFailed,
         DevicesInvalid,

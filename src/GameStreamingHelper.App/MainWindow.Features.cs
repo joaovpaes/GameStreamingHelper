@@ -79,5 +79,9 @@ public partial class MainWindow
         {
             LookAtComponents();
         }
+        else if (key == FeatureCatalog.SunshineSetupKey)
+        {
+            LookAtSunshine();
+        }
     }
 }

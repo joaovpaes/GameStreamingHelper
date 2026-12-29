@@ -89,6 +89,10 @@ public static class FeatureCatalog
     /// version (E21, docs/adr/0027-instalacao-completa-e-smart-wizard.md).</summary>
     public const string ComponentsKey = "app.components";
 
+    /// <summary>The General screen shows what would change in Sunshine for the app to work, changes it and takes it back (E52,
+    /// docs/adr/0027-instalacao-completa-e-smart-wizard.md). Also keeps the fixed folder, where the commands point to.</summary>
+    public const string SunshineSetupKey = "app.sunshineSetup";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -106,6 +110,7 @@ public static class FeatureCatalog
         new FeatureDefinition(FixedProgramFolderKey, "Feature.FixedProgramFolder", Group: FeatureGroup.Testing),
         new FeatureDefinition(AppUpdatesKey, "Feature.AppUpdates", Group: FeatureGroup.Testing),
         new FeatureDefinition(ComponentsKey, "Feature.Components", Group: FeatureGroup.Testing),
+        new FeatureDefinition(SunshineSetupKey, "Feature.SunshineSetup", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

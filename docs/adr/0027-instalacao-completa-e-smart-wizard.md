@@ -104,7 +104,11 @@ Cumpre os quatro princípios do adendo de 2026-12-08. Conferido no código do Su
 6. **Desfazer tira só o que foi posto** e ainda está igual. O que a pessoa mudou depois fica. Um comando cujo programa de antes sumiu
    também fica: o Sunshine não abre a transmissão quando um comando falha (P3). O Trigger não volta a rodar como administrador, porque
    qualquer programa da pessoa pode ter posto outro arquivo no lugar dele (revisão de segurança do E52b).
-7. **Fora do E52:** criar o app do Playnite (E22), controle virtual (CT2, no E5) e nível de log (E5). Entram na mesma regra.
+7. **A tela (E52c):** o cartão **Configuração do Sunshine**, na tela Geral, abaixo de Programas. Uma chave por parte (tela, comandos), o valor de antes e o de depois,
+   **Aplicar** e **Desfazer**. O passo 3 do assistente (E5) pode usar as mesmas linhas. O interruptor do cartão também mantém a pasta fixa. Os comandos só aparecem
+   quando os dois programas já estão nela. Sem um aplicativo que abra o Playnite, o cartão diz que falta criá-lo, em vez de "Tudo certo".
+8. **Ao desinstalar**, nada é perguntado (ADR 0028, seção 4): o guia manda clicar em **Desfazer** antes.
+9. **Fora do E52:** criar o app do Playnite (E22), controle virtual (CT2, no E5) e nível de log (E5). Entram na mesma regra.
 
 **Divisão (um PR por parte):**
 - **E52a:** a regra. Não grava nada.

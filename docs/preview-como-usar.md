@@ -130,9 +130,9 @@ loja, como a Steam, pode continuar aberta: feche-a por ela mesma). As configura�
 Sunshine, a transmissão continua abrindo, sem perfil.
 
 1. Na tela **Geral**, se você ligou: desmarque **Iniciar com o Windows** e clique em **Remover** na permissão de jogos de
-   administrador e na extensão do Playnite.
+   administrador e na extensão do Playnite. Se o app ajustou o Sunshine, clique em **Desfazer** no cartão **Configuração do Sunshine**.
 2. Feche o app pela bandeja (**Sair**).
-3. No Sunshine, apague de **Command Preparations** os dois comandos do `GameStreamingHelper.Trigger.exe` (e os opcionais que
+3. Se ainda estiverem lá, no Sunshine, apague de **Command Preparations** os dois comandos do `GameStreamingHelper.Trigger.exe` (e os opcionais que
    abrem o app, se você os colocou). Se você usou o porteiro, recoloque no campo **Command** do app o caminho do
    Playnite.
 4. Apague a pasta do app e a pasta `%LOCALAPPDATA%\GameStreamingHelper` (configurações e registros). Se você usou o app com o nome
@@ -301,6 +301,24 @@ transmissão. O RTSS precisa estar fechado, e os jogos também.
 
 **O que o app não faz:** não desinstala esses programas (use **Aplicativos**, nas Configurações do Windows), não troca um Sunshine que veio do instalador
 antigo e não atualiza um Playnite portátil. Nesses dois casos, a linha explica o que fazer.
+
+## Deixar o app ajustar o Sunshine (em teste, opcional)
+
+O app mostra o que falta mudar no Sunshine para os dois trabalharem juntos, com o valor de antes e o de depois, e faz a mudança quando você clica.
+
+1. Na página do Sunshine, em **Applications**, tenha um aplicativo que abre o Playnite em tela cheia.
+2. Na tela **Geral** do app, em **Recursos em teste**, marque **Ajustar o Sunshine para este app**. Deu certo se aparece o cartão **Configuração do
+   Sunshine**, em **Mais opções**.
+3. Leia o que muda e desligue o que você não quiser. Clique em **Aplicar** e escolha **Sim** no aviso do Windows. O Sunshine fecha e abre de novo. Deu
+   certo se o cartão diz **Tudo certo**.
+
+**O que ele muda, e só isso:** o Sunshine deixa de mexer na tela, porque quem faz isso é o perfil do aparelho; e o aplicativo do Playnite passa a avisar o app quando
+a transmissão começa e termina. Se você já tinha esses comandos em outra pasta, eles passam para a pasta fixa.
+
+**Para voltar atrás:** clique em **Desfazer** no mesmo cartão. O que você mudou no Sunshine depois continua como está. Uma cópia dos arquivos de antes fica
+em `C:\Program Files\GameStreamingHelper\sunshine` até você desfazer. Clique em **Desfazer** antes de desligar esta opção.
+
+Nada é mudado durante a transmissão. Se o Sunshine não voltar a abrir com a mudança, o app devolve os arquivos sozinho e avisa.
 
 ## Resolução maior que a do monitor (Super Resolução)
 
