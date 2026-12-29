@@ -78,6 +78,7 @@ $settingsBefore = if (Test-Path $settings) { Get-Content $settings -Raw } else {
 try {
     New-Item -ItemType Directory -Path $data, $page -Force | Out-Null
     '{ "schemaVersion": 3, "theme": "dark" }' | Set-Content $settings -Encoding utf8
+    Wait-Until { -not (Test-Path $installed) } 'nothing is left of an app uninstalled just before'
     $setup = Start-Process $PreviewSetupExe -ArgumentList '--silent' -PassThru -Wait
     Assert-That ($setup.ExitCode -eq 0 -and (Test-Version '0.0.1')) 'a preview is installed (0.0.1)'
     $server = Start-Process python -ArgumentList '-m', 'http.server', $Port, '--bind', '127.0.0.1', '--directory', "`"$page`"" -RedirectStandardError $requests -PassThru -WindowStyle Hidden
