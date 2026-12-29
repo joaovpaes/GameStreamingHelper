@@ -50,6 +50,8 @@ A registrar no marco 0.3 (E21, E5 e E22). Até lá, o contexto acima é o plano,
   antiga; conferir o serviço depois, porque o `.msi` não acusa essa falha.
 - **ViGEmBus:** o Sunshine não o instala mais; é sempre do assistente (CT2).
 - **Sunshine do instalador antigo (`.exe`):** detectar e provar a troca no T-PCL antes de oferecer.
+- **Atualizar dependências (João, 2026-12-28):** o app avisa sem transmissão no ar, baixa depois da autorização e instala no clique; só versão estável da lista
+  aprovada (ADR 0028, seção 3).
 - **Comandos do Trigger:** pasta fixa e "Run as elevated" desmarcado (ADR 0028).
 
 ## Alternativas consideradas

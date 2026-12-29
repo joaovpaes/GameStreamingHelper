@@ -1,6 +1,6 @@
 # 0028. Instalador e atualização com Velopack
 
-- Status: aceita (pelo autor, ao mesclar o S5: opção A)
+- Status: aceita (pelo autor, 2026-12-28)
 - Data: 2026-12-28
 - Marco: 0.3 (E4, T8, SS2)
 - Pilares: P2, P3, P4, P8, P11
@@ -40,11 +40,19 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
 - **Sem administrador nesses comandos:** a pasta é do usuário, então os comandos do Sunshine que apontam para ela ficam com "Run as elevated" desmarcado.
   O assistente grava assim, e o painel de saúde avisa quando encontrar marcado.
 
-### 3. Atualizar só com o PC parado
-- A atualização automática do Velopack ao abrir o app fica **desligada** (`SetAutoApplyOnStartup(false)`).
-- Baixar pode ser em segundo plano, nunca durante a transmissão. Aplicar exige tudo isto: nenhuma transmissão, nenhum snapshot pendente, nenhum porteiro
-  rodando.
+### 3. Atualizar: o app avisa, o usuário decide (João, 2026-12-28)
+1. **Avisar:** o app procura versão nova sozinho e avisa, só com o PC sem transmissão.
+2. **Baixar:** só depois que o usuário autoriza.
+3. **Instalar:** só quando ele clica em **Atualizar agora**.
+
+- **Só versão estável.** Quem usa uma preview ou candidata também só recebe aviso de estável, e só se ela for mais nova que a versão instalada. Preview nova
+  se baixa à mão.
+- **Travas:** baixar nunca durante a transmissão. Instalar exige tudo isto: nenhuma transmissão, nenhum snapshot pendente, nenhum porteiro rodando. Se a
+  transmissão começar no meio, o app espera e pergunta de novo depois.
+- A instalação automática do Velopack ao abrir o app fica **desligada** (`SetAutoApplyOnStartup(false)`): ela instalaria sem o clique.
 - Se outro programa prender a pasta, a versão antiga continua e o app diz isso ao usuário.
+- **Dependências** (Sunshine, Playnite, RTSS, ViGEmBus): mesma regra de avisar, autorizar e clicar, só com versão estável da lista aprovada (ADR 0041).
+  O como fica no E21 (ADR 0027).
 
 ### 4. Desinstalar não quebra o Sunshine
 - O Velopack não deixa perguntar nada ao desinstalar. A pasta fixa e os dados ficam: a transmissão continua abrindo, porque o Trigger sai 0 sem o app.
@@ -53,13 +61,14 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
 
 ### 5. Pacote e canais
 - Instalador por usuário (`Setup.exe`), sem administrador. O app segue publicado em arquivo único: a atualização medida tem 0,5 MB.
-- Canais `preview` e `stable`, lidos dos Releases do GitHub. O app só consulta o endereço público e não envia dado nenhum do usuário (P11).
+- Canais `preview` (previews e candidatas) e `stable`, nos Releases do GitHub. Toda versão do app procura só no `stable`. A consulta é a um endereço público e
+  não leva dado nenhum do usuário (P11).
 - O zip continua até a primeira estável com instalador.
 
 ### Divisão do E4 (um PR por parte)
 1. **E4a:** pasta fixa do Trigger e do porteiro, ainda com o zip. Interruptor desligado na primeira preview.
 2. **E4b:** Velopack no começo do programa e `Setup.exe` montado na CI, sem atualizar sozinho.
-3. **E4c:** procurar, baixar e aplicar, com as travas da seção 3. O T8 (canal de preview) vem junto ou logo depois.
+3. **E4c:** avisar, baixar e instalar, com as regras e as travas da seção 3. O T8 (quem usa preview só recebe estável) vem junto.
 4. **E4d:** assinatura (SS2), quando a SignPath aprovar (SS0).
 
 ## Alternativas consideradas
@@ -70,7 +79,9 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
 - **Sunshine apontando para a pasta do Velopack:** uma atualização derruba a transmissão, e desinstalar o app impede o Sunshine de transmitir.
 - **Velopack em `Program Files` (`.msi` para o PC inteiro):** administrador a cada atualização.
 - **Mudar a pasta de dados e usar o nome dela no pacote:** migração de todos os usuários e da extensão do Playnite, sem ganho.
-- **Só o zip:** sem atualização automática; quem não é técnico não instala.
+- **Instalar sozinho com o PC parado, ou baixar sem perguntar:** menos cliques, mas o João quer decidir os dois passos.
+- **Preview que atualiza para outra preview (T8 como estava no plano):** prenderia quem só testou uma preview nas versões de teste.
+- **Só o zip:** sem atualização pelo app; quem não é técnico não instala.
 
 ## Consequências
 
@@ -79,4 +90,5 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
   tenha. Por isso a regra da seção 2.
 - Quem usa o zip precisa trocar o caminho no Sunshine uma vez; o assistente mostra o antes e depois (E52).
 - `Setup.exe` sem assinatura mostra o aviso do SmartScreen até o SS2.
-- Fica para provar: PC limpo (T-PCL), atualização pelo GitHub e assinatura.
+- Da preview para a estável, o app deve baixar o pacote inteiro (cerca de 75 MB), porque a atualização pequena é feita entre versões do mesmo canal.
+- Fica para provar: PC limpo (T-PCL), atualização pelo GitHub, da preview para a estável, e assinatura.
