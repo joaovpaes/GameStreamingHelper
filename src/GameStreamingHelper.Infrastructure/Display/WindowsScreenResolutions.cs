@@ -23,6 +23,11 @@ public static class WindowsScreenResolutions
     public static int RefreshRate() =>
         Query(ENUM_DISPLAY_SETTINGS_MODE.ENUM_CURRENT_SETTINGS) is { dmDisplayFrequency: > 1 } mode ? (int)mode.dmDisplayFrequency : 60;
 
+    /// <summary>What the main screen runs now; null when it cannot be read.</summary>
+    public static Resolution? Current() => Query(ENUM_DISPLAY_SETTINGS_MODE.ENUM_CURRENT_SETTINGS) is { dmPelsWidth: > 0 } mode
+        ? new Resolution((int)mode.dmPelsWidth, (int)mode.dmPelsHeight)
+        : null;
+
     /// <summary>Every resolution of the main screen at its current refresh rate, without
     /// repeats. Empty when the modes cannot be read; the overlay then offers only the values it
     /// already knows.</summary>

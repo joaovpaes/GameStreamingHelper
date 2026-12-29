@@ -391,6 +391,14 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         // restore goes to the log and the report only.
         problems.AddRange(restore.Problems);
 
+        // E5g: the same screen, with a file of its own, for the trial of the assistant. An app that died during one left it changed.
+        var trialScreen = new SessionOrchestrator(
+            offline ? [] : [streamDisplay],
+            new FileSessionSnapshotStore(Path.Combine(Path.GetDirectoryName(paths.Snapshot)!, "screen-trial.json")),
+            new UptimeBootIdentityProvider());
+        var trialRestore = await trialScreen.RestoreAsync(cancellationToken).ConfigureAwait(false);
+        problems.AddRange(trialRestore.Problems);
+
         // A game left paused by a crash or a forced exit runs again before anything else.
         var gameWindows = new WindowsGameWindowController();
         var status = new SessionStatusReader(store);
@@ -465,7 +473,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         {
             SettingsFile = paths.Settings,
             SettingsNotices = settingsNotices,
-            RestoreNotices = restore.Notices,
+            RestoreNotices = [.. restore.Notices, .. trialRestore.Notices],
+            TrialScreen = trialScreen,
             PlayniteMuteNote = muteNote,
             LeavingGame = leavingGame,
             StreamDisplay = offline ? null : streamDisplay,

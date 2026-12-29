@@ -1,12 +1,15 @@
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Health;
+using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Setup;
 using GameStreamingHelper.Application.Sunshine;
 using GameStreamingHelper.Application.Tests.Components;
+using GameStreamingHelper.Application.Tests.Session;
 using GameStreamingHelper.Application.Tests.Settings;
 using GameStreamingHelper.Application.Tests.Sunshine;
 using GameStreamingHelper.Application.Tests.Updates;
 using GameStreamingHelper.Domain.Components;
+using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Protocol;
 using Shouldly;
 using Xunit;
@@ -26,13 +29,16 @@ public sealed class SetupAssistantTests : IDisposable
     private readonly SunshineSetupService _setup;
     private readonly SetupAssistant _assistant;
     private readonly TaskCompletionSource<HealthAnswer> _fix = new();
+    private readonly FakeEnvironmentModule _display = new("display", 2);
+    private HealthItem _found = new(HealthSubject.Extension, HealthLevel.Ok, HealthFinding.ExtensionReady);
+    private Resolution? _screen = new(2560, 1440);
     private bool _startsWithWindows;
     private bool _streamOn;
 
     public SetupAssistantTests()
     {
         _health = new HealthService(
-            _ => Task.FromResult<IReadOnlyList<HealthItem>>([new(HealthSubject.Extension, HealthLevel.Ok, HealthFinding.ExtensionReady)]),
+            _ => Task.FromResult<IReadOnlyList<HealthItem>>([_found]),
             (_, _) => Task.FromResult(HealthAnswer.None),
             () => _streamOn,
             _time,
@@ -43,7 +49,10 @@ public sealed class SetupAssistantTests : IDisposable
         _setup = new SunshineSetupService(_sunshine, @"C:\Data\bin", () => true, () => _streamOn, _log);
         var runner = new SetupRunner(
             _components, together, _setup, (_, _) => _fix.Task, () => _startsWithWindows = true, () => _streamOn, _time, _log);
-        _assistant = new SetupAssistant(_health, _components, _setup, () => _startsWithWindows, runner, _time);
+        var trial = new ScreenTrial(
+            new SessionOrchestrator([_display], new FakeSessionSnapshotStore(), new FakeBootIdentityProvider(), _time),
+            (work, token) => work(token), () => _screen, () => [], () => _streamOn, _time, _log);
+        _assistant = new SetupAssistant(_health, _components, _setup, () => _startsWithWindows, runner, trial, _time);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -215,6 +224,129 @@ public sealed class SetupAssistantTests : IDisposable
         (line.Status, line.Note).ShouldBe((status, note));
         _assistant.CanUndoSunshine.ShouldBe(outcome is not null);
         _installed.Count.ShouldBe(ApprovedComponents.All.Count, "the programs stay");
+    }
+
+    // E5g.
+    [Fact]
+    public async Task Depois_de_aplicar_testa_a_tela_e_conclui()
+    {
+        await GoToProposeAsync();
+        _assistant.State.Next.ShouldBe(SetupNext.Apply);
+        _fix.SetResult(HealthAnswer.None);
+        await _assistant.ApplyAsync(Token);
+        (_assistant.State.Next, _assistant.State.CanDoNext).ShouldBe((SetupNext.GoOn, true));
+        await _assistant.TryScreenAsync(Token);
+        _display.Log.ShouldBeNull();
+        _display.LastDesired.ShouldBeNull("the screen is only for the last step");
+
+        _assistant.GoOn();
+        (_assistant.State.Step, _assistant.State.Next, _assistant.State.CanDoNext).ShouldBe((SetupStep.Check, SetupNext.Finish, false));
+        _assistant.State.TrialSize.ShouldBe(new Resolution(1280, 720));
+
+        var trial = _assistant.TryScreenAsync(Token);
+        var during = _assistant.State;
+        during.ShouldSatisfyAllConditions(
+            state => state.Trial.ShouldBe(SetupTrial.On),
+            state => state.SecondsLeft.ShouldBe(ScreenTrial.Seconds),
+            state => state.CanGoBack.ShouldBeFalse(),
+            state => state.CanDoNext.ShouldBeFalse());
+        await _assistant.TryScreenAsync(Token);
+        await _assistant.FinishAsync(Token);
+        await _assistant.LookAsync(Token);
+        _assistant.Begin();
+        _assistant.State.ShouldBe(during, "the window that opens again shows the same count");
+        _time.Advance(TimeSpan.FromSeconds(4));
+        _assistant.State.SecondsLeft.ShouldBe(6);
+        await _assistant.StopTrialAsync();
+        await trial;
+
+        _assistant.State.Trial.ShouldBe(SetupTrial.Back);
+        _assistant.SayNotSeen();
+        (_assistant.State.Trial, _assistant.State.CanFinish).ShouldBe((SetupTrial.NotSeen, true));
+        await _assistant.FinishAsync(Token);
+
+        _assistant.State.ShouldSatisfyAllConditions(
+            state => state.IsOver.ShouldBeTrue(),
+            state => state.Left.ShouldBeEmpty(),
+            state => state.IsSunshineNew.ShouldBeTrue(),
+            state => state.CanGoBack.ShouldBeFalse(),
+            state => (state.Next, state.CanDoNext).ShouldBe((SetupNext.Leave, true)));
+        await _assistant.FinishAsync(Token);
+        _assistant.Begin();
+        _assistant.State.ShouldBe(new SetupState());
+    }
+
+    // The PC of who already uses the app.
+    [Fact]
+    public async Task Sem_nada_para_aplicar_vai_direto_para_a_verificacao()
+    {
+        foreach (var program in ApprovedComponents.All)
+        {
+            _installed[program.Id] = new InstalledComponent(program.Version);
+        }
+
+        await GoToProposeAsync();
+        _assistant.Choose(choice => choice with { Parts = SunshineParts.None, Settings = SetupSettings.None });
+
+        (_assistant.State.Next, _assistant.State.CanDoNext).ShouldBe((SetupNext.GoOn, true));
+        _assistant.GoOn();
+        _assistant.State.Step.ShouldBe(SetupStep.Check);
+        _assistant.GoBack();
+        _assistant.State.Step.ShouldBe(SetupStep.Propose, "nothing was applied to go back to");
+    }
+
+    [Theory]
+    [InlineData(null, false, SetupTrial.NoOtherSize)]
+    [InlineData("driver", false, SetupTrial.Refused)]
+    [InlineData(null, true, SetupTrial.StreamOn)]
+    public async Task Teste_que_nao_da_para_fazer_nao_prende_ninguem(string? refused, bool stream, SetupTrial expected)
+    {
+        await GoToCheckAsync();
+        _display.ApplyFails = refused;
+        _screen = expected == SetupTrial.NoOtherSize ? null : _screen;
+        _streamOn = stream;
+
+        await _assistant.TryScreenAsync(Token);
+
+        (_assistant.State.Trial, _assistant.State.CanFinish).ShouldBe((expected, true));
+        _assistant.SayNotSeen();
+        _assistant.State.Trial.ShouldBe(expected, "nobody was asked");
+        _assistant.GoBack();
+        (_assistant.State.Step, _assistant.State.Trial).ShouldBe((SetupStep.Apply, SetupTrial.Ready));
+    }
+
+    [Fact]
+    public async Task A_tela_que_nao_volta_e_dita()
+    {
+        await GoToCheckAsync();
+        _display.RevertFails = "driver";
+        var trial = _assistant.TryScreenAsync(Token);
+        await _assistant.StopTrialAsync();
+        await trial;
+
+        _assistant.State.Trial.ShouldBe(SetupTrial.NotBack);
+    }
+
+    // Skipping the trial is fine, and what is left is what the PC has now, not before "Apply".
+    [Fact]
+    public async Task A_conclusao_diz_o_que_ainda_falta()
+    {
+        await GoToCheckAsync();
+        _found = new HealthItem(HealthSubject.SunshineApps, HealthLevel.Attention, HealthFinding.AppsMissing);
+
+        await _assistant.FinishAsync(Token);
+
+        _assistant.State.Left.ShouldHaveSingleItem().Finding.ShouldBe(HealthFinding.AppsMissing);
+        _assistant.State.IsOver.ShouldBeTrue();
+    }
+
+    private async Task GoToCheckAsync()
+    {
+        await GoToProposeAsync();
+        _fix.SetResult(HealthAnswer.None);
+        await _assistant.ApplyAsync(Token);
+        _assistant.GoOn();
+        _assistant.State.Step.ShouldBe(SetupStep.Check);
     }
 
     private async Task GoToProposeAsync()

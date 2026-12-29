@@ -315,6 +315,12 @@ O assistente junta num lugar só o que a tela Saúde conserta item por item. Nad
 2. Siga os passos **Detectar**, **Componentes** e **Propor**. Eles mostram o que foi achado, o que falta e o que mudaria no Sunshine, com o valor de hoje e o novo.
 3. Clique em **Aplicar** e responda **Sim** ao Windows. Ele pergunta uma vez só. Deu certo se cada linha termina com **Pronto**.
 
+4. Em **Verificar**, clique em **Testar**: a tela principal muda para 1280 × 720 por 10 segundos e volta sozinha, como numa transmissão. Deu certo se você viu a
+   troca; clique em **Sim, mudou**. O teste é opcional.
+5. A conclusão diz se falta algo que só você pode fazer.
+
+O assistente também abre sozinho uma vez, na primeira vez que a janela do app aparece com a opção marcada.
+
 **Desfazer**, na linha do Sunshine, devolve a configuração de antes. Os programas instalados ficam; para tirar um deles, use os Aplicativos instalados do Windows.
 Se uma parte não funcionar, a linha diz o motivo. Clique em **Voltar** e aplique de novo: o app só repete o que falta.
 

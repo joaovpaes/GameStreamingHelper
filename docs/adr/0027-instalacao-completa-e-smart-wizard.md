@@ -175,9 +175,14 @@ O desenho é o das páginas 7 e 18 a 25 do protótipo do autor. O que ele mostra
    - **Aplicar (E5f)** faz só o que falta, nesta ordem: programas com o ajuste do Sunshine junto (item 6), extensão do Playnite, registro do Sunshine e abrir com o
      Windows. O que falha não impede o resto: a linha diz o motivo e, ao aplicar de novo, só o que falta é feito. Com transmissão, nada começa.
    - A extensão entra também no Playnite recém-instalado que ainda não foi aberto: a pasta de dados dele é criada só com ela, e o Playnite faz o resto ao abrir.
+   - **Verificar (E5g)** é opcional. Troca só a resolução da tela principal, por 10 segundos, e a devolve. O valor de antes vai para um arquivo próprio
+     (`state\screen-trial.json`), e não para o da sessão, para nada no app achar que há uma transmissão. Se o app cair no meio, a próxima abertura devolve a tela. Uma
+     transmissão que comece no meio devolve a tela primeiro, antes de guardar o estado do PC. Quem já usa 1280 × 720 testa com outro tamanho.
+   - **A conclusão** confere o PC de novo e só diz "Tudo pronto" quando nada depende da pessoa. Criar o usuário do Sunshine e o aplicativo do Playnite continua com ela.
+   - **Abrir sozinho** acontece uma vez, quando a janela principal aparece com o interruptor ligado e sem transmissão; abrir pelo botão também conta.
 6. **Um aviso do Windows só (E5e):** um modo novo do auxiliar instala os programas escolhidos e ajusta o Sunshine em seguida (adendo do ADR 0017).
 7. **Desfazer:** o do Sunshine é o do E52. Programas instalados ficam (decisão do E21, item 8). O que o app ajusta em si mesmo volta pela tela Geral.
-8. **Interruptor:** `app.setupAssistant`, desligado de fábrica na primeira prévia. Ligado, abre sozinho uma vez, em quem nunca o terminou.
+8. **Interruptor:** `app.setupAssistant`, desligado de fábrica na primeira prévia. Ligado, abre sozinho uma vez, em quem nunca o abriu.
 9. **Fora do E5:** passo Monitores (0.4, ADR 0050), criar os apps no Sunshine, tema e bibliotecas do Playnite (E22), monitor virtual (E11).
 
 **Divisão (um PR por parte):**

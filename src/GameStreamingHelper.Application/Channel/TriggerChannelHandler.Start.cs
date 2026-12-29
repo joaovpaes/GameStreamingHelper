@@ -13,6 +13,11 @@ public sealed partial class TriggerChannelHandler
 {
     private async Task<ChannelResponse> StartAsync(TriggerRequest request, CancellationToken cancellationToken)
     {
+        if (SessionStarting is { } starting)
+        {
+            await starting(cancellationToken).ConfigureAwait(false);
+        }
+
         _playniteDesktop?.StreamStarted();
 
         // Sunshine only runs the Prep Command for a new launch, so a snapshot still on disk

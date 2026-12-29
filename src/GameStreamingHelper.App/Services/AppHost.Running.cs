@@ -272,6 +272,7 @@ internal sealed partial class AppHost
         await Pause.ResumeAsync("the app is closing", CancellationToken.None).ConfigureAwait(false);
         _playniteClosedWatch?.Dispose();
         await _stopping.CancelAsync().ConfigureAwait(false);
+        await (_screenTrial?.FinishAsync() ?? Task.CompletedTask).ConfigureAwait(false);
         await StopLogMonitorAsync().ConfigureAwait(false);
         if (_watchdogTask is not null)
         {

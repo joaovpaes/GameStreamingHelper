@@ -158,6 +158,44 @@ public sealed class HealthPageTests : IDisposable
         return Task.CompletedTask;
     });
 
+    // E5g: the first time, over the window the person has just opened; the button counts as that time too.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_assistant_opens_by_itself_only_once(bool byTheButton) => await WithHostAsync(switchOn: true, host =>
+    {
+        Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            _streamOn = false;
+            var window = new MainWindow(host, _environment);
+            if (byTheButton)
+            {
+                Press((FrameworkElement)window.Content, "AssistantButton");
+            }
+
+            window.OpenAssistantOnce();
+            window.OpenAssistantOnce();
+            var assistant = _environment.Windows.ShouldHaveSingleItem().ShouldBeOfType<AssistantWindow>();
+            string subtitle = ((TextBlock)assistant.FindName("Subtitle")).Text;
+            subtitle.StartsWith("First time", StringComparison.Ordinal).ShouldBe(!byTheButton);
+            assistant.Close();
+            window.OpenAssistantOnce();
+            _environment.Windows.Count.ShouldBe(1);
+            return true;
+        });
+        host.OpensAssistantAlone.ShouldBeFalse();
+        File.Exists(Path.Combine(_folder, "state", "assistant-opened")).ShouldBeTrue("the next time the app starts, it does not open either");
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public async Task With_the_switch_off_the_assistant_does_not_open_by_itself() => await WithHostAsync(switchOn: false, host =>
+    {
+        host.OpensAssistantAlone.ShouldBeFalse();
+        return Task.CompletedTask;
+    });
+
     [Fact]
     public async Task During_a_stream_the_page_waits() => await WithHostAsync(switchOn: true, async host =>
     {
@@ -404,7 +442,7 @@ public sealed class HealthPageTests : IDisposable
             FakeSunshine sunshine = new(string.Empty);
             host.UseComponents(installed, new FakeDownloads(), installer, installer, new FakePcSetup(installer, sunshine), () => _streamOn);
             host.UseSunshine(sunshine, string.Empty, () => true, () => _streamOn);
-            host.UseAssistant((_, _) => Task.FromResult(HealthAnswer.None), new WindowsStartupRegistration(@"Software\GameStreamingHelper.Tests\none", "app"), () => _streamOn);
+            host.UseAssistant((_, _) => Task.FromResult(HealthAnswer.None), new WindowsStartupRegistration(@"Software\GameStreamingHelper.Tests\none", "app"), () => null, () => [], () => _streamOn);
             await check(host);
         }
         finally

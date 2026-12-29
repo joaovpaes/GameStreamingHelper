@@ -95,6 +95,10 @@ public sealed partial class TriggerChannelHandler : IDisposable
     /// Handlers run on the caller's thread, so they must be quick.</summary>
     public event Action? SessionStartApplied;
 
+    /// <summary>Waited for as a <c>session-start</c> begins, before anything is read or written down: whoever is changing the PC for a moment
+    /// puts it back (the trial of the screen, E5g). It has the turn, so it must not ask for it. It must be quick (P3).</summary>
+    public Func<CancellationToken, Task>? SessionStarting { get; set; }
+
     /// <summary>Raised right before a <c>session-start</c> changes anything (E23: the curtain goes up): the device,
     /// the profile and what will be applied. Handlers must be quick and hand the work off.</summary>
     public event Action<string, ClientProfile, DesiredEnvironment>? SessionApplying;
