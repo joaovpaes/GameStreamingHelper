@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using GameStreamingHelper.Protocol;
 using Shouldly;
@@ -49,6 +50,18 @@ public sealed partial class ApprovedComponentsTests
         var names = ApprovedComponents.All.SelectMany(component => new[] { component.Download, component.Setup }.Distinct()).Select(file => file.Name).ToList();
 
         names.Distinct(StringComparer.OrdinalIgnoreCase).Count().ShouldBe(names.Count);
+    }
+
+    [Theory]
+    [InlineData("abc", true)]
+    [InlineData("abd", false)]
+    [InlineData("abcd", false)]
+    public void Um_arquivo_so_e_o_aprovado_com_o_tamanho_e_o_SHA_256_certos(string content, bool expected)
+    {
+        // The SHA-256 of "abc", from the standard that defines it (FIPS 180-2).
+        var file = new ApprovedFile("abc.txt", 3, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+
+        file.Matches(new MemoryStream(Encoding.ASCII.GetBytes(content))).ShouldBe(expected);
     }
 
     [GeneratedRegex("^[0-9a-f]{64}$")]

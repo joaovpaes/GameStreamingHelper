@@ -13,7 +13,7 @@ namespace GameStreamingHelper.Application.Updates;
 public sealed class AppUpdateService(IAppUpdater updater, Func<bool> streamOn, TimeProvider timeProvider, IDiagnosticLog log)
 {
     /// <summary>How often the stream is looked at while something comes from the internet.</summary>
-    public static readonly TimeSpan StreamCheckInterval = TimeSpan.FromSeconds(1);
+    public static readonly TimeSpan StreamCheckInterval = StreamStop.CheckInterval;
 
     private const string Area = "app";
 
@@ -137,7 +137,6 @@ public sealed class AppUpdateService(IAppUpdater updater, Func<bool> streamOn, T
         }
 
         var before = _state with { Problem = AppUpdateProblem.None };
-        bool streamCame = false;
         try
         {
             if (streamOn())
@@ -147,27 +146,18 @@ public sealed class AppUpdateService(IAppUpdater updater, Func<bool> streamOn, T
             }
 
             Publish(new AppUpdateState(step, before.Update));
-            using var stopping = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            Task watching = StopWhenStreamComesAsync(stopping, () => streamCame = true);
-            try
+            bool ended = await StreamStop.RunAsync(
+                async token => Publish(await work(token).ConfigureAwait(false)), streamOn, timeProvider, cancellationToken).ConfigureAwait(false);
+            if (!ended)
             {
-                Publish(await work(stopping.Token).ConfigureAwait(false));
-            }
-            finally
-            {
-                await stopping.CancelAsync().ConfigureAwait(false);
-                await watching.ConfigureAwait(false);
+                log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.AppUpdate, $"stopped {step}: a stream began");
+                Publish(before with { Problem = AppUpdateProblem.StreamOn });
             }
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
             // The app is closing.
             Publish(before);
-        }
-        catch (Exception) when (streamCame)
-        {
-            log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.AppUpdate, $"stopped {step}: a stream began");
-            Publish(before with { Problem = AppUpdateProblem.StreamOn });
         }
         catch (Exception ex)
         {
@@ -176,26 +166,6 @@ public sealed class AppUpdateService(IAppUpdater updater, Func<bool> streamOn, T
         finally
         {
             Volatile.Write(ref _busy, 0);
-        }
-    }
-
-    private async Task StopWhenStreamComesAsync(CancellationTokenSource stopping, Action came)
-    {
-        try
-        {
-            while (true)
-            {
-                await Task.Delay(StreamCheckInterval, timeProvider, stopping.Token).ConfigureAwait(false);
-                if (streamOn())
-                {
-                    came();
-                    await stopping.CancelAsync().ConfigureAwait(false);
-                }
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            // The work ended, or was just stopped above.
         }
     }
 
