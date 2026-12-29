@@ -315,6 +315,7 @@ internal sealed partial class AppHost
         _handler.Dispose();
         Devices.Dispose();
         _updateGate.Dispose();
+        Health?.Dispose();
         Pause.Dispose();
         _audioWatcher?.Dispose();
         _rescueWatch?.Dispose();

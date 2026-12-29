@@ -110,6 +110,7 @@ public partial class MainWindow
             RefreshComponents();
             _sunshineDrawn = null; // its rows are texts put together here
             RefreshSunshine();
+            RefreshHealth();
             GeneralMessage.Text = string.Empty;
         }
     }

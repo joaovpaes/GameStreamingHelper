@@ -294,6 +294,29 @@ Quem instalou pelo `Setup.exe` já tem a pasta fixa, com a opção marcada ou n�
 Para voltar atrás, primeiro volte os comandos para a pasta do app e só depois desmarque a opção. Desmarcada, a cópia continua lá, mas deixa de ser
 atualizada.
 
+## Conferir se o PC está pronto: tela Saúde (em teste, opcional)
+
+A tela **Saúde** diz, item por item, o que está certo e o que falta para transmitir, com um botão para corrigir.
+
+1. Na tela **Geral**, em **Recursos em teste**, marque **Conferir se o PC está pronto para transmitir**. Deu certo se aparece **Saúde** no menu, entre
+   **Atalhos** e **Geral**. Os cartões **Programas** e **Configuração do Sunshine** ligam junto, porque os botões levam a eles.
+2. Abra **Saúde**. Um número amarelo no menu diz quantos itens precisam de atenção. Um item azul é só informação: nada está errado.
+3. Clique no botão do item. **Corrigir**, **Instalar** e **Atualizar** resolvem ali mesmo; **Ver mudanças** abre o cartão do Sunshine, com o antes e o depois.
+   Deu certo se o item passa a mostrar **Ok**.
+
+O app confere ao abrir, quando você abre a tela, depois de cada conserto e 10 segundos depois de cada transmissão. Durante a transmissão, nada é conferido nem
+mudado. "Não deu para conferir" não é um problema: só diz que o Windows não respondeu.
+
+## HDR na transmissão
+
+O HDR precisa de três partes, e a linha **HDR** da tela Saúde só informa a primeira:
+
+1. **Uma tela com HDR no PC.** Sem ela, a transmissão funciona, mas sem HDR.
+2. **O perfil do aparelho** com o HDR em **Ligar** ou **Seguir o cliente**. O app liga o HDR do Windows no começo e o devolve ao que era no fim.
+3. **HDR ligado no Moonlight**, num aparelho com tela HDR.
+
+Cores lavadas ou escuras demais? Desligue o HDR no Moonlight e compare. O app não mexe no codificador de vídeo do Sunshine.
+
 ## Instalar e atualizar Playnite, Sunshine, controle virtual e RTSS (em teste, opcional)
 
 O app pode instalar os quatro programas com que trabalha e avisar quando sair uma versão nova já conferida pelo projeto.

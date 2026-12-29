@@ -180,6 +180,7 @@ public partial class MainWindow
         if (_host.Sunshine is { } sunshine)
         {
             await Task.Run(() => ask(sunshine));
+            _host.CheckHealth();
         }
     }
 

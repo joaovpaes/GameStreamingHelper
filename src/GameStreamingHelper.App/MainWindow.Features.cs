@@ -36,6 +36,7 @@ public partial class MainWindow
                 Tag = feature.Key,
                 Margin = (Thickness)FindResource("Space.Top.4"),
                 IsChecked = _host.Settings.Current.Features.IsEnabled(feature.Key),
+                IsEnabled = !_host.Settings.Current.Features.IsKeptOn(feature.Key),
             };
             box.SetResourceReference(ContentControl.ContentProperty, feature.TextKey + ".Name");
             box.Checked += OnFeatureChanged;
@@ -82,6 +83,13 @@ public partial class MainWindow
         else if (key == FeatureCatalog.SunshineSetupKey)
         {
             LookAtSunshine();
+        }
+        else if (key == FeatureCatalog.SetupAssistantKey)
+        {
+            FillGroup(FeatureGroup.Testing, FeaturesPanel, FeaturesList);
+            LookAtComponents();
+            LookAtSunshine();
+            LookAtHealth();
         }
     }
 }
