@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Health;
 using GameStreamingHelper.Protocol;
@@ -33,13 +34,37 @@ public partial class MainWindow
                 _host.CheckHealth();
             }
         };
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible)
+            {
+                _host.Fire(OpenAssistantOnceDrawnAsync(), "ui", "OpenAssistantOnce");
+            }
+        };
         RefreshHealth();
     }
 
     /// <summary>The open window of the assistant: another click brings it back to the front.</summary>
     private AssistantWindow? _assistantWindow;
 
-    private void OnRunAssistant(object sender, RoutedEventArgs e)
+    /// <summary>Once this window is drawn: the other one opens over it.</summary>
+    private async Task OpenAssistantOnceDrawnAsync()
+    {
+        await Dispatcher.Yield(DispatcherPriority.ContextIdle);
+        OpenAssistantOnce();
+    }
+
+    internal void OpenAssistantOnce()
+    {
+        if (_host.OpensAssistantAlone)
+        {
+            OpenAssistant(isFirstTime: true);
+        }
+    }
+
+    private void OnRunAssistant(object sender, RoutedEventArgs e) => OpenAssistant(isFirstTime: false);
+
+    private void OpenAssistant(bool isFirstTime)
     {
         if (_assistantWindow is not null)
         {
@@ -50,8 +75,17 @@ public partial class MainWindow
         if (_host.Assistant is { } assistant)
         {
             assistant.Begin();
-            _assistantWindow = new AssistantWindow(_host, _environment, assistant);
-            _assistantWindow.Closed += (_, _) => _assistantWindow = null;
+            _host.AssistantOpened();
+            var window = new AssistantWindow(_host, _environment, assistant, isFirstTime);
+            window.Closed += (_, _) =>
+            {
+                _assistantWindow = null;
+                if (window.LeavesTo is { } page)
+                {
+                    NavList.SelectedItem = NavList.Items.OfType<ListBoxItem>().First(item => item.Tag as string == page);
+                }
+            };
+            _assistantWindow = window;
             _environment.OpenWindow(_assistantWindow, this);
         }
     }

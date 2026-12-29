@@ -2,12 +2,11 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E5g** (verificar e concluir). 7 partes, E5a a E5g (ADR 0027, decisão do E5); E5f no PR
-- **E52:** cartão Configuração do Sunshine (tela Geral): antes e depois, Aplicar e Desfazer, 1 UAC, com vídeo
-  AMD (ADRs 0027 e 0017, seção 12); `app.sunshineSetup` desligado de fábrica
-- **E21:** cartão Programas (tela Geral) instala e atualiza os 4 programas, 1 UAC (ADRs 0027 e 0017, seção 11); `app.components` desligado de fábrica
-- **E4c e T8:** o app instalado procura, avisa, baixa e se atualiza (tela Geral); `app.updates` desligado de fábrica
-- **E4b:** `Setup.exe` ao lado do zip; no app instalado a pasta fixa (E4a) vale sempre; no zip, `programs.fixedFolder` desligado de fábrica
+- **Próximo: E40** (limite declarado nas telas). O assistente e a tela Geral já dizem; faltam Perfis e o aparelho novo
+- **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
+  com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. O E22 cria os apps no Sunshine
+- **Instalar e atualizar (E4, T8, E21, E52):** cartões na tela Geral, cada um com interruptor desligado de fábrica: `app.updates`,
+  `app.components` e `app.sunshineSetup`; a pasta fixa (`programs.fixedFolder`) vale sempre no app instalado (ADRs 0017, 0027 e 0028)
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms), mas a parada rara não se repetiu.
   Fechar após 2 testes completos sem ela
@@ -34,6 +33,7 @@
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - RV1, RV2 e RV5 · recomendações da revisão 40 · DECISÃO · não bloqueia
 - ADR 0050 e limpeza pós-0.1 · proposta a revisar e restos · DECISÃO · não bloqueia
+- E5 · ver as telas novas e testar o assistente · TESTE · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)

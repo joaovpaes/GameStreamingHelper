@@ -191,5 +191,7 @@
     <Thickness x:Key="Pad.RowBoxed">16,12</Thickness>
     <Thickness x:Key="Space.Group">0,20,0,8</Thickness>
     <sys:Double x:Key="Size.Step">28</sys:Double>
+    <sys:Double x:Key="Size.EndMark">64</sys:Double>
+    <sys:Double x:Key="Size.EndMarkIcon">32</sys:Double>
     <Thickness x:Key="Line.Step">2</Thickness>
 </ResourceDictionary>

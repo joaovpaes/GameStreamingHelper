@@ -31,7 +31,7 @@
                 </Border>
                 <StackPanel Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource Text.WizardTitle}" TextWrapping="Wrap" Text="{DynamicResource Assistant.Title}" />
-                    <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Text="{DynamicResource Assistant.Subtitle}" />
+                    <TextBlock x:Name="Subtitle" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -43,16 +43,25 @@
 
         <ScrollViewer Grid.Row="2" x:Name="BodyScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel Margin="{StaticResource Pad.Wizard}">
+                <Border x:Name="EndMark" Margin="{StaticResource Space.Bottom.3}" Style="{StaticResource Step.End}">
+                    <Viewbox Width="{StaticResource Size.EndMarkIcon}" Height="{StaticResource Size.EndMarkIcon}">
+                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                            <Path Data="{StaticResource Icon.Check}" Fill="{DynamicResource Brush.AccentText}" />
+                        </Canvas>
+                    </Viewbox>
+                </Border>
                 <TextBlock x:Name="BodyTitle" Style="{StaticResource Text.WizardTitle}" TextWrapping="Wrap" />
                 <TextBlock x:Name="BodyLead" Margin="{StaticResource Space.Top.1}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                            AutomationProperties.LiveSetting="Polite" />
+                <!-- The conclusion: what still needs the person. -->
+                <StackPanel x:Name="LeftList" Margin="{StaticResource Space.Top.6}" />
                 <ContentControl x:Name="GuideCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Info}">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}"
                                 Style="{StaticResource Button.Secondary}" Padding="{StaticResource Space.Button}"
                                 Content="{DynamicResource General.Tuning.Open}" Click="OnOpenGuide" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource General.Tuning.Title}" />
+                            <TextBlock x:Name="GuideTitle" Style="{StaticResource Text.Strong}" Text="{DynamicResource General.Tuning.Title}" />
                             <TextBlock x:Name="GuideText" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource General.Tuning.Body}" />
                         </StackPanel>
                     </DockPanel>
@@ -65,6 +74,34 @@
                         </Border.RenderTransform>
                     </Border>
                 </Grid>
+                <!-- "Check": the screen changes for a moment and comes back. -->
+                <Border x:Name="TrialCard" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Row.Boxed}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Style="{StaticResource Tile.Row}">
+                            <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                    <Path Data="{StaticResource Icon.Monitor}" Fill="{DynamicResource Brush.Info}" />
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <StackPanel x:Name="TrialButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="SkipButton" Margin="{StaticResource Space.Left.3}" Style="{StaticResource Button.Secondary}"
+                                    Padding="{StaticResource Space.Button}" Content="{DynamicResource Assistant.Trial.Skip}" Click="OnFinish" />
+                            <Button x:Name="TryButton" Margin="{StaticResource Space.Left.3}" Style="{StaticResource Button.Primary}"
+                                    Padding="{StaticResource Space.Button}" Click="OnTry" />
+                            <Button x:Name="StopButton" Margin="{StaticResource Space.Left.3}" Style="{StaticResource Button.Secondary}"
+                                    Padding="{StaticResource Space.Button}" Content="{DynamicResource Assistant.Trial.Stop}" Click="OnStopTrial" />
+                            <Button x:Name="NotSeenButton" Margin="{StaticResource Space.Left.3}" Style="{StaticResource Button.Secondary}"
+                                    Padding="{StaticResource Space.Button}" Content="{DynamicResource Assistant.Trial.No}" Click="OnNotSeen" />
+                            <Button x:Name="SeenButton" Margin="{StaticResource Space.Left.3}" Style="{StaticResource Button.Primary}"
+                                    Padding="{StaticResource Space.Button}" Content="{DynamicResource Assistant.Trial.Yes}" Click="OnFinish" />
+                        </StackPanel>
+                        <StackPanel Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center">
+                            <TextBlock x:Name="TrialTitle" Style="{StaticResource Text.Strong}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="TrialText" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
                 <StackPanel x:Name="Body" Margin="{StaticResource Space.Top.6}" />
                 <ContentControl x:Name="AdministratorCallout" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Callout.Info}">
                     <StackPanel>

@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 13**
+**Em aberto: 14**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -12,7 +12,7 @@ cada ID; a história inteira está no log.
 | D-CI-CONSUMO-LIMITE | 2026-12-12 | 2026-12-19 | 6 | Causa: contador de tempo em passos de 15,6 ms; teste passa a contar ciclos (inclui a falha de 2026-12-18, 0,217, que nao estava anotada) | 78 medicoes: media 0,128, 2 falhas (runs 50414593970 e 50500494554); no PC do autor, variacao 7,8 -… |
 | D-E2E-PLAYNITE-SAFEMODE | 2026-12-15 | 2026-12-15 | 1 | Queda de energia deixou o Playnite com a pergunta de modo seguro aberta: ele ignora --shutdown e o roteiro falha com sintomas enganosos (controle recusado, PC fora da lista). O roteiro deveria avisar… | app.log 2026-12-15 21:39:30 e 21:41:47 not reopening ... did not close within 15 s; janela Startup… |
 | D-CI-FATAL-NAO-SAI-20S | 2026-12-16 | 2026-12-29 | 4 | Voltou no PR #668, sem relacao com ele: WerFault segurou o processo por 41 s, com o PC ja devolvido em 0,02 s; a repeticao do mesmo commit passou. O ajuste do #647 (HKCU, Windows Error Reporting, Dis… | run 52520607105, job 162489015713: others=WerFault#4836, left after 41 s; runs 52443760876 e 524461… |
-| CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2026-12-29 | 3 | Voltou no PR #669, que nao mexe no overlay: overlay-open-time mediana 348 ms (limite 150), 1a abertura 294; o tempo foi quase todo para congelar o jogo falso (freeze-ms 219 e 300). A repeticao do mes… | run 52528938094, tentativa 1; tentativa 2 e runs 52524949183 e 52439658886 da main: 81, 66 e 56 ms |
+| CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2026-12-29 | 4 | Voltou na main depois do PR #682, que nao mexe no overlay: overlay-open-time mediana 245 ms (limite 150), 1a abertura 466; numa das 3 aberturas, congelar o jogo falso levou 177 ms. A mesma medida deu… | run 52616415137, job 162819615888 |
 | D-E2E-ACORDAR-PLAYNITE | 2026-12-23 | 2026-12-23 | 1 | O teste do tablet segue sem guarda para o D-JOGO-ABRE-SOZINHO (corrigido no PR 585 e provado no uso). O caso acordava o Playnite atras do jogo com mensagens do Windows e conferia se ele ouvia o contr… | contraprova-20261223-140148 e e2e-20261223-143941 (19-JR2 e 03-JR2; playnite.log sem linhas de 14:4… |
 | D-OVERLAY-TRANCO-PLAYNITE | 2026-12-25 | 2026-12-28 | 6 | Correcao nova no ramo fix/d-overlay-tranco-playnite-clock, ainda sem prova no caso real. Achado: a FL3 (#618) deu ao relogio do overlay a prioridade da entrada, que no WPF fica na mesma faixa da de f… | e2e-20261228-173803; provas-tranco-relogio-2026-12-28.zip (briefings); Dispatcher.cs do WPF 10, Pro… |
 | D-TELEMETRIA-SOME-TROCA-JOGO | 2026-12-26 | 2026-12-27 | 2 | Menor. Visto uma vez pelo João no Xbox (2026-12-26): estatísticas do RTSS ligadas em um jogo sumiram em outro aberto depois, com o overlay dizendo que estavam ligadas; desligar e ligar trouxe de volt… | app.log 2026-12-26 02:58:23.169 e 03:01:28.088; 2026-12-27 14:43:29.207 e 14:43:29.737 |
@@ -20,3 +20,4 @@ cada ID; a história inteira está no log.
 | D-CI-GRUPO-DA-TRANSMISSAO | 2026-12-27 | 2026-12-27 | 1 | Teste A_program_that_ended_is_not_in_the_group_even_while_someone_holds_it falhou 2 vezes na CI da main (#644 e #645): o Windows ainda listava no grupo o programa que tinha acabado. Suspeita de corri… | runs 52173804255 e 52175136012 |
 | D-E2E-WIFI-PISCA | 2026-12-27 | 2026-12-27 | 2 | Menor, só do roteiro do tablet; corrigido nele, falta ver no aparelho. Às vezes o Wi-Fi do tablet some quando a tela da transmissão abre: 1 s, sem efeito; uma vez passou de 5 s, o Moonlight desistiu… | caso 16 de e2e-20261227-110826 (falhou) e de e2e-20261227-124905 (passou); test_tablet_moonlight.Wi… |
 | D-PLAYNITE-SURDO-DESBLOQUEIO | 2026-12-27 | 2026-12-27 | 3 | Raro, do Playnite e não do app. Um A no instante em que o Playnite mostra a janela de progresso do fim da atualização da biblioteca (menos de 0,1 s) o deixa sem foco: ele ignora o controle até ser fe… | caso 13 de e2e-20261227-110826, playnite.log 11:18:08.867 a 11:18:09.952; caso 02-JR2 de e2e-202612… |
+| CI-RTSS-SERVIDOR-FORA | 2026-12-29 | 2026-12-29 | 1 | O unico servidor de onde o RTSS e baixado (ftp.nluug.nl, o mesmo do winget) saiu do ar em 2026-12-29: o trabalho components falhou 2 vezes no PR #684, que nao mexe nisso. So o RTSS falhou; Sunshine,… | run 52618992026 |

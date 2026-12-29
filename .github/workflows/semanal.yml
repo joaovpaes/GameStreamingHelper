@@ -214,6 +214,21 @@ jobs:
           dotnet test tests/GameStreamingHelper.Infrastructure.Tests -c Release
           --filter "FullyQualifiedName~PcSetupTrialTests" --logger "console;verbosity=detailed"
 
+      - name: Change the screen for a moment
+        id: screen
+        if: success() || steps.trial.outcome == 'failure'
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        env:
+          GSH_COMPONENT_TRIAL: "1"
+        run: >
+          dotnet test tests/GameStreamingHelper.Infrastructure.Tests -c Release
+          --filter "FullyQualifiedName~Setup.ScreenTrialTests" --logger "console;verbosity=detailed"
+
+      - name: Warn about the screen
+        if: steps.screen.outcome == 'failure'
+        shell: bash
+        run: echo "::warning::O teste da tela do assistente falhou numa máquina limpa; veja o log deste job." | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Warn
         if: steps.trial.outcome == 'failure'
         shell: bash

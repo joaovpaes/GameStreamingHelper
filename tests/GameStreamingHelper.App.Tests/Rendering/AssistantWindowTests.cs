@@ -34,6 +34,9 @@ public sealed class AssistantWindowTests : IDisposable
     /// <summary>Tall enough for the longest step, so the pictures have all of it.</summary>
     private static readonly Size _tallWindow = new(1000, 1500);
 
+    /// <summary>The size it opens with.</summary>
+    private static readonly Size _window = new(1000, 800);
+
     private static readonly HealthItem[] _cleanPc =
     [
         new(HealthSubject.Sunshine, HealthLevel.Attention, HealthFinding.SunshineMissing, HealthFix.InstallProgram, ComponentId.Sunshine),
@@ -42,6 +45,13 @@ public sealed class AssistantWindowTests : IDisposable
         new(HealthSubject.Rtss, HealthLevel.Info, HealthFinding.RtssOptional),
         new(HealthSubject.Hdr, HealthLevel.Info, HealthFinding.HdrOff),
         new(HealthSubject.Windows, HealthLevel.Ok, HealthFinding.WindowsReady),
+    ];
+
+    private static readonly HealthItem[] _almostReady =
+    [
+        new(HealthSubject.Sunshine, HealthLevel.Ok, HealthFinding.SunshineReady, Detail: "2026.914.233613"),
+        new(HealthSubject.SunshineApps, HealthLevel.Attention, HealthFinding.AppsMissing),
+        new(HealthSubject.Rtss, HealthLevel.Info, HealthFinding.RtssOptional),
     ];
 
     private static readonly string[] _buttons = ["AgainButton", "BackButton", "GoOnButton"];
@@ -56,6 +66,7 @@ public sealed class AssistantWindowTests : IDisposable
     private readonly WindowsStartupRegistration _startup;
     private readonly List<HealthFix> _fixed = [];
     private HealthAnswer _fixAnswer;
+    private Resolution? _screen = new(2560, 1440);
     private bool _streamOn;
 
     public AssistantWindowTests()
@@ -158,7 +169,7 @@ public sealed class AssistantWindowTests : IDisposable
             seen => seen.Lead.ShouldStartWith("There is nothing to change"),
             seen => seen.Rows.ShouldBe(0),
             seen => seen.AsksForAdministrator.ShouldBeFalse(),
-            seen => seen.Buttons.ShouldBe(["[Back]", "[Finish]"]));
+            seen => seen.Buttons.ShouldBe(["[Back]", "[Continue]"]));
     });
 
     [Fact]
@@ -179,7 +190,7 @@ public sealed class AssistantWindowTests : IDisposable
             seen => seen.HasBar.ShouldBeTrue(),
             seen => seen.Lines[0].ShouldBe("Install Playnite | Downloading " + ApprovedComponents.Playnite.Version + ": 0%"),
             seen => seen.Lines[^1].ShouldBe("Open with Windows | Waiting its turn"),
-            seen => seen.Buttons.ShouldBe(["(Finish)"]));
+            seen => seen.Buttons.ShouldBe(["(Continue)"]));
 
         _downloads.Hold.SetResult();
         await Eventually(() => assistant.State.IsApplied);
@@ -189,7 +200,7 @@ public sealed class AssistantWindowTests : IDisposable
             seen => seen.Lines.Length.ShouldBe(8),
             seen => seen.Lines.ShouldContain("Keep a copy and set up Sunshine | Done. Sunshine is set up. | [Undo]"),
             seen => seen.Lines[^1].ShouldBe("Open with Windows | Done"),
-            seen => seen.Buttons.ShouldBe(["[Finish]"]));
+            seen => seen.Buttons.ShouldBe(["[Continue]"]));
         _startup.IsEnabled().ShouldBeTrue();
         _fixed.ShouldBe([HealthFix.InstallExtension, HealthFix.UseSunshineLog]);
     });
@@ -216,7 +227,7 @@ public sealed class AssistantWindowTests : IDisposable
         await GoToAsync(assistant, SetupStep.Apply);
         See(host, assistant).ShouldSatisfyAllConditions(
             seen => seen.Title.ShouldBe("Part of it did not work"),
-            seen => seen.Buttons.ShouldBe(["[Back]", "[Finish]"]));
+            seen => seen.Buttons.ShouldBe(["[Back]", "[Continue]"]));
 
         Sta.Run(() =>
         {
@@ -226,6 +237,96 @@ public sealed class AssistantWindowTests : IDisposable
         await Eventually(() => assistant.State is { Step: SetupStep.Propose, Plan: not null, IsLooking: false });
 
         See(host, assistant).HasBar.ShouldBeFalse();
+    });
+
+    // E5g. The screens of the offline host are nobody's, so nothing of this PC changes.
+    [Fact]
+    public async Task The_screen_is_tried_and_the_person_says_whether_it_changed() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        await GoToAsync(assistant, SetupStep.Check);
+        See(host, assistant).ShouldSatisfyAllConditions(
+            seen => seen.Title.ShouldBe("Try it now"),
+            seen => seen.HasBar.ShouldBeFalse(),
+            seen => seen.Trial.ShouldBe("The screen will change for 10 seconds | The main screen goes to 1280 × 720 and comes back by itself. Your windows may move. | [Skip the test] | [Test]"),
+            seen => seen.Buttons.ShouldBe(["[Back]", "(Finish)"]));
+
+        PressIn(host, assistant, "TryButton");
+        await Eventually(() => assistant.State.IsTrying);
+        See(host, assistant).ShouldSatisfyAllConditions(
+            seen => seen.Trial.ShouldStartWith("Testing now | The screen is at 1280 × 720 and comes back in "),
+            seen => seen.Trial.ShouldEndWith(" s. | [Go back now]"),
+            seen => seen.Buttons.ShouldBe(["(Finish)"]));
+
+        PressIn(host, assistant, "StopButton");
+        await Eventually(() => !assistant.State.IsTrying);
+        See(host, assistant).ShouldSatisfyAllConditions(
+            seen => seen.Trial.ShouldBe("Did the screen change and come back? | If it did, everything works. | [It did not] | [Yes, it did]"),
+            seen => seen.Buttons.ShouldBe(["[Back]", "[Finish]"]));
+
+        PressIn(host, assistant, "NotSeenButton");
+        See(host, assistant).Trial.ShouldEndWith(" | [Test again]");
+
+        PressIn(host, assistant, "GoOnButton");
+        await Eventually(() => assistant.State.IsOver);
+    });
+
+    [Fact]
+    public async Task A_screen_with_no_other_size_does_not_hold_anyone() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        _screen = null;
+        await GoToAsync(assistant, SetupStep.Check);
+
+        var seen = See(host, assistant);
+        seen.Trial.ShouldStartWith("There is no other resolution to test | ");
+        seen.Trial.ShouldEndWith(" | [Skip the test]");
+    });
+
+    [Fact]
+    public async Task The_conclusion_says_what_is_left_and_where_it_goes() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        await GoToAsync(assistant, SetupStep.Check);
+        _found = _almostReady;
+        PressIn(host, assistant, "SkipButton");
+        await Eventually(() => assistant.State.IsOver);
+
+        See(host, assistant).ShouldSatisfyAllConditions(
+            seen => seen.Title.ShouldBe("Almost there"),
+            seen => seen.Trial.ShouldBeNull(),
+            seen => seen.Left.ShouldBe(["User and password of Sunshine", "Playnite in Sunshine"]),
+            seen => seen.Rows.ShouldBe(2, "what makes Playnite nicer"),
+            seen => seen.Buttons.ShouldBe(["[Open the Health screen]"]));
+
+        Sta.Run(() =>
+        {
+            var window = new AssistantWindow(host, _environment, assistant);
+            var left = ((StackPanel)window.FindName("LeftList")).Children.OfType<Border>().First();
+            ((DockPanel)left.Child).Children.OfType<Button>().Single().RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            window.LeavesTo.ShouldBeNull("closing it by the X leaves the main window as it is");
+            Press((FrameworkElement)window.Content, "GoOnButton");
+            window.LeavesTo.ShouldBe("Health");
+            return true;
+        });
+        _environment.Calls.ShouldBe(["OpenLink https://localhost:47990/"]);
+    });
+
+    [Fact]
+    public async Task With_nothing_left_it_ends_on_the_dashboard() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        MakeReady();
+        await GoToAsync(assistant, SetupStep.Check);
+        await assistant.FinishAsync(CancellationToken.None);
+
+        See(host, assistant).ShouldSatisfyAllConditions(
+            seen => seen.Title.ShouldBe("Everything is ready to stream"),
+            seen => seen.Left.ShouldBeEmpty(),
+            seen => seen.Buttons.ShouldBe(["[Open the dashboard]"]));
+        Sta.Run(() =>
+        {
+            var window = new AssistantWindow(host, _environment, assistant, isFirstTime: true);
+            TextOf((FrameworkElement)window.Content, "Subtitle").ShouldStartWith("First time");
+            Press((FrameworkElement)window.Content, "GoOnButton");
+            return window.LeavesTo;
+        }).ShouldBe("Panel");
     });
 
     // The strings the lines ask for, which only some PCs show.
@@ -250,6 +351,8 @@ public sealed class AssistantWindowTests : IDisposable
                 .. new[] { SetupLineStatus.Waiting, SetupLineStatus.Working, SetupLineStatus.Done }.Select(status => "Assistant.Line." + status),
                 .. Enum.GetValues<SunshineAnswer>().Select(answer => "SunshineSetup.Answer." + answer),
                 "Assistant.Skipped",
+                .. Enum.GetValues<SetupTrial>().SelectMany(trial => new[] { "Assistant.Trial." + trial, $"Assistant.Trial.{trial}.Text" }),
+                "Assistant.OpenFailed",
             ];
             keys.Where(key => System.Windows.Application.Current.TryFindResource(key) is not string).ShouldBeEmpty();
         }
@@ -306,6 +409,38 @@ public sealed class AssistantWindowTests : IDisposable
         (problem ?? string.Empty).ShouldBeEmpty();
     });
 
+    [Theory]
+    [InlineData("check", "Dark")]
+    [InlineData("check", "Light")]
+    [InlineData("end", "Dark")]
+    [InlineData("end", "Light")]
+    [InlineData("end-left", "Dark")]
+    [InlineData("end-left", "Light")]
+    public async Task The_end_matches_its_reference_picture(string what, string theme) => await WithAssistantAsync(async (host, assistant) =>
+    {
+        await GoToTheEndAsync(assistant, what);
+
+        string? problem = Sta.Run(() =>
+        {
+            var picture = new RenderTargetBitmap((int)_window.Width, (int)_window.Height, 96, 96, PixelFormats.Pbgra32);
+            picture.Render(Open(host, assistant, theme, _window));
+            picture.Freeze();
+            return ReferencePictures.Compare($"assistant-{what}-{theme.ToLowerInvariant()}-100", picture);
+        });
+
+        (problem ?? string.Empty).ShouldBeEmpty();
+    });
+
+    [Theory]
+    [InlineData("check")]
+    [InlineData("check-asking")]
+    [InlineData("end-left")]
+    public async Task The_end_follows_the_visual_rules(string what) => await WithAssistantAsync(async (host, assistant) =>
+    {
+        await GoToTheEndAsync(assistant, what);
+        Broken(host, assistant).ShouldBeEmpty();
+    });
+
     // ADR 0048, L2: the rules every other screen goes by, also with texts 40% longer.
     [Theory]
     [InlineData(SetupStep.Detect)]
@@ -316,33 +451,53 @@ public sealed class AssistantWindowTests : IDisposable
     {
         _downloads.Wrong.Add(ComponentId.Sunshine);
         await GoToAsync(assistant, step);
-
-        string[] broken = Sta.Run(() =>
-        {
-            List<string> found = [];
-            try
-            {
-                foreach ((bool longer, string language, string theme) in new[] { (false, "pt-BR", "Dark"), (true, "en", "Light") })
-                {
-                    Sta.UseTexts(longer, language);
-                    var content = Open(host, assistant, theme);
-                    found.AddRange(VisualRules.ClippedTexts(content));
-                    found.AddRange(VisualRules.SmallTargets(content, VisualRules.MinimumTarget));
-                    found.AddRange(VisualRules.UnnamedTargets(content));
-                    found.AddRange(VisualRules.FocusJumpsBack(content));
-                    found.AddRange(VisualRules.FaintTexts(content));
-                }
-            }
-            finally
-            {
-                Sta.UseTexts(longer: false);
-            }
-
-            return found.ToArray();
-        });
-
-        broken.ShouldBeEmpty();
+        Broken(host, assistant).ShouldBeEmpty();
     });
+
+    private string[] Broken(AppHost host, SetupAssistant assistant) => Sta.Run(() =>
+    {
+        List<string> found = [];
+        try
+        {
+            foreach ((bool longer, string language, string theme) in new[] { (false, "pt-BR", "Dark"), (true, "en", "Light") })
+            {
+                Sta.UseTexts(longer, language);
+                var content = Open(host, assistant, theme);
+                found.AddRange(VisualRules.ClippedTexts(content));
+                found.AddRange(VisualRules.SmallTargets(content, VisualRules.MinimumTarget));
+                found.AddRange(VisualRules.UnnamedTargets(content));
+                found.AddRange(VisualRules.FocusJumpsBack(content));
+                found.AddRange(VisualRules.FaintTexts(content));
+            }
+        }
+        finally
+        {
+            Sta.UseTexts(longer: false);
+        }
+
+        return found.ToArray();
+    });
+
+    private async Task GoToTheEndAsync(SetupAssistant assistant, string what)
+    {
+        if (what == "end")
+        {
+            MakeReady();
+        }
+
+        await GoToAsync(assistant, SetupStep.Check);
+        if (what == "check-asking")
+        {
+            var trial = assistant.TryScreenAsync(CancellationToken.None);
+            await assistant.StopTrialAsync();
+            await trial;
+        }
+        else if (what != "check")
+        {
+            _found = what == "end" ? _found : _almostReady;
+            await assistant.FinishAsync(CancellationToken.None);
+        }
+    }
 
     private void MakeReady()
     {
@@ -366,8 +521,10 @@ public sealed class AssistantWindowTests : IDisposable
             {
                 await assistant.ApplyAsync(CancellationToken.None);
             }
-
-            assistant.GoOn();
+            else
+            {
+                assistant.GoOn();
+            }
         }
     }
 
@@ -381,12 +538,12 @@ public sealed class AssistantWindowTests : IDisposable
         }
     }
 
-    private FrameworkElement Open(AppHost host, SetupAssistant assistant, string theme = "Dark")
+    private FrameworkElement Open(AppHost host, SetupAssistant assistant, string theme = "Dark", Size? size = null)
     {
         Sta.UseTheme(theme);
         var content = (FrameworkElement)new AssistantWindow(host, _environment, assistant).Content;
-        content.Measure(_tallWindow);
-        content.Arrange(new Rect(_tallWindow));
+        content.Measure(size ?? _tallWindow);
+        content.Arrange(new Rect(size ?? _tallWindow));
         content.UpdateLayout();
         return content;
     }
@@ -405,8 +562,21 @@ public sealed class AssistantWindowTests : IDisposable
             buttons,
             ((UIElement)content.FindName("AdministratorCallout")).Visibility == Visibility.Visible,
             ((UIElement)content.FindName("Track")).Visibility == Visibility.Visible,
-            assistant.State.Lines is null ? [] : [.. ((StackPanel)content.FindName("Body")).Children.OfType<Border>().Select(LineOf)]);
+            Trial(content),
+            [.. ((StackPanel)content.FindName("LeftList")).Children.OfType<Border>().Select(row => TextsOf(row)[0])],
+            assistant.State.Lines is null || assistant.State.Step != SetupStep.Apply ? [] : [.. ((StackPanel)content.FindName("Body")).Children.OfType<Border>().Select(LineOf)]);
     });
+
+    private static string? Trial(FrameworkElement content) => ((UIElement)content.FindName("TrialCard")).Visibility != Visibility.Visible
+        ? null
+        : string.Join(" | ", ((StackPanel)content.FindName("TrialButtons")).Children.OfType<Button>()
+            .Where(button => button.Visibility == Visibility.Visible)
+            .Select(button => $"[{button.Content}]")
+            .Prepend(TextOf(content, "TrialText"))
+            .Prepend(TextOf(content, "TrialTitle")));
+
+    private static string[] TextsOf(Border row) =>
+        [.. ((DockPanel)row.Child).Children.OfType<StackPanel>().Single().Children.OfType<TextBlock>().Select(text => text.Text)];
 
     private static string LineOf(Border row)
     {
@@ -442,6 +612,12 @@ public sealed class AssistantWindowTests : IDisposable
 
     private static string TextOf(FrameworkElement content, string name) => ((TextBlock)content.FindName(name)).Text;
 
+    private void PressIn(AppHost host, SetupAssistant assistant, string button) => Sta.Run(() =>
+    {
+        Press(Open(host, assistant), button);
+        return true;
+    });
+
     private static void Press(FrameworkElement content, string button) => ((Button)content.FindName(button)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 
     private async Task WithAssistantAsync(Func<AppHost, SetupAssistant, Task> check)
@@ -463,6 +639,8 @@ public sealed class AssistantWindowTests : IDisposable
                     return Task.FromResult(_fixAnswer);
                 },
                 _startup,
+                () => _screen,
+                () => [],
                 () => _streamOn);
             await check(host, host.Assistant.ShouldNotBeNull());
         }
@@ -473,5 +651,5 @@ public sealed class AssistantWindowTests : IDisposable
     }
 
     private sealed record Seen(
-        string Chip, string Title, string Lead, string Foot, int Rows, string[] Buttons, bool AsksForAdministrator, bool HasBar, string[] Lines);
+        string Chip, string Title, string Lead, string Foot, int Rows, string[] Buttons, bool AsksForAdministrator, bool HasBar, string? Trial, string[] Left, string[] Lines);
 }
