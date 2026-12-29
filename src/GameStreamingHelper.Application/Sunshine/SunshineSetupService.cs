@@ -138,7 +138,7 @@ public sealed class SunshineSetupService(
 
     /// <summary>Only parts with something to change, so nothing is asked for that the person did not see.</summary>
     private static SunshineParts PartsToAsk(SunshineSetupState state, SunshineParts parts) =>
-        state.Of(parts).Aggregate(SunshineParts.None, (all, change) => all | SunshineSetupState.PartOf(change));
+        state.Of(parts).Aggregate(SunshineParts.None, (all, change) => all | SunshineSetup.PartOf(change));
 
     private Seen Read(SunshineAnswer? answer)
     {
@@ -148,8 +148,8 @@ public sealed class SunshineSetupService(
             return new Seen(null, new SunshineSetupState(SunshineStanding.Missing, [], Answer: answer));
         }
 
-        // The Trigger and the gate only matter when a command would change.
-        if (look.Files is not { } files || SunshineSetup.Plan(files.Conf, files.Apps, programsFolder, SunshineParts.All) is not { } plan)
+        var parts = look.UsesAmd ? SunshineParts.All : SunshineParts.All & ~SunshineParts.Video;
+        if (look.Files is not { } files || SunshineSetup.Plan(files.Conf, files.Apps, programsFolder, parts) is not { } plan)
         {
             return new Seen(null, new SunshineSetupState(SunshineStanding.NotUnderstood, [], Answer: answer));
         }
@@ -158,21 +158,23 @@ public sealed class SunshineSetupService(
         var note = NoteOf(files, state);
         if (note == SunshineCommandsNote.ProgramsNotThere)
         {
-            state = state with { Changes = state.Of(SunshineParts.Screen) };
+            state = state with { Changes = state.Of(~SunshineParts.Commands) };
         }
 
         return new Seen(files, state with { Note = note, Standing = StandingOf(files, state, note) });
     }
 
     private SunshineCommandsNote NoteOf(SunshineFiles files, SunshineSetupState state) =>
+        // The Trigger and the gate only matter when a command would change.
         !SunshineSetup.CanRunFrom(programsFolder) ? SunshineCommandsNote.FolderName
         : state.Of(SunshineParts.Commands).Count > 0 && !programsThere() ? SunshineCommandsNote.ProgramsNotThere
         : SunshineSetup.KeepsAppsElsewhere(files.Conf) ? SunshineCommandsNote.AppsElsewhere
         : SunshineCommandsNote.None;
 
     private static SunshineStanding StandingOf(SunshineFiles files, SunshineSetupState state, SunshineCommandsNote note) =>
-        state.Changes.Count > 0 ? SunshineStanding.ToChange
+        state.Of(~SunshineParts.Video).Count > 0 ? SunshineStanding.ToChange
         : note == SunshineCommandsNote.None && !SunshineSetup.CallsTheTrigger(files.Conf, files.Apps) ? SunshineStanding.NoPlaynite
+        : state.Changes.Count > 0 ? SunshineStanding.Suggestion
         : SunshineStanding.Ready;
 
     private bool Begin(int what) => Interlocked.CompareExchange(ref _doing, what, Free) == Free;

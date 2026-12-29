@@ -11,11 +11,14 @@ public enum SunshineStanding
     /// <summary>Its files could not be read or understood.</summary>
     NotUnderstood,
 
-    /// <summary>There is something to change.</summary>
+    /// <summary>There is something to change for the app to work.</summary>
     ToChange,
 
     /// <summary>Nothing to change, but no application of Sunshine calls the Trigger: it has none that opens Playnite in full screen.</summary>
     NoPlaynite,
+
+    /// <summary>Everything is as the app needs; only a recommendation is left.</summary>
+    Suggestion,
 
     /// <summary>Everything is as the app needs.</summary>
     Ready,
@@ -67,13 +70,6 @@ public sealed record SunshineSetupState(
     bool CanUndo = false,
     SunshineAnswer? Answer = null)
 {
-    /// <summary>The part of the choice a change belongs to.</summary>
-    public static SunshineParts PartOf(SunshineChange change)
-    {
-        ArgumentNullException.ThrowIfNull(change);
-        return change.Kind == SunshineChangeKind.Option ? SunshineParts.Screen : SunshineParts.Commands;
-    }
-
-    /// <summary>The changes of one part, or of both.</summary>
-    public IReadOnlyList<SunshineChange> Of(SunshineParts parts) => [.. Changes.Where(change => parts.HasFlag(PartOf(change)))];
+    /// <summary>The changes of one part, or of several.</summary>
+    public IReadOnlyList<SunshineChange> Of(SunshineParts parts) => [.. Changes.Where(change => parts.HasFlag(SunshineSetup.PartOf(change)))];
 }

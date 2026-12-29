@@ -146,6 +146,9 @@ proteção (`Skipping FEC for abnormally large encoded frame`). O primeiro valor
    (`amdvce`), porque um PC pode ter duas placas.
 2. Só acrescenta o que **falta**. Valor que a pessoa já escolheu fica como está.
 3. Sintoma de NVIDIA e Intel vai no guia, não no app.
+4. Quem diz a placa é o log do Sunshine (`Found H.264 encoder: … [amdvce]`), na pasta dele ou onde a opção `log_path` mandar. Sem essa linha, nada aparece.
+5. É recomendação, não requisito: só com ela por aplicar, o cartão diz que o Sunshine já trabalha com o app. A chave vem ligada e pode ser desligada antes de Aplicar.
+6. **Desfazer** tira as duas linhas que o app pôs, se ainda estiverem iguais.
 
 Fontes: documentação do Sunshine v2026.914 (`configuration.md`), LizardByte/Sunshine #4926, #1281, #5956 e #1614, AlkaidLab/foundation-sunshine #1098.
 

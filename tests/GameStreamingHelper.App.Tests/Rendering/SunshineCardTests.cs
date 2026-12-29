@@ -53,7 +53,7 @@ public sealed class SunshineCardTests : IDisposable
         await LookAsync(host);
         var card = Card(host);
         card.Parts.ShouldBe(["Leave the screen to this app", "Tell this app when the stream begins and ends"]);
-        card.Lines[0].ShouldBe(["Sunshine setting", "ensure_active", "disabled"]);
+        card.Lines[0].ShouldBe(["Screen changes by Sunshine", "ensure_active", "disabled"]);
         card.Lines[1].ShouldBe(["Playnite: commands at the start and at the end", "(none)", $"\"{Programs}\\GameStreamingHelper.Trigger.exe\" start\r\n\"{Programs}\\GameStreamingHelper.Trigger.exe\" end"]);
         card.Apply.ShouldBe("Apply 2 changes");
         card.Undo.ShouldBeFalse();
@@ -73,7 +73,7 @@ public sealed class SunshineCardTests : IDisposable
         await Eventually(() => host.Sunshine!.State!.Answer == SunshineAnswer.Undone && !host.Sunshine.IsBusy);
 
         _sunshine.Files!.Conf.ShouldBe(ScreenOn);
-        _sunshine.Asked.ShouldBe(["apply All", "undo"]);
+        _sunshine.Asked.ShouldBe(["apply Screen, Commands", "undo"]);
     });
 
     [Fact]
@@ -86,6 +86,21 @@ public sealed class SunshineCardTests : IDisposable
         await LookAsync(host);
 
         Card(host).Lines.ShouldHaveSingleItem()[0].ShouldBe("All applications: commands at the start and at the end");
+    });
+
+    [Fact]
+    public async Task An_AMD_card_gets_a_recommendation_of_its_own() => await WithHostAsync(switchOn: true, async host =>
+    {
+        _sunshine.UsesAmd = true;
+        _sunshine.Files = new SunshineFiles(string.Empty, """{"apps":[{"name":"P","prep-cmd":[{"do":"GameStreamingHelper.Trigger.exe start","undo":""}]}]}""");
+        await LookAsync(host);
+        await host.Sunshine!.ApplyAsync(SunshineParts.Commands, CancellationToken.None);
+
+        var card = Card(host);
+        card.Parts.ShouldBe(["Use the video settings recommended for your AMD card"]);
+        card.Lines.ShouldBe([["Largest size of each frame, in bits", "(Sunshine default)", "6400000"], ["AV1 video format", "(Sunshine default)", "1 (off)"]]);
+        card.Apply.ShouldBe("Apply 2 changes");
+        card.Ready.ShouldBeFalse();
     });
 
     [Fact]
@@ -152,7 +167,9 @@ public sealed class SunshineCardTests : IDisposable
             .. Enum.GetNames<SunshineStanding>().Select(name => "Standing." + name),
             .. Enum.GetNames<SunshineCommandsNote>().Where(name => name != "None").Select(name => "Note." + name),
             .. Enum.GetNames<SunshineAnswer>().Select(name => "Answer." + name),
-            .. Enum.GetNames<SunshineChangeKind>().Select(name => "Change." + name),
+            .. Enum.GetNames<SunshineChangeKind>().Where(name => name != nameof(SunshineChangeKind.Option)).Select(name => "Change." + name),
+            .. new[] { SunshineSetup.ScreenOption, SunshineSetup.FrameSizeOption, SunshineSetup.Av1Option }.Select(name => "Option." + name),
+            .. SunshineSetupContract.EachPart.SelectMany(part => new[] { "Part." + part, $"Part.{part}.Hint" }),
         ];
 
         var missing = Sta.Run(() =>
@@ -176,6 +193,8 @@ public sealed class SunshineCardTests : IDisposable
     [InlineData("first", "Light")]
     [InlineData("moved", "Dark")]
     [InlineData("moved", "Light")]
+    [InlineData("amd", "Dark")]
+    [InlineData("amd", "Light")]
     [InlineData("ready", "Dark")]
     [InlineData("ready", "Light")]
     [InlineData("waiting", "Dark")]
@@ -187,11 +206,16 @@ public sealed class SunshineCardTests : IDisposable
             _sunshine.Files = new SunshineFiles("dd_configuration_option = disabled\n", FromAnOldFolder);
         }
 
+        _sunshine.UsesAmd = state == "amd";
         _programsThere = state != "waiting";
         await LookAsync(host);
         if (state == "ready")
         {
             await host.Sunshine!.ApplyAsync(SunshineParts.All, CancellationToken.None);
+        }
+        else if (state == "amd")
+        {
+            await host.Sunshine!.ApplyAsync(SunshineParts.Screen | SunshineParts.Commands, CancellationToken.None);
         }
 
         string? problem = Sta.Run(() => ReferencePictures.Compare($"general-sunshine-{state}-{theme.ToLowerInvariant()}-100", Draw(host, theme)));

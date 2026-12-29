@@ -30,7 +30,7 @@ public sealed class SunshineSetupServiceTests
         var state = service.State!;
         state.Standing.ShouldBe(SunshineStanding.ToChange);
         state.Note.ShouldBe(SunshineCommandsNote.None);
-        state.Changes.Select(SunshineSetupState.PartOf).ShouldBe([SunshineParts.Screen, SunshineParts.Commands]);
+        state.Changes.Select(SunshineSetup.PartOf).ShouldBe([SunshineParts.Screen, SunshineParts.Commands]);
         state.Of(SunshineParts.Commands).ShouldHaveSingleItem().Name.ShouldBe("Playnite");
         state.CanUndo.ShouldBeFalse();
         state.Answer.ShouldBeNull();
@@ -55,7 +55,7 @@ public sealed class SunshineSetupServiceTests
         service.State!.Answer.ShouldBe(SunshineAnswer.Undone);
         service.State.CanUndo.ShouldBeFalse();
         _sunshine.Files!.Conf.ShouldBe(before!.Conf);
-        _sunshine.Asked.ShouldBe(["apply All", "undo"]);
+        _sunshine.Asked.ShouldBe(["apply Screen, Commands", "undo"]);
         _log.Events.ShouldBe([DiagnosticEvents.SunshineSetUp, DiagnosticEvents.SunshineSetUp]);
     }
 
@@ -67,10 +67,42 @@ public sealed class SunshineSetupServiceTests
         _sunshine.Asked.ShouldBeEmpty("nothing was chosen");
 
         await service.ApplyAsync(SunshineParts.Screen, CancellationToken.None);
-        service.State!.Changes.Select(SunshineSetupState.PartOf).ShouldBe([SunshineParts.Commands], "the rest waits for the person");
+        service.State!.Changes.Select(SunshineSetup.PartOf).ShouldBe([SunshineParts.Commands], "the rest waits for the person");
         await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
 
         _sunshine.Asked.ShouldBe(["apply Screen", "apply Commands"]);
+    }
+
+    [Fact]
+    public async Task O_ajuste_de_video_so_aparece_quando_o_Sunshine_usa_uma_placa_AMD()
+    {
+        Looked().State!.Of(SunshineParts.Video).ShouldBeEmpty();
+
+        _sunshine.UsesAmd = true;
+        var service = Looked();
+        service.State!.Of(SunshineParts.Video).Select(change => change.Name).ShouldBe(["amd_max_au_size", "av1_mode"]);
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+
+        _sunshine.Asked.ShouldBe(["apply All"]);
+        service.State.Standing.ShouldBe(SunshineStanding.Ready);
+    }
+
+    // A recommendation is not something the app lacks.
+    [Fact]
+    public async Task So_com_a_recomendacao_por_aplicar_o_Sunshine_ja_trabalha_com_o_app()
+    {
+        _sunshine.UsesAmd = true;
+        var service = Looked();
+        service.State!.Standing.ShouldBe(SunshineStanding.ToChange);
+
+        await service.ApplyAsync(SunshineParts.Screen | SunshineParts.Commands, CancellationToken.None);
+        service.State.Standing.ShouldBe(SunshineStanding.Suggestion);
+        service.State.Changes.Count.ShouldBe(2);
+
+        _sunshine.Files = new SunshineFiles(string.Empty, null);
+        service.Look();
+        service.State.Standing.ShouldBe(SunshineStanding.NoPlaynite, "what is lacking comes first");
+        service.State.Changes.Count.ShouldBe(2);
     }
 
     [Fact]
@@ -188,7 +220,7 @@ public sealed class SunshineSetupServiceTests
 
         service.IsBusy.ShouldBeFalse();
         changed.ShouldBe(2);
-        _sunshine.Asked.ShouldBe(["apply All"]);
+        _sunshine.Asked.ShouldBe(["apply Screen, Commands"]);
     }
 
     [Fact]

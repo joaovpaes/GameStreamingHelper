@@ -46,6 +46,8 @@ public sealed class SunshineTrialTests
         SunshineSetup.Plan(after.Files!.Conf, after.Files.Apps, programs, SunshineParts.All)!.Changes.ShouldBeEmpty("everything asked for is there");
         // Its own words: it read the file, and it read this value.
         (await SaysAsync(config, "config: 'dd_configuration_option' = disabled", token)).ShouldBeTrue();
+        (await SaysAsync(config, "config: 'amd_max_au_size' = 6400000", token)).ShouldBeTrue();
+        (await SaysAsync(config, "config: 'av1_mode' = 1", token)).ShouldBeTrue();
         Run("sc.exe", "query SunshineService").ShouldContain("RUNNING");
         Run("icacls.exe", $"\"{config}\\apps.json\"").ShouldBe(permissions);
 

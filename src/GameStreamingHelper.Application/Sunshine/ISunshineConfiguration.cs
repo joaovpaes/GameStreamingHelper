@@ -48,7 +48,8 @@ public sealed record SunshineSetupResult(SunshineSetupOutcome Outcome, int? Code
 /// <param name="IsInstalled">There is a Sunshine this app can set up.</param>
 /// <param name="Files">Its files; null when they could not be read.</param>
 /// <param name="CanUndo">The app changed something before.</param>
-public sealed record SunshineLook(bool IsInstalled, SunshineFiles? Files, bool CanUndo);
+/// <param name="UsesAmd">Sunshine says it uses the video encoder of an AMD card.</param>
+public sealed record SunshineLook(bool IsInstalled, SunshineFiles? Files, bool CanUndo, bool UsesAmd = false);
 
 /// <summary>The configuration of Sunshine on this PC. Reading needs no administrator; changing asks for it once (P4).</summary>
 public interface ISunshineConfiguration

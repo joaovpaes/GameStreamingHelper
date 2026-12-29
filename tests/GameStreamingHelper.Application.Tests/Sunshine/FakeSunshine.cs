@@ -13,6 +13,8 @@ internal sealed class FakeSunshine(string programs) : ISunshineConfiguration
     /// <summary>Null when they cannot be read.</summary>
     public SunshineFiles? Files { get; set; } = new(string.Empty, """{"apps":[]}""");
 
+    public bool UsesAmd { get; set; }
+
     /// <summary>What the auxiliary was asked for.</summary>
     public List<string> Asked { get; } = [];
 
@@ -24,7 +26,7 @@ internal sealed class FakeSunshine(string programs) : ISunshineConfiguration
     /// <summary>Holds the answer until it is set.</summary>
     public TaskCompletionSource? Hold { get; set; }
 
-    public SunshineLook Look() => new(IsInstalled, IsInstalled ? Files : null, IsInstalled && _done.Count > 0);
+    public SunshineLook Look() => new(IsInstalled, IsInstalled ? Files : null, IsInstalled && _done.Count > 0, UsesAmd);
 
     public Task<SunshineSetupResult> ApplyAsync(SunshineFiles files, SunshineParts parts, CancellationToken cancellationToken) =>
         RunAsync("apply " + parts, files, () =>

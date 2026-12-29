@@ -66,6 +66,23 @@ public sealed class WindowsSunshineConfigurationTests : IDisposable
         Look().CanUndo.ShouldBeTrue();
     }
 
+    [Theory]
+    [InlineData("", "sunshine.log")]
+    [InlineData("log_path = outro.log # aqui\n", "outro.log")]
+    public void O_log_do_Sunshine_diz_se_ele_usa_a_placa_AMD(string conf, string log)
+    {
+        File.WriteAllText(Path.Combine(_config, "sunshine.conf"), conf);
+        Look().UsesAmd.ShouldBeFalse("it has not opened yet");
+        string path = Path.Combine(_config, log);
+
+        // Sunshine keeps it open for writing.
+        using var open = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
+        open.Write("[2026-12-29 14:41:58.627]: Info: Found H.264 encoder: h264_amf [amdvce]\r\n"u8);
+        open.Flush();
+
+        Look().UsesAmd.ShouldBeTrue();
+    }
+
     [Fact]
     public async Task Sem_o_auxiliar_ao_lado_do_app_nada_e_mudado()
     {

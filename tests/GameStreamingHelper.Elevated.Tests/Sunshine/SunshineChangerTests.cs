@@ -78,6 +78,17 @@ public sealed class SunshineChangerTests : IDisposable
     }
 
     [Fact]
+    public void O_ajuste_de_video_entra_quando_pedido_e_o_desfazer_tira()
+    {
+        Apply(SunshineParts.Video).ShouldBe(SunshineSetupExitCode.Done);
+        ReadConf().ShouldBe(Conf + "amd_max_au_size = 6400000\r\nav1_mode = 1\r\n");
+        ReadApps().ShouldBe(Apps);
+
+        Undo().ShouldBe(SunshineSetupExitCode.Done);
+        ReadConf().ShouldBe(Conf);
+    }
+
+    [Fact]
     public void Nada_a_mudar_nao_para_o_Sunshine()
     {
         Apply();
@@ -450,7 +461,7 @@ public sealed class SunshineChangerTests : IDisposable
 
     private SunshineChanger Changer() => new(_config, _programs, _protected, _ => true, _service);
 
-    private SunshineSetupExitCode Apply(SunshineParts parts = SunshineParts.All) => (SunshineSetupExitCode)Changer().Apply(Fingerprint(), parts);
+    private SunshineSetupExitCode Apply(SunshineParts parts = SunshineParts.Screen | SunshineParts.Commands) => (SunshineSetupExitCode)Changer().Apply(Fingerprint(), parts);
 
     private SunshineSetupExitCode Undo() => (SunshineSetupExitCode)Changer().Undo(Fingerprint());
 

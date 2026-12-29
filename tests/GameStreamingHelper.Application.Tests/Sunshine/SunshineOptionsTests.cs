@@ -43,6 +43,16 @@ public sealed class SunshineOptionsTests
     public void Troca_so_o_valor(string conf, string expected) => SunshineOptions.Set(conf, "a", "9").ShouldBe(expected);
 
     [Theory]
+    [InlineData("a = 1", "")]
+    [InlineData("b = 2\r\n  a=1   # por isto\r\nc = 3\r\n", "b = 2\r\nc = 3\r\n")]
+    [InlineData("b = 2\na = 1\n", "b = 2\n")]
+    [InlineData("a = [1,\n2] # x\nb = 1", "b = 1")]
+    // The first one counts; the other one does from now on.
+    [InlineData("a = 1\na = 2\n", "a = 2\n")]
+    [InlineData("b = 1\n", "b = 1\n")]
+    public void Tira_so_a_linha_da_opcao(string conf, string expected) => SunshineOptions.Remove(conf, "a").ShouldBe(expected);
+
+    [Theory]
     [InlineData("", "a = 9\n")]
     [InlineData("b = 1", "b = 1\na = 9\n")]
     [InlineData("b = 1\n", "b = 1\na = 9\n")]

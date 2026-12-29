@@ -17,7 +17,8 @@ public sealed class SunshineRequestTests
     [Theory]
     [InlineData(SunshineParts.Screen, "screen")]
     [InlineData(SunshineParts.Commands, "commands")]
-    [InlineData(SunshineParts.All, "screen commands")]
+    [InlineData(SunshineParts.Video, "video")]
+    [InlineData(SunshineParts.All, "screen commands video")]
     public void O_pedido_so_leva_a_conta_a_impressao_dos_arquivos_e_nomes(SunshineParts parts, string expected)
     {
         string arguments = SunshineRequest.Apply(Sid, _files, parts);
@@ -25,6 +26,10 @@ public sealed class SunshineRequestTests
         arguments.ShouldBe($"set-up-sunshine {Sid} {_files.Fingerprint} {expected}");
         SunshineSetupContract.ReadApply(arguments.Split(' ')[1..]).ShouldBe((Sid, _files.Fingerprint, parts));
     }
+
+    [Fact]
+    public void Toda_parte_que_existe_pode_ser_pedida() =>
+        SunshineSetupContract.EachPart.ShouldBe(Enum.GetValues<SunshineParts>().Where(part => part is not (SunshineParts.None or SunshineParts.All)));
 
     [Fact]
     public void O_pedido_de_desfazer_so_leva_a_conta_e_a_impressao()
@@ -149,7 +154,7 @@ public sealed class SunshineRequestTests
     {
         SunshineSetupContract.ProgramsFolder.ShouldBe(FixedProgramRule.FolderName);
         ComponentSetupContract.DataFolderName.ShouldBe(ProductName.Id);
-        var plan = SunshineSetup.Plan(string.Empty, """{"apps":[{"name":"P","cmd":"SunshineHelper.LaunchWait.exe Playnite.FullscreenApp.exe"}]}""", @"D:\b", SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(string.Empty, """{"apps":[{"name":"P","cmd":"SunshineHelper.LaunchWait.exe Playnite.FullscreenApp.exe"}]}""", @"D:\b", SunshineParts.Commands)!;
         plan.Changes.Select(change => change.After).ShouldBe([$"\"D:\\b\\{ProductName.LaunchWaitProgram}.exe\" Playnite.FullscreenApp.exe", $"\"D:\\b\\{ProductName.TriggerProgram}.exe\" start"]);
     }
 }

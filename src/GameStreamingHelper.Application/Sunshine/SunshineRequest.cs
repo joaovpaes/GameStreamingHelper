@@ -6,8 +6,6 @@ namespace GameStreamingHelper.Application.Sunshine;
 /// (docs/adr/0017-fechar-jogo-de-administrador.md, section 12).</summary>
 public static class SunshineRequest
 {
-    private static readonly SunshineParts[] _parts = [SunshineParts.Screen, SunshineParts.Commands];
-
     /// <param name="sid">The account that clicked: the auxiliary refuses when another one approved the prompt.</param>
     /// <param name="files">What the person saw.</param>
     /// <param name="parts">What the person chose.</param>
@@ -16,7 +14,7 @@ public static class SunshineRequest
         ArgumentNullException.ThrowIfNull(files);
         return string.Join(
             ' ',
-            [SunshineSetupContract.ApplyVerb, sid, files.Fingerprint, .. _parts.Where(part => parts.HasFlag(part)).Select(SunshineSetupContract.NameOf)]);
+            [SunshineSetupContract.ApplyVerb, sid, files.Fingerprint, .. SunshineSetupContract.EachPart.Where(part => parts.HasFlag(part)).Select(SunshineSetupContract.NameOf)]);
     }
 
     public static string Undo(string sid, SunshineFiles files)

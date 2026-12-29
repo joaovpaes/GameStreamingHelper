@@ -240,7 +240,7 @@ tem de ser igual ao do arquivo).
 
 ## Ajuste do Sunshine por marca da placa de vídeo
 
-- **AMD (recomendado):** na página do Sunshine, em **Configuration**, ponha `6400000` em **AMF Max AU Size (bits)**, na parte **AMD AMF Encoder**, e em **AV1 Support**,
+- **AMD (recomendado):** o cartão **Configuração do Sunshine**, na tela Geral, faz isto por você (veja "Deixar o app ajustar o Sunshine"). À mão: na página do Sunshine, em **Configuration**, ponha `6400000` em **AMF Max AU Size (bits)**, na parte **AMD AMF Encoder**, e em **AV1 Support**,
   na parte **Advanced**, escolha a opção que não anuncia o AV1. Salve e aplique. Serve para a imagem falhar menos quando a rede perde dados. É o que o autor usa, numa
   RX 9070 XT. Para voltar, apague o número e escolha a opção marcada como recomendada.
 - **NVIDIA:** deixe no padrão. Só se a imagem congelar e o som continuar: desligue o **Agendamento de GPU acelerado por hardware**, nas configurações de vídeo do Windows, e
@@ -322,7 +322,8 @@ O app mostra o que falta mudar no Sunshine para os dois trabalharem juntos, com 
    certo se o cartão diz **Tudo certo**.
 
 **O que ele muda, e só isso:** o Sunshine deixa de mexer na tela, porque quem faz isso é o perfil do aparelho; e o aplicativo do Playnite passa a avisar o app quando
-a transmissão começa e termina. Se você já tinha esses comandos em outra pasta, eles passam para a pasta fixa.
+a transmissão começa e termina. Se você já tinha esses comandos em outra pasta, eles passam para a pasta fixa. Com uma placa AMD, o cartão também recomenda um ajuste de
+vídeo (veja "Ajuste do Sunshine por marca da placa de vídeo"), só com o que você ainda não escolheu.
 
 **Para voltar atrás:** clique em **Desfazer** no mesmo cartão. O que você mudou no Sunshine depois continua como está. Uma cópia dos arquivos de antes fica
 em `C:\Program Files\GameStreamingHelper\sunshine` até você desfazer. Clique em **Desfazer** antes de desligar esta opção.

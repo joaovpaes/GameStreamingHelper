@@ -2,8 +2,9 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: S-VALOR-AMD** (3ª parte do cartão do Sunshine, só AMD; ADR 0027, adendo); depois E5 (assistente)
-- **E52:** cartão Configuração do Sunshine (tela Geral): antes e depois, Aplicar e Desfazer, 1 UAC (ADRs 0027 e 0017, seção 12); `app.sunshineSetup` desligado de fábrica
+- **Próximo: E5** (assistente de configuração; o passo 2 usa o cartão Programas, o 3 usa o do Sunshine)
+- **E52:** cartão Configuração do Sunshine (tela Geral): antes e depois, Aplicar e Desfazer, 1 UAC, com o vídeo
+  para AMD (ADRs 0027 e 0017, seção 12); `app.sunshineSetup` desligado de fábrica
 - **E21:** cartão Programas (tela Geral) instala e atualiza os 4 programas, 1 UAC (ADRs 0027 e 0017, seção 11); `app.components` desligado de fábrica
 - **E4c e T8:** o app instalado procura, avisa, baixa e se atualiza (tela Geral); `app.updates` desligado de fábrica
 - **E4b:** `Setup.exe` ao lado do zip; no app instalado a pasta fixa (E4a) vale sempre; no zip, `programs.fixedFolder` desligado de fábrica
