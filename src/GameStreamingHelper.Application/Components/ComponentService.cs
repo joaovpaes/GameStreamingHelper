@@ -170,14 +170,19 @@ public sealed class ComponentService(
         string reason = string.Empty;
         try
         {
-            bool right = false;
+            var end = ComponentDownloadEnd.Here;
             bool ended = await StreamStop.RunAsync(
-                async token => right = await downloads.DownloadAsync(
+                async token => end = await downloads.DownloadAsync(
                     component, percent => Change(component.Id, state => state with { Percent = percent }), token).ConfigureAwait(false),
                 streamOn,
                 timeProvider,
                 cancellationToken).ConfigureAwait(false);
-            problem = !ended ? ComponentProblem.StreamOn : right ? ComponentProblem.None : ComponentProblem.WrongFile;
+            problem = !ended ? ComponentProblem.StreamOn : end switch
+            {
+                ComponentDownloadEnd.Here => ComponentProblem.None,
+                ComponentDownloadEnd.SiteOut => ComponentProblem.SiteOut,
+                _ => ComponentProblem.WrongFile,
+            };
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {

@@ -78,7 +78,9 @@ As provas estão em `docs/plano/e21-resultado.md` (instaladores oficiais, em má
     **Instalar o que falta** aparece quando faltam dois ou mais e gasta um aviso do Windows só. O passo 2 do assistente (E5) pode usar as mesmas linhas.
 12. **O aviso de versão nova** não consulta a internet: a versão aprovada vem com o app. Ele sai uma vez a cada abertura do app, fora da transmissão, e não
     sai se a pessoa já viu o cartão.
-13. **Sunshine instalado agora:** falta criar o usuário e a senha na página dele. O app diz isso e abre a página; não escolhe nem guarda a senha (P5, P11).
+13. **Site fora do ar (2026-12-29):** quando o endereço existe e ninguém responde, ou responde com erro, o app diz que o problema é do site, e não da internet da
+    pessoa. Aconteceu com o servidor do RTSS, o único que tem o arquivo. O resto é instalado; sem o RTSS, o app funciona e só não limita o FPS.
+14. **Sunshine instalado agora:** falta criar o usuário e a senha na página dele. O app diz isso e abre a página; não escolhe nem guarda a senha (P5, P11).
 
 **Divisão do E21 (um PR por parte):**
 - **E21a:** lista, detecção, licenças (NB9) e aviso semanal. Só lê.

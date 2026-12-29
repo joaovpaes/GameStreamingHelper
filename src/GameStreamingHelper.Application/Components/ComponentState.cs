@@ -23,6 +23,9 @@ public enum ComponentProblem
     StreamOn,
     DownloadFailed,
 
+    /// <summary>The site the file comes from does not answer: trying again now would not help.</summary>
+    SiteOut,
+
     /// <summary>What came is not the approved file, and was thrown away.</summary>
     WrongFile,
 

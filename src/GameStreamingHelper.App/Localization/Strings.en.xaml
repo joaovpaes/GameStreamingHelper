@@ -277,6 +277,8 @@
     <sys:String x:Key="Component.Row.Unreadable">It is on the PC, but the app could not read its version. So the app leaves it alone.</sys:String>
     <sys:String x:Key="Component.Row.StreamOn">There is a stream now, and the app downloads and installs nothing during one. Try again when it ends.</sys:String>
     <sys:String x:Key="Component.Row.DownloadFailed">The download did not finish, and nothing changed on the PC. Check the internet and the free disk space, and try again.</sys:String>
+    <sys:String x:Key="Component.Row.SiteOut">The site it is downloaded from did not answer, and nothing changed on the PC. If other sites open, the problem is that site: try again later.</sys:String>
+    <sys:String x:Key="Component.Row.SiteOut.Rtss">The site RTSS is downloaded from did not answer, and nothing changed on the PC. If other sites open, the problem is that site: try again later. Until then, the app works without RTSS, it just does not limit the FPS.</sys:String>
     <sys:String x:Key="Component.Row.WrongFile">The file that arrived is not the approved one. The app deleted it and installed nothing. Try again later.</sys:String>
     <sys:String x:Key="Component.Row.ProgramOpen">It is in use, and nothing changed. Close it, close your games and try again. If this goes on, restart the PC and try before opening a game.</sys:String>
     <sys:String x:Key="Component.Row.ProgramOpen.Playnite">Playnite is open, and nothing changed. Close Playnite and try again.</sys:String>

@@ -86,7 +86,7 @@ public sealed class ComponentTrialTests
         {
             using var downloads = new ComponentDownloads(folder);
 
-            (await downloads.DownloadAsync(ApprovedComponents.Of(id), _ => { }, TestContext.Current.CancellationToken)).ShouldBeTrue();
+            (await downloads.DownloadAsync(ApprovedComponents.Of(id), _ => { }, TestContext.Current.CancellationToken)).ShouldBe(ComponentDownloadEnd.Here);
 
             Directory.GetFiles(folder).Select(Path.GetFileName).ShouldBe([ApprovedComponents.Of(id).Setup.Name]);
         }

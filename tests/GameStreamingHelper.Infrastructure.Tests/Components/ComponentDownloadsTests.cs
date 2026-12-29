@@ -1,6 +1,8 @@
 using System.IO.Compression;
 using System.Net;
+using System.Net.Sockets;
 using System.Security.Cryptography;
+using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Infrastructure.Components;
 using GameStreamingHelper.Protocol;
 using Shouldly;
@@ -32,7 +34,7 @@ public sealed class ComponentDownloadsTests : IDisposable
         using var downloads = NewDownloads();
         downloads.IsHere(component).ShouldBeFalse();
 
-        (await DownloadAsync(downloads, component)).ShouldBeTrue();
+        (await DownloadAsync(downloads, component)).ShouldBe(ComponentDownloadEnd.Here);
 
         downloads.IsHere(component).ShouldBeTrue();
         Files().ShouldBe(["program.exe"]);
@@ -61,7 +63,7 @@ public sealed class ComponentDownloadsTests : IDisposable
         _site.Answer = () => new ByteArrayContent(other);
         using var downloads = NewDownloads();
 
-        (await DownloadAsync(downloads, Component(_content))).ShouldBeFalse();
+        (await DownloadAsync(downloads, Component(_content))).ShouldBe(ComponentDownloadEnd.WrongFile);
 
         Files().ShouldBeEmpty();
     }
@@ -74,7 +76,7 @@ public sealed class ComponentDownloadsTests : IDisposable
         _site.Answer = () => new ByteArrayContent([.. _content.Take(_content.Length + extra), .. new byte[Math.Max(0, extra)]]);
         using var downloads = NewDownloads();
 
-        (await DownloadAsync(downloads, Component(_content))).ShouldBeFalse();
+        (await DownloadAsync(downloads, Component(_content))).ShouldBe(ComponentDownloadEnd.WrongFile);
 
         Files().ShouldBeEmpty();
     }
@@ -86,19 +88,58 @@ public sealed class ComponentDownloadsTests : IDisposable
         _site.Answer = () => new StreamContent(endless);
         using var downloads = NewDownloads();
 
-        (await DownloadAsync(downloads, Component(_content))).ShouldBeFalse();
+        (await DownloadAsync(downloads, Component(_content))).ShouldBe(ComponentDownloadEnd.WrongFile);
 
         endless.Given.ShouldBeLessThan(_content.Length + (1024 * 1024));
         Files().ShouldBeEmpty();
     }
 
-    [Fact]
-    public async Task Pagina_que_nao_existe_vira_erro_e_nao_deixa_arquivo()
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task Site_que_nao_da_o_arquivo_e_problema_do_site(HttpStatusCode status)
     {
-        _site.Status = HttpStatusCode.NotFound;
+        _site.Status = status;
+        using var downloads = NewDownloads();
+
+        (await DownloadAsync(downloads, Component(_content))).ShouldBe(ComponentDownloadEnd.SiteOut);
+
+        Files().ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(SocketError.TimedOut)]
+    [InlineData(SocketError.ConnectionRefused)]
+    public async Task Site_que_nao_abre_a_conexao_e_problema_do_site(SocketError error)
+    {
+        _site.Failure = new HttpRequestException(HttpRequestError.ConnectionError, "no answer", new SocketException((int)error));
+        using var downloads = NewDownloads();
+
+        (await DownloadAsync(downloads, Component(_content))).ShouldBe(ComponentDownloadEnd.SiteOut);
+
+        Files().ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(HttpRequestError.NameResolutionError, SocketError.HostNotFound)]
+    [InlineData(HttpRequestError.ConnectionError, SocketError.NetworkUnreachable)]
+    public async Task Sem_internet_a_culpa_nao_e_do_site(HttpRequestError kind, SocketError error)
+    {
+        _site.Failure = new HttpRequestException(kind, "no internet", new SocketException((int)error));
         using var downloads = NewDownloads();
 
         await Should.ThrowAsync<HttpRequestException>(() => DownloadAsync(downloads, Component(_content)));
+
+        Files().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Site_que_aceita_e_nunca_responde_e_problema_do_site()
+    {
+        _site.IsSilent = true;
+        using var downloads = NewDownloads(TimeSpan.FromMilliseconds(200));
+
+        (await DownloadAsync(downloads, Component(_content))).ShouldBe(ComponentDownloadEnd.SiteOut);
 
         Files().ShouldBeEmpty();
     }
@@ -120,7 +161,7 @@ public sealed class ComponentDownloadsTests : IDisposable
         _site.Answer = () => new StreamContent(new SilentStream());
         using var downloads = NewDownloads();
         using var stop = new CancellationTokenSource();
-        Task<bool> download = downloads.DownloadAsync(Component(_content), _progress.Add, stop.Token);
+        Task<ComponentDownloadEnd> download = downloads.DownloadAsync(Component(_content), _progress.Add, stop.Token);
 
         await stop.CancelAsync();
 
@@ -136,7 +177,7 @@ public sealed class ComponentDownloadsTests : IDisposable
         using var downloads = NewDownloads();
         var component = Zipped(zip, _content);
 
-        (await DownloadAsync(downloads, component)).ShouldBeTrue();
+        (await DownloadAsync(downloads, component)).ShouldBe(ComponentDownloadEnd.Here);
 
         Files().ShouldBe(["program.exe"]);
         downloads.IsHere(component).ShouldBeTrue();
@@ -152,7 +193,7 @@ public sealed class ComponentDownloadsTests : IDisposable
             _site.Answer = () => new ByteArrayContent(zip);
             using var downloads = NewDownloads();
 
-            (await DownloadAsync(downloads, Zipped(zip, _content))).ShouldBeFalse();
+            (await DownloadAsync(downloads, Zipped(zip, _content))).ShouldBe(ComponentDownloadEnd.WrongFile);
 
             Files().ShouldBeEmpty();
         }
@@ -218,7 +259,7 @@ public sealed class ComponentDownloadsTests : IDisposable
 
     private string[] Files() => Directory.Exists(_folder) ? [.. Directory.GetFiles(_folder).Select(Path.GetFileName)!] : [];
 
-    private Task<bool> DownloadAsync(ComponentDownloads downloads, ApprovedComponent component) =>
+    private Task<ComponentDownloadEnd> DownloadAsync(ComponentDownloads downloads, ApprovedComponent component) =>
         downloads.DownloadAsync(component, _progress.Add, TestContext.Current.CancellationToken);
 
     private ComponentDownloads NewDownloads(TimeSpan? silence = null) => new(_folder, _site, silence);
@@ -231,10 +272,21 @@ public sealed class ComponentDownloadsTests : IDisposable
 
         public Func<HttpContent> Answer { get; set; } = () => new ByteArrayContent([]);
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        /// <summary>The connection does not open.</summary>
+        public HttpRequestException? Failure { get; set; }
+
+        /// <summary>The connection opens, and nothing comes.</summary>
+        public bool IsSilent { get; set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Requests.Add(request);
-            return Task.FromResult(new HttpResponseMessage(Status) { Content = Answer() });
+            if (IsSilent)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+
+            return Failure is null ? new HttpResponseMessage(Status) { Content = Answer() } : throw Failure;
         }
     }
 
