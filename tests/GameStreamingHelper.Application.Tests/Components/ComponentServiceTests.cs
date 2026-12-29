@@ -212,6 +212,21 @@ public sealed class ComponentServiceTests
     }
 
     [Fact]
+    public async Task Site_fora_do_ar_e_dito_como_do_site_e_os_outros_seguem()
+    {
+        _downloads.SiteOut.Add(ComponentId.Rtss);
+        var service = NewService();
+
+        await service.InstallAsync([ComponentId.ViGEmBus, ComponentId.Rtss], CancellationToken.None);
+
+        Of(service, ComponentId.Rtss).ShouldBe(
+            new ComponentState(ComponentId.Rtss, ComponentStanding.Missing, null, Problem: ComponentProblem.SiteOut));
+        Of(service, ComponentId.ViGEmBus).Standing.ShouldBe(ComponentStanding.Ready);
+        _forThePc.Runs.ShouldHaveSingleItem().ShouldBe([ComponentId.ViGEmBus]);
+        _log.Events.ShouldContain(DiagnosticEvents.ComponentFailed);
+    }
+
+    [Fact]
     public async Task Tentar_de_novo_limpa_o_problema_anterior()
     {
         _downloads.Wrong.Add(ComponentId.Playnite);

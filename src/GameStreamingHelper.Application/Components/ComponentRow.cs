@@ -52,6 +52,8 @@ public sealed record ComponentRow(string? Sentence, ComponentAction Action, bool
     {
         // How to close each one is different.
         { Problem: ComponentProblem.ProgramOpen, Id: ComponentId.Playnite } => "ProgramOpen.Playnite",
+        // The app works without this one.
+        { Problem: ComponentProblem.SiteOut, Id: ComponentId.Rtss } => "SiteOut.Rtss",
         { Problem: not ComponentProblem.None } => state.Problem.ToString(),
         { Step: ComponentStep.Downloading or ComponentStep.Installing } => state.Step.ToString(),
         { RestartNeeded: true } => "RestartNeeded",

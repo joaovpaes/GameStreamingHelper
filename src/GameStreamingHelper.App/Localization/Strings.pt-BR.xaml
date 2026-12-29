@@ -277,6 +277,8 @@
     <sys:String x:Key="Component.Row.Unreadable">Está no PC, mas o app não conseguiu ler a versão. Por isso, não mexe nele.</sys:String>
     <sys:String x:Key="Component.Row.StreamOn">Há uma transmissão agora, e o app não baixa nem instala nada durante ela. Tente de novo quando ela acabar.</sys:String>
     <sys:String x:Key="Component.Row.DownloadFailed">O download não terminou, e nada mudou no PC. Confira a internet e o espaço livre no disco e tente de novo.</sys:String>
+    <sys:String x:Key="Component.Row.SiteOut">O site de onde ele é baixado não respondeu, e nada mudou no PC. Se outros sites abrem, o problema é desse site: tente de novo mais tarde.</sys:String>
+    <sys:String x:Key="Component.Row.SiteOut.Rtss">O site de onde o RTSS é baixado não respondeu, e nada mudou no PC. Se outros sites abrem, o problema é desse site: tente de novo mais tarde. Até lá, o app funciona sem o RTSS, só não limita o FPS.</sys:String>
     <sys:String x:Key="Component.Row.WrongFile">O arquivo que chegou não é o aprovado. O app o apagou e não instalou nada. Tente de novo mais tarde.</sys:String>
     <sys:String x:Key="Component.Row.ProgramOpen">Ele está em uso, e nada mudou. Feche-o, feche os jogos e tente de novo. Se continuar, reinicie o PC e tente antes de abrir um jogo.</sys:String>
     <sys:String x:Key="Component.Row.ProgramOpen.Playnite">O Playnite está aberto, e nada mudou. Feche o Playnite e tente de novo.</sys:String>

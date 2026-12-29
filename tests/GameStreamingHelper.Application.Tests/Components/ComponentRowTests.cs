@@ -34,6 +34,8 @@ public sealed class ComponentRowTests
     [InlineData(ComponentId.Rtss, ComponentProblem.ProgramOpen, "ProgramOpen")]
     [InlineData(ComponentId.Playnite, ComponentProblem.ProgramOpen, "ProgramOpen.Playnite")]
     [InlineData(ComponentId.Playnite, ComponentProblem.DownloadFailed, "DownloadFailed")]
+    [InlineData(ComponentId.Sunshine, ComponentProblem.SiteOut, "SiteOut")]
+    [InlineData(ComponentId.Rtss, ComponentProblem.SiteOut, "SiteOut.Rtss")]
     public void O_problema_vem_antes_do_resto_e_da_para_tentar_de_novo(ComponentId id, ComponentProblem problem, string sentence)
     {
         var state = new ComponentState(id, ComponentStanding.Missing, null, ComponentStep.Downloaded, Problem: problem);

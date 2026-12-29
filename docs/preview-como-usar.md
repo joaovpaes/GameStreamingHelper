@@ -351,6 +351,9 @@ O app pode instalar os quatro programas com que trabalha e avisar quando sair um
 **Versão nova:** o app avisa perto do relógio. No cartão, clique em **Baixar** e depois em **Atualizar agora**. Nada é baixado nem instalado durante a
 transmissão. O RTSS precisa estar fechado, e os jogos também.
 
+**"O site não respondeu":** o endereço de onde o programa vem está fora do ar. Se outros sites abrem, não é problema do seu PC. Os outros programas são
+instalados mesmo assim; tente de novo mais tarde.
+
 **O que o app não faz:** não desinstala esses programas (use **Aplicativos**, nas Configurações do Windows), não troca um Sunshine que veio do instalador
 antigo e não atualiza um Playnite portátil. Nesses dois casos, a linha explica o que fazer.
 

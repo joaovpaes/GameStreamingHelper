@@ -139,6 +139,26 @@ public sealed class SetupRunnerTests
     }
 
     [Fact]
+    public async Task Com_o_site_do_RTSS_fora_do_ar_todo_o_resto_e_feito()
+    {
+        _downloads.SiteOut.Add(ComponentId.Rtss);
+
+        await RunAsync();
+
+        Told().ShouldBe(
+        [
+            "Install.Playnite Done",
+            "Install.Sunshine Done Component.Row.JustArrived.Sunshine",
+            "Install.ViGEmBus Done",
+            "Install.Rtss Failed Component.Row.SiteOut.Rtss",
+            "Sunshine Done SunshineSetup.Answer.Applied",
+            "Install.Extension Done",
+            "SunshineLog Done",
+            "StartWithWindows Done",
+        ]);
+    }
+
+    [Fact]
     public async Task Sunshine_que_o_instalador_nao_pos_no_PC_fica_sem_ajuste()
     {
         _forThePc.DoNothing.Add(ComponentId.Sunshine);

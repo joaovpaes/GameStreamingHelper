@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Net.Sockets;
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Settings;
 using GameStreamingHelper.Protocol;
@@ -41,19 +42,20 @@ public sealed class ComponentDownloads(string? folder = null, HttpMessageHandler
         }
     }
 
-    public async Task<bool> DownloadAsync(ApprovedComponent component, Action<int> progress, CancellationToken cancellationToken)
+    public async Task<ComponentDownloadEnd> DownloadAsync(ApprovedComponent component, Action<int> progress, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(_folder);
         string unfinished = PathOf(component.Download) + UnfinishedExtension;
         try
         {
-            await FetchAsync(component, unfinished, progress, cancellationToken).ConfigureAwait(false);
-            if (!KeepIfApproved(unfinished, component.Download))
+            if (!await FetchAsync(component, unfinished, progress, cancellationToken).ConfigureAwait(false))
             {
-                return false;
+                return ComponentDownloadEnd.SiteOut;
             }
 
-            return component.Setup == component.Download || await TakeOutAsync(component, cancellationToken).ConfigureAwait(false);
+            bool isRight = KeepIfApproved(unfinished, component.Download)
+                && (component.Setup == component.Download || await TakeOutAsync(component, cancellationToken).ConfigureAwait(false));
+            return isRight ? ComponentDownloadEnd.Here : ComponentDownloadEnd.WrongFile;
         }
         finally
         {
@@ -78,14 +80,21 @@ public sealed class ComponentDownloads(string? folder = null, HttpMessageHandler
         }
     }
 
-    private async Task FetchAsync(ApprovedComponent component, string path, Action<int> progress, CancellationToken cancellationToken)
+    /// <summary>False when the site does not give the file.</summary>
+    private async Task<bool> FetchAsync(ApprovedComponent component, string path, Action<int> progress, CancellationToken cancellationToken)
     {
         using var quiet = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         quiet.CancelAfter(_silence);
+        bool hasAnswered = false;
         try
         {
             using var answer = await _http.Value.GetAsync(component.Address, HttpCompletionOption.ResponseHeadersRead, quiet.Token).ConfigureAwait(false);
-            answer.EnsureSuccessStatusCode();
+            if (!answer.IsSuccessStatusCode)
+            {
+                return false;
+            }
+
+            hasAnswered = true;
             await using var from = await answer.Content.ReadAsStreamAsync(quiet.Token).ConfigureAwait(false);
             await using var to = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, BufferBytes, useAsync: true);
             byte[] buffer = new byte[BufferBytes];
@@ -105,12 +114,24 @@ public sealed class ComponentDownloads(string? folder = null, HttpMessageHandler
                     progress(percent);
                 }
             }
+
+            return true;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new TimeoutException("the download stopped moving");
+            return hasAnswered ? throw new TimeoutException("the download stopped moving") : false;
+        }
+        catch (HttpRequestException ex) when (!hasAnswered && IsTheSite(ex))
+        {
+            return false;
         }
     }
+
+    /// <summary>Its address was found, and nobody opened the door. With no internet the address is not found, or there is no way to it.</summary>
+    private static bool IsTheSite(HttpRequestException ex) => ex.InnerException is SocketException
+    {
+        SocketErrorCode: SocketError.TimedOut or SocketError.ConnectionRefused or SocketError.ConnectionReset or SocketError.HostDown or SocketError.HostUnreachable,
+    };
 
     /// <summary>The program inside the approved zip. Its name in there is not used for anything.</summary>
     private async Task<bool> TakeOutAsync(ApprovedComponent component, CancellationToken cancellationToken)

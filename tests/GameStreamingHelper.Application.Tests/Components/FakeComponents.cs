@@ -21,6 +21,9 @@ internal sealed class FakeDownloads : IComponentDownloads
     /// <summary>What arrives is another file.</summary>
     public HashSet<ComponentId> Wrong { get; } = [];
 
+    /// <summary>Their sites do not answer.</summary>
+    public HashSet<ComponentId> SiteOut { get; } = [];
+
     public Action<Action<int>> OnDownload { get; set; } = _ => { };
 
     /// <summary>Keeps the download going until it is set.</summary>
@@ -28,7 +31,7 @@ internal sealed class FakeDownloads : IComponentDownloads
 
     public bool IsHere(ApprovedComponent component) => Here.Contains(component.Id);
 
-    public async Task<bool> DownloadAsync(ApprovedComponent component, Action<int> progress, CancellationToken cancellationToken)
+    public async Task<ComponentDownloadEnd> DownloadAsync(ApprovedComponent component, Action<int> progress, CancellationToken cancellationToken)
     {
         Downloaded.Add(component.Id);
         OnDownload(progress);
@@ -37,7 +40,18 @@ internal sealed class FakeDownloads : IComponentDownloads
             await Hold.Task.WaitAsync(cancellationToken);
         }
 
-        return !Wrong.Contains(component.Id) && (Here.Add(component.Id) || true);
+        if (SiteOut.Contains(component.Id))
+        {
+            return ComponentDownloadEnd.SiteOut;
+        }
+
+        if (Wrong.Contains(component.Id))
+        {
+            return ComponentDownloadEnd.WrongFile;
+        }
+
+        Here.Add(component.Id);
+        return ComponentDownloadEnd.Here;
     }
 
     public void Delete(ApprovedComponent component)

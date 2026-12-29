@@ -8,14 +8,26 @@ public interface IComponentDownloads
     /// <summary>The whole approved file is on the PC. Reads all of it.</summary>
     bool IsHere(ApprovedComponent component);
 
-    /// <summary>False when what came is not the approved file; then nothing is kept. No internet or no room comes as an exception.</summary>
+    /// <summary>Only an approved file is kept. No internet or no room comes as an exception.</summary>
     /// <param name="component">Which one.</param>
     /// <param name="progress">Told from 0 to 100.</param>
     /// <param name="cancellationToken">Stops it halfway; what came is thrown away.</param>
-    Task<bool> DownloadAsync(ApprovedComponent component, Action<int> progress, CancellationToken cancellationToken);
+    Task<ComponentDownloadEnd> DownloadAsync(ApprovedComponent component, Action<int> progress, CancellationToken cancellationToken);
 
     /// <summary>Throws the file away; nothing happens when it is not there.</summary>
     void Delete(ApprovedComponent component);
+}
+
+public enum ComponentDownloadEnd
+{
+    /// <summary>The approved file is on the PC.</summary>
+    Here,
+
+    /// <summary>What came is not the approved file, and was thrown away.</summary>
+    WrongFile,
+
+    /// <summary>The site was found and gave no answer, or answered that it cannot give the file.</summary>
+    SiteOut,
 }
 
 public enum ComponentInstallOutcome
