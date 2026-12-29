@@ -135,7 +135,7 @@ As linhas estão na ordem de execução.
 
 | ID | Título | Tipo | Marco | Ciclo | Status | Dependências | ADR | Issue |
 |---|---|---|---|---|---|---|---|---|
-| S5 | Spike: Velopack × Trigger protegido e novo instalador `.msi` do Sunshine com o winget | — | 0.3 | Ciclo 0 | a fazer | — | 0028 | — |
+| S5 | Spike: Velopack × Trigger protegido e novo instalador `.msi` do Sunshine com o winget | — | 0.3 | Ciclo 0 | feito | — | 0028 | — |
 | E4 | Velopack e atualizador: avisa de versão estável nova, baixa com autorização e instala no **Atualizar agora**, nunca na transmissão (Prep Commands apontam para a pasta fixa do Trigger, nunca para a do Velopack); instalador e pacote de atualização assinados (SS2); em 4 partes, E4a a E4d (ADR 0028) | E | 0.3 | Bloco A · Instalação | a fazer | S5 | 0028 | — |
 | T8 | Quem usa preview ou candidata só recebe aviso de versão **estável** mais nova; junto do E4c (ADR 0028, seção 3; era a preview atualizar para preview, E42) | — | 0.3 | Bloco A | a fazer | E4 | 0028 | — |
 | E21 | Dependências: detectar e instalar obrigatórias, recomendadas e opcionais, **só versões estáveis da lista aprovada** (seções 11 e 22); avisar de atualização delas pela regra do ADR 0028, seção 3 | E | 0.3 | Bloco A | a fazer | — | 0027, 0041 | — |

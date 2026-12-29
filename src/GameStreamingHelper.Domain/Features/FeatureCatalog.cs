@@ -77,6 +77,10 @@ public static class FeatureCatalog
     /// docs/adr/0070-modo-desktop-para-corrigir-erros.md).</summary>
     public const string DesktopModeKey = "overlay.desktopMode";
 
+    /// <summary>The app keeps the Trigger and the gate in a folder no update touches, for Sunshine to run them from there (E4a,
+    /// docs/adr/0028-instalador-e-atualizacao-com-velopack.md, section 2).</summary>
+    public const string FixedProgramFolderKey = "programs.fixedFolder";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -91,6 +95,7 @@ public static class FeatureCatalog
         new FeatureDefinition(EndLeftoversKey, "Feature.EndLeftovers", OnByDefault: true),
         new FeatureDefinition(EndOpenedBeforeKey, "Feature.EndOpenedBefore", OnByDefault: true),
         new FeatureDefinition(DesktopModeKey, "Feature.DesktopMode", OnByDefault: true),
+        new FeatureDefinition(FixedProgramFolderKey, "Feature.FixedProgramFolder", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

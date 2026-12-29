@@ -75,6 +75,16 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 **Antes de mexer:** ADRs 0001, 0003; `sh-padroes-codigo`; `docs/regras/desempenho-e-dados.md`
 **Armadilhas:** sai sempre 0 e respeita o orçamento (P3); NativeAOT sem reflexão
 
+### Pasta fixa do Trigger e do porteiro
+
+- `D/Programs/FixedProgramRule.cs`: o que fazer com cada programa; `A/Programs/FixedProgramsService.cs`: quando (interruptor, transmissão, tentativas);
+  `A/Programs/IFixedPrograms.cs` e `I/Programs/FixedProgramFiles.cs`: comparar e trocar os arquivos
+- Criado no `App/Services/AppHost.cs` e ligado em `StartTriggerWatch`, no `App/Services/AppHost.Running.cs`
+
+**Testes:** `D.T/Programs/`, `A.T/Programs/`, `I.T/Programs/`, `scripts/ci-smoke-fixed-folder.ps1` (os programas publicados)
+**Antes de mexer:** ADRs 0028 (seção 2 e adendo), 0061 (seção 3); `docs/plano/s5-resultado.md`
+**Armadilhas:** nunca trocar com transmissão no ar; não repor o que o antivírus tirou; o app não muda o Sunshine (P5); nenhuma pasta no log (P11)
+
 ### Monitor do log do Sunshine
 
 - `A/Monitoring/SunshineSessionMonitor.cs`, `A/Monitoring/SunshineProcessWatchdog.cs`, `D/Monitoring/SunshineLogLineParser.cs`,

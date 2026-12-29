@@ -335,6 +335,14 @@ public static class DiagnosticEvents
     /// <summary>Sunshine still calls the app by its old name (ADR 0071): the stream starts without the profile.</summary>
     public static DiagnosticEvent SunshineOldName { get; } = new(7017, "sunshine-old-name");
 
+    /// <summary>The Trigger or the gate went to the folder Sunshine runs them from (ADR 0028).</summary>
+    public static DiagnosticEvent FixedProgramPut { get; } = new(7018, "fixed-program-put");
+
+    public static DiagnosticEvent FixedProgramFailed { get; } = new(7019, "fixed-program-failed");
+
+    /// <summary>One of them was there and is gone; the app does not put the same file back (ADR 0061, section 3).</summary>
+    public static DiagnosticEvent FixedProgramGone { get; } = new(7020, "fixed-program-gone");
+
     public static DiagnosticEvent SunshineLogEvent { get; } = new(7021, "sunshine-log-event");
 
     public static DiagnosticEvent DevicesReadFailed { get; } = new(8001, "devices-read-failed");
@@ -525,6 +533,9 @@ public static class DiagnosticEvents
         VirtualGamepadProblem,
         VirtualGamepadCheckFailed,
         SunshineOldName,
+        FixedProgramPut,
+        FixedProgramFailed,
+        FixedProgramGone,
         SunshineLogEvent,
         DevicesReadFailed,
         DevicesInvalid,

@@ -71,6 +71,19 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
 3. **E4c:** avisar, baixar e instalar, com as regras e as travas da seção 3. O T8 (quem usa preview só recebe estável) vem junto.
 4. **E4d:** assinatura (SS2), quando a SignPath aprovar (SS0).
 
+## Adendo (2026-12-28, aceito pelo autor): a pasta fixa e o antivírus (E4a)
+
+- **Problema:** pela seção 2, o app põe na pasta fixa o que estiver faltando. Se quem tirou o arquivo foi o antivírus, isso seria repor sozinho, o que
+  o ADR 0061 (seção 3) proíbe.
+- **Decisão:** o app anota o conteúdo que pôs (`bin\<programa>.sha256`). Se o programa sumiu e o que veio no app é **igual** ao anotado, ele não o põe de
+  volta: registra `programs#7020`, e o aviso de Trigger sumido (ADR 0061) segue valendo. Uma versão nova do programa é outro arquivo e entra normalmente.
+- **Como a pessoa recupera:** resolve no antivírus, fecha o app, apaga a pasta `bin` e abre o app de novo.
+- **Quando confere:** ao abrir e a cada 30 s, só até os dois ficarem certos; depois olha só o interruptor (P13). Nunca com sessão a desfazer nem com o
+  porteiro rodando. Depois de 5 voltas com falha, ou de uma recusa do antivírus, para até o app abrir de novo.
+- **Interruptor:** `programs.fixedFolder`, desligado na primeira preview. Com ele ligado e os dois programas no lugar, os comandos prontos para colar (ADR
+  0071, item 8) já trazem a pasta fixa.
+- **Risco aceito:** se o porteiro sumir, só o log diz; o aviso do Painel olha apenas o Trigger.
+
 ## Alternativas consideradas
 
 - **B: Trigger e porteiro em `Program Files`.** Nenhum programa comum mexe neles, mas pede administrador a cada versão que mude um dos dois, aumenta o

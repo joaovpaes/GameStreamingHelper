@@ -4,6 +4,7 @@ using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Monitoring;
 using GameStreamingHelper.Application.Playnite;
+using GameStreamingHelper.Application.Programs;
 using GameStreamingHelper.Domain.Monitoring;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
@@ -25,6 +26,7 @@ internal sealed partial class AppHost
     private Task? _watchdogTask;
     private Task? _silentLaunchersTask;
     private Task? _triggerWatchTask;
+    private Task? _fixedProgramsTask;
     private Task? _gamepadCheckTask;
     private Task? _controllerTask;
     private PlayniteAudioSessionWatcher? _audioWatcher;
@@ -82,6 +84,7 @@ internal sealed partial class AppHost
     public void StartTriggerWatch()
     {
         var token = _stopping.Token;
+        _fixedProgramsTask = SafeFire.RunLoopAsync(() => FixedPrograms.RunAsync(FixedProgramsService.DefaultInterval, token), _diagnosticLog, "programs", "keep the programs of Sunshine up to date");
         _triggerWatchTask = SafeFire.RunLoopAsync(() => MissingTrigger.RunAsync(MissingTriggerWatch.DefaultInterval, token), _diagnosticLog, "trigger", "look for the Trigger");
         _gamepadCheckTask = SafeFire.RunLoopAsync(() => VirtualGamepad.RunAsync(VirtualGamepadCheck.DefaultInterval, token), _diagnosticLog, "gamepad", "check the virtual controller");
     }
@@ -283,6 +286,11 @@ internal sealed partial class AppHost
         if (_triggerWatchTask is not null)
         {
             await _triggerWatchTask.ConfigureAwait(false);
+        }
+
+        if (_fixedProgramsTask is not null)
+        {
+            await _fixedProgramsTask.ConfigureAwait(false);
         }
 
         if (_gamepadCheckTask is not null)

@@ -20,7 +20,7 @@ reaproveitável; o que é próprio de cada produto fica em `profiles/<produto>.m
 | Testes automatizados de UI/UX (níveis L1 a L4, referências visuais, modo `--ui-test`) | `references/testes-ui.md` |
 | Projeto novo | `references/reuse.md` |
 | Implementação de referência dos componentes (medidas exatas em CSS) | `web/sunrise.css` (consultar só a regra do componente em questão) |
-| Referência visual | **PDF de telas = objetivo visual** (`C:\Projetos\plano\SunshineHelper_Telas_Prototipo.pdf`, fora do repositório; não copiar para ele). Conferir antes de desenhar; não inferir design: na dúvida, perguntar ao autor |
+| Referência visual | **PDF de telas = objetivo visual** (`C:\Projetos\Histórico\plano\SunshineHelper_Telas_Prototipo.pdf`, fora do repositório; não copiar para ele). Conferir antes de desenhar; não inferir design: na dúvida, perguntar ao autor |
 
 ## Regras invioláveis
 1. **Só tokens.** Nunca cor, tamanho, raio ou duração soltos no código. Faltou token: propor no PR e acrescentar em
