@@ -2,7 +2,7 @@
 
 Base das decisões do E21 no ADR 0027. Cada caso rodou **uma vez**, numa máquina Windows Server 2025 limpa do GitHub, em silêncio, como administrador (o
 Playnite também), com as variáveis do Windows só as de fábrica e a pasta temporária trocada por uma protegida. Nada foi instalado no PC do autor.
-Ramo temporário `ci/e21-installers`, execuções 52554822952, 52555835904, 52557204043 e 52558355923.
+Ramo temporário `ci/e21-installers`, execuções 52554822952, 52555835904, 52557204043, 52558355923 e 52560525565.
 
 ## Arquivos aprovados
 
@@ -29,6 +29,13 @@ O SHA-256 dos quatro bate com o publicado no winget; o do Sunshine e o do Playni
 | RTSS 7.3.6 → 7.3.7, e 7.3.7 por cima dela mesma, sem nada em uso | `/S` | 4 s, nenhuma janela |
 | RTSS 7.3.6 → 7.3.7 com algum arquivo dele em uso | `/S` | **Para numa pergunta, mesmo em silêncio**: *"Some RivaTuner Statistics Server files are currently in use and cannot be updated right now, reboot is required to finish the installation and update these files. Do you want to reboot now?"* Com **No**, termina com código 0; a versão antiga fica até o Windows reiniciar, embora a lista do Windows já diga 7.3.7 |
 
+## Onde o ViGEmBus descompacta
+
+- O instalador traz escrito um caminho dentro de `C:\ProgramData\Nefarius Software Solutions`, onde um programa comum pode criar a pasta antes e trocar o pacote
+  no meio. Uma prova feita para ver isso acontecer não registrou nada; o caminho está no arquivo, e não vale arriscar.
+- `/exenoui /extract` só extrai, em 2 s, para a pasta `A4E9077` **ao lado do instalador** (não importa a pasta pedida). O pacote de 64 bits é o
+  `ViGEmBus.x64.msi`; o `ViGEmBus.msi` é o de 32 bits e não põe o driver neste Windows. O auxiliar usa esse caminho.
+
 ## Como cada um aparece no Windows
 
 - Sunshine: entrada com código de produto e nome "Sunshine"; a do instalador antigo se chama só `Sunshine`.
@@ -47,4 +54,4 @@ O SHA-256 dos quatro bate com o publicado no winget; o do Sunshine e o do Playni
 - O `.exe` antigo do Sunshine terminou com erro nessa máquina (código -1073740940), embora tenha deixado a entrada e os arquivos. As duas entradas e a parada do
   serviço foram vistas mesmo assim.
 - Windows Server, sem placa de vídeo nem transmissão: prova a instalação, não o uso.
-- Ligar a opção de extrair do ViGEmBus (`/extract`) não funcionou nessa máquina e não é usada.
+- A primeira tentativa de extrair o ViGEmBus parecia ter falhado porque ele ignora a pasta pedida (ver abaixo).

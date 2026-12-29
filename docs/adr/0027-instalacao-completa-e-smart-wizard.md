@@ -71,6 +71,8 @@ As provas estão em `docs/plano/e21-resultado.md` (instaladores oficiais, em má
 7. **Falta um programa:** um clique baixa e instala. **Atualizar** segue o ADR 0028, seção 3: avisar, autorizar o download e clicar para instalar.
 8. **Desfazer:** o app não desinstala programas de terceiros; o caminho é a lista "Aplicativos" do Windows (o ViGEmBus pode estar em uso por outro programa,
    ADR 0042).
+9. **Um aviso do Windows para os três que pedem administrador** (Sunshine, ViGEmBus e RTSS), pelo auxiliar: ADR 0017, seção 11.
+10. **RTSS aberto ou com arquivo em uso:** o app pede para fechar e não abre o instalador, que perguntaria se pode reiniciar o PC.
 
 **Divisão do E21 (um PR por parte):**
 - **E21a:** lista, detecção, licenças (NB9) e aviso semanal. Só lê.

@@ -28,8 +28,10 @@ internal sealed class WindowsComponentSetupSystem : IComponentSetupSystem
         return gates.Length > 0;
     }
 
+    public string RtssFolder => InstalledRtssFolder() ?? Path.Combine(Folder(Environment.SpecialFolder.ProgramFilesX86), "RivaTuner Statistics Server");
+
     /// <summary>Only RTSS: Windows Installer deals with the others by itself, and says when a restart is needed.</summary>
-    public bool IsInUse(ComponentId id) => id == ComponentId.Rtss && RtssFolder() is { } folder && IsFolderInUse(folder);
+    public bool IsInUse(ComponentId id) => id == ComponentId.Rtss && InstalledRtssFolder() is { } folder && IsFolderInUse(folder);
 
     public int? Run(string program, string arguments, string temporary)
     {
@@ -135,7 +137,7 @@ internal sealed class WindowsComponentSetupSystem : IComponentSetupSystem
     }
 
     /// <summary>Where its installer says it is, in the part of the registry only administrators can write.</summary>
-    private static string? RtssFolder()
+    private static string? InstalledRtssFolder()
     {
         try
         {

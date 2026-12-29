@@ -10,6 +10,9 @@ internal interface IComponentSetupSystem
     /// <summary>A program or library of the installed version is in use.</summary>
     bool IsInUse(ComponentId id);
 
+    /// <summary>Where RTSS is, or where it goes on a PC without it.</summary>
+    string RtssFolder { get; }
+
     /// <summary>Runs an installer to the end, with nothing of the person's environment, and <paramref name="temporary"/> as the temporary
     /// folder. Its exit code, or null when it did not start or did not end.</summary>
     int? Run(string program, string arguments, string temporary);
@@ -102,7 +105,9 @@ internal sealed class ComponentSetup(string downloads, string protectedFolder, F
         ComponentId.ViGEmBus => system.Run(setup, "/exenoui /extract", temporary) is 0
             ? RunPackage(Path.Combine(Path.GetDirectoryName(setup)!, ViGEmBusPackage), temporary)
             : null,
-        ComponentId.Rtss => system.Run(setup, "/S", temporary),
+        // The folder is said, not left to the installer: RTSS runs as administrator, and a folder remembered in the person's part of the
+        // registry could be one where any program can change it. No quotes and in the last place: that is how this installer reads it.
+        ComponentId.Rtss => system.Run(setup, "/S /D=" + system.RtssFolder, temporary),
         _ => null,
     };
 

@@ -45,7 +45,7 @@ public sealed class ComponentSetupTests : IDisposable
             (msiexec, $"/i \"{work}\\sunshine\\sunshine.msi\" /qn /norestart", $@"{work}\sunshine\temp"),
             ($@"{work}\vigembus\vigembus.exe", "/exenoui /extract", $@"{work}\vigembus\temp"),
             (msiexec, $"/i \"{work}\\vigembus\\A4E9077\\ViGEmBus.x64.msi\" /qn /norestart", $@"{work}\vigembus\temp"),
-            ($@"{work}\rtss\rtss.exe", "/S", $@"{work}\rtss\temp"),
+            ($@"{work}\rtss\rtss.exe", @"/S /D=C:\Program Files (x86)\RivaTuner Statistics Server", $@"{work}\rtss\temp"),
         ]);
         _system.TemporaryFoldersWereThere.ShouldBeTrue();
         Directory.Exists(_protected).ShouldBeFalse("it was made only for this");
@@ -283,6 +283,8 @@ public sealed class ComponentSetupTests : IDisposable
         public Action<string>? OnRun { get; set; }
 
         public bool TemporaryFoldersWereThere { get; private set; } = true;
+
+        public string RtssFolder => @"C:\Program Files (x86)\RivaTuner Statistics Server";
 
         public bool IsStreamOn() => StreamOn;
 
