@@ -102,7 +102,8 @@ Cumpre os quatro princípios do adendo de 2026-12-08. Conferido no código do Su
 5. **Nada que rode como administrador passa a apontar para a pasta fixa**, porque qualquer programa da pessoa escreve nela. Um comando de
    administrador com outra coisa junto fica como está.
 6. **Desfazer tira só o que foi posto** e ainda está igual. O que a pessoa mudou depois fica. Um comando cujo programa de antes sumiu
-   também fica: o Sunshine não abre a transmissão quando um comando falha (P3).
+   também fica: o Sunshine não abre a transmissão quando um comando falha (P3). O Trigger não volta a rodar como administrador, porque
+   qualquer programa da pessoa pode ter posto outro arquivo no lugar dele (revisão de segurança do E52b).
 7. **Fora do E52:** criar o app do Playnite (E22), controle virtual (CT2, no E5) e nível de log (E5). Entram na mesma regra.
 
 **Divisão (um PR por parte):**

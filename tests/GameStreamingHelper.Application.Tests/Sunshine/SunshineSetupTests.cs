@@ -221,6 +221,18 @@ public sealed class SunshineSetupTests
         plan.Apps.ShouldBeNull();
     }
 
+    [Fact]
+    public void Comentario_na_linha_da_tela_fica_nela()
+    {
+        const string conf = "dd_configuration_option = ensure_active   # minha tela\n";
+
+        var plan = SunshineSetup.Plan(conf, null, Folder, SunshineParts.All)!;
+
+        plan.Changes.ShouldHaveSingleItem().Before.ShouldBe("ensure_active");
+        plan.Conf.ShouldBe("dd_configuration_option = disabled   # minha tela\n");
+        SunshineSetup.Undo(plan.Conf, null, plan.Changes, _ => false)!.Conf.ShouldBe(conf);
+    }
+
     // Without it, or with a word Sunshine does not know, the others do nothing.
     [Theory]
     [InlineData("dd_resolution_option = manual\ndd_hdr_option = auto")]
@@ -248,6 +260,7 @@ public sealed class SunshineSetupTests
     [InlineData("""{"apps":{}}""")]
     [InlineData("""{"apps":[{"name":"P","name":"Q","cmd":"Playnite.FullscreenApp.exe"}]}""")]
     [InlineData("""{"apps":[{"name":"P"},]}""")]
+    [InlineData("""{"apps":[{"name":"\uD800"}]}""")]
     public void Lista_de_apps_que_nao_se_entende_nao_muda(string apps)
     {
         SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All).ShouldBeNull();
@@ -265,6 +278,9 @@ public sealed class SunshineSetupTests
     // Sunshine reads "$" as the beginning of a variable, "#" as a comment and brackets as the end of the list.
     [Theory]
     [InlineData(@"C:\Users\a$b\bin", 0)]
+    // Not a full folder of this PC: the command would not be found.
+    [InlineData(@"GameStreamingHelper\bin", 0)]
+    [InlineData(@"\\casa\perfil\bin", 0)]
     [InlineData(@"C:\Users\a#b\bin", 1)]
     [InlineData(@"C:\Users\a]b\bin", 1)]
     public void Pasta_que_o_Sunshine_leria_errado_nao_vai_para_o_arquivo(string folder, int expected)
@@ -291,13 +307,13 @@ public sealed class SunshineSetupTests
         { "dd_configuration_option = ensure_active # minha tela\nencoder = nvenc\n", AppsAsWritten },
         { "dd_configuration_option = ensure_only_display", Apps(App("Playnite", Playnite), App("Sala", Playnite, Prep("a", "b"))) },
         {
-            "global_prep_cmd = " + Preps(Prep(@"C:\A\SunshineHelper.Trigger.exe start", @"C:\A\SunshineHelper.Trigger.exe end", "true"), Prep("x", "y")) + "\nfps = [30, 60]\n",
+            "global_prep_cmd = " + Preps(Prep(@"C:\A\SunshineHelper.Trigger.exe start", @"C:\A\SunshineHelper.Trigger.exe end"), Prep("x", "y")) + "\nfps = [30, 60]\n",
             Apps(App("Playnite", @"C:\A\SunshineHelper.LaunchWait.exe " + Playnite))
         },
         {
             "a = 1\r\n",
             Apps(
-                App("Playnite", @"C:\A\GameStreamingHelper.LaunchWait.exe " + Playnite, Prep("antes", ""), Prep(@"C:\A\GameStreamingHelper.Trigger.exe start", @"C:\A\GameStreamingHelper.Trigger.exe end", "\"true\"")),
+                App("Playnite", @"C:\A\GameStreamingHelper.LaunchWait.exe " + Playnite, Prep("antes", ""), Prep(@"C:\A\GameStreamingHelper.Trigger.exe start", @"C:\A\GameStreamingHelper.Trigger.exe end", "\"false\"")),
                 App("Desktop", ""))
         },
     };
@@ -339,6 +355,53 @@ public sealed class SunshineSetupTests
         undone.Changes.ShouldBeEmpty();
         undone.Conf.ShouldBe(conf);
         undone.Apps.ShouldBe(apps);
+    }
+
+    // Any program of the person may have put another file in the place of the Trigger since then.
+    [Theory]
+    [InlineData(@"C:\A\GameStreamingHelper.Trigger.exe", 1)]
+    [InlineData(Folder + @"\GameStreamingHelper.Trigger.exe", 0)]
+    public void Desfazer_nao_devolve_o_administrador_ao_Trigger(string trigger, int expected)
+    {
+        string preparation = Prep($"\"{trigger}\" start", $"\"{trigger}\" end", "true");
+        var plan = SunshineSetup.Plan("global_prep_cmd = " + Preps(preparation), Apps(App("P", Playnite, preparation)), Folder, SunshineParts.All)!;
+        plan.Changes.Count.ShouldBe(2);
+
+        var undone = SunshineSetup.Undo(plan.Conf, plan.Apps, plan.Changes, _ => false)!;
+
+        undone.Changes.Count.ShouldBe(expected * 2);
+        Preparations(undone.Apps!, "P").ShouldBe([($"\"{trigger}\" start", $"\"{trigger}\" end", false)]);
+        undone.Conf.ShouldBe("global_prep_cmd = " + Preps(Prep($"\"{trigger}\" start", $"\"{trigger}\" end")));
+    }
+
+    [Fact]
+    public void Sem_o_que_foi_mudado_nao_ha_o_que_desfazer()
+    {
+        string old = @"C:\A\GameStreamingHelper.Trigger.exe start";
+        string conf = "global_prep_cmd = " + Preps(Prep(old, string.Empty));
+        string apps = Apps(App("P", @"C:\A\GameStreamingHelper.LaunchWait.exe " + Playnite, Prep(old, string.Empty)));
+        var plan = SunshineSetup.Plan(conf, apps, Folder, SunshineParts.All)!;
+        plan.Changes.Count.ShouldBe(3);
+
+        var undone = SunshineSetup.Undo(string.Empty, null, plan.Changes, _ => false)!;
+
+        undone.Changes.ShouldBeEmpty();
+        undone.Conf.ShouldBeEmpty();
+        undone.Apps.ShouldBeNull();
+        SunshineSetup.Undo(string.Empty, Apps(App("Outro", "x")), plan.Changes, _ => false)!.Changes.ShouldBeEmpty();
+    }
+
+    // Written by hand: the page of Sunshine always writes the two.
+    [Fact]
+    public void Comando_sem_a_parte_do_fim_continua_sem_ela()
+    {
+        const string apps = """{"apps":[{"name":"P","prep-cmd":[{"do":"\"C:\\A\\GameStreamingHelper.Trigger.exe\" start"}]}]}""";
+
+        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!;
+
+        plan.Changes.ShouldHaveSingleItem().ShouldBe(new SunshineChange(
+            SunshineChangeKind.Preparation, "P", @"""C:\A\GameStreamingHelper.Trigger.exe"" start", Trigger + " start"));
+        SunshineSetup.Undo(string.Empty, plan.Apps, plan.Changes, _ => false)!.Apps.ShouldBe(apps);
     }
 
     // The page of Sunshine takes out of the file what is as it comes from the factory.
@@ -399,10 +462,10 @@ public sealed class SunshineSetupTests
             (one.GetProperty("do").GetString(), one.GetProperty("undo").GetString(), one.GetProperty("elevated").GetBoolean()))];
     }
 
-    /// <summary>The text without its spaces, with the yes that Sunshine once wrote as text as a yes.</summary>
+    /// <summary>The text without its spaces.</summary>
     private static string Meaning(string apps)
     {
         using var document = JsonDocument.Parse(apps);
-        return JsonSerializer.Serialize(document.RootElement).Replace("\"true\"", "true", StringComparison.Ordinal);
+        return JsonSerializer.Serialize(document.RootElement);
     }
 }

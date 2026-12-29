@@ -35,14 +35,18 @@ public static class SunshineSetup
         ArgumentException.ThrowIfNullOrWhiteSpace(folder);
 
         List<SunshineChange> changes = [];
-        if (parts.HasFlag(SunshineParts.Screen) && SunshineOptions.Find(conf, ScreenOption) is { } screen && _screenOn.Contains(screen.Value, StringComparer.Ordinal))
+        // A space before a comment makes Sunshine not know the word. It says "on" to a person, though, and may to another version of Sunshine.
+        if (parts.HasFlag(SunshineParts.Screen)
+            && SunshineOptions.Find(conf, ScreenOption)?.Value.Trim() is { } screen
+            && _screenOn.Contains(screen, StringComparer.Ordinal))
         {
-            changes.Add(new SunshineChange(SunshineChangeKind.Option, ScreenOption, screen.Value, ScreenOff));
+            changes.Add(new SunshineChange(SunshineChangeKind.Option, ScreenOption, screen, ScreenOff));
             conf = SunshineOptions.Set(conf, ScreenOption, ScreenOff);
         }
 
-        // Sunshine would read a "$" of the folder as the beginning of a variable.
-        if (parts.HasFlag(SunshineParts.Commands) && !folder.Contains('$', StringComparison.Ordinal))
+        // Only a folder of this PC, in full: a command that Sunshine does not find keeps the stream from opening (P3). It would also read a "$"
+        // as the beginning of a variable.
+        if (parts.HasFlag(SunshineParts.Commands) && folder is [_, ':', '\\', ..] && !folder.Contains('$', StringComparison.Ordinal))
         {
             bool allAppsHaveIt = PointPreparationsOfAll(ref conf, folder, changes);
             if (apps is not null && !PointApps(ref apps, folder, allAppsHaveIt, changes))
@@ -55,7 +59,8 @@ public static class SunshineSetup
     }
 
     /// <summary>Takes back the changes that are still there as they were made. What the person changed since then stays, and so does a command
-    /// whose program from before is gone: Sunshine does not open a stream when a command does not run (P3).</summary>
+    /// whose program from before is gone: Sunshine does not open a stream when a command does not run (P3). The Trigger never goes back to
+    /// running as administrator: the file that was in its place before may be another one by now.</summary>
     /// <param name="conf">The text of <c>sunshine.conf</c> now.</param>
     /// <param name="apps">The text of <c>apps.json</c> now.</param>
     /// <param name="done">What was changed, the first one first.</param>
@@ -78,6 +83,7 @@ public static class SunshineSetup
             {
                 { Kind: SunshineChangeKind.Option } => UndoOption(ref conf, change),
                 _ when SunshineProgramText.AnyGone([change.Before, change.UndoBefore], isGone) => false,
+                { WasElevated: true } when change.Before == change.After && change.UndoBefore == change.UndoAfter => false,
                 { Kind: SunshineChangeKind.Command } => UndoCommand(ref apps, change),
                 { Name: null } => UndoPreparationOfAll(ref conf, change),
                 _ => UndoPreparation(ref apps, change),
@@ -94,7 +100,7 @@ public static class SunshineSetup
     private static bool UndoOption(ref string conf, SunshineChange change)
     {
         // The page of Sunshine takes out of the file an option that is as it comes from the factory.
-        string now = SunshineOptions.Find(conf, change.Name!)?.Value ?? ScreenOff;
+        string now = SunshineOptions.Find(conf, change.Name!)?.Value.Trim() ?? ScreenOff;
         if (now != change.After || change.Before is null)
         {
             return false;
@@ -320,14 +326,6 @@ public static class SunshineSetup
             List<(int, int, string)> edits = [];
             PutBack(entry["do"], change.Before, edits);
             PutBack(entry["undo"], change.UndoBefore, edits);
-            if (change.WasElevated)
-            {
-                // The page of Sunshine always writes it, but it may be missing in a file changed by hand.
-                edits.Add(entry["elevated"] is { } elevated
-                    ? (elevated.Start, elevated.End, "true")
-                    : (entry.Start + 1, entry.Start + 1, "\"elevated\": true, "));
-            }
-
             return edits;
         }
 

@@ -35,8 +35,8 @@ public enum SunshineChangeKind
 /// <param name="After">How it is after.</param>
 /// <param name="UndoBefore">For a preparation, how Undo was.</param>
 /// <param name="UndoAfter">For a preparation, how Undo is after.</param>
-/// <param name="WasElevated">For a preparation, whether it ran as administrator. After the change it never does: any program of the person
-/// can change the file it runs (ADR 0028, section 2).</param>
+/// <param name="WasElevated">For a preparation, whether it ran as administrator. After the change it never does, not even undone: any program
+/// of the person can change the file it runs (ADR 0028, section 2).</param>
 public sealed record SunshineChange(
     SunshineChangeKind Kind,
     string? Name,

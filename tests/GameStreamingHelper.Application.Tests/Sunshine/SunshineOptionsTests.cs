@@ -21,6 +21,7 @@ public sealed class SunshineOptionsTests
     [InlineData("b = [1,\na = 2]\na = 1", "1")]
     [InlineData("a = [1,\n  [2], 3] # fim", "[1,\n  [2], 3]")]
     [InlineData("a = [1, # um\n 2]", "[1, \n 2]")]
+    [InlineData("a = [1,\nb = 2", "[1,\nb = 2")]
     public void Le_o_valor_que_o_Sunshine_usaria(string conf, string expected) => SunshineOptions.Find(conf, "a")!.Value.ShouldBe(expected);
 
     [Theory]
