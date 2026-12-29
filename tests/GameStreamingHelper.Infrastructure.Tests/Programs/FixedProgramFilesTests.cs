@@ -7,7 +7,7 @@ using Xunit;
 namespace GameStreamingHelper.Infrastructure.Tests.Programs;
 
 /// <summary>The fixed folder over real files (ADR 0028, section 2).</summary>
-public sealed class FixedProgramFilesTests : IDisposable
+public sealed class FixedProgramFilesTests : IAsyncDisposable
 {
     private const string Trigger = "GameStreamingHelper.Trigger.exe";
 
@@ -24,7 +24,22 @@ public sealed class FixedProgramFilesTests : IDisposable
         _files = new FixedProgramFiles(_app, _fixed, TimeSpan.FromMilliseconds(1));
     }
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    /// <summary>Windows holds a program for a moment after it ends, and the folder cannot go before that.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                Directory.Delete(_root, recursive: true);
+                return;
+            }
+            catch (Exception ex) when (attempt < 100 && (ex is IOException or UnauthorizedAccessException))
+            {
+                await Task.Delay(100, CancellationToken.None);
+            }
+        }
+    }
 
     [Fact]
     public void Sem_nada_no_lugar_nao_ha_o_que_ler_e_nada_e_criado()
