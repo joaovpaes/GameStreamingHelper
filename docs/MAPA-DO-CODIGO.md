@@ -170,6 +170,7 @@ transmissão (P3)
 - `A/Setup/SetupPlan.cs`: a regra do que é proposto, do que não pode ficar de fora e do que foi escolhido. Não mexe em nada
 - `A/Setup/SetupAssistant.cs`: os passos, a leitura do PC (nunca com transmissão) e a escolha; o que mudaria num Sunshine ainda por instalar vem de
   `SunshineSetupService.Foresee`
+- `A/Setup/SetupRunner.cs`: o passo Aplicar, na ordem do ADR 0027, uma linha (`SetupLine.cs`) por tarefa; `App/Services/AppHost.Assistant.cs` liga as peças
 - `El/Setup/`: instala e configura o Sunshine como administrador, com um aviso do Windows só; `P/PcSetupContract.cs`: o combinado entre os dois lados;
   `A/Setup/PcSetupRequest.cs`: o lado do app; `A/Setup/TogetherInstaller.cs`: a instalação que leva junto o ajuste do Sunshine
 - `App/AssistantWindow.xaml(.cs)` só desenha. Peças comuns com os cartões: `App/RowParts.cs`, `App/SunshineChangeRow.cs`, `App/HealthLook.cs`

@@ -6,6 +6,7 @@ using GameStreamingHelper.Infrastructure.Components;
 using GameStreamingHelper.Infrastructure.Diagnostics;
 using GameStreamingHelper.Infrastructure.Health;
 using GameStreamingHelper.Infrastructure.Playnite;
+using GameStreamingHelper.Infrastructure.Startup;
 
 namespace GameStreamingHelper.App.Services;
 
@@ -43,6 +44,7 @@ internal sealed partial class AppHost
             () => Settings.Current,
             UpdateSettingsAsync);
         UseHealth(new HealthService(reader.ReadAsync, fixes.RunAsync, () => IsStreamOn(_store), TimeProvider.System, _diagnosticLog));
+        UseAssistant(fixes.RunAsync, new WindowsStartupRegistration(), () => IsStreamOn(_store));
 
         FixedPrograms.Arrived += CheckHealth;
         components.Changed += () =>

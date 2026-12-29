@@ -3,17 +3,20 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Health;
 using GameStreamingHelper.Application.Setup;
 using GameStreamingHelper.Protocol;
+using Button = System.Windows.Controls.Button;
 using CheckBox = System.Windows.Controls.CheckBox;
 using Orientation = System.Windows.Controls.Orientation;
 
 namespace GameStreamingHelper.App;
 
-/// <summary>The assistant that sets the PC up (E5d, docs/adr/0027-instalacao-completa-e-smart-wizard.md): one step at a time, and nothing changes
+/// <summary>The assistant that sets the PC up (E5d and E5f, docs/adr/0027-instalacao-completa-e-smart-wizard.md): one step at a time, and nothing changes
 /// before "Apply". <see cref="SetupAssistant"/> decides; this only draws.</summary>
 public partial class AssistantWindow : Window
 {
@@ -22,6 +25,9 @@ public partial class AssistantWindow : Window
     private readonly AppHost _host;
     private readonly IMainWindowEnvironment _environment;
     private readonly SetupAssistant _assistant;
+
+    /// <summary>The lines of "Apply" on the screen, by their task.</summary>
+    private readonly Dictionary<string, ApplyLine> _lines = [];
 
     /// <summary>What the body was drawn from: the same is not drawn again, so the keyboard stays where it is.</summary>
     private (SetupStep Step, SetupPlan? Plan)? _drawn;
@@ -56,30 +62,96 @@ public partial class AssistantWindow : Window
 
             _drawn = (state.Step, state.Plan);
             Body.Children.Clear();
+            _lines.Clear();
             DrawBody(state);
         }
 
-        string step = "Assistant." + state.Step;
-        int changes = state.Work?.Count ?? 0;
+        string step = "Assistant." + state.Step + HowItWent(state);
         BodyTitle.Text = this.Words(step + ".Title");
         BodyLead.Text = this.Words(
             state.IsWaiting ? "Assistant.Waiting"
-            : state.Step == SetupStep.Detect && (state.IsLooking || state.Plan is null) ? "Assistant.Looking"
-            : state.Step == SetupStep.Propose && state.Plan is { } plan && plan.Of(new SetupChoice()).Count == 0 ? "Assistant.Propose.Nothing"
+            : state.Plan is null || (state.Step == SetupStep.Detect && state.IsLooking) ? "Assistant.Looking"
+            : state.Step == SetupStep.Propose && state.Plan.Of(new SetupChoice()).Count == 0 ? "Assistant.Propose.Nothing"
             : step + ".Lead");
         FootText.Text = this.Words(step + ".Foot");
+        ShowLines(state);
         GuideCallout.Visibility = Shown(state.Step == SetupStep.Detect);
         AdministratorCallout.Visibility = Shown(state.Step == SetupStep.Propose && state.Work?.NeedsAdministrator == true);
         AgainButton.Visibility = Shown(state.Step == SetupStep.Detect);
         AgainButton.IsEnabled = !state.IsLooking;
         BackButton.Visibility = Shown(state.CanGoBack);
-        GoOnButton.IsEnabled = state.CanGoOn;
-        GoOnButton.Content = state.Step != SetupStep.Propose ? this.Words("Assistant.GoOn") : changes switch
+        GoOnButton.IsEnabled = state.CanGoOn || state.CanApply || IsTheEnd(state);
+        GoOnButton.Content =
+            state.Step < SetupStep.Propose ? this.Words("Assistant.GoOn")
+            : !state.CanApply ? this.Words("Assistant.Finish")
+            : state.Work!.Count == 1 ? this.Words("SunshineSetup.Apply.One")
+            : string.Format(CultureInfo.CurrentCulture, this.Words("SunshineSetup.Apply.Many"), state.Work.Count);
+    }
+
+    /// <summary>The button only closes the window: everything was done, or there is nothing chosen.</summary>
+    private static bool IsTheEnd(SetupState state) =>
+        state.IsApplied || (state is { Step: SetupStep.Propose, IsLooking: false, IsWaiting: false, Plan: not null } && !state.CanApply);
+
+    /// <summary>The end of the UI strings of the step: how "Apply" ended.</summary>
+    private static string HowItWent(SetupState state) =>
+        !state.IsApplied ? string.Empty
+        : state.Lines!.Any(line => line.Status is SetupLineStatus.Failed or SetupLineStatus.Skipped) ? ".Left"
+        : ".Done";
+
+    private void ShowLines(SetupState state)
+    {
+        Track.Visibility = Shown(state.Lines is not null);
+        if (state.Lines is not { } lines)
         {
-            0 => this.Words("SunshineSetup.Apply"),
-            1 => this.Words("SunshineSetup.Apply.One"),
-            _ => string.Format(CultureInfo.CurrentCulture, this.Words("SunshineSetup.Apply.Many"), changes),
-        };
+            return;
+        }
+
+        double share = SetupLine.PercentOf(lines) / 100d;
+        if (IsLoaded && SystemParameters.ClientAreaAnimation)
+        {
+            var move = new DoubleAnimation(share, (Duration)FindResource("Motion.Screen"));
+            Progress.BeginAnimation(ScaleTransform.ScaleXProperty, move);
+        }
+        else
+        {
+            Progress.ScaleX = share;
+        }
+
+        foreach (var line in lines)
+        {
+            if (!_lines.TryGetValue(line.Task, out var shown))
+            {
+                _lines[line.Task] = shown = AddLine(line.Task, first: line == lines[0]);
+            }
+
+            (string icon, string brush, string style) = line.Status switch
+            {
+                SetupLineStatus.Done => ("Icon.Check", "Brush.AccentText", "Tile.Row.Ok"),
+                SetupLineStatus.Failed => ("Icon.Warning", "Brush.Warn", "Tile.Row.Warn"),
+                SetupLineStatus.Working => ("Icon.Play", "Brush.Info", "Tile.Row"),
+                SetupLineStatus.Undone => ("Icon.History", "Brush.Info", "Tile.Row"),
+                _ => ("Icon.HalfCircle", "Brush.TextDim", "Tile.Row"),
+            };
+            HealthLook.Show(shown.Tile, icon, brush, style);
+            shown.Sentence.Text = line.Program is { } program && line.Note is { } note
+                ? string.Format(CultureInfo.CurrentCulture, this.Words(note), program.Version, ApprovedComponents.Of(program.Id).Version, program.Percent)
+                : this.Words(line.Note ?? "Assistant.Line." + line.Status);
+            shown.Undo.Visibility = Shown(line is { Task: SetupLine.Sunshine, Status: SetupLineStatus.Done } && _assistant.CanUndoSunshine);
+        }
+    }
+
+    private ApplyLine AddLine(string task, bool first)
+    {
+        var tile = RowParts.Tile(this, "Icon.HalfCircle");
+        var undo = new Button { VerticalAlignment = VerticalAlignment.Center, Margin = this.Space("Space.Left.4") };
+        undo.SetResourceReference(StyleProperty, "Button.Secondary");
+        undo.SetResourceReference(PaddingProperty, "Space.Button");
+        undo.SetResourceReference(ContentProperty, "SunshineSetup.Undo");
+        undo.Click += (_, _) => _host.Fire(Task.Run(() => _assistant.UndoSunshineAsync(_host.Stopping)), "ui", "UndoFromAssistant");
+        DockPanel.SetDock(undo, Dock.Right);
+        var sentence = RowParts.Text("Text.Caption");
+        AddRow(new DockPanel { Children = { tile, undo, Texts(RowParts.Text("Text.Strong", "Assistant.Task." + task), sentence) } }, first);
+        return new ApplyLine(tile, sentence, undo);
     }
 
     private void DrawSteps(SetupStep now)
@@ -147,7 +219,12 @@ public partial class AssistantWindow : Window
         HealthLook.Show(tile, item.Level);
         var sentence = RowParts.Text("Text.Caption");
         sentence.Text = HealthLook.SentenceOf(this, item);
-        var row = new Border { Child = new DockPanel { Children = { tile, Texts(RowParts.Text("Text.Strong", "Health.Subject." + item.Subject), sentence) } } };
+        AddRow(new DockPanel { Children = { tile, Texts(RowParts.Text("Text.Strong", "Health.Subject." + item.Subject), sentence) } }, first);
+    }
+
+    private void AddRow(UIElement content, bool first)
+    {
+        var row = new Border { Child = content };
         row.SetResourceReference(StyleProperty, "Row");
         if (first)
         {
@@ -305,9 +382,30 @@ public partial class AssistantWindow : Window
 
     private void OnAgain(object sender, RoutedEventArgs e) => Look();
 
-    private void OnBack(object sender, RoutedEventArgs e) => _assistant.GoBack();
+    private void OnBack(object sender, RoutedEventArgs e)
+    {
+        _assistant.GoBack();
+        if (_assistant.State.Plan is null)
+        {
+            Look();
+        }
+    }
 
-    private void OnGoOn(object sender, RoutedEventArgs e) => _assistant.GoOn();
+    private void OnGoOn(object sender, RoutedEventArgs e)
+    {
+        if (_assistant.State.CanApply)
+        {
+            _host.Fire(Task.Run(() => _assistant.ApplyAsync(_host.Stopping)), "ui", "ApplyFromAssistant");
+        }
+        else if (IsTheEnd(_assistant.State))
+        {
+            Close();
+        }
+        else
+        {
+            _assistant.GoOn();
+        }
+    }
 
     private void OnOpenGuide(object sender, RoutedEventArgs e)
     {
@@ -320,4 +418,7 @@ public partial class AssistantWindow : Window
             GuideText.Text = string.Format(CultureInfo.CurrentCulture, this.Words("General.Tuning.OpenFailed"), MainWindow.TuningGuide);
         }
     }
+
+    /// <summary>The parts of a line of "Apply" that change.</summary>
+    private sealed record ApplyLine(Border Tile, TextBlock Sentence, Button Undo);
 }

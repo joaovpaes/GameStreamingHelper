@@ -158,6 +158,18 @@
                 <Button x:Name="PackageButton" DockPanel.Dock="Right" VerticalAlignment="Bottom" Visibility="Collapsed"
                         Padding="{StaticResource Space.Button}" Style="{StaticResource Button.Secondary}"
                         Content="{DynamicResource Package.Generate}" Click="OnCreatePackage" />
+                <Button x:Name="AssistantButton" DockPanel.Dock="Right" VerticalAlignment="Bottom" Visibility="Collapsed"
+                        Padding="{StaticResource Space.Button}" Style="{StaticResource Button.Secondary}" Click="OnRunAssistant"
+                        AutomationProperties.Name="{DynamicResource Assistant.Run}">
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                            <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                <Path Data="{StaticResource Icon.Wand}" Fill="{DynamicResource Brush.Text}" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Margin="{StaticResource Space.Left.2}" VerticalAlignment="Center" Text="{DynamicResource Assistant.Run}" />
+                    </StackPanel>
+                </Button>
                 <StackPanel>
                     <TextBlock x:Name="PageTitle" Style="{StaticResource Text.Title}" />
                     <TextBlock x:Name="PageDescription" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" />

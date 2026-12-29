@@ -307,6 +307,20 @@ A tela **Saúde** diz, item por item, o que está certo e o que falta para trans
 O app confere ao abrir, quando você abre a tela, depois de cada conserto e 10 segundos depois de cada transmissão. Durante a transmissão, nada é conferido nem
 mudado. "Não deu para conferir" não é um problema: só diz que o Windows não respondeu.
 
+## Deixar o PC pronto de uma vez: assistente (em teste, opcional)
+
+O assistente junta num lugar só o que a tela Saúde conserta item por item. Nada muda antes de você clicar em **Aplicar**.
+
+1. Marque a mesma opção da seção anterior, abra **Saúde** e clique em **Rodar o assistente**. Deu certo se abre a janela **Vamos deixar tudo pronto**.
+2. Siga os passos **Detectar**, **Componentes** e **Propor**. Eles mostram o que foi achado, o que falta e o que mudaria no Sunshine, com o valor de hoje e o novo.
+3. Clique em **Aplicar** e responda **Sim** ao Windows. Ele pergunta uma vez só. Deu certo se cada linha termina com **Pronto**.
+
+**Desfazer**, na linha do Sunshine, devolve a configuração de antes. Os programas instalados ficam; para tirar um deles, use os Aplicativos instalados do Windows.
+Se uma parte não funcionar, a linha diz o motivo. Clique em **Voltar** e aplique de novo: o app só repete o que falta.
+
+Se o assistente instalou o Sunshine agora, falta criar o usuário e a senha na página dele. Se você já usa o Playnite portátil, informe a pasta dele na tela
+**Geral** antes de começar; sem isso, o app instala outro.
+
 ## HDR na transmissão
 
 O HDR precisa de três partes, e a linha **HDR** da tela Saúde só informa a primeira:

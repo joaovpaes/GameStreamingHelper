@@ -19,6 +19,11 @@ internal static class HealthLook
             HealthLevel.Attention => ("Icon.Warning", "Brush.Warn", "Tile.Row.Warn"),
             _ => ("Icon.Info", "Brush.Info", "Tile.Row"),
         };
+        Show(tile, icon, brush, style);
+    }
+
+    public static void Show(Border tile, string icon, string brush, string style)
+    {
         var path = RowParts.IconOf(tile);
         path.Data = (Geometry)tile.FindResource(icon);
         path.SetResourceReference(Shape.FillProperty, brush);

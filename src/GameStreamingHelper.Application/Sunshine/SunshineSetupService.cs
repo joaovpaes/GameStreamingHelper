@@ -60,15 +60,64 @@ public sealed class SunshineSetupService(
     /// <summary>What would change once these are on the PC. The card does not show it. Not on the thread of the screen.</summary>
     /// <param name="withSunshine">As in a Sunshine that was just installed, when there is none.</param>
     /// <param name="withViGEmBus">As if the driver of the controller were here.</param>
-    public SunshineSetupState Foresee(bool withSunshine, bool withViGEmBus)
+    /// <returns>Also the files it was worked out from; null when there is no Sunshine yet, or when nothing would change.</returns>
+    public (SunshineSetupState State, SunshineFiles? Seen) Foresee(bool withSunshine, bool withViGEmBus)
     {
         var look = sunshine.Look();
-        if (withSunshine && !look.IsInstalled)
+        bool isNew = withSunshine && !look.IsInstalled;
+        if (isNew)
         {
             look = look with { IsInstalled = true, Files = _new };
         }
 
-        return Read(look with { HasViGEmBus = look.HasViGEmBus || withViGEmBus }, null).State;
+        var seen = Read(look with { HasViGEmBus = look.HasViGEmBus || withViGEmBus }, null);
+        return (seen.State, isNew ? null : seen.Files);
+    }
+
+    /// <summary>Makes the changes of these parts that the person saw outside the card (<see cref="Foresee"/>).</summary>
+    /// <returns>Null when something else is going on: nothing was asked for.</returns>
+    public async Task<SunshineAnswer?> ApplyAsync(SunshineFiles seen, SunshineParts parts, CancellationToken cancellationToken)
+    {
+        if (!Begin(Changing))
+        {
+            return null;
+        }
+
+        try
+        {
+            Changed?.Invoke();
+            var answer = streamOn()
+                ? SunshineAnswer.StreamOn
+                : await AskAsync(() => sunshine.ApplyAsync(seen, parts, cancellationToken), SunshineAnswer.Applied, cancellationToken).ConfigureAwait(false);
+            _seen = Read(answer);
+            return answer;
+        }
+        finally
+        {
+            End();
+        }
+    }
+
+    /// <summary>The change went along with an installation: writes down how it went, and reads the files again.</summary>
+    public SunshineAnswer Answered(SunshineSetupResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        var answer = WriteDown(result, SunshineAnswer.Applied);
+
+        // Busy, it is being read again already.
+        if (Begin(Changing))
+        {
+            try
+            {
+                _seen = Read(answer);
+            }
+            finally
+            {
+                End();
+            }
+        }
+
+        return answer;
     }
 
     /// <summary>Makes the changes of these parts, the ones in <see cref="State"/>.</summary>
@@ -127,6 +176,11 @@ public sealed class SunshineSetupService(
             return SunshineAnswer.Failed;
         }
 
+        return WriteDown(result, done);
+    }
+
+    private SunshineAnswer WriteDown(SunshineSetupResult result, SunshineAnswer done)
+    {
         var answer = AnswerOf(result.Outcome, done);
         bool wentWell = answer is SunshineAnswer.Applied or SunshineAnswer.Undone or SunshineAnswer.UndoneInPart;
         log.Write(

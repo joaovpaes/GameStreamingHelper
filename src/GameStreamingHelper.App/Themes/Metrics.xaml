@@ -72,6 +72,7 @@
     <sys:Double x:Key="Size.AlertBar">8</sys:Double>
     <sys:Double x:Key="Size.AlertRing">32</sys:Double>
     <sys:Double x:Key="Size.Progress">4</sys:Double>
+    <sys:Double x:Key="Size.ProgressBar">8</sys:Double>
     <!-- Log rows: the fixed columns before the message. -->
     <GridLength x:Key="Size.LogTime">80</GridLength>
     <GridLength x:Key="Size.LogLevel">56</GridLength>

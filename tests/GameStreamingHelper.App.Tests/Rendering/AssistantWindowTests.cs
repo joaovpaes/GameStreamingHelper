@@ -9,11 +9,15 @@ using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Health;
 using GameStreamingHelper.Application.Setup;
+using GameStreamingHelper.Application.Sunshine;
 using GameStreamingHelper.Application.Tests.Components;
+using GameStreamingHelper.Application.Tests.Setup;
 using GameStreamingHelper.Application.Tests.Sunshine;
 using GameStreamingHelper.Domain.Components;
 using GameStreamingHelper.Domain.Settings;
+using GameStreamingHelper.Infrastructure.Startup;
 using GameStreamingHelper.Protocol;
+using Microsoft.Win32;
 using Shouldly;
 using Xunit;
 using Button = System.Windows.Controls.Button;
@@ -48,12 +52,23 @@ public sealed class AssistantWindowTests : IDisposable
     private readonly FakeDownloads _downloads = new();
     private readonly FakeSunshine _sunshine = new(Programs) { IsInstalled = false, HasViGEmBus = false };
     private IReadOnlyList<HealthItem> _found = _cleanPc;
-    private bool _startsWithWindows;
+    private readonly string _key = @"Software\GameStreamingHelper.Tests\" + Guid.NewGuid().ToString("N");
+    private readonly WindowsStartupRegistration _startup;
+    private readonly List<HealthFix> _fixed = [];
+    private HealthAnswer _fixAnswer;
     private bool _streamOn;
 
-    public AssistantWindowTests() => Directory.CreateDirectory(_folder);
+    public AssistantWindowTests()
+    {
+        Directory.CreateDirectory(_folder);
+        _startup = new WindowsStartupRegistration(_key, "app", _key);
+    }
 
-    public void Dispose() => Directory.Delete(_folder, recursive: true);
+    public void Dispose()
+    {
+        Directory.Delete(_folder, recursive: true);
+        Registry.CurrentUser.DeleteSubKeyTree(_key, throwOnMissingSubKey: false);
+    }
 
     [Fact]
     public async Task The_first_step_shows_what_was_found_and_only_then_goes_on() => await WithAssistantAsync(async (host, assistant) =>
@@ -70,6 +85,7 @@ public sealed class AssistantWindowTests : IDisposable
             seen => seen.Lead.ShouldStartWith("This is what the app found"),
             seen => seen.Foot.ShouldBe("Read only: nothing was changed."),
             seen => seen.Rows.ShouldBe(_cleanPc.Length),
+            seen => seen.HasBar.ShouldBeFalse(),
             seen => seen.Buttons.ShouldBe(["[Check again]", "[Continue]"]));
     });
 
@@ -111,7 +127,7 @@ public sealed class AssistantWindowTests : IDisposable
 
         // 5 pieces, 3 options of Sunshine, the log and the start with Windows.
         See(host, assistant).ShouldSatisfyAllConditions(
-            seen => seen.Buttons.ShouldBe(["[Back]", "(Apply 10 changes)"]),
+            seen => seen.Buttons.ShouldBe(["[Back]", "[Apply 10 changes]"]),
             seen => seen.AsksForAdministrator.ShouldBeTrue());
 
         Sta.Run(() =>
@@ -126,7 +142,7 @@ public sealed class AssistantWindowTests : IDisposable
 
         assistant.State.Work!.Sunshine.ShouldBeEmpty();
         assistant.State.Work.Settings.ShouldBeEmpty();
-        See(host, assistant).Buttons.ShouldBe(["[Back]", "(Apply 5 changes)"]);
+        See(host, assistant).Buttons.ShouldBe(["[Back]", "[Apply 5 changes]"]);
     });
 
     [Fact]
@@ -141,7 +157,108 @@ public sealed class AssistantWindowTests : IDisposable
         See(host, assistant).ShouldSatisfyAllConditions(
             seen => seen.Lead.ShouldStartWith("There is nothing to change"),
             seen => seen.Rows.ShouldBe(0),
-            seen => seen.AsksForAdministrator.ShouldBeFalse());
+            seen => seen.AsksForAdministrator.ShouldBeFalse(),
+            seen => seen.Buttons.ShouldBe(["[Back]", "[Finish]"]));
+    });
+
+    [Fact]
+    public async Task Apply_tells_how_far_each_thing_went() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        await GoToAsync(assistant, SetupStep.Propose);
+        _downloads.Hold = new TaskCompletionSource();
+        Sta.Run(() =>
+        {
+            Press(Open(host, assistant), "GoOnButton");
+            return true;
+        });
+        await Eventually(() => assistant.State.Lines?[0].Status == SetupLineStatus.Working);
+
+        See(host, assistant).ShouldSatisfyAllConditions(
+            seen => seen.Title.ShouldBe("Applying"),
+            seen => seen.Foot.ShouldBe("Do not close the app during this step."),
+            seen => seen.HasBar.ShouldBeTrue(),
+            seen => seen.Lines[0].ShouldBe("Install Playnite | Downloading " + ApprovedComponents.Playnite.Version + ": 0%"),
+            seen => seen.Lines[^1].ShouldBe("Open with Windows | Waiting its turn"),
+            seen => seen.Buttons.ShouldBe(["(Finish)"]));
+
+        _downloads.Hold.SetResult();
+        await Eventually(() => assistant.State.IsApplied);
+
+        See(host, assistant).ShouldSatisfyAllConditions(
+            seen => seen.Title.ShouldBe("Changes applied"),
+            seen => seen.Lines.Length.ShouldBe(8),
+            seen => seen.Lines.ShouldContain("Keep a copy and set up Sunshine | Done. Sunshine is set up. | [Undo]"),
+            seen => seen.Lines[^1].ShouldBe("Open with Windows | Done"),
+            seen => seen.Buttons.ShouldBe(["[Finish]"]));
+        _startup.IsEnabled().ShouldBeTrue();
+        _fixed.ShouldBe([HealthFix.InstallExtension, HealthFix.UseSunshineLog]);
+    });
+
+    [Fact]
+    public async Task Undo_only_takes_back_the_changes_in_Sunshine() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        await GoToAsync(assistant, SetupStep.Apply);
+
+        Sta.Run(() =>
+        {
+            Buttons(Open(host, assistant)).Single(button => button.IsVisible || button.Visibility == Visibility.Visible).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            return true;
+        });
+        await Eventually(() => assistant.State.Lines!.Any(line => line.Status == SetupLineStatus.Undone));
+
+        See(host, assistant).Lines.ShouldContain("Keep a copy and set up Sunshine | Done. Sunshine is back to how it was before the changes of the app.");
+    });
+
+    [Fact]
+    public async Task What_did_not_work_is_offered_again() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        _fixAnswer = HealthAnswer.PlayniteOpen;
+        await GoToAsync(assistant, SetupStep.Apply);
+        See(host, assistant).ShouldSatisfyAllConditions(
+            seen => seen.Title.ShouldBe("Part of it did not work"),
+            seen => seen.Buttons.ShouldBe(["[Back]", "[Finish]"]));
+
+        Sta.Run(() =>
+        {
+            Press(Open(host, assistant), "BackButton");
+            return true;
+        });
+        await Eventually(() => assistant.State is { Step: SetupStep.Propose, Plan: not null, IsLooking: false });
+
+        See(host, assistant).HasBar.ShouldBeFalse();
+    });
+
+    // The strings the lines ask for, which only some PCs show.
+    [Theory]
+    [InlineData("en")]
+    [InlineData("pt-BR")]
+    public void Every_line_of_Apply_has_its_text(string language) => Sta.Run(() =>
+    {
+        try
+        {
+            Sta.UseTexts(longer: false, language);
+            string[] tasks =
+            [
+                .. SetupPlan.EachPiece.SelectMany(piece => new[] { "Install." + piece, "Update." + piece }),
+                SetupLine.Sunshine,
+                nameof(SetupSettings.SunshineLog),
+                nameof(SetupSettings.StartWithWindows),
+            ];
+            string[] keys =
+            [
+                .. tasks.Select(task => "Assistant.Task." + task),
+                .. new[] { SetupLineStatus.Waiting, SetupLineStatus.Working, SetupLineStatus.Done }.Select(status => "Assistant.Line." + status),
+                .. Enum.GetValues<SunshineAnswer>().Select(answer => "SunshineSetup.Answer." + answer),
+                "Assistant.Skipped",
+            ];
+            keys.Where(key => System.Windows.Application.Current.TryFindResource(key) is not string).ShouldBeEmpty();
+        }
+        finally
+        {
+            Sta.UseTexts(longer: false);
+        }
+
+        return true;
     });
 
     [Fact]
@@ -170,8 +287,11 @@ public sealed class AssistantWindowTests : IDisposable
     [InlineData(SetupStep.Components, "Light")]
     [InlineData(SetupStep.Propose, "Dark")]
     [InlineData(SetupStep.Propose, "Light")]
+    [InlineData(SetupStep.Apply, "Dark")]
+    [InlineData(SetupStep.Apply, "Light")]
     public async Task Each_step_matches_its_reference_picture(SetupStep step, string theme) => await WithAssistantAsync(async (host, assistant) =>
     {
+        _downloads.Wrong.Add(ComponentId.Rtss); // so the last step has a line of each kind
         await GoToAsync(assistant, step);
 
         string? problem = Sta.Run(() =>
@@ -191,8 +311,10 @@ public sealed class AssistantWindowTests : IDisposable
     [InlineData(SetupStep.Detect)]
     [InlineData(SetupStep.Components)]
     [InlineData(SetupStep.Propose)]
+    [InlineData(SetupStep.Apply)]
     public async Task Each_step_follows_the_visual_rules(SetupStep step) => await WithAssistantAsync(async (host, assistant) =>
     {
+        _downloads.Wrong.Add(ComponentId.Sunshine);
         await GoToAsync(assistant, step);
 
         string[] broken = Sta.Run(() =>
@@ -231,7 +353,7 @@ public sealed class AssistantWindowTests : IDisposable
 
         _sunshine.IsInstalled = true;
         _sunshine.HasViGEmBus = true;
-        _startsWithWindows = true;
+        _startup.Enable(@"C:\App\GameStreamingHelper.exe");
         _found = [new(HealthSubject.Extension, HealthLevel.Ok, HealthFinding.ExtensionReady)];
     }
 
@@ -240,7 +362,22 @@ public sealed class AssistantWindowTests : IDisposable
         await assistant.LookAsync(CancellationToken.None);
         while (assistant.State.Step < step)
         {
+            if (assistant.State.CanApply)
+            {
+                await assistant.ApplyAsync(CancellationToken.None);
+            }
+
             assistant.GoOn();
+        }
+    }
+
+    private static async Task Eventually(Func<bool> condition)
+    {
+        var limit = DateTime.UtcNow.AddSeconds(30);
+        while (!condition())
+        {
+            (DateTime.UtcNow < limit).ShouldBeTrue("waited 30 s");
+            await Task.Delay(20, TestContext.Current.CancellationToken);
         }
     }
 
@@ -261,12 +398,26 @@ public sealed class AssistantWindowTests : IDisposable
             .Where(button => button.Visibility == Visibility.Visible).Select(button => button.IsEnabled ? $"[{button.Content}]" : $"({button.Content})")];
         return new Seen(
             TextOf(content, "StepChipText"),
+            TextOf(content, "BodyTitle"),
             TextOf(content, "BodyLead"),
             TextOf(content, "FootText"),
             ((StackPanel)content.FindName("Body")).Children.OfType<Border>().Count(),
             buttons,
-            ((UIElement)content.FindName("AdministratorCallout")).Visibility == Visibility.Visible);
+            ((UIElement)content.FindName("AdministratorCallout")).Visibility == Visibility.Visible,
+            ((UIElement)content.FindName("Track")).Visibility == Visibility.Visible,
+            assistant.State.Lines is null ? [] : [.. ((StackPanel)content.FindName("Body")).Children.OfType<Border>().Select(LineOf)]);
     });
+
+    private static string LineOf(Border row)
+    {
+        var parts = (DockPanel)row.Child;
+        var texts = parts.Children.OfType<StackPanel>().Single().Children.OfType<TextBlock>().Select(text => text.Text);
+        var undo = parts.Children.OfType<Button>().Single();
+        return string.Join(" | ", undo.Visibility == Visibility.Visible ? texts.Append($"[{undo.Content}]") : texts);
+    }
+
+    private static IEnumerable<Button> Buttons(FrameworkElement content) =>
+        ((StackPanel)content.FindName("Body")).Children.OfType<Border>().SelectMany(row => ((DockPanel)row.Child).Children.OfType<Button>());
 
     private static List<CheckBox> Toggles(DependencyObject root)
     {
@@ -298,11 +449,22 @@ public sealed class AssistantWindowTests : IDisposable
         var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
         try
         {
-            host.UseComponents(_installed, _downloads, new FakeInstaller(_installed), new FakeInstaller(_installed), () => _streamOn);
+            var forThePc = new FakeInstaller(_installed);
+            host.UseComponents(_installed, _downloads, new FakeInstaller(_installed), forThePc, new FakePcSetup(forThePc, _sunshine), () => _streamOn);
+            host.Assistant.ShouldBeNull();
             host.UseSunshine(_sunshine, Programs, () => true, () => _streamOn);
             using var health = new HealthService(
                 _ => Task.FromResult(_found), (_, _) => Task.FromResult(HealthAnswer.None), () => _streamOn, TimeProvider.System, new NullDiagnosticLog());
-            await check(host, new SetupAssistant(health, host.Components!, host.Sunshine!, () => _startsWithWindows, TimeProvider.System));
+            host.UseHealth(health);
+            host.UseAssistant(
+                (item, _) =>
+                {
+                    _fixed.Add(item.Fix);
+                    return Task.FromResult(_fixAnswer);
+                },
+                _startup,
+                () => _streamOn);
+            await check(host, host.Assistant.ShouldNotBeNull());
         }
         finally
         {
@@ -310,5 +472,6 @@ public sealed class AssistantWindowTests : IDisposable
         }
     }
 
-    private sealed record Seen(string Chip, string Lead, string Foot, int Rows, string[] Buttons, bool AsksForAdministrator);
+    private sealed record Seen(
+        string Chip, string Title, string Lead, string Foot, int Rows, string[] Buttons, bool AsksForAdministrator, bool HasBar, string[] Lines);
 }

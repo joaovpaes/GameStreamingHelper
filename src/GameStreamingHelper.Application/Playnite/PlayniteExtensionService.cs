@@ -173,6 +173,36 @@ public sealed class PlayniteExtensionService
         return new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, GetState(folder));
     }
 
+    /// <summary>The same for an installed Playnite that never opened: it makes its data folder then, and finds the extension already in it.</summary>
+    /// <param name="appDataPath">The roaming application data of the person.</param>
+    /// <returns>The folder, to remember; null when it was not done.</returns>
+    public (PlayniteExtensionResult Result, string? Folder) InstallBeforeFirstRun(string appDataPath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(appDataPath);
+        string folder = Path.Combine(appDataPath, "Playnite");
+        if (LooksLikePlaynite(folder) || _files.DirectoryExists(TargetOf(folder)))
+        {
+            var usual = Install(folder);
+            return (usual, usual.Outcome == PlayniteExtensionOutcome.Done ? folder : null);
+        }
+
+        if (!_files.FileExists(Path.Combine(_sourceFolder, ManifestName)))
+        {
+            return (new PlayniteExtensionResult(PlayniteExtensionOutcome.Refused, PlayniteExtensionState.SourceMissing), null);
+        }
+
+        try
+        {
+            _files.ReplaceDirectory(_sourceFolder, TargetOf(folder));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return (Failure(folder, ex), null);
+        }
+
+        return (new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, GetState(folder)), folder);
+    }
+
     /// <summary>Removes the extension (only when it is this one), and the one of the old name.</summary>
     public PlayniteExtensionResult Remove(string? folder)
     {
@@ -241,9 +271,12 @@ public sealed class PlayniteExtensionService
         return trimmed;
     }
 
+    /// <summary>One that never opened has only what <see cref="InstallBeforeFirstRun"/> left in it.</summary>
     private bool LooksLikePlaynite(string folder) =>
         _files.DirectoryExists(folder)
-        && (_files.FileExists(Path.Combine(folder, "config.json")) || _files.DirectoryExists(Path.Combine(folder, "library")));
+        && (_files.FileExists(Path.Combine(folder, "config.json"))
+            || _files.DirectoryExists(Path.Combine(folder, "library"))
+            || string.Equals(ValueOf(_files.ReadText(Path.Combine(TargetOf(folder), ManifestName)), "Id"), ExtensionId, StringComparison.Ordinal));
 
     /// <summary>The value of a top-level <c>Key: value</c> line of the manifest, or null.</summary>
     private static string? ValueOf(string? manifest, string key)

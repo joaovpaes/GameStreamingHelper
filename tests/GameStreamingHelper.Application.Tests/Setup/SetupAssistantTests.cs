@@ -25,6 +25,8 @@ public sealed class SetupAssistantTests : IDisposable
     private readonly ComponentService _components;
     private readonly SunshineSetupService _setup;
     private readonly SetupAssistant _assistant;
+    private readonly TaskCompletionSource<HealthAnswer> _fix = new();
+    private bool _startsWithWindows;
     private bool _streamOn;
 
     public SetupAssistantTests()
@@ -35,10 +37,13 @@ public sealed class SetupAssistantTests : IDisposable
             () => _streamOn,
             _time,
             _log);
-        _components = new ComponentService(
-            _installed, _downloads, new FakeInstaller(_installed), new FakeInstaller(_installed), () => _streamOn, _time, _log);
+        var forThePc = new FakeInstaller(_installed);
+        var together = new TogetherInstaller(forThePc, new FakePcSetup(forThePc, _sunshine));
+        _components = new ComponentService(_installed, _downloads, new FakeInstaller(_installed), together, () => _streamOn, _time, _log);
         _setup = new SunshineSetupService(_sunshine, @"C:\Data\bin", () => true, () => _streamOn, _log);
-        _assistant = new SetupAssistant(_health, _components, _setup, () => false, _time);
+        var runner = new SetupRunner(
+            _components, together, _setup, (_, _) => _fix.Task, () => _startsWithWindows = true, () => _streamOn, _time, _log);
+        _assistant = new SetupAssistant(_health, _components, _setup, () => _startsWithWindows, runner, _time);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -127,6 +132,108 @@ public sealed class SetupAssistantTests : IDisposable
 
         _assistant.State.Work!.Pieces.ShouldNotContain(piece => piece.Id == SetupPieces.Rtss);
         _assistant.State.Work.Settings.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Aplica_o_que_foi_escolhido_e_mostra_ate_onde_foi()
+    {
+        await _assistant.ApplyAsync(Token);
+        _assistant.State.Step.ShouldBe(SetupStep.Detect, "nothing was shown yet");
+        await GoToProposeAsync();
+        _assistant.State.CanApply.ShouldBeTrue();
+
+        var apply = _assistant.ApplyAsync(Token);
+
+        // Waits for the log of Sunshine, the first thing the app does by itself here.
+        await UntilAsync(() => _assistant.State.Lines!.Any(line => line is { Task: "SunshineLog", Status: SetupLineStatus.Working }));
+        _assistant.State.ShouldSatisfyAllConditions(
+            state => state.Step.ShouldBe(SetupStep.Apply),
+            state => state.IsApplying.ShouldBeTrue(),
+            state => state.IsApplied.ShouldBeFalse(),
+            state => state.CanGoBack.ShouldBeFalse(),
+            state => state.CanGoOn.ShouldBeFalse());
+        _assistant.CanUndoSunshine.ShouldBeFalse();
+        var before = _assistant.State;
+        await _assistant.LookAsync(Token);
+        await _assistant.ApplyAsync(Token);
+        await _assistant.UndoSunshineAsync(Token);
+        _assistant.Begin();
+        _assistant.State.ShouldBe(before, "the window that opens again shows the same work");
+
+        _fix.SetResult(HealthAnswer.None);
+        await apply;
+
+        _assistant.State.ShouldSatisfyAllConditions(
+            state => state.IsApplied.ShouldBeTrue(),
+            state => state.HasLeft.ShouldBeFalse(),
+            state => state.CanGoBack.ShouldBeFalse(),
+            state => state.Lines!.ShouldAllBe(line => line.Status == SetupLineStatus.Done));
+        _startsWithWindows.ShouldBeTrue();
+
+        _assistant.Begin();
+        _assistant.State.ShouldBe(new SetupState());
+    }
+
+    // P8: what changed meanwhile is shown before it is applied.
+    [Fact]
+    public async Task O_que_nao_deu_certo_volta_a_ser_proposto()
+    {
+        await GoToProposeAsync();
+        _fix.SetResult(HealthAnswer.Failed);
+        await _assistant.ApplyAsync(Token);
+        _assistant.State.HasLeft.ShouldBeTrue();
+        _assistant.State.CanGoBack.ShouldBeTrue();
+
+        _assistant.GoBack();
+
+        _assistant.State.ShouldSatisfyAllConditions(
+            state => state.Step.ShouldBe(SetupStep.Propose), state => state.Plan.ShouldBeNull(), state => state.Lines.ShouldBeNull(), state => state.CanApply.ShouldBeFalse());
+        await _assistant.LookAsync(Token);
+
+        // The start with Windows was done.
+        _assistant.State.Work!.Settings.ShouldBeEmpty();
+        _assistant.State.Work.Sunshine.ShouldBeEmpty();
+        _assistant.State.Work.Pieces.ShouldBeEmpty();
+        _assistant.State.CanApply.ShouldBeFalse("there is nothing left the app can do");
+    }
+
+    [Theory]
+    [InlineData(null, SetupLineStatus.Undone, "SunshineSetup.Answer.Undone")]
+    [InlineData(SunshineSetupOutcome.NotAllowed, SetupLineStatus.Done, "SunshineSetup.Answer.NotAllowed")]
+    public async Task Desfazer_so_mexe_no_Sunshine(SunshineSetupOutcome? outcome, SetupLineStatus status, string note)
+    {
+        await GoToProposeAsync();
+        _fix.SetResult(HealthAnswer.None);
+        await _assistant.ApplyAsync(Token);
+        _assistant.CanUndoSunshine.ShouldBeTrue();
+        _sunshine.Answer = outcome is { } answer ? new SunshineSetupResult(answer, null) : null;
+
+        await _assistant.UndoSunshineAsync(Token);
+
+        _assistant.State.IsApplied.ShouldBeTrue();
+        var line = _assistant.State.Lines!.Single(line => line.Task == SetupLine.Sunshine);
+        (line.Status, line.Note).ShouldBe((status, note));
+        _assistant.CanUndoSunshine.ShouldBe(outcome is not null);
+        _installed.Count.ShouldBe(ApprovedComponents.All.Count, "the programs stay");
+    }
+
+    private async Task GoToProposeAsync()
+    {
+        _sunshine.IsInstalled = false;
+        _sunshine.HasViGEmBus = false;
+        await _assistant.LookAsync(Token);
+        _assistant.GoOn();
+        _assistant.GoOn();
+        _assistant.GoOn();
+        _assistant.State.Step.ShouldBe(SetupStep.Propose, "only \"Apply\" goes further");
+    }
+
+    private static async Task UntilAsync(Func<bool> happened)
+    {
+        while (!happened())
+        {
+            await Task.Delay(1, Token);
+        }
     }
 
     [Fact]
