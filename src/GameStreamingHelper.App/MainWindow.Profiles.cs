@@ -77,6 +77,7 @@ public partial class MainWindow
         ShowEditorHeader(profile);
         ShowRecentClients();
         ProfilesMessage.Text = string.Empty;
+        _saysSaved = false;
         _loadingProfiles = false;
         UpdateModeFields();
         FillProfileCombos(input.Controller);
@@ -212,7 +213,11 @@ public partial class MainWindow
         if (await TrySaveProfilesAsync(settings => WithProfile(settings, profile, makeDefault)))
         {
             LoadProfiles(profile.Id);
-            ProfilesMessage.Text = Text("Profiles.Saved");
+
+            // The first profile of a device: from here on, the game is up to the person (ADR 0052).
+            bool isNewDevice = existing is null && profile.Match.ClientNames.Count > 0;
+            ProfilesMessage.Text = Text(isNewDevice ? "Devices.ProfileSaved" : "Profiles.Saved");
+            _saysSaved = true;
         }
     }
 

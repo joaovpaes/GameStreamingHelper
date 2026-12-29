@@ -67,7 +67,8 @@
     <sys:String x:Key="Devices.Forgotten">Device removed from the list. It shows up again on its next connection.</sys:String>
     <sys:String x:Key="Devices.CreateProfile">Create profile</sys:String>
     <sys:String x:Key="Devices.CreateProfileNamed">Create profile for {0}</sys:String>
-    <sys:String x:Key="Devices.ProfileDraft">New profile for "{0}": choose the resolution, HDR and FPS limit and click Save profile. Nothing is saved until then.</sys:String>
+    <sys:String x:Key="Devices.ProfileSaved">Profile saved · applies on the next connection. Then try this device with a game for 10 minutes and tune the game.</sys:String>
+    <sys:String x:Key="Devices.ProfileDraft">New profile for "{0}": choose the resolution, HDR and FPS limit and click Save.</sys:String>
     <sys:String x:Key="Log.Filter.Label">Filter by area</sys:String>
     <sys:String x:Key="Log.Filter.All">All</sys:String>
     <sys:String x:Key="LogView.Copy">Copy</sys:String>
@@ -758,8 +759,8 @@
     <sys:String x:Key="Overlay.NewProfile.TextWithBase">The profile is only for this device, and profile {0} does not change. You can change its name and icon in the app on the PC.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.Confirm">Create</sys:String>
     <sys:String x:Key="Overlay.NewProfile.Creating">Creating the profile…</sys:String>
-    <sys:String x:Key="Overlay.NewProfile.Created">Profile {0} created and in use.</sys:String>
-    <sys:String x:Key="Overlay.NewProfile.CreatedForNext">Profile {0} created. It applies from the next stream on; the current one stays as it is.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Created">Profile {0} created and in use. Try this device with a game for 10 minutes and tune the game.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.CreatedForNext">Profile {0} created. It applies from the next stream on; the current one stays as it is. In the next one, try a game for 10 minutes and tune the game.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.Exists">This device already has a profile. Nothing was created.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.BaseGone">Not created: the profile in use no longer exists. Pick another one in the list and try again.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.Failed">Could not create the profile: {0} The other profiles stay as they were.</sys:String>

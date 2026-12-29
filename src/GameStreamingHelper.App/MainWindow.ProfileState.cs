@@ -18,6 +18,9 @@ public partial class MainWindow
     /// <summary>A new profile that opened already filled: it can be saved before any edit.</summary>
     private bool _unsavedCopy;
 
+    /// <summary>The answer on the screen is "saved": the next edit makes it wrong.</summary>
+    private bool _saysSaved;
+
     private bool HasUnsavedProfileEdits => IsEditingProfile && EditorState().IsDirty;
 
     private ProfileEditorState EditorState() => ProfileEditorState.Evaluate(
@@ -42,6 +45,11 @@ public partial class MainWindow
         var state = EditorState();
         UnsavedChip.Visibility = state.IsDirty ? Visibility.Visible : Visibility.Collapsed;
         SaveProfileButton.IsEnabled = state.CanSave;
+        if (state.IsDirty && _saysSaved)
+        {
+            ProfilesMessage.Text = string.Empty;
+            _saysSaved = false;
+        }
 
         bool name = state.Errors.Contains(ProfileFormError.NameEmpty);
         bool resolution = state.Errors.Contains(ProfileFormError.ResolutionInvalid);

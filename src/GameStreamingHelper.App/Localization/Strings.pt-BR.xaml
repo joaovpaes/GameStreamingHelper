@@ -67,7 +67,8 @@
     <sys:String x:Key="Devices.Forgotten">Aparelho removido da lista. Ele aparece de novo na próxima conexão.</sys:String>
     <sys:String x:Key="Devices.CreateProfile">Criar perfil</sys:String>
     <sys:String x:Key="Devices.CreateProfileNamed">Criar perfil para {0}</sys:String>
-    <sys:String x:Key="Devices.ProfileDraft">Perfil novo para "{0}": escolha a resolução, o HDR e o limite de FPS e clique em Salvar perfil. Nada é salvo antes disso.</sys:String>
+    <sys:String x:Key="Devices.ProfileSaved">Perfil salvo · vale na próxima conexão. Nela, teste este aparelho com um jogo por 10 minutos e ajuste o jogo.</sys:String>
+    <sys:String x:Key="Devices.ProfileDraft">Perfil novo para "{0}": escolha a resolução, o HDR e o limite de FPS e clique em Salvar.</sys:String>
     <sys:String x:Key="Log.Filter.Label">Filtrar por área</sys:String>
     <sys:String x:Key="Log.Filter.All">Tudo</sys:String>
     <sys:String x:Key="LogView.Copy">Copiar</sys:String>
@@ -758,8 +759,8 @@
     <sys:String x:Key="Overlay.NewProfile.TextWithBase">O perfil vale só para este aparelho, e o perfil {0} não muda. O nome e o ícone podem ser trocados no app do PC.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.Confirm">Criar</sys:String>
     <sys:String x:Key="Overlay.NewProfile.Creating">Criando o perfil…</sys:String>
-    <sys:String x:Key="Overlay.NewProfile.Created">Perfil {0} criado e em uso.</sys:String>
-    <sys:String x:Key="Overlay.NewProfile.CreatedForNext">Perfil {0} criado. Ele vale a partir da próxima transmissão; a de agora continua como está.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Created">Perfil {0} criado e em uso. Teste este aparelho com um jogo por 10 minutos e ajuste o jogo.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.CreatedForNext">Perfil {0} criado. Ele vale a partir da próxima transmissão; a de agora continua como está. Na próxima, teste um jogo por 10 minutos e ajuste o jogo.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.Exists">Este aparelho já tem um perfil. Nada foi criado.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.BaseGone">Não criou: o perfil em uso não existe mais. Escolha outro na lista e tente de novo.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.Failed">Não criou o perfil: {0} Os outros perfis continuam como eram.</sys:String>
