@@ -1162,6 +1162,36 @@
                     </DockPanel>
                     <StackPanel x:Name="ComponentsList" Margin="{StaticResource Space.Top.6}" />
 </StackPanel></Border>
+<Border x:Name="SunshinePanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
+                    <DockPanel>
+                        <Border x:Name="SunshineReadyChip" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}"
+                                Style="{StaticResource Chip.Accent}">
+                            <TextBlock Style="{StaticResource Text.Chip.Accent}" Text="{DynamicResource SunshineSetup.Ready}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource SunshineSetup.Title}" />
+                            <TextBlock x:Name="SunshineSentence" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock x:Name="SunshineNote" Margin="{StaticResource Space.Top.3}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                    <StackPanel x:Name="SunshineChanges" Margin="{StaticResource Space.Top.6}" />
+                    <ContentControl x:Name="SunshineCallout" Style="{StaticResource Callout.Info}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource SunshineSetup.Callout.Title}" />
+                            <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource SunshineSetup.Callout.Text}" />
+                        </StackPanel>
+                    </ContentControl>
+                    <DockPanel x:Name="SunshineFoot" Margin="{StaticResource Space.Top.6}">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}">
+                            <Button x:Name="UndoSunshineButton" Style="{StaticResource Button.Secondary}" Padding="{StaticResource Space.Button}"
+                                    Content="{DynamicResource SunshineSetup.Undo}" Click="OnUndoSunshine" />
+                            <Button x:Name="ApplySunshineButton" Margin="{StaticResource Space.Left.3}" Style="{StaticResource Button.Primary}"
+                                    Padding="{StaticResource Space.Button}" Click="OnApplySunshine" />
+                        </StackPanel>
+                        <TextBlock x:Name="SunshineAnswerText" VerticalAlignment="Center" Style="{StaticResource Text.Body}" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" />
+                    </DockPanel>
+</StackPanel></Border>
 <Border x:Name="StoresPanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}"><StackPanel>
                     <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Stores}" />
                     <StackPanel x:Name="StoresSwitch" />

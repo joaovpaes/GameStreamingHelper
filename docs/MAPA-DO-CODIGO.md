@@ -139,8 +139,10 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
 - `El/Sunshine/SunshineChanger.cs`: grava e desfaz como administrador, só pelo aviso do Windows; `El/Sunshine/WindowsSunshineService.cs`: para e liga o Sunshine;
   `P/SunshineSetupContract.cs`: o combinado entre os dois lados
 - `A/Sunshine/ISunshineConfiguration.cs`, `A/Sunshine/SunshineRequest.cs` e `I/Sunshine/WindowsSunshineConfiguration.cs`: o lado do app
+- `A/Sunshine/SunshineSetupService.cs` e `SunshineSetupState.cs`: o que o cartão mostra e pede; `App/MainWindow.Sunshine.cs` e `App/Services/AppHost.Sunshine.cs`: o cartão
+  da tela Geral (`app.sunshineSetup`, desligado de fábrica)
 
-**Testes:** `A.T/Sunshine/`, `El.T/Sunshine/`, `I.T/Sunshine/`; `SunshineTrialTests.cs` muda um Sunshine de verdade numa máquina limpa (fluxo semanal e PR que muda o
+**Testes:** `A.T/Sunshine/`, `El.T/Sunshine/`, `I.T/Sunshine/`, `App.T/Rendering/SunshineCardTests.cs`; `SunshineTrialTests.cs` muda um Sunshine de verdade numa máquina limpa (fluxo semanal e PR que muda o
 auxiliar; nunca neste PC)
 **Antes de mexer:** ADRs 0027 (decisão do E52), 0017 (seção 12), 0028 (seção 2), 0026; skill `sh-revisao-elevado`
 **Armadilhas:** opção repetida no `sunshine.conf`: vale a primeira; a página do Sunshine regrava o arquivo e tira o que está no padrão; comando que falha impede a

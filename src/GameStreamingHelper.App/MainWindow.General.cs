@@ -44,6 +44,7 @@ public partial class MainWindow
         FillFeatures();
         RefreshUpdates();
         LookAtComponents();
+        LookAtSunshine();
         GeneralMessage.Text = string.Empty;
         _loadingGeneral = false;
     }
@@ -107,6 +108,8 @@ public partial class MainWindow
             ((App)System.Windows.Application.Current).ApplyLanguage(language);
             RefreshUpdates();
             RefreshComponents();
+            _sunshineDrawn = null; // its rows are texts put together here
+            RefreshSunshine();
             GeneralMessage.Text = string.Empty;
         }
     }

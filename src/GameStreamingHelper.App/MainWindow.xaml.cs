@@ -45,6 +45,7 @@ public partial class MainWindow : Window
         BuildProfileCombos();
         WatchUpdates();
         WatchComponents();
+        WatchSunshine();
         _host.Settings.Changed += settings => _host.Fire(Dispatcher.InvokeAsync(() => OnSettingsPublished(settings)).Task, "ui", "OnSettingsPublished");
 
         // Not set in XAML: SelectionChanged would fire before PageTitle exists.

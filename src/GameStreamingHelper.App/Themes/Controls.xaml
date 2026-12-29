@@ -189,6 +189,16 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <!-- One changed value, before and after: the old one is also struck through, so it never depends on color alone. -->
+    <Style x:Key="Text.Diff.Before" TargetType="TextBlock" BasedOn="{StaticResource Text.LogRow}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextMute}" />
+        <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
+
+    <Style x:Key="Text.Diff.After" TargetType="TextBlock" BasedOn="{StaticResource Text.LogRow}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Ok}" />
+    </Style>
+
     <!-- Segmented choice: a ListBox of a few options side by side. The chosen one is raised and outlined,
          so it never depends on color alone; the arrows move the choice. -->
     <Style x:Key="Segment" TargetType="ListBoxItem">

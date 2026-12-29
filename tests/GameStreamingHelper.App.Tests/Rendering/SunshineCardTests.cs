@@ -1,0 +1,291 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using GameStreamingHelper.App.Services;
+using GameStreamingHelper.Application.Sunshine;
+using GameStreamingHelper.Application.Tests.Sunshine;
+using GameStreamingHelper.Domain.Features;
+using GameStreamingHelper.Domain.Settings;
+using GameStreamingHelper.Protocol;
+using Shouldly;
+using Xunit;
+using Button = System.Windows.Controls.Button;
+using CheckBox = System.Windows.Controls.CheckBox;
+
+namespace GameStreamingHelper.App.Tests.Rendering;
+
+/// <summary>E52c (ADR 0027): the "Sunshine settings" card of the General screen, over a Sunshine made of two texts.</summary>
+[Collection(Sta.Collection)]
+public sealed class SunshineCardTests : IDisposable
+{
+    private const string ScreenOn = "dd_configuration_option = ensure_active\n";
+
+    // A folder with the same name on every PC: it is in the pictures.
+    private const string Programs = @"C:\Users\Ana\AppData\Local\GameStreamingHelper\bin";
+    private const string WithPlaynite = """{"apps":[{"name":"Playnite","cmd":"C:\\Playnite\\Playnite.FullscreenApp.exe"}]}""";
+    private const string FromAnOldFolder = """{"apps":[{"name":"Playnite","cmd":"\"D:\\Apps\\SunshineHelper.LaunchWait.exe\" C:\\Playnite\\Playnite.FullscreenApp.exe","prep-cmd":[{"do":"\"D:\\Apps\\SunshineHelper.Trigger.exe\" start","undo":"\"D:\\Apps\\SunshineHelper.Trigger.exe\" end","elevated":true}]}]}""";
+
+    private static readonly Size _tallWindow = new(1240, 2600);
+
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "shtests", Guid.NewGuid().ToString("N"));
+    private readonly FakeSunshine _sunshine = new(Programs) { Files = new SunshineFiles(ScreenOn, WithPlaynite) };
+    private readonly FakeMainWindowEnvironment _environment = new();
+    private bool _programsThere = true;
+
+    public SunshineCardTests() => Directory.CreateDirectory(_folder);
+
+    public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    [Fact]
+    public async Task With_the_switch_off_there_is_no_card_and_nobody_reads_Sunshine() => await WithHostAsync(switchOn: false, async host =>
+    {
+        Card(host).Shown.ShouldBeFalse();
+        await Task.Delay(50, TestContext.Current.CancellationToken);
+        host.Sunshine!.State.ShouldBeNull();
+    });
+
+    [Fact]
+    public async Task Shows_before_and_after_applies_and_takes_it_back() => await WithHostAsync(switchOn: true, async host =>
+    {
+        await LookAsync(host);
+        var card = Card(host);
+        card.Parts.ShouldBe(["Leave the screen to this app", "Tell this app when the stream begins and ends"]);
+        card.Lines[0].ShouldBe(["Sunshine setting", "ensure_active", "disabled"]);
+        card.Lines[1].ShouldBe(["Playnite: commands at the start and at the end", "(none)", $"\"{Programs}\\GameStreamingHelper.Trigger.exe\" start\r\n\"{Programs}\\GameStreamingHelper.Trigger.exe\" end"]);
+        card.Apply.ShouldBe("Apply 2 changes");
+        card.Undo.ShouldBeFalse();
+        card.Ready.ShouldBeFalse();
+
+        Click(host, "ApplySunshineButton");
+        await Eventually(() => host.Sunshine!.State!.Answer == SunshineAnswer.Applied && !host.Sunshine.IsBusy);
+        await LookedByTheCardAsync(host);
+
+        card = Card(host);
+        card.Apply.ShouldBeNull();
+        card.Lines.ShouldBeEmpty();
+        card.Ready.ShouldBeTrue();
+        card.Undo.ShouldBeTrue();
+
+        Click(host, "UndoSunshineButton");
+        await Eventually(() => host.Sunshine!.State!.Answer == SunshineAnswer.Undone && !host.Sunshine.IsBusy);
+
+        _sunshine.Files!.Conf.ShouldBe(ScreenOn);
+        _sunshine.Asked.ShouldBe(["apply All", "undo"]);
+    });
+
+    [Fact]
+    public async Task A_command_that_runs_for_every_application_says_so() => await WithHostAsync(switchOn: true, async host =>
+    {
+        _sunshine.Files = new SunshineFiles(
+            """global_prep_cmd = [{"do":"\"D:\\Apps\\GameStreamingHelper.Trigger.exe\" start","undo":"\"D:\\Apps\\GameStreamingHelper.Trigger.exe\" end"}]""" + "\ndd_configuration_option = disabled\n",
+            WithPlaynite);
+
+        await LookAsync(host);
+
+        Card(host).Lines.ShouldHaveSingleItem()[0].ShouldBe("All applications: commands at the start and at the end");
+    });
+
+    [Fact]
+    public async Task Only_what_is_chosen_is_applied() => await WithHostAsync(switchOn: true, async host =>
+    {
+        await LookAsync(host);
+        Sta.Run(() =>
+        {
+            var content = Open(host);
+            var choices = Choices(content);
+            var apply = (Button)content.FindName("ApplySunshineButton");
+            choices[1].IsChecked = false;
+            apply.Content.ShouldBe("Apply 1 change");
+            choices[0].IsChecked = false;
+            apply.Content.ShouldBe("Apply");
+            apply.IsEnabled.ShouldBeFalse();
+            choices[0].IsChecked = true;
+            apply.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            return true;
+        });
+
+        await Eventually(() => _sunshine.Asked.Count == 1);
+
+        _sunshine.Asked.ShouldBe(["apply Screen"]);
+    });
+
+    [Fact]
+    public async Task While_Sunshine_changes_the_card_waits_and_says_what_to_do() => await WithHostAsync(switchOn: true, async host =>
+    {
+        await LookAsync(host);
+        FootOf(host).ShouldBe(("You choose what to apply.", true, true));
+        _sunshine.Hold = new TaskCompletionSource();
+
+        Click(host, "ApplySunshineButton");
+        await Eventually(() => _sunshine.Asked.Count == 1);
+        (string text, bool canApply, bool canChoose) = FootOf(host);
+        text.ShouldStartWith("Setting up Sunshine. If Windows asks for permission");
+        canApply.ShouldBeFalse();
+        canChoose.ShouldBeFalse();
+
+        _sunshine.Hold.SetResult();
+        await Eventually(() => !host.Sunshine!.IsBusy);
+        host.Sunshine!.State!.Answer.ShouldBe(SunshineAnswer.Applied);
+    });
+
+    [Fact]
+    public async Task A_change_is_read_aloud_as_before_and_after() => await WithHostAsync(switchOn: true, async host =>
+    {
+        await LookAsync(host);
+
+        string[] names = Sta.Run(() => Lines(Open(host))[0].Children.OfType<TextBlock>().Select(AutomationProperties.GetName).ToArray());
+
+        names[1].ShouldBe("Before: ensure_active");
+        names[3].ShouldBe("After: disabled");
+    });
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("pt-BR")]
+    public void Every_state_and_answer_has_its_text(string language)
+    {
+        string[] keys =
+        [
+            .. Enum.GetNames<SunshineStanding>().Select(name => "Standing." + name),
+            .. Enum.GetNames<SunshineCommandsNote>().Where(name => name != "None").Select(name => "Note." + name),
+            .. Enum.GetNames<SunshineAnswer>().Select(name => "Answer." + name),
+            .. Enum.GetNames<SunshineChangeKind>().Select(name => "Change." + name),
+        ];
+
+        var missing = Sta.Run(() =>
+        {
+            Sta.UseTexts(longer: false, language);
+            try
+            {
+                return keys.Where(key => System.Windows.Application.Current.TryFindResource("SunshineSetup." + key) is not string).ToArray();
+            }
+            finally
+            {
+                Sta.UseTexts(longer: false);
+            }
+        });
+
+        missing.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("first", "Dark")]
+    [InlineData("first", "Light")]
+    [InlineData("moved", "Dark")]
+    [InlineData("moved", "Light")]
+    [InlineData("ready", "Dark")]
+    [InlineData("ready", "Light")]
+    [InlineData("waiting", "Dark")]
+    [InlineData("waiting", "Light")]
+    public async Task The_Sunshine_card_matches_its_reference_picture(string state, string theme) => await WithHostAsync(switchOn: true, async host =>
+    {
+        if (state == "moved")
+        {
+            _sunshine.Files = new SunshineFiles("dd_configuration_option = disabled\n", FromAnOldFolder);
+        }
+
+        _programsThere = state != "waiting";
+        await LookAsync(host);
+        if (state == "ready")
+        {
+            await host.Sunshine!.ApplyAsync(SunshineParts.All, CancellationToken.None);
+        }
+
+        string? problem = Sta.Run(() => ReferencePictures.Compare($"general-sunshine-{state}-{theme.ToLowerInvariant()}-100", Draw(host, theme)));
+
+        (problem ?? string.Empty).ShouldBeEmpty();
+    });
+
+    private CroppedBitmap Draw(AppHost host, string theme)
+    {
+        var content = Open(host, theme);
+        content.Measure(_tallWindow);
+        content.Arrange(new Rect(_tallWindow));
+        content.UpdateLayout();
+        var page = new RenderTargetBitmap((int)_tallWindow.Width, (int)_tallWindow.Height, 96, 96, PixelFormats.Pbgra32);
+        page.Render(content);
+        var card = (FrameworkElement)content.FindName("SunshinePanel");
+        Point corner = card.TranslatePoint(default, content);
+        var picture = new CroppedBitmap(page, new Int32Rect((int)corner.X, (int)corner.Y, (int)Math.Ceiling(card.ActualWidth), (int)Math.Ceiling(card.ActualHeight)));
+        picture.Freeze();
+        return picture;
+    }
+
+    private FrameworkElement Open(AppHost host, string theme = "Dark") => PageLayout.Open(host, _environment, "General", theme);
+
+    /// <summary>The look of the page itself runs in the background; this one is waited for.</summary>
+    private static async Task LookAsync(AppHost host)
+    {
+        await LookedByTheCardAsync(host);
+        host.Sunshine!.Look();
+    }
+
+    private static Task LookedByTheCardAsync(AppHost host) => Eventually(() => !host.Sunshine!.IsBusy);
+
+    private void Click(AppHost host, string button) => Sta.Run(() =>
+    {
+        ((Button)Open(host).FindName(button)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        return true;
+    });
+
+    private (string Text, bool CanApply, bool CanChoose) FootOf(AppHost host) => Sta.Run(() =>
+    {
+        var content = Open(host);
+        return (
+            ((TextBlock)content.FindName("SunshineAnswerText")).Text,
+            ((Button)content.FindName("ApplySunshineButton")).IsEnabled,
+            ((UIElement)content.FindName("SunshineChanges")).IsEnabled);
+    });
+
+    private static List<StackPanel> Rows(FrameworkElement content) =>
+        [.. ((StackPanel)content.FindName("SunshineChanges")).Children.OfType<Border>().Select(row => (StackPanel)row.Child)];
+
+    private static List<CheckBox> Choices(FrameworkElement content) => [.. Rows(content).Select(row => row.Children.OfType<CheckBox>().Single())];
+
+    private static List<Grid> Lines(FrameworkElement content) => [.. Rows(content).SelectMany(row => row.Children.OfType<Grid>())];
+
+    private Seen Card(AppHost host) => Sta.Run(() =>
+    {
+        var content = Open(host);
+        var apply = (Button)content.FindName("ApplySunshineButton");
+        return new Seen(
+            IsShown(content, "SunshinePanel"),
+            IsShown(content, "SunshineReadyChip"),
+            IsShown(content, "UndoSunshineButton"),
+            IsShown(content, "ApplySunshineButton") ? (string)apply.Content : null,
+            [.. Choices(content).Select(choice => (string)choice.Content)],
+            [.. Lines(content).Select(line => line.Children.OfType<TextBlock>().Select(text => text.Text).Where(text => text != "›").ToArray())]);
+    });
+
+    private static bool IsShown(FrameworkElement content, string name) => ((UIElement)content.FindName(name)).Visibility == Visibility.Visible;
+
+    private async Task WithHostAsync(bool switchOn, Func<AppHost, Task> check)
+    {
+        var settings = AppSettings.CreateDefault();
+        var host = await AppHost.StartOfflineAsync(settings with { Features = settings.Features.With(FeatureCatalog.SunshineSetupKey, switchOn) }, _folder);
+        try
+        {
+            host.UseSunshine(_sunshine, Programs, () => _programsThere, () => false);
+            await check(host);
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    private static async Task Eventually(Func<bool> condition)
+    {
+        var limit = DateTime.UtcNow.AddSeconds(30);
+        while (!condition())
+        {
+            (DateTime.UtcNow < limit).ShouldBeTrue("waited 30 s");
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+    }
+
+    private sealed record Seen(bool Shown, bool Ready, bool Undo, string? Apply, IReadOnlyList<string> Parts, IReadOnlyList<string[]> Lines);
+}

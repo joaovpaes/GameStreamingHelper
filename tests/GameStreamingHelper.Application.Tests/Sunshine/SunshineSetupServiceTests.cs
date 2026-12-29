@@ -1,0 +1,278 @@
+using GameStreamingHelper.Application.Diagnostics;
+using GameStreamingHelper.Application.Sunshine;
+using GameStreamingHelper.Application.Tests.Updates;
+using GameStreamingHelper.Protocol;
+using Shouldly;
+using Xunit;
+
+namespace GameStreamingHelper.Application.Tests.Sunshine;
+
+/// <summary>E52c (ADR 0027): what the card of Sunshine shows, and what it asks for.</summary>
+public sealed class SunshineSetupServiceTests
+{
+    private const string Programs = @"C:\Data\bin";
+    private const string ScreenOn = "dd_configuration_option = ensure_active\n";
+    private const string WithPlaynite = """{"apps":[{"name":"Playnite","cmd":"Playnite.FullscreenApp.exe"}]}""";
+
+    private readonly FakeSunshine _sunshine = new(Programs) { Files = new SunshineFiles(ScreenOn, WithPlaynite) };
+    private readonly UpdateLog _log = new();
+    private bool _programsThere = true;
+    private bool _streamOn;
+
+    [Fact]
+    public void Olhar_mostra_o_que_mudaria_e_nao_pede_nada()
+    {
+        var service = NewService();
+        service.State.ShouldBeNull("before the first look");
+
+        service.Look();
+
+        var state = service.State!;
+        state.Standing.ShouldBe(SunshineStanding.ToChange);
+        state.Note.ShouldBe(SunshineCommandsNote.None);
+        state.Changes.Select(SunshineSetupState.PartOf).ShouldBe([SunshineParts.Screen, SunshineParts.Commands]);
+        state.Of(SunshineParts.Commands).ShouldHaveSingleItem().Name.ShouldBe("Playnite");
+        state.CanUndo.ShouldBeFalse();
+        state.Answer.ShouldBeNull();
+        _sunshine.Asked.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Aplicar_muda_o_que_foi_mostrado_e_desfazer_devolve()
+    {
+        var before = _sunshine.Files;
+        var service = Looked();
+
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+
+        var state = service.State!;
+        state.Standing.ShouldBe(SunshineStanding.Ready);
+        state.CanUndo.ShouldBeTrue();
+        state.Answer.ShouldBe(SunshineAnswer.Applied);
+
+        await service.UndoAsync(CancellationToken.None);
+
+        service.State!.Answer.ShouldBe(SunshineAnswer.Undone);
+        service.State.CanUndo.ShouldBeFalse();
+        _sunshine.Files!.Conf.ShouldBe(before!.Conf);
+        _sunshine.Asked.ShouldBe(["apply All", "undo"]);
+        _log.Events.ShouldBe([DiagnosticEvents.SunshineSetUp, DiagnosticEvents.SunshineSetUp]);
+    }
+
+    [Fact]
+    public async Task So_pede_a_parte_escolhida_e_que_tem_o_que_mudar()
+    {
+        var service = Looked();
+        await service.ApplyAsync(SunshineParts.None, CancellationToken.None);
+        _sunshine.Asked.ShouldBeEmpty("nothing was chosen");
+
+        await service.ApplyAsync(SunshineParts.Screen, CancellationToken.None);
+        service.State!.Changes.Select(SunshineSetupState.PartOf).ShouldBe([SunshineParts.Commands], "the rest waits for the person");
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+
+        _sunshine.Asked.ShouldBe(["apply Screen", "apply Commands"]);
+    }
+
+    [Fact]
+    public async Task Nada_a_desfazer_nao_pede_nada()
+    {
+        await Looked().UndoAsync(CancellationToken.None);
+
+        _sunshine.Asked.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Com_transmissao_nem_chega_a_pedir()
+    {
+        _streamOn = true;
+        var service = Looked();
+
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+
+        service.State!.Answer.ShouldBe(SunshineAnswer.StreamOn);
+        service.State.Standing.ShouldBe(SunshineStanding.ToChange);
+        _sunshine.Asked.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Configuracao_mudada_depois_de_mostrada_e_mostrada_de_novo()
+    {
+        var service = Looked();
+        _sunshine.Files = new SunshineFiles("fps = [30]\n", WithPlaynite);
+
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+
+        service.State!.Answer.ShouldBe(SunshineAnswer.Changed);
+        service.State.Changes.ShouldHaveSingleItem().Kind.ShouldBe(SunshineChangeKind.Preparation);
+        _log.Events.ShouldBe([DiagnosticEvents.SunshineSetupFailed]);
+    }
+
+    [Fact]
+    public async Task Olhar_de_novo_apaga_a_resposta_anterior()
+    {
+        var service = Looked();
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+
+        service.Look();
+
+        service.State!.Answer.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(SunshineSetupOutcome.Done, SunshineAnswer.Applied)]
+    [InlineData(SunshineSetupOutcome.DoneInPart, SunshineAnswer.UndoneInPart)]
+    [InlineData(SunshineSetupOutcome.NotAllowed, SunshineAnswer.NotAllowed)]
+    [InlineData(SunshineSetupOutcome.OtherAccount, SunshineAnswer.OtherAccount)]
+    [InlineData(SunshineSetupOutcome.NoSunshine, SunshineAnswer.NoSunshine)]
+    [InlineData(SunshineSetupOutcome.Changed, SunshineAnswer.Changed)]
+    [InlineData(SunshineSetupOutcome.StreamOn, SunshineAnswer.StreamOn)]
+    [InlineData(SunshineSetupOutcome.NotUnderstood, SunshineAnswer.NotUnderstood)]
+    [InlineData(SunshineSetupOutcome.ProgramMissing, SunshineAnswer.ProgramMissing)]
+    [InlineData(SunshineSetupOutcome.LeftInPart, SunshineAnswer.LeftInPart)]
+    [InlineData(SunshineSetupOutcome.SunshineClosed, SunshineAnswer.SunshineClosed)]
+    [InlineData(SunshineSetupOutcome.Failed, SunshineAnswer.Failed)]
+    public async Task Cada_fim_tem_a_sua_resposta(SunshineSetupOutcome outcome, SunshineAnswer expected)
+    {
+        _sunshine.Answer = new SunshineSetupResult(outcome, 7);
+        var service = Looked();
+
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+
+        service.State!.Answer.ShouldBe(expected);
+        _log.Lines.ShouldBe([$"Sunshine: {expected} (code 7)"]);
+    }
+
+    [Fact]
+    public async Task Um_erro_inesperado_vira_resposta_e_deixa_tentar_de_novo()
+    {
+        _sunshine.Breaks = new InvalidOperationException(@"C:\Users\someone");
+        var service = Looked();
+
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+
+        service.State!.Answer.ShouldBe(SunshineAnswer.Failed);
+        service.IsBusy.ShouldBeFalse();
+        _log.Lines.ShouldHaveSingleItem().ShouldNotContain("Users");
+    }
+
+    [Fact]
+    public async Task Fechar_o_app_no_meio_nao_e_erro()
+    {
+        using var closing = new CancellationTokenSource();
+        _sunshine.Breaks = new OperationCanceledException();
+        var service = Looked();
+        await closing.CancelAsync();
+
+        await service.ApplyAsync(SunshineParts.All, closing.Token);
+
+        _log.Lines.ShouldBeEmpty();
+        service.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Uma_coisa_de_cada_vez()
+    {
+        _sunshine.Hold = new TaskCompletionSource();
+        var service = Looked();
+        int changed = 0;
+        service.Changed += () => changed++;
+
+        var first = service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+        service.IsBusy.ShouldBeTrue();
+        service.IsChanging.ShouldBeTrue();
+        changed.ShouldBe(1, "the screen shows that it began");
+        await service.UndoAsync(CancellationToken.None);
+        service.Look();
+        _sunshine.Hold.SetResult();
+        await first;
+
+        service.IsBusy.ShouldBeFalse();
+        changed.ShouldBe(2);
+        _sunshine.Asked.ShouldBe(["apply All"]);
+    }
+
+    [Fact]
+    public void Sem_Sunshine_ou_sem_conseguir_ler_nao_ha_o_que_mudar()
+    {
+        _sunshine.IsInstalled = false;
+        Looked().State.ShouldBe(new SunshineSetupState(SunshineStanding.Missing, []), new SameState());
+
+        _sunshine.IsInstalled = true;
+        _sunshine.Files = null;
+        Looked().State!.Standing.ShouldBe(SunshineStanding.NotUnderstood);
+
+        _sunshine.Files = new SunshineFiles(ScreenOn, "{");
+        Looked().State!.Standing.ShouldBe(SunshineStanding.NotUnderstood);
+    }
+
+    // Sunshine opens no stream when a command does not run (P3), so they are only shown when they can.
+    [Fact]
+    public async Task Sem_os_programas_na_pasta_fixa_os_comandos_esperam()
+    {
+        _programsThere = false;
+        var service = Looked();
+
+        service.State!.Note.ShouldBe(SunshineCommandsNote.ProgramsNotThere);
+        service.State.Changes.ShouldHaveSingleItem().Kind.ShouldBe(SunshineChangeKind.Option);
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+        _sunshine.Asked.ShouldBe(["apply Screen"]);
+        service.State.Standing.ShouldBe(SunshineStanding.Ready);
+        service.State.Note.ShouldBe(SunshineCommandsNote.ProgramsNotThere, "it is not all set yet");
+
+        _programsThere = true;
+        service.Look();
+        service.State.Changes.ShouldHaveSingleItem().Kind.ShouldBe(SunshineChangeKind.Preparation);
+    }
+
+    [Fact]
+    public void Pasta_que_o_Sunshine_nao_abre_deixa_os_comandos_de_fora()
+    {
+        var service = new SunshineSetupService(_sunshine, @"C:\Users\a$b\bin", () => true, () => false, _log);
+
+        service.Look();
+
+        service.State!.Note.ShouldBe(SunshineCommandsNote.FolderName);
+        service.State.Changes.ShouldHaveSingleItem().Kind.ShouldBe(SunshineChangeKind.Option);
+    }
+
+    [Fact]
+    public void Diz_quando_o_Sunshine_guarda_os_aplicativos_em_outro_arquivo()
+    {
+        _sunshine.Files = new SunshineFiles("file_apps = D:/x.json\n", null);
+
+        Looked().State!.ShouldSatisfyAllConditions(
+            state => state.Note.ShouldBe(SunshineCommandsNote.AppsElsewhere), state => state.Standing.ShouldBe(SunshineStanding.Ready));
+    }
+
+    // "All set" would be wrong: without it no device profile is ever applied.
+    [Fact]
+    public void Sem_um_aplicativo_que_abre_o_Playnite_diz_que_falta()
+    {
+        _sunshine.Files = new SunshineFiles(string.Empty, """{"apps":[{"name":"Desktop","cmd":""}]}""");
+        Looked().State!.Standing.ShouldBe(SunshineStanding.NoPlaynite);
+
+        _sunshine.Files = new SunshineFiles(string.Empty, null);
+        Looked().State!.Standing.ShouldBe(SunshineStanding.NoPlaynite);
+
+        _sunshine.Files = new SunshineFiles("""global_prep_cmd = [{"do":"C:\\Data\\bin\\GameStreamingHelper.Trigger.exe start","undo":""}]""", null);
+        Looked().State!.Standing.ShouldBe(SunshineStanding.Ready);
+    }
+
+    private SunshineSetupService NewService() => new(_sunshine, Programs, () => _programsThere, () => _streamOn, _log);
+
+    private SunshineSetupService Looked()
+    {
+        var service = NewService();
+        service.Look();
+        return service;
+    }
+
+    /// <summary>Lists are compared by what is in them.</summary>
+    private sealed class SameState : IEqualityComparer<SunshineSetupState?>
+    {
+        public bool Equals(SunshineSetupState? x, SunshineSetupState? y) =>
+            x is not null && y is not null && x.Changes.SequenceEqual(y.Changes) && x with { Changes = y.Changes } == y;
+
+        public int GetHashCode(SunshineSetupState? obj) => 0;
+    }
+}

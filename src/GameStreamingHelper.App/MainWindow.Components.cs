@@ -177,6 +177,7 @@ public partial class MainWindow
                 break;
             default:
                 await Task.Run(() => components.InstallAsync([id], _host.Stopping));
+                LookAtSunshine();
                 break;
         }
     }
@@ -189,6 +190,7 @@ public partial class MainWindow
         if (_host.Components is { } components)
         {
             await Task.Run(() => components.InstallAsync([.. components.All.Where(IsMissing).Select(state => state.Id)], _host.Stopping));
+            LookAtSunshine();
         }
     }
 

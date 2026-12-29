@@ -37,13 +37,19 @@ public sealed class FixedProgramsService(
     private readonly HashSet<string> _saidFailed = [];
     private int _failedRounds;
 
-    /// <summary>The folder for the commands to paste in Sunshine: the fixed one, once both programs are there.</summary>
-    public string CommandsFolder =>
-        IsOn && FixedProgramRule.Files.All(programs.IsThere)
-            ? programs.FixedFolder
-            : programs.AppFolder;
+    /// <summary>Raised on any thread, after a program went to the fixed folder.</summary>
+    public event Action? Arrived;
 
-    private bool IsOn => installed || flags.IsEnabled(FeatureCatalog.FixedProgramFolderKey);
+    /// <summary>The folder for the commands to paste in Sunshine: the fixed one, once both programs are there.</summary>
+    public string CommandsFolder => IsOn && AreThere ? programs.FixedFolder : programs.AppFolder;
+
+    public string FixedFolder => programs.FixedFolder;
+
+    /// <summary>Both programs are in the fixed folder.</summary>
+    public bool AreThere => FixedProgramRule.Files.All(programs.IsThere);
+
+    // The card of Sunshine (E52) points its commands there.
+    private bool IsOn => installed || flags.IsEnabled(FeatureCatalog.FixedProgramFolderKey) || flags.IsEnabled(FeatureCatalog.SunshineSetupKey);
 
     public async Task RunAsync(TimeSpan interval, CancellationToken cancellationToken)
     {
@@ -160,6 +166,7 @@ public sealed class FixedProgramsService(
             Area,
             DiagnosticEvents.FixedProgramPut,
             $"{file} {(look.InPlace is null ? "put in" : "updated in")} the fixed folder");
+        Arrived?.Invoke();
         return true;
     }
 

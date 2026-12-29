@@ -1,0 +1,188 @@
+using GameStreamingHelper.Application.Diagnostics;
+using GameStreamingHelper.Protocol;
+
+namespace GameStreamingHelper.Application.Sunshine;
+
+/// <summary>
+/// Shows what would change in Sunshine, changes it and takes it back, only when asked and never with a stream on
+/// (docs/adr/0027-instalacao-completa-e-smart-wizard.md, decision of E52). One thing at a time: what is asked meanwhile is ignored.
+/// </summary>
+/// <param name="sunshine">Sunshine on this PC.</param>
+/// <param name="programsFolder">Where Sunshine should run the Trigger and the gate from (ADR 0028, section 2).</param>
+/// <param name="programsThere">Whether both are there.</param>
+/// <param name="streamOn">Whether there is a stream, or something of one: a session to undo, the gate running.</param>
+/// <param name="log">The log.</param>
+public sealed class SunshineSetupService(
+    ISunshineConfiguration sunshine, string programsFolder, Func<bool> programsThere, Func<bool> streamOn, IDiagnosticLog log)
+{
+    private const string Area = "programs";
+
+    private const int Free = 0;
+    private const int Looking = 1;
+    private const int Changing = 2;
+
+    private volatile Seen? _seen;
+    private int _doing = Free;
+
+    /// <summary>Raised on any thread, after <see cref="State"/> or <see cref="IsBusy"/> changed.</summary>
+    public event Action? Changed;
+
+    /// <summary>Null before the first look.</summary>
+    public SunshineSetupState? State => _seen?.State;
+
+    /// <summary>Something is going on, even if only a look.</summary>
+    public bool IsBusy => Volatile.Read(ref _doing) != Free;
+
+    /// <summary>Between a click and its answer.</summary>
+    public bool IsChanging => Volatile.Read(ref _doing) == Changing;
+
+    /// <summary>Reads the files of Sunshine again. Not on the thread of the screen.</summary>
+    public void Look()
+    {
+        if (!Begin(Looking))
+        {
+            return;
+        }
+
+        try
+        {
+            _seen = Read(null);
+        }
+        finally
+        {
+            End();
+        }
+    }
+
+    /// <summary>Makes the changes of these parts, the ones in <see cref="State"/>.</summary>
+    public Task ApplyAsync(SunshineParts parts, CancellationToken cancellationToken) => RunAsync(
+        seen => seen.State.Of(parts).Count > 0,
+        seen => sunshine.ApplyAsync(seen.Files!, PartsToAsk(seen.State, parts), cancellationToken),
+        SunshineAnswer.Applied,
+        cancellationToken);
+
+    /// <summary>Takes back what the app changed and is still as it was left.</summary>
+    public Task UndoAsync(CancellationToken cancellationToken) => RunAsync(
+        seen => seen.State.CanUndo, seen => sunshine.UndoAsync(seen.Files!, cancellationToken), SunshineAnswer.Undone, cancellationToken);
+
+    private async Task RunAsync(
+        Func<Seen, bool> hasSomething, Func<Seen, Task<SunshineSetupResult>> ask, SunshineAnswer done, CancellationToken cancellationToken)
+    {
+        if (!Begin(Changing))
+        {
+            return;
+        }
+
+        try
+        {
+            if (_seen is not { Files: not null } seen || !hasSomething(seen))
+            {
+                return;
+            }
+
+            // Of the time before, it would look like the answer to this one.
+            _seen = seen with { State = seen.State with { Answer = null } };
+            Changed?.Invoke();
+            var answer = streamOn() ? SunshineAnswer.StreamOn : await AskAsync(() => ask(seen), done, cancellationToken).ConfigureAwait(false);
+            _seen = Read(answer);
+        }
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
+        {
+            // The app is closing. What already began goes on by itself.
+        }
+        finally
+        {
+            End();
+        }
+    }
+
+    private async Task<SunshineAnswer> AskAsync(Func<Task<SunshineSetupResult>> ask, SunshineAnswer done, CancellationToken cancellationToken)
+    {
+        SunshineSetupResult result;
+        try
+        {
+            result = await ask().ConfigureAwait(false);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            // Any kind: the files are read again, and the person has to be able to try again. No message in the log: it can carry a folder (P11).
+            log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.SunshineSetupFailed, "the change did not run: " + ex.GetType().Name);
+            return SunshineAnswer.Failed;
+        }
+
+        var answer = AnswerOf(result.Outcome, done);
+        bool wentWell = answer is SunshineAnswer.Applied or SunshineAnswer.Undone or SunshineAnswer.UndoneInPart;
+        log.Write(
+            wentWell ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
+            Area,
+            wentWell ? DiagnosticEvents.SunshineSetUp : DiagnosticEvents.SunshineSetupFailed,
+            $"Sunshine: {answer} (code {result.Code})");
+        return answer;
+    }
+
+    private static SunshineAnswer AnswerOf(SunshineSetupOutcome outcome, SunshineAnswer done) => outcome switch
+    {
+        SunshineSetupOutcome.Done => done,
+        SunshineSetupOutcome.DoneInPart => SunshineAnswer.UndoneInPart,
+        SunshineSetupOutcome.NotAllowed => SunshineAnswer.NotAllowed,
+        SunshineSetupOutcome.OtherAccount => SunshineAnswer.OtherAccount,
+        SunshineSetupOutcome.NoSunshine => SunshineAnswer.NoSunshine,
+        SunshineSetupOutcome.Changed => SunshineAnswer.Changed,
+        SunshineSetupOutcome.StreamOn => SunshineAnswer.StreamOn,
+        SunshineSetupOutcome.NotUnderstood => SunshineAnswer.NotUnderstood,
+        SunshineSetupOutcome.ProgramMissing => SunshineAnswer.ProgramMissing,
+        SunshineSetupOutcome.LeftInPart => SunshineAnswer.LeftInPart,
+        SunshineSetupOutcome.SunshineClosed => SunshineAnswer.SunshineClosed,
+        _ => SunshineAnswer.Failed,
+    };
+
+    /// <summary>Only parts with something to change, so nothing is asked for that the person did not see.</summary>
+    private static SunshineParts PartsToAsk(SunshineSetupState state, SunshineParts parts) =>
+        state.Of(parts).Aggregate(SunshineParts.None, (all, change) => all | SunshineSetupState.PartOf(change));
+
+    private Seen Read(SunshineAnswer? answer)
+    {
+        var look = sunshine.Look();
+        if (!look.IsInstalled)
+        {
+            return new Seen(null, new SunshineSetupState(SunshineStanding.Missing, [], Answer: answer));
+        }
+
+        // The Trigger and the gate only matter when a command would change.
+        if (look.Files is not { } files || SunshineSetup.Plan(files.Conf, files.Apps, programsFolder, SunshineParts.All) is not { } plan)
+        {
+            return new Seen(null, new SunshineSetupState(SunshineStanding.NotUnderstood, [], Answer: answer));
+        }
+
+        var state = new SunshineSetupState(SunshineStanding.ToChange, plan.Changes, CanUndo: look.CanUndo, Answer: answer);
+        var note = NoteOf(files, state);
+        if (note == SunshineCommandsNote.ProgramsNotThere)
+        {
+            state = state with { Changes = state.Of(SunshineParts.Screen) };
+        }
+
+        return new Seen(files, state with { Note = note, Standing = StandingOf(files, state, note) });
+    }
+
+    private SunshineCommandsNote NoteOf(SunshineFiles files, SunshineSetupState state) =>
+        !SunshineSetup.CanRunFrom(programsFolder) ? SunshineCommandsNote.FolderName
+        : state.Of(SunshineParts.Commands).Count > 0 && !programsThere() ? SunshineCommandsNote.ProgramsNotThere
+        : SunshineSetup.KeepsAppsElsewhere(files.Conf) ? SunshineCommandsNote.AppsElsewhere
+        : SunshineCommandsNote.None;
+
+    private static SunshineStanding StandingOf(SunshineFiles files, SunshineSetupState state, SunshineCommandsNote note) =>
+        state.Changes.Count > 0 ? SunshineStanding.ToChange
+        : note == SunshineCommandsNote.None && !SunshineSetup.CallsTheTrigger(files.Conf, files.Apps) ? SunshineStanding.NoPlaynite
+        : SunshineStanding.Ready;
+
+    private bool Begin(int what) => Interlocked.CompareExchange(ref _doing, what, Free) == Free;
+
+    private void End()
+    {
+        Volatile.Write(ref _doing, Free);
+        Changed?.Invoke();
+    }
+
+    /// <summary>The files the person sees on the screen: the auxiliary changes these and no others.</summary>
+    private sealed record Seen(SunshineFiles? Files, SunshineSetupState State);
+}

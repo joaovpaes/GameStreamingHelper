@@ -99,6 +99,13 @@ public static class SunshineSetup
         return new SunshinePlan(conf, apps, undone);
     }
 
+    /// <summary>Some application of Sunshine tells the app when a stream begins and ends.</summary>
+    /// <param name="conf">The text of <c>sunshine.conf</c>.</param>
+    /// <param name="apps">The text of <c>apps.json</c>; null when there is none.</param>
+    public static bool CallsTheTrigger(string conf, string? apps) =>
+        HasTheTrigger(PreparationsOfAll(conf)?.List)
+        || (apps is not null && (AppsOf(Bytes(apps))?.Items.Any(app => HasTheTrigger(app["prep-cmd"])) ?? false));
+
     /// <summary>A command of the plan runs a program that is not there: Sunshine would open no stream (P3).</summary>
     /// <param name="plan">The changes to make.</param>
     /// <param name="isGone">Whether the program with this full path is not on the PC.</param>
