@@ -4,8 +4,8 @@
   "assemblies": {
     "GameStreamingHelper.Domain": 99.7,
     "GameStreamingHelper.Application": 97.0,
-    "GameStreamingHelper.Infrastructure": 61.5,
+    "GameStreamingHelper.Infrastructure": 64.9,
     "GameStreamingHelper.Protocol": 100.0,
-    "GameStreamingHelper": 77.8
+    "GameStreamingHelper": 79.7
   }
 }
