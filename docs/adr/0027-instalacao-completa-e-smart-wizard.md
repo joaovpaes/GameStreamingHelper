@@ -61,6 +61,7 @@ As provas estão em `docs/plano/e21-resultado.md` (instaladores oficiais, em má
 1. **A lista aprovada mora no código** (`ApprovedComponents`): uma versão por programa, com endereço, tamanho e SHA-256. É a mesma lista no app e no
    auxiliar de administrador. Num arquivo solto, quem o trocasse escolheria o que instalar como administrador.
 2. **Só quatro programas:** Playnite, Sunshine, ViGEmBus e RTSS. A extensão do Playnite já tem o botão dela; o tema é do E22; o monitor virtual, do E11.
+   Jogos como itens no Moonlight ficaram fora (ADR 0025, adendo de 2026-12-21).
 3. **O app não usa o winget**, nem para conferir. Versão nova entra por PR. O fluxo semanal avisa quando sai uma (`tools/checar_componentes.py`) e
    quando um endereço deixa de entregar o arquivo aprovado.
 4. **Em que pé está cada um:** falta; antigo; antigo, mas só a pessoa atualiza; pronto; versão ilegível. O app nunca volta para uma versão mais antiga e não
