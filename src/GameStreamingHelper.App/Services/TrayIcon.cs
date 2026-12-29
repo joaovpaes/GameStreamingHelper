@@ -1,5 +1,6 @@
 using System.IO;
 using GameStreamingHelper.Application.Session;
+using GameStreamingHelper.Application.Updates;
 
 namespace GameStreamingHelper.App.Services;
 
@@ -74,11 +75,11 @@ internal sealed class TrayIcon : IDisposable
         Show(titleKey, Text(textKey), System.Windows.Forms.ToolTipIcon.Warning);
 
     /// <summary>About the version of the app (ADR 0028): the text names it, and a click on the notice opens where to go on.</summary>
-    public void ShowVersion(string titleKey, string textKey, string version, bool warning, Action clicked) =>
+    public void ShowUpdate(AppUpdateNotice notice, Action clicked) =>
         Show(
-            titleKey,
-            string.Format(System.Globalization.CultureInfo.CurrentCulture, Text(textKey), version),
-            warning ? System.Windows.Forms.ToolTipIcon.Warning : System.Windows.Forms.ToolTipIcon.Info,
+            notice.TextKey + ".Title",
+            string.Format(System.Globalization.CultureInfo.CurrentCulture, Text(notice.TextKey + ".Text"), notice.Version),
+            notice.Warning ? System.Windows.Forms.ToolTipIcon.Warning : System.Windows.Forms.ToolTipIcon.Info,
             clicked);
 
     // Windows shows one notice of the icon at a time, so the click belongs to the last one.

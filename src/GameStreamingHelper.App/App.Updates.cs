@@ -13,22 +13,17 @@ public partial class App
             return;
         }
 
-        watch.Waiting += update => Post("tray", "tell about the new version", () => TellVersion(update.Downloaded ? "Update.Ready" : "Update.Found", update.Version));
+        watch.Waiting += update => Post("tray", "tell about the new version", () => Tell(AppUpdateNotice.Waiting(update)));
         if (UpdateArguments.ParseUpdatedFrom(args) is { } previousVersion)
         {
             // Posted: whatever goes wrong here must not keep the app from opening.
-            Post("tray", "tell how the update went", () =>
-            {
-                bool updated = updates.ReopenedFrom(previousVersion);
-                TellVersion(updated ? "Update.Done" : "Update.NotInstalled", updates.CurrentVersion, warning: !updated);
-            });
+            Post("tray", "tell how the update went", () => Tell(AppUpdateNotice.Reopened(updates.ReopenedFrom(previousVersion), updates.CurrentVersion)));
         }
 
         host.StartUpdateWatch();
     }
 
-    private void TellVersion(string textKey, string version, bool warning = false) =>
-        _tray?.ShowVersion(textKey + ".Title", textKey + ".Text", version, warning, ShowGeneral);
+    private void Tell(AppUpdateNotice notice) => _tray?.ShowUpdate(notice, ShowGeneral);
 
     private void ShowGeneral()
     {

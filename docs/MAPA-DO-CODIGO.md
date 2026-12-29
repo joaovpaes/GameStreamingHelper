@@ -99,7 +99,7 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 
 - `A/Updates/AppUpdateService.cs`: procurar, baixar e instalar, uma coisa por vez e nunca com transmissão; `A/Updates/AppUpdateState.cs`: em que pé está;
   `A/Updates/IAppUpdater.cs` e `I/Updates/VelopackUpdater.cs`: quem faz
-- `A/Updates/AppUpdateWatch.cs`: procurar sozinho e avisar (`app.updates`); os avisos da bandeja: `App/App.Updates.cs`
+- `A/Updates/AppUpdateWatch.cs`: procurar sozinho e avisar (`app.updates`); qual aviso: `AppUpdateNotice.cs`; quem mostra: `App/App.Updates.cs`
 - `I/Updates/StableReleaseSource.cs`: de onde vem a lista e o que se tira dela; `A/Updates/UpdateArguments.cs`: a linha de comando
 - Criado em `App/Services/AppHost.Updates.cs`, só na cópia instalada
 - Publicar: `scripts/make-installer.ps1` (`-UpdatesFolder`) e `scripts/get-previous-package.ps1`, só na estável

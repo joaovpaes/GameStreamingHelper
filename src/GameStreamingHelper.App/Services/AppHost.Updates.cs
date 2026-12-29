@@ -23,10 +23,14 @@ internal sealed partial class AppHost
     {
         if (InstalledCopy.IsThisOne)
         {
-            bool StreamOn() => IsStreamOn(_store);
-            Updates = new AppUpdateService(new VelopackUpdater(testReleases), StreamOn, TimeProvider.System, _diagnosticLog);
-            UpdateWatch = new AppUpdateWatch(Updates, new FeatureFlags(Settings), StreamOn, TimeProvider.System, _diagnosticLog);
+            UseUpdater(new VelopackUpdater(testReleases), () => IsStreamOn(_store));
         }
+    }
+
+    internal void UseUpdater(IAppUpdater updater, Func<bool> streamOn)
+    {
+        Updates = new AppUpdateService(updater, streamOn, TimeProvider.System, _diagnosticLog);
+        UpdateWatch = new AppUpdateWatch(Updates, new FeatureFlags(Settings), streamOn, TimeProvider.System, _diagnosticLog);
     }
 
     /// <summary>Started by the app once someone is listening to <see cref="AppUpdateWatch.Waiting"/>.</summary>
