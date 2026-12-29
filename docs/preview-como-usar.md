@@ -522,7 +522,8 @@ Enquanto a transmissão conecta e um jogo abre ou fecha, uma tela do app cobre o
   próximas transmissões. Ele mostra cada mudança e pergunta antes. "Original" vira "Deixar como está", e "Sem limite" de FPS fica
   de fora, porque o perfil não guarda esse valor.
 - **Criar perfil para este aparelho**, a última linha de **Perfis**, cria um perfil com o que está em uso. O perfil padrão não
-  muda. Com o perfil padrão em uso, o **X** de **Ajustes e recursos** faz o mesmo.
+  muda. Com o perfil padrão em uso, o **X** de **Ajustes e recursos** faz o mesmo. Depois, teste o aparelho com um jogo por
+  10 minutos e ajuste o jogo: essa parte fica com você ([guia](ajuste-por-jogo.md)).
 - O fim da transmissão sempre volta ao estado de antes de conectar, qualquer que seja o perfil ou o ajuste em uso.
 
 ### Janelas e atalhos

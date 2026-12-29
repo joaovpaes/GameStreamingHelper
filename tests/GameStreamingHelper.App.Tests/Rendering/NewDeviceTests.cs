@@ -55,6 +55,38 @@ public sealed class NewDeviceTests : IDisposable
         }
     }
 
+    // The window at its smallest, with every text 40% longer: the answer wraps, it is never cut.
+    [Theory]
+    [InlineData("en")]
+    [InlineData("pt-BR")]
+    public async Task The_answer_fits_the_smallest_window(string language)
+    {
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            bool isCut = Sta.Run(() =>
+            {
+                Sta.UseTexts(longer: true, language);
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Profiles");
+                Click((Button)content.FindName("NewProfileButton"));
+                var message = (TextBlock)content.FindName("ProfilesMessage");
+                message.Text = (string)content.FindResource("Devices.ProfileSaved");
+                var smallest = new Size((double)content.FindResource("Size.WindowMinWidth"), (double)content.FindResource("Size.WindowMinHeight"));
+                content.Measure(smallest);
+                content.Arrange(new Rect(smallest));
+                content.UpdateLayout();
+                message.ActualHeight.ShouldBeGreaterThan(0);
+                return LayoutInformation.GetLayoutClip(message) is not null;
+            });
+
+            isCut.ShouldBeFalse();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
     [Fact]
     public async Task The_answer_goes_away_with_the_next_edit_but_the_draft_stays()
     {
