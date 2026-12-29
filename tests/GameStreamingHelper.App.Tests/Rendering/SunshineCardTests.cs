@@ -21,11 +21,12 @@ namespace GameStreamingHelper.App.Tests.Rendering;
 [Collection(Sta.Collection)]
 public sealed class SunshineCardTests : IDisposable
 {
-    private const string ScreenOn = "dd_configuration_option = ensure_active\n";
+    private const string ScreenOn = FakeSunshine.RestIsReady + "dd_configuration_option = ensure_active\n";
 
     // A folder with the same name on every PC: it is in the pictures.
     private const string Programs = @"C:\Users\Ana\AppData\Local\GameStreamingHelper\bin";
     private const string WithPlaynite = """{"apps":[{"name":"Playnite","cmd":"C:\\Playnite\\Playnite.FullscreenApp.exe"}]}""";
+    private const string WithTheTrigger = """{"apps":[{"name":"Playnite","cmd":"C:\\Playnite\\Playnite.FullscreenApp.exe","prep-cmd":[{"do":"C:\\Users\\Ana\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.Trigger.exe start","undo":""}]}]}""";
     private const string FromAnOldFolder = """{"apps":[{"name":"Playnite","cmd":"\"D:\\Apps\\SunshineHelper.LaunchWait.exe\" C:\\Playnite\\Playnite.FullscreenApp.exe","prep-cmd":[{"do":"\"D:\\Apps\\SunshineHelper.Trigger.exe\" start","undo":"\"D:\\Apps\\SunshineHelper.Trigger.exe\" end","elevated":true}]}]}""";
 
     private static readonly Size _tallWindow = new(1240, 2600);
@@ -80,7 +81,7 @@ public sealed class SunshineCardTests : IDisposable
     public async Task A_command_that_runs_for_every_application_says_so() => await WithHostAsync(switchOn: true, async host =>
     {
         _sunshine.Files = new SunshineFiles(
-            """global_prep_cmd = [{"do":"\"D:\\Apps\\GameStreamingHelper.Trigger.exe\" start","undo":"\"D:\\Apps\\GameStreamingHelper.Trigger.exe\" end"}]""" + "\ndd_configuration_option = disabled\n",
+            FakeSunshine.RestIsReady + """global_prep_cmd = [{"do":"\"D:\\Apps\\GameStreamingHelper.Trigger.exe\" start","undo":"\"D:\\Apps\\GameStreamingHelper.Trigger.exe\" end"}]""" + "\ndd_configuration_option = disabled\n",
             WithPlaynite);
 
         await LookAsync(host);
@@ -92,7 +93,7 @@ public sealed class SunshineCardTests : IDisposable
     public async Task An_AMD_card_gets_a_recommendation_of_its_own() => await WithHostAsync(switchOn: true, async host =>
     {
         _sunshine.UsesAmd = true;
-        _sunshine.Files = new SunshineFiles(string.Empty, """{"apps":[{"name":"P","prep-cmd":[{"do":"GameStreamingHelper.Trigger.exe start","undo":""}]}]}""");
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, """{"apps":[{"name":"P","prep-cmd":[{"do":"GameStreamingHelper.Trigger.exe start","undo":""}]}]}""");
         await LookAsync(host);
         await host.Sunshine!.ApplyAsync(SunshineParts.Commands, CancellationToken.None);
 
@@ -101,6 +102,24 @@ public sealed class SunshineCardTests : IDisposable
         card.Lines.ShouldBe([["Largest size of each frame, in bits", "(Sunshine default)", "6400000"], ["AV1 video format", "(Sunshine default)", "1 (off)"]]);
         card.Apply.ShouldBe("Apply 2 changes");
         card.Ready.ShouldBeFalse();
+    });
+
+    [Fact]
+    public async Task The_controller_and_the_log_have_a_choice_of_their_own() => await WithHostAsync(switchOn: true, async host =>
+    {
+        _sunshine.Files = new SunshineFiles("min_log_level = 2\n", WithTheTrigger);
+        await LookAsync(host);
+        await host.Sunshine!.ApplyAsync(SunshineParts.Commands, CancellationToken.None);
+
+        var card = Card(host);
+        card.Parts.ShouldBe(["Create the controller the overlay understands", "Write in Sunshine's log what this app needs to read"]);
+        card.Lines.ShouldBe(
+        [
+            ["Controller Sunshine creates", "(Sunshine default)", "x360 (Xbox 360)"],
+            ["Program that creates the controller", "(Sunshine default)", "vigembus"],
+            ["Detail of the log", "2 (normal)", "1 (detailed)"],
+        ]);
+        card.Apply.ShouldBe("Apply 3 changes");
     });
 
     [Fact]
@@ -165,10 +184,10 @@ public sealed class SunshineCardTests : IDisposable
         string[] keys =
         [
             .. Enum.GetNames<SunshineStanding>().Select(name => "Standing." + name),
-            .. Enum.GetNames<SunshineCommandsNote>().Where(name => name != "None").Select(name => "Note." + name),
+            .. Enum.GetNames<SunshineNote>().Where(name => name != "None").Select(name => "Note." + name),
             .. Enum.GetNames<SunshineAnswer>().Select(name => "Answer." + name),
             .. Enum.GetNames<SunshineChangeKind>().Where(name => name != nameof(SunshineChangeKind.Option)).Select(name => "Change." + name),
-            .. new[] { SunshineSetup.ScreenOption, SunshineSetup.FrameSizeOption, SunshineSetup.Av1Option }.Select(name => "Option." + name),
+            .. new[] { SunshineSetup.ScreenOption, SunshineSetup.FrameSizeOption, SunshineSetup.Av1Option, SunshineSetup.GamepadOption, SunshineSetup.GamepadDriverOption, SunshineSetup.LogLevelOption }.Select(name => "Option." + name),
             .. SunshineSetupContract.EachPart.SelectMany(part => new[] { "Part." + part, $"Part.{part}.Hint" }),
         ];
 
@@ -193,6 +212,10 @@ public sealed class SunshineCardTests : IDisposable
     [InlineData("first", "Light")]
     [InlineData("moved", "Dark")]
     [InlineData("moved", "Light")]
+    [InlineData("controller", "Dark")]
+    [InlineData("controller", "Light")]
+    [InlineData("no-driver", "Dark")]
+    [InlineData("no-driver", "Light")]
     [InlineData("amd", "Dark")]
     [InlineData("amd", "Light")]
     [InlineData("ready", "Dark")]
@@ -203,9 +226,15 @@ public sealed class SunshineCardTests : IDisposable
     {
         if (state == "moved")
         {
-            _sunshine.Files = new SunshineFiles("dd_configuration_option = disabled\n", FromAnOldFolder);
+            _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady + "dd_configuration_option = disabled\n", FromAnOldFolder);
         }
 
+        else if (state is "controller" or "no-driver")
+        {
+            _sunshine.Files = new SunshineFiles("dd_configuration_option = disabled\nmin_log_level = 2\n", WithTheTrigger);
+        }
+
+        _sunshine.HasViGEmBus = state != "no-driver";
         _sunshine.UsesAmd = state == "amd";
         _programsThere = state != "waiting";
         await LookAsync(host);

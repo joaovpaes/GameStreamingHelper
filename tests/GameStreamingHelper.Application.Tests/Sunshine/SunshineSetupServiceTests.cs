@@ -11,7 +11,7 @@ namespace GameStreamingHelper.Application.Tests.Sunshine;
 public sealed class SunshineSetupServiceTests
 {
     private const string Programs = @"C:\Data\bin";
-    private const string ScreenOn = "dd_configuration_option = ensure_active\n";
+    private const string ScreenOn = FakeSunshine.RestIsReady + "dd_configuration_option = ensure_active\n";
     private const string WithPlaynite = """{"apps":[{"name":"Playnite","cmd":"Playnite.FullscreenApp.exe"}]}""";
 
     private readonly FakeSunshine _sunshine = new(Programs) { Files = new SunshineFiles(ScreenOn, WithPlaynite) };
@@ -29,7 +29,7 @@ public sealed class SunshineSetupServiceTests
 
         var state = service.State!;
         state.Standing.ShouldBe(SunshineStanding.ToChange);
-        state.Note.ShouldBe(SunshineCommandsNote.None);
+        state.Note.ShouldBe(SunshineNote.None);
         state.Changes.Select(SunshineSetup.PartOf).ShouldBe([SunshineParts.Screen, SunshineParts.Commands]);
         state.Of(SunshineParts.Commands).ShouldHaveSingleItem().Name.ShouldBe("Playnite");
         state.CanUndo.ShouldBeFalse();
@@ -83,8 +83,38 @@ public sealed class SunshineSetupServiceTests
         service.State!.Of(SunshineParts.Video).Select(change => change.Name).ShouldBe(["amd_max_au_size", "av1_mode"]);
         await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
 
-        _sunshine.Asked.ShouldBe(["apply All"]);
+        _sunshine.Asked.ShouldBe(["apply Screen, Commands, Video"]);
         service.State.Standing.ShouldBe(SunshineStanding.Ready);
+    }
+
+    // Without the driver, "vigembus" would leave the stream with no controller at all.
+    [Fact]
+    public async Task O_controle_so_e_mudado_com_o_ViGEmBus_no_PC()
+    {
+        _sunshine.Files = new SunshineFiles("min_log_level = 1\n", WithPlaynite);
+        _sunshine.HasViGEmBus = false;
+        var service = Looked();
+        service.State!.Of(SunshineParts.Controller).ShouldBeEmpty();
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+        service.State.Standing.ShouldBe(SunshineStanding.Ready);
+        service.State.Note.ShouldBe(SunshineNote.NoViGEmBus);
+
+        _sunshine.HasViGEmBus = true;
+        service.Look();
+        service.State.Standing.ShouldBe(SunshineStanding.ToChange);
+        service.State.Note.ShouldBe(SunshineNote.None);
+        service.State.Of(SunshineParts.Controller).Select(change => change.Name).ShouldBe(["gamepad", "gamepad_driver"]);
+    }
+
+    [Fact]
+    public void Registro_sem_o_que_o_app_le_e_algo_a_mudar()
+    {
+        _sunshine.Files = new SunshineFiles("gamepad = x360\ngamepad_driver = vigembus\nmin_log_level = 2\n", """{"apps":[{"name":"P","prep-cmd":[{"do":"C:\\Data\\bin\\GameStreamingHelper.Trigger.exe start","undo":""}]}]}""");
+
+        var state = Looked().State!;
+
+        state.Standing.ShouldBe(SunshineStanding.ToChange);
+        state.Changes.ShouldHaveSingleItem().Name.ShouldBe("min_log_level");
     }
 
     // A recommendation is not something the app lacks.
@@ -99,7 +129,7 @@ public sealed class SunshineSetupServiceTests
         service.State.Standing.ShouldBe(SunshineStanding.Suggestion);
         service.State.Changes.Count.ShouldBe(2);
 
-        _sunshine.Files = new SunshineFiles(string.Empty, null);
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, null);
         service.Look();
         service.State.Standing.ShouldBe(SunshineStanding.NoPlaynite, "what is lacking comes first");
         service.State.Changes.Count.ShouldBe(2);
@@ -130,7 +160,7 @@ public sealed class SunshineSetupServiceTests
     public async Task Configuracao_mudada_depois_de_mostrada_e_mostrada_de_novo()
     {
         var service = Looked();
-        _sunshine.Files = new SunshineFiles("fps = [30]\n", WithPlaynite);
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady + "fps = [30]\n", WithPlaynite);
 
         await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
 
@@ -244,12 +274,12 @@ public sealed class SunshineSetupServiceTests
         _programsThere = false;
         var service = Looked();
 
-        service.State!.Note.ShouldBe(SunshineCommandsNote.ProgramsNotThere);
+        service.State!.Note.ShouldBe(SunshineNote.ProgramsNotThere);
         service.State.Changes.ShouldHaveSingleItem().Kind.ShouldBe(SunshineChangeKind.Option);
         await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
         _sunshine.Asked.ShouldBe(["apply Screen"]);
         service.State.Standing.ShouldBe(SunshineStanding.Ready);
-        service.State.Note.ShouldBe(SunshineCommandsNote.ProgramsNotThere, "it is not all set yet");
+        service.State.Note.ShouldBe(SunshineNote.ProgramsNotThere, "it is not all set yet");
 
         _programsThere = true;
         service.Look();
@@ -263,30 +293,30 @@ public sealed class SunshineSetupServiceTests
 
         service.Look();
 
-        service.State!.Note.ShouldBe(SunshineCommandsNote.FolderName);
+        service.State!.Note.ShouldBe(SunshineNote.FolderName);
         service.State.Changes.ShouldHaveSingleItem().Kind.ShouldBe(SunshineChangeKind.Option);
     }
 
     [Fact]
     public void Diz_quando_o_Sunshine_guarda_os_aplicativos_em_outro_arquivo()
     {
-        _sunshine.Files = new SunshineFiles("file_apps = D:/x.json\n", null);
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady + "file_apps = D:/x.json\n", null);
 
         Looked().State!.ShouldSatisfyAllConditions(
-            state => state.Note.ShouldBe(SunshineCommandsNote.AppsElsewhere), state => state.Standing.ShouldBe(SunshineStanding.Ready));
+            state => state.Note.ShouldBe(SunshineNote.AppsElsewhere), state => state.Standing.ShouldBe(SunshineStanding.Ready));
     }
 
     // "All set" would be wrong: without it no device profile is ever applied.
     [Fact]
     public void Sem_um_aplicativo_que_abre_o_Playnite_diz_que_falta()
     {
-        _sunshine.Files = new SunshineFiles(string.Empty, """{"apps":[{"name":"Desktop","cmd":""}]}""");
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, """{"apps":[{"name":"Desktop","cmd":""}]}""");
         Looked().State!.Standing.ShouldBe(SunshineStanding.NoPlaynite);
 
-        _sunshine.Files = new SunshineFiles(string.Empty, null);
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, null);
         Looked().State!.Standing.ShouldBe(SunshineStanding.NoPlaynite);
 
-        _sunshine.Files = new SunshineFiles("""global_prep_cmd = [{"do":"C:\\Data\\bin\\GameStreamingHelper.Trigger.exe start","undo":""}]""", null);
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady + """global_prep_cmd = [{"do":"C:\\Data\\bin\\GameStreamingHelper.Trigger.exe start","undo":""}]""", null);
         Looked().State!.Standing.ShouldBe(SunshineStanding.Ready);
     }
 

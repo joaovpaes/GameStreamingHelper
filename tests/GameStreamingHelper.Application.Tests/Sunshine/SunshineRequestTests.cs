@@ -18,7 +18,9 @@ public sealed class SunshineRequestTests
     [InlineData(SunshineParts.Screen, "screen")]
     [InlineData(SunshineParts.Commands, "commands")]
     [InlineData(SunshineParts.Video, "video")]
-    [InlineData(SunshineParts.All, "screen commands video")]
+    [InlineData(SunshineParts.Controller, "controller")]
+    [InlineData(SunshineParts.Log, "log")]
+    [InlineData(SunshineParts.All, "screen commands controller log video")]
     public void O_pedido_so_leva_a_conta_a_impressao_dos_arquivos_e_nomes(SunshineParts parts, string expected)
     {
         string arguments = SunshineRequest.Apply(Sid, _files, parts);
@@ -29,7 +31,7 @@ public sealed class SunshineRequestTests
 
     [Fact]
     public void Toda_parte_que_existe_pode_ser_pedida() =>
-        SunshineSetupContract.EachPart.ShouldBe(Enum.GetValues<SunshineParts>().Where(part => part is not (SunshineParts.None or SunshineParts.All)));
+        SunshineSetupContract.EachPart.ShouldBe(Enum.GetValues<SunshineParts>().Where(part => part is not (SunshineParts.None or SunshineParts.All)), ignoreOrder: true);
 
     [Fact]
     public void O_pedido_de_desfazer_so_leva_a_conta_e_a_impressao()

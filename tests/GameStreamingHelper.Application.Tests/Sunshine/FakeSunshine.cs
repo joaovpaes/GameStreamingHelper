@@ -6,14 +6,19 @@ namespace GameStreamingHelper.Application.Tests.Sunshine;
 /// <summary>A Sunshine made of two texts. It does what the auxiliary does: the same rule, over the files it has now.</summary>
 internal sealed class FakeSunshine(string programs) : ISunshineConfiguration
 {
+    /// <summary>The controller and the log as the app needs them, for the tests about something else.</summary>
+    public const string RestIsReady = "gamepad = x360\ngamepad_driver = vigembus\nmin_log_level = 1\n";
+
     private readonly List<SunshineChange> _done = [];
 
     public bool IsInstalled { get; set; } = true;
 
     /// <summary>Null when they cannot be read.</summary>
-    public SunshineFiles? Files { get; set; } = new(string.Empty, """{"apps":[]}""");
+    public SunshineFiles? Files { get; set; } = new(RestIsReady, """{"apps":[]}""");
 
     public bool UsesAmd { get; set; }
+
+    public bool HasViGEmBus { get; set; } = true;
 
     /// <summary>What the auxiliary was asked for.</summary>
     public List<string> Asked { get; } = [];
@@ -26,7 +31,7 @@ internal sealed class FakeSunshine(string programs) : ISunshineConfiguration
     /// <summary>Holds the answer until it is set.</summary>
     public TaskCompletionSource? Hold { get; set; }
 
-    public SunshineLook Look() => new(IsInstalled, IsInstalled ? Files : null, IsInstalled && _done.Count > 0, UsesAmd);
+    public SunshineLook Look() => new(IsInstalled, IsInstalled ? Files : null, IsInstalled && _done.Count > 0, UsesAmd, HasViGEmBus);
 
     public Task<SunshineSetupResult> ApplyAsync(SunshineFiles files, SunshineParts parts, CancellationToken cancellationToken) =>
         RunAsync("apply " + parts, files, () =>

@@ -77,11 +77,14 @@ public sealed class SunshineChangerTests : IDisposable
         ReadApps().ShouldNotContain("Trigger");
     }
 
-    [Fact]
-    public void O_ajuste_de_video_entra_quando_pedido_e_o_desfazer_tira()
+    [Theory]
+    [InlineData(SunshineParts.Video, "amd_max_au_size = 6400000\r\nav1_mode = 1\r\n")]
+    [InlineData(SunshineParts.Controller, "gamepad = x360\r\ngamepad_driver = vigembus\r\n")]
+    [InlineData(SunshineParts.Log, "min_log_level = 1\r\n")]
+    public void Cada_ajuste_entra_quando_pedido_e_o_desfazer_tira(SunshineParts parts, string added)
     {
-        Apply(SunshineParts.Video).ShouldBe(SunshineSetupExitCode.Done);
-        ReadConf().ShouldBe(Conf + "amd_max_au_size = 6400000\r\nav1_mode = 1\r\n");
+        Apply(parts).ShouldBe(SunshineSetupExitCode.Done);
+        ReadConf().ShouldBe(Conf + added);
         ReadApps().ShouldBe(Apps);
 
         Undo().ShouldBe(SunshineSetupExitCode.Done);

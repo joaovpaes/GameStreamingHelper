@@ -5,9 +5,10 @@ namespace GameStreamingHelper.Protocol;
 
 /// <summary>
 /// The least that has to change in Sunshine for the app to work, worked out from its two files (docs/adr/0027-instalacao-completa-e-smart-wizard.md,
-/// decision of E52): its screen options off, and the commands of the Trigger and of the gate running from the folder that no update touches.
-/// Bitrate, network and everything else stay as the person left them; the encoder too, except for what an AMD card lacks. The app uses it to show the difference and the auxiliary to make
-/// it, so what the person saw is what is done. It only works out texts: it reads and writes no file.
+/// decisions of E52 and E5): its screen options off, the commands of the Trigger and of the gate running from the folder that no update
+/// touches, the controller the overlay reads, and the log the app reads. Bitrate, network and everything else stay as the person left them;
+/// the encoder too, except for what an AMD card lacks. The app uses it to show the difference and the auxiliary to make it, so what the person
+/// saw is what is done. It only works out texts: it reads and writes no file.
 /// </summary>
 public static class SunshineSetup
 {
@@ -26,7 +27,21 @@ public static class SunshineSetup
     public const string Av1Option = "av1_mode";
     public const string Av1Off = "1";
 
+    /// <summary>The controller Sunshine creates, and the driver it creates it with.</summary>
+    public const string GamepadOption = "gamepad";
+    public const string Gamepad = "x360";
+    public const string GamepadDriverOption = "gamepad_driver";
+    public const string GamepadDriver = "vigembus";
+
+    /// <summary>The lines that say how a session ends are only written from "debug" (1) down.</summary>
+    public const string LogLevelOption = "min_log_level";
+    public const string LogLevel = "1";
+
     private static readonly (string Name, string Value)[] _video = [(FrameSizeOption, FrameSize), (Av1Option, Av1Off)];
+    private static readonly (string Name, string Value)[] _controller = [(GamepadOption, Gamepad), (GamepadDriverOption, GamepadDriver)];
+
+    // Sunshine takes the word, or the first digit.
+    private static readonly string[] _enoughLog = ["verbose", "debug"];
 
     // What Sunshine takes as "change the screen"; any other word is the same as off to it.
     private static readonly string[] _screenOn = ["verify_only", "ensure_active", "ensure_primary", "ensure_only_display"];
@@ -44,6 +59,8 @@ public static class SunshineSetup
         ArgumentNullException.ThrowIfNull(change);
         return change.Kind != SunshineChangeKind.Option ? SunshineParts.Commands
             : _video.Any(option => option.Name == change.Name) ? SunshineParts.Video
+            : _controller.Any(option => option.Name == change.Name) ? SunshineParts.Controller
+            : change.Name == LogLevelOption ? SunshineParts.Log
             : SunshineParts.Screen;
     }
 
@@ -60,11 +77,10 @@ public static class SunshineSetup
         List<SunshineChange> changes = [];
         // A space before a comment makes Sunshine not know the word. It says "on" to a person, though, and may to another version of Sunshine.
         if (parts.HasFlag(SunshineParts.Screen)
-            && SunshineOptions.Find(conf, ScreenOption)?.Value.Trim() is { } screen
+            && ValueOf(conf, ScreenOption) is { } screen
             && _screenOn.Contains(screen, StringComparer.Ordinal))
         {
-            changes.Add(new SunshineChange(SunshineChangeKind.Option, ScreenOption, screen, ScreenOff));
-            conf = SunshineOptions.Set(conf, ScreenOption, ScreenOff);
+            SetOption(ref conf, ScreenOption, ScreenOff, changes);
         }
 
         if (parts.HasFlag(SunshineParts.Commands) && CanRunFrom(folder))
@@ -76,13 +92,31 @@ public static class SunshineSetup
             }
         }
 
+        if (parts.HasFlag(SunshineParts.Controller))
+        {
+            foreach (var (name, value) in _controller)
+            {
+                if (ValueOf(conf, name) != value)
+                {
+                    SetOption(ref conf, name, value, changes);
+                }
+            }
+        }
+
+        if (parts.HasFlag(SunshineParts.Log) && !SaysEnough(ValueOf(conf, LogLevelOption)))
+        {
+            SetOption(ref conf, LogLevelOption, LogLevel, changes);
+        }
+
         if (parts.HasFlag(SunshineParts.Video))
         {
-            // Only what is missing: a value the person chose stays.
-            foreach (var (name, value) in _video.Where(option => SunshineOptions.Find(conf, option.Name) is null).ToArray())
+            foreach (var (name, value) in _video)
             {
-                changes.Add(new SunshineChange(SunshineChangeKind.Option, name, null, value));
-                conf = SunshineOptions.Set(conf, name, value);
+                // Only what is missing: a value the person chose stays.
+                if (ValueOf(conf, name) is null)
+                {
+                    SetOption(ref conf, name, value, changes);
+                }
             }
         }
 
@@ -144,10 +178,20 @@ public static class SunshineSetup
         return SunshineProgramText.AnyGone(plan.Changes.SelectMany(change => new[] { change.After, change.UndoAfter }), isGone);
     }
 
+    private static string? ValueOf(string conf, string name) => SunshineOptions.Find(conf, name)?.Value.Trim();
+
+    private static bool SaysEnough(string? logLevel) => logLevel is ['0' or '1', ..] || _enoughLog.Contains(logLevel, StringComparer.Ordinal);
+
+    private static void SetOption(ref string conf, string name, string value, List<SunshineChange> changes)
+    {
+        changes.Add(new SunshineChange(SunshineChangeKind.Option, name, ValueOf(conf, name), value));
+        conf = SunshineOptions.Set(conf, name, value);
+    }
+
     private static bool UndoOption(ref string conf, SunshineChange change)
     {
         // The page of Sunshine takes out of the file an option that is as it comes from the factory: for the screen, off.
-        string? now = SunshineOptions.Find(conf, change.Name!)?.Value.Trim() ?? (change.Name == ScreenOption ? ScreenOff : null);
+        string? now = ValueOf(conf, change.Name!) ?? (change.Name == ScreenOption ? ScreenOff : null);
         if (now != change.After)
         {
             return false;

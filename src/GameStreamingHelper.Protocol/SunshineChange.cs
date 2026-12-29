@@ -15,7 +15,13 @@ public enum SunshineParts
     /// <summary>What is recommended for the video of an AMD card (S-VALOR-AMD). Only asked for when Sunshine uses one.</summary>
     Video = 4,
 
-    All = Screen | Commands | Video,
+    /// <summary>The controller Sunshine creates: the overlay only reads one kind of it (ADR 0042). Only asked for with its driver on the PC.</summary>
+    Controller = 8,
+
+    /// <summary>How much Sunshine writes in its log: the app reads there how a session ends (ADR 0004).</summary>
+    Log = 16,
+
+    All = Screen | Commands | Video | Controller | Log,
 }
 
 /// <summary>What is changed.</summary>

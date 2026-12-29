@@ -40,7 +40,8 @@ public static class SunshineSetupContract
     public const int MaxFileBytes = 4 * 1024 * 1024;
 
     /// <summary>Every part, in the order they are asked for and shown.</summary>
-    public static IReadOnlyList<SunshineParts> EachPart { get; } = [SunshineParts.Screen, SunshineParts.Commands, SunshineParts.Video];
+    public static IReadOnlyList<SunshineParts> EachPart { get; } =
+        [SunshineParts.Screen, SunshineParts.Commands, SunshineParts.Controller, SunshineParts.Log, SunshineParts.Video];
 
     /// <summary>The name of a part in the arguments.</summary>
     public static string NameOf(SunshineParts part) => part.ToString().ToLowerInvariant();

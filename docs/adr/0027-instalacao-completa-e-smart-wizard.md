@@ -152,6 +152,37 @@ proteção (`Skipping FEC for abnormally large encoded frame`). O primeiro valor
 
 Fontes: documentação do Sunshine v2026.914 (`configuration.md`), LizardByte/Sunshine #4926, #1281, #5956 e #1614, AlkaidLab/foundation-sunshine #1098.
 
+## Decisão do E5 (2026-12-29, decisões técnicas do Claude, com a autonomia dada pelo autor): o assistente e a tela Saúde
+
+O desenho é o das páginas 7 e 18 a 25 do protótipo do autor. O que ele mostra e que é de outro marco fica fora (item 9).
+
+1. **Duas partes novas na mudança do Sunshine (E5a)**, na mesma regra do E52, com antes e depois e Desfazer:
+   - **Controle** (CT2, ADR 0042): `gamepad = x360` e `gamepad_driver = vigembus`. Outro valor é trocado, ao contrário do vídeo, porque com ele o overlay fica sem
+     controle. **Só aparece com o ViGEmBus no PC:** sem ele, o Sunshine não criaria controle nenhum, e o cartão diz o que falta.
+   - **Registro** (`min_log_level = 1`): o app lê nele quando o aparelho sai e volta (ADR 0004). Quem já tem 0 ou 1 fica como está. O texto avisa que o arquivo
+     cresce e guarda dados da rede.
+2. **Tela Saúde (E5b, E5c):** uma linha por item, com o que foi achado e um botão quando há o que fazer. Uma regra só decide; ela não mexe em nada (P8). O que não deu
+   para ler aparece como "não deu para conferir", nunca como problema.
+3. **O que ela confere:** Sunshine (versão, serviço, pré-versão ou fork, D17), registro do Sunshine, comandos, controle virtual (com o ViGEmBus antigo, CT3), app do
+   Playnite no Sunshine, Playnite e extensão, RTSS, permissões, Windows (ADR 0051) e HDR (MK2, só informa). Cada pré-requisito diz qual programa o exige (P14).
+4. **Quando ela confere:** ao abrir o app, o que cobre as atualizações dele; ao abrir a tela; depois de cada conserto; e no fim de cada transmissão, para a próxima.
+   Durante a transmissão, nada (P1, P13).
+5. **Assistente (E5d, E5f, E5g):** janela própria, com os passos Detectar, Componentes, Propor, Aplicar e Verificar, e a conclusão. Nada muda antes de **Aplicar**. Fechar no
+   meio não estraga nada, e ele pode ser aberto de novo pela tela Saúde.
+6. **Um aviso do Windows só (E5e):** um modo novo do auxiliar instala os programas escolhidos e ajusta o Sunshine em seguida (adendo do ADR 0017).
+7. **Desfazer:** o do Sunshine é o do E52. Programas instalados ficam (decisão do E21, item 8). O que o app ajusta em si mesmo volta pela tela Geral.
+8. **Interruptor:** `app.setupAssistant`, desligado de fábrica na primeira prévia. Ligado, abre sozinho uma vez, em quem nunca o terminou.
+9. **Fora do E5:** passo Monitores (0.4, ADR 0050), criar os apps no Sunshine, tema e bibliotecas do Playnite (E22), monitor virtual (E11).
+
+**Divisão (um PR por parte):**
+- **E5a:** controle virtual e registro no cartão do Sunshine.
+- **E5b:** a regra da saúde e quem lê o PC, também no pacote de diagnóstico.
+- **E5c:** a tela Saúde.
+- **E5d:** a janela do assistente, com Detectar, Componentes e Propor.
+- **E5e:** o modo do auxiliar que instala e ajusta com um aviso só.
+- **E5f:** o passo Aplicar.
+- **E5g:** o passo Verificar, a conclusão e a abertura na primeira vez.
+
 ## Alternativas consideradas
 
 - **Gravar pela página do Sunshine (E52):** é a interface oficial dele, mas pede o usuário e a senha, que o app não guarda (P11), e regrava o arquivo inteiro.
@@ -160,7 +191,9 @@ Fontes: documentação do Sunshine v2026.914 (`configuration.md`), LizardByte/Su
 - **Lista baixada da internet (E21):** uma correção de segurança do Sunshine chegaria sem versão nova do app, mas quem controlasse esse endereço instalaria o
   que quisesse, como administrador, em todos os PCs. Exigiria assinatura própria.
 - **winget (E21):** instala sempre a versão mais nova, que pode não ter sido aprovada; pode faltar ou estar bloqueado; e não pode rodar como administrador (S5).
-- As do E5 e do E22: a registrar com eles.
+- **Trocar `gamepad_driver` antes de instalar o ViGEmBus (E5):** deixaria a transmissão sem controle se a instalação falhasse.
+- **Dois avisos do Windows, um para instalar e outro para ajustar (E5):** já funcionava com os cartões, mas o plano pede um só, e o segundo aviso parece erro.
+- As do E22: a registrar com ele.
 
 ## Consequências
 

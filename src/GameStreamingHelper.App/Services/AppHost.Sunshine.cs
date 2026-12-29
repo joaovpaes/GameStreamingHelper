@@ -17,6 +17,18 @@ internal sealed partial class AppHost
 
         // The commands can only be shown once there is something for them to run.
         FixedPrograms.Arrived += LookAtSunshine;
+
+        // Sunshine may have just come, or the driver of the controller.
+        if (Components is { } components)
+        {
+            components.Changed += () =>
+            {
+                if (!components.IsBusy)
+                {
+                    LookAtSunshine();
+                }
+            };
+        }
     }
 
     internal void UseSunshine(ISunshineConfiguration sunshine, string programsFolder, Func<bool> programsThere, Func<bool> streamOn) =>
