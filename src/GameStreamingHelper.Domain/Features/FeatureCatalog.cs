@@ -77,11 +77,6 @@ public static class FeatureCatalog
     /// docs/adr/0070-modo-desktop-para-corrigir-erros.md).</summary>
     public const string DesktopModeKey = "overlay.desktopMode";
 
-    /// <summary>The overlay's window opens, with nothing to see, a moment before the game is frozen, so a screen with a variable
-    /// rate no longer keeps the pace of a stopped 60 fps game (D-OVERLAY-JOGO-SEM-FOCO, addendum 6 of
-    /// docs/adr/0029-overlay-congela-antes-de-aparecer.md).</summary>
-    public const string WindowBeforeFreezeKey = "overlay.windowBeforeFreeze";
-
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -96,7 +91,6 @@ public static class FeatureCatalog
         new FeatureDefinition(EndLeftoversKey, "Feature.EndLeftovers", OnByDefault: true),
         new FeatureDefinition(EndOpenedBeforeKey, "Feature.EndOpenedBefore", OnByDefault: true),
         new FeatureDefinition(DesktopModeKey, "Feature.DesktopMode", OnByDefault: true),
-        new FeatureDefinition(WindowBeforeFreezeKey, "Feature.WindowBeforeFreeze", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

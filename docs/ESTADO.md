@@ -2,8 +2,8 @@
 Última atualização: 2026-12-28 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: provar D-OVERLAY-JOGO-SEM-FOCO no AP4** (JR5, com `overlay.windowBeforeFreeze` ligada; medir `open-ms`, meta 150)
-- **Entrada lenta do overlay em jogo a 60:** conserto pronto, desligado (ADR 0029, adendo 6); no PC, com o jogo real, presas 4 de 5 -> 0 de 5
+- **Próximo: CI-APP-ESPERA-5S** (espera curta em 2 testes; reprovou a CI do #663 na 1ª tentativa)
+- **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu
 - **Loja congelada ao abrir o overlay: corrigida (PR #661)** e provada no PC
 - **Modo janela do Playnite que não voltava no "Sair do Jogo": corrigido (PR #660)** e provado com o Playnite de verdade no PC (AP4: 3 de 3)
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms), mas a parada rara não se repetiu.

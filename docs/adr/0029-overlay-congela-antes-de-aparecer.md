@@ -124,7 +124,7 @@ estava na frente continuou rodando.
 **Descartado:** pôr as lojas na lista de protegidos (`CloseGameProtection`): tiraria também o "Fechar o jogo", que em 2026-12-21 foi a saída de uma
 abertura travada na janela da Xbox.
 
-### 6. Adendo (2026-12-28, D-OVERLAY-JOGO-SEM-FOCO, opção A do autor): a janela abre, sem nada para ver, antes de congelar
+### 6. Adendo (2026-12-28, D-OVERLAY-JOGO-SEM-FOCO): a janela abre, sem nada para ver, antes de congelar (**retirado no mesmo dia**; ver "Desfecho")
 
 **Problema.** Mesmo com a foto do jogo (ADR 0015), a entrada do overlay ficava em ~76 quadros por segundo em alguns jogos, contra 130 a 170 nos outros;
 a saída, sempre normal. No `app.log` de 27 e 28/12: 22 de 33 aberturas no `mkw`, 1 de 1 no `lasrecomp`, e um mesmo jogo com 1 de 1 no limite de 60 e
@@ -156,6 +156,15 @@ a foto entra e o painel aparece. A pessoa continua vendo o overlay só com o jog
 **Custo.** ~50 ms a mais por abertura no programa separado (mediana de 104 para 153 ms sobre o `mkw`). No app, a mediana de hoje no jogo comum é 85 ms e o
 p95, 108; a estimativa é ~135 e ~158, com a meta em 150 (ADR 0043). **Medir no aparelho antes de ligar por padrão**; se passar, encurtar a espera. O
 `overlay#2007` ganha `unseen-ms`.
+
+**Resultado no aparelho (2026-12-28, AP4, app do PR #663 com o interruptor ligado): não funcionou.** Em 8 aberturas sobre o `mkw`, 5 entradas presas
+(antes, 22 de 33: a mesma proporção), e abrir levou 166 ms na mediana (antes, 93), acima da meta de 150. A espera pedida de 50 ms durou de 65 a 87. O
+programa separado não tinha transmissão no ar nem era o app; qual das duas diferenças explica o resultado não está provado.
+
+**Desfecho (2026-12-28, decisão do João).** O interruptor e o código dele saem, antes de chegar a qualquer versão. A ordem volta a ser a dos itens
+anteriores deste ADR: congela, tira a foto, abre a janela. A entrada lenta fica como **limitação conhecida**: cerca de 75 quadros por segundo em parte das aberturas
+sobre jogo a 60, em tela de taxa variável; a saída é normal. Mesmo funcionando, esta ordem não caberia nos 150 ms do ADR 0043. Quem reabrir o assunto
+mede no app, com transmissão no ar, antes de chamar de pronto.
 
 **Descartado:** abrir a janela enquanto o combo é segurado, sem custo de tempo (mexeria com o jogo também quando a pessoa desiste do combo); esperar só
 1 quadro (não basta).
