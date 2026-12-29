@@ -2,6 +2,7 @@
 # identity of the package: build-package.yml and the proofs of the CI (ci-smoke-installer.ps1, ci-smoke-update.ps1) come here.
 # E4c (section 3): with -UpdatesFolder it also leaves there what the installed app reads to update itself: the list of versions, the whole
 # package and, with -PreviousPackage (the whole package of the version before, of the same channel), the small one made from it.
+# Two at the same time: each in a process of its own (Start-Job), never in threads of one, because of the TEMP below.
 param(
     [Parameter(Mandatory)][string]$Folder,
     [Parameter(Mandatory)][string]$Version,
@@ -38,8 +39,13 @@ if ($PreviousPackage) {
     New-Item -ItemType Directory -Path $output -Force | Out-Null
     Copy-Item $PreviousPackage $output
 }
+# vpk works in a numbered folder of TEMP, and two that start together pick the same one: this run gets a TEMP of its own.
+$ownTemp = "$output-temp"
+New-Item -ItemType Directory -Path $ownTemp -Force | Out-Null
+$tempBefore = $env:TEMP, $env:TMP
 Push-Location $root # the version of vpk is the one of .config/dotnet-tools.json
 try {
+    $env:TEMP = $env:TMP = $ownTemp
     dotnet vpk pack @options --skip-updates --yes
     if ($LASTEXITCODE -ne 0) { throw "vpk failed (exit code $LASTEXITCODE)." }
     New-Item -ItemType Directory -Path (Split-Path $SetupPath) -Force | Out-Null
@@ -55,5 +61,6 @@ try {
 }
 finally {
     Pop-Location
-    Remove-Item $output -Recurse -Force -ErrorAction SilentlyContinue
+    $env:TEMP, $env:TMP = $tempBefore
+    Remove-Item $output, $ownTemp -Recurse -Force -ErrorAction SilentlyContinue
 }
