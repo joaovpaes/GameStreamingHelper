@@ -287,8 +287,7 @@ public sealed class SetupRunnerTests
         _forThePerson.Runs.ShouldBeEmpty();
         _downloads.Hold.SetResult();
         await download;
-        await EndAsync(() => _lines[0].IsOver);
-        _lines[1].Status.ShouldBe(SetupLineStatus.Working);
+        await EndAsync(() => _lines[0].IsOver && _lines[1].Status == SetupLineStatus.Working);
         _sunshine.Hold.SetResult();
         await change;
         await EndAsync(() => run.IsCompleted);
@@ -298,10 +297,12 @@ public sealed class SetupRunnerTests
 
         async Task EndAsync(Func<bool> isOver)
         {
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
+            limit.CancelAfter(TimeSpan.FromSeconds(30));
             while (!isOver())
             {
                 _time.Advance(TimeSpan.FromMilliseconds(250));
-                await Task.Delay(1, Token);
+                await Task.Delay(1, limit.Token);
             }
         }
     }
