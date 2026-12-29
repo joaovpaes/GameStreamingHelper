@@ -504,6 +504,19 @@ jobs:
           if (-not $trigger -or -not $app) { throw 'Published trigger or app executable not found.' }
           ./scripts/ci-smoke-published.ps1 -TriggerExe $trigger.FullName -AppExe $app.FullName
 
+      # E4a (ADR 0028): with the switch on, the app keeps the trigger and the gate in a folder no update touches.
+      - name: The app keeps the published trigger and gate in the fixed folder
+        shell: pwsh
+        run: |
+          $programs = @{}
+          foreach ($name in 'Trigger', 'LaunchWait') {
+            $programs[$name] = Get-ChildItem -Path "src/GameStreamingHelper.$name/bin/Release" -Recurse -Filter "GameStreamingHelper.$name.exe" |
+              Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
+          }
+          $app = Get-ChildItem -Path src/GameStreamingHelper.App/bin/Release -Recurse -Filter GameStreamingHelper.exe | Select-Object -First 1
+          if (-not $programs.Trigger -or -not $programs.LaunchWait -or -not $app) { throw 'A published program or the app was not found.' }
+          ./scripts/ci-smoke-fixed-folder.ps1 -TriggerExe $programs.Trigger.FullName -GateExe $programs.LaunchWait.FullName -AppExe $app.FullName
+
       # TA4b (F-7): the published gate against a Playnite of pretend (tests/tools/FakePlaynite): reopens it
       # with the switch on, leaves it alone with a game or desktop Playnite open or the switch off. And a Playnite that opens
       # itself again keeps an administrator game within reach of the published auxiliary (ADR 0017, section 9).

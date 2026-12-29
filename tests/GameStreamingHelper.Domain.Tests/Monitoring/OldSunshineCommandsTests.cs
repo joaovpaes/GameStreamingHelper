@@ -28,6 +28,21 @@ public class OldSunshineCommandsTests
         ]);
     }
 
+    // ADR 0028, section 2: the Trigger and the gate have a folder of their own; the app does not.
+    [Fact]
+    public void Com_a_pasta_fixa_so_o_trigger_e_o_porteiro_apontam_para_ela()
+    {
+        string conf = Conf(@"C:\Apps\SunshineHelper.Trigger.exe start", @"cmd /c start """" ""C:\Apps\SunshineHelper.exe""");
+        string apps = Apps("Playnite", @"C:\Apps\SunshineHelper.LaunchWait.exe x");
+
+        OldSunshineCommands.Find(conf, apps, NewFolder, @"E:\Data\bin").Select(command => command.Text).ShouldBe(
+        [
+            @"""E:\Data\bin\GameStreamingHelper.Trigger.exe"" start",
+            @"cmd /c start """" ""D:\New Folder\GSH\GameStreamingHelper.exe""",
+            @"""E:\Data\bin\GameStreamingHelper.LaunchWait.exe"" x",
+        ]);
+    }
+
     [Theory]
     [InlineData(@"C:\Apps\Sunshine Helper\SunshineHelper.Trigger.exe start", NewTrigger + " start")]
     [InlineData(@"C:/Apps/sunshinehelper.trigger.exe start", NewTrigger + " start")]

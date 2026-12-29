@@ -11,11 +11,13 @@ using GameStreamingHelper.Application.Monitoring;
 using GameStreamingHelper.Application.Overlay;
 using GameStreamingHelper.Application.Pause;
 using GameStreamingHelper.Application.Playnite;
+using GameStreamingHelper.Application.Programs;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Settings;
 using GameStreamingHelper.Application.Transitions;
 using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Monitoring;
+using GameStreamingHelper.Domain.Programs;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Infrastructure.Audio;
 using GameStreamingHelper.Infrastructure.Channel;
@@ -29,6 +31,7 @@ using GameStreamingHelper.Infrastructure.Monitoring;
 using GameStreamingHelper.Infrastructure.Overlay;
 using GameStreamingHelper.Infrastructure.Pause;
 using GameStreamingHelper.Infrastructure.Playnite;
+using GameStreamingHelper.Infrastructure.Programs;
 using GameStreamingHelper.Infrastructure.Session;
 using GameStreamingHelper.Infrastructure.Settings;
 using GameStreamingHelper.Infrastructure.Transitions;
@@ -71,7 +74,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         GameNameResolver gameNames,
         PauseTargetResolver gameTargets,
         LiveSessionOwner live,
-        IPlayniteGameReader playniteGame)
+        IPlayniteGameReader playniteGame,
+        FixedProgramsService fixedPrograms)
     {
         Settings = settings;
         Status = status;
@@ -87,7 +91,9 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         Devices = devices;
         Pause = pause;
         _gameWindows = gameWindows;
-        MissingTrigger = new MissingTriggerWatch(new TriggerFiles(), settings, AppContext.BaseDirectory, TimeProvider.System, diagnosticLog);
+        FixedPrograms = fixedPrograms;
+        MissingTrigger = new MissingTriggerWatch(
+            new TriggerFiles(), settings, AppContext.BaseDirectory, TimeProvider.System, diagnosticLog, () => fixedPrograms.CommandsFolder);
         VirtualGamepad = new VirtualGamepadCheck(new TriggerFiles(), new WindowsSystemFactsReader(), settings, TimeProvider.System, diagnosticLog);
         GameNames = gameNames;
         GameTargets = gameTargets;
@@ -110,6 +116,9 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
     public DeviceRegistry Devices { get; }
 
     public SessionStatusReader Status { get; }
+
+    /// <summary>Keeps the Trigger and the gate in the folder no update touches (ADR 0028, E4a).</summary>
+    internal FixedProgramsService FixedPrograms { get; }
 
     /// <summary>Whether the Trigger Sunshine runs is still there
     /// (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 3).</summary>
@@ -411,7 +420,14 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         handler.SessionEndAnswered += costSampler.Stop;
         handler.SessionEndAnswered += () => Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath))
             .Observe(diagnosticLog, "diagnostics", "write the session report");
-        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets, live, playniteGame)
+        // E4a: next to the settings, so a test's host never touches the person's folder.
+        var fixedPrograms = new FixedProgramsService(
+            new FixedProgramFiles(AppContext.BaseDirectory, Path.Combine(Path.GetDirectoryName(paths.Settings)!, FixedProgramRule.FolderName)),
+            new FeatureFlags(settings),
+            () => store.Exists() || new WindowsEndSessionPlaynite().GateRunning(),
+            TimeProvider.System,
+            diagnosticLog);
+        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets, live, playniteGame, fixedPrograms)
         {
             SettingsFile = paths.Settings,
             SettingsNotices = settingsNotices,

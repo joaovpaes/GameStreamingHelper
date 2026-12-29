@@ -75,8 +75,8 @@ Na tela **Geral**, estes recursos têm uma chave. Ela vale na hora, sem reinicia
   mouse.
 - **Lojas de jogos:** quais lojas o app abre em silêncio no começo da transmissão. Só a Steam vem ligada.
 - **Debug:** ferramentas para investigar um problema.
-- **Recursos em teste:** só aparece quando há um recurso novo que ainda não passou no teste do aparelho. Nesta versão não há
-  nenhum.
+- **Recursos em teste:** só aparece quando há um recurso novo que ainda não passou no teste do aparelho. Nesta versão há
+  um: **Pasta fixa para os programas que o Sunshine abre** (veja abaixo).
 
 A lista completa, com o que cada chave faz, fica em `docs/interruptores.md`, no GitHub.
 
@@ -239,6 +239,24 @@ alguns segundos depois de a tela cheia fechar.
 Para voltar ao que era, recoloque no campo **Command** só o caminho do Playnite. No `app.log` o porteiro grava uma
 linha `launchWait:` ao abrir e outra ao sair. Se o Playnite não aparecer em 30 s, ele sai e a transmissão acaba. Se
 você mover a pasta do app, corrija o caminho no Sunshine.
+
+## Pasta fixa para o Trigger e o porteiro (em teste, opcional)
+
+Hoje o Sunshine abre o Trigger e o porteiro na pasta em que você descompactou o app. Se você muda a pasta a cada versão, precisa corrigir os
+comandos no Sunshine. Com este recurso, o app guarda uma cópia dos dois numa pasta que não muda e a atualiza sozinho, nunca durante a
+transmissão. Você muda o Sunshine uma vez só.
+
+1. Na tela **Geral**, em **Recursos em teste**, marque **Pasta fixa para os programas que o Sunshine abre**.
+2. Espere uns segundos, aperte **Windows + R**, cole `%LOCALAPPDATA%\GameStreamingHelper\bin` e tecle **Enter**. Deu certo se a pasta tem o
+   `GameStreamingHelper.Trigger.exe` e o `GameStreamingHelper.LaunchWait.exe`. Se ela não abrir, espere a transmissão acabar e tente de novo.
+3. No Sunshine, no app que abre o Playnite, troque a pasta nos comandos (use o nome do seu usuário) e deixe **Run as elevated** desmarcado:
+   - **Do:** `"C:\Users\SEU_USUARIO\AppData\Local\GameStreamingHelper\bin\GameStreamingHelper.Trigger.exe" start`
+   - **Undo:** `"C:\Users\SEU_USUARIO\AppData\Local\GameStreamingHelper\bin\GameStreamingHelper.Trigger.exe" end`
+   - **Command**, se você usa o porteiro: `"C:\Users\SEU_USUARIO\AppData\Local\GameStreamingHelper\bin\GameStreamingHelper.LaunchWait.exe"`,
+     seguido do caminho do Playnite, como já estava.
+
+Para voltar atrás, primeiro volte os comandos para a pasta do app e só depois desmarque a opção. Desmarcada, a cópia continua lá, mas deixa de ser
+atualizada.
 
 ## Resolução maior que a do monitor (Super Resolução)
 
@@ -456,4 +474,5 @@ sozinho, e os dados sensíveis são ocultados, mas **leia o arquivo antes de com
 
 - **"O Trigger sumiu":** se o `GameStreamingHelper.Trigger.exe` que o Sunshine está configurado para rodar não existir mais (o
   antivírus pode tê-lo posto em quarentena), o app mostra uma notificação e um texto no **Painel**. Ele confere ao abrir e a cada
-  30 s; só avisa, não restaura nada.
+  30 s; só avisa, não restaura nada. Na pasta fixa (recurso em teste) é igual: o app não põe de volta o arquivo que o antivírus tirou. Depois de
+  resolver no antivírus, feche o app, apague a pasta `%LOCALAPPDATA%\GameStreamingHelper\bin` e abra o app de novo.

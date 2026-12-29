@@ -23,6 +23,7 @@ public sealed class MissingTriggerWatch
     private readonly ITriggerFiles _files;
     private readonly ICurrentSettingsProvider _settingsProvider;
     private readonly string _appFolder;
+    private readonly Func<string>? _helpersFolder;
     private readonly TimeProvider _timeProvider;
     private readonly IDiagnosticLog _log;
     private readonly HashSet<string> _warned = new(StringComparer.OrdinalIgnoreCase);
@@ -34,16 +35,20 @@ public sealed class MissingTriggerWatch
     /// <param name="appFolder">Where the programs of this app are, for the commands to paste.</param>
     /// <param name="timeProvider">The clock.</param>
     /// <param name="log">The log.</param>
+    /// <param name="helpersFolder">Where Sunshine should run the Trigger and the gate from, asked at each check; null when next to the
+    /// app.</param>
     public MissingTriggerWatch(
         ITriggerFiles files,
         ICurrentSettingsProvider settingsProvider,
         string appFolder,
         TimeProvider? timeProvider = null,
-        IDiagnosticLog? log = null)
+        IDiagnosticLog? log = null,
+        Func<string>? helpersFolder = null)
     {
         _files = files;
         _settingsProvider = settingsProvider;
         _appFolder = appFolder;
+        _helpersFolder = helpersFolder;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
     }
@@ -138,7 +143,7 @@ public sealed class MissingTriggerWatch
 
     private void CheckOldName(string? conf, string? apps)
     {
-        var found = OldSunshineCommands.Find(conf, apps, _appFolder);
+        var found = OldSunshineCommands.Find(conf, apps, _appFolder, _helpersFolder?.Invoke());
         if (conf is null && apps is null)
         {
             // Nothing is known now, and what was known stays.

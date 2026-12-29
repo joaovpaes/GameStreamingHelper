@@ -22,4 +22,4 @@
   "Seguir o cliente / Fixar / Não mexer"; nomes de botões Xbox: View, Menu, LS, RS, LB, RB.
 - **Estados próprios:** Transmitindo (Info + ponto vivo), Jogo congelado (Frozen), Playnite silenciado (neutro),
   Restaurado (Ok), Administrador (Warn), Launcher / Aberto antes (neutro).
-- **Referência visual:** PDF de telas do autor, `C:\Projetos\plano\SunshineHelper_Telas_Prototipo.pdf` (fora do repositório). É o objetivo: conferir a tela nele antes de desenhar; não inferir design, perguntar.
+- **Referência visual:** PDF de telas do autor, `C:\Projetos\Histórico\plano\SunshineHelper_Telas_Prototipo.pdf` (fora do repositório). É o objetivo: conferir a tela nele antes de desenhar; não inferir design, perguntar.

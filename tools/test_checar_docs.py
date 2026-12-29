@@ -145,7 +145,7 @@ class NomeDoApp(unittest.TestCase):
 
     def test_nome_antigo_explicado_passa(self):
         for linha in ("Até a `v0.2.0-rc.1` ele se chamava SunshineHelper.", "apague a pasta antiga, `SunshineHelper`",
-                      "`GameStreamingHelper` or `SunshineHelper` (the old name)", r"o PDF `C:\Projetos\plano\SunshineHelper_Telas_Prototipo.pdf`"):
+                      "`GameStreamingHelper` or `SunshineHelper` (the old name)", r"o PDF `C:\Projetos\Histórico\plano\SunshineHelper_Telas_Prototipo.pdf`"):
             with self.subTest(linha):
                 self.assertEqual(cd.conferir_nome(linha), [])
 

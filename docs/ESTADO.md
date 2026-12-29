@@ -2,8 +2,9 @@
 Última atualização: 2026-12-28 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E4a** (Trigger e porteiro numa pasta fixa; 1ª das 4 partes do E4, ADR 0028)
-- **S5 concluído:** `docs/plano/s5-resultado.md`. O pacote do instalador nunca pode ter o nome da pasta de dados: apagaria os perfis
+- **Próximo: E4b** (Velopack no começo do programa e `Setup.exe` na CI; 2ª das 4 partes do E4, ADR 0028). O pacote do instalador nunca pode
+  ter o nome da pasta de dados: apagaria os perfis (`docs/plano/s5-resultado.md`)
+- **E4a:** pasta fixa do Trigger e do porteiro, `programs.fixedFolder`, desligado de fábrica
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms), mas a parada rara não se repetiu.
   Fechar após 2 testes completos sem ela
@@ -18,7 +19,7 @@
 - **O app publicado são dois arquivos** (`GameStreamingHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
 - App de uso do João: `main` 8017647b (a tela mostra "0.2.0"; o resto é da `v0.2.0` publicada), em `C:\Projetos\GameStreamingHelper-App`, dados em
-  `%LOCALAPPDATA%\GameStreamingHelper`, extensão 1.7.0; para voltar: `C:\Projetos\backup-antes-do-GSH-2026-12-27.zip`
+  `%LOCALAPPDATA%\GameStreamingHelper`, extensão 1.7.0; para voltar: `C:\Projetos\Histórico\backup-antes-do-GSH-2026-12-27.zip`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
@@ -31,7 +32,7 @@
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - RV1, RV2 e RV5 · recomendações da revisão 40 · DECISÃO · não bloqueia
-- SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos (e `%LOCALAPPDATA%\GshSpikeS5-Fixed`, do S5) · DECISÃO · não bloqueia
+- SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos · DECISÃO · não bloqueia
 - E5 · no Sunshine, desmarcar "Run as elevated" nos comandos do Trigger · AÇÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
