@@ -32,9 +32,4 @@ public sealed class ComponentsSourceTests
             $"component Rtss: Old · installed 7.3.6 · approved {ApprovedComponents.Rtss.Version}",
         ]);
     }
-
-    private sealed class FakeInstalled : Dictionary<ComponentId, InstalledComponent>, IInstalledComponents
-    {
-        public InstalledComponent? Find(ComponentId id) => TryGetValue(id, out var found) ? found : null;
-    }
 }

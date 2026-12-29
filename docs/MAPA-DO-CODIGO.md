@@ -115,9 +115,13 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
 - `P/ApprovedComponents.cs`: a lista aprovada (versão, endereço, tamanho e SHA-256), a mesma para o app e para o auxiliar de administrador
 - `D/Components/ComponentRule.cs`: em que pé está cada um contra a lista; `A/Components/IInstalledComponents.cs` e
   `I/Components/WindowsInstalledComponents.cs`: o que há no PC; `A/Components/ComponentsSource.cs`: as linhas do pacote de diagnóstico
+- `A/Components/ComponentService.cs`: baixa e instala só quando pedem e nunca com transmissão; quem diz se deu certo é o que ficou no PC
+- `I/Components/ComponentDownloads.cs`: baixa para `downloads` nos dados do app e confere tamanho e SHA-256; `PlayniteInstaller.cs`: o único sem administrador
+- `A/Updates/StreamStop.cs`: para um download quando uma transmissão começa (também na atualização do app)
 - `tools/checar_componentes.py`: o aviso semanal de versão nova; `THIRD_PARTY_LICENSES.md`: licenças
 
-**Testes:** `D.T/Components/`, `A.T/Components/`, `I.T/Components/`, `App.T/Architecture/ThirdPartyLicensesTests.cs`, `tools/test_checar_componentes.py`
+**Testes:** `D.T/Components/`, `A.T/Components/`, `I.T/Components/`, `App.T/Architecture/ThirdPartyLicensesTests.cs`, `tools/test_checar_componentes.py`;
+`ComponentTrialTests.cs` instala de verdade numa máquina limpa (fluxo semanal e PR que muda a lista, `GSH_COMPONENT_TRIAL=1`; nunca neste PC)
 **Antes de mexer:** ADRs 0027 (decisão do E21), 0041, 0042; `docs/plano/e21-resultado.md`; `docs/regras/dependencias-e-plataforma.md`
 **Armadilhas:** o `RTSS.exe` diz uma versão diferente da do instalador (vale a de "Aplicativos"); Sunshine do instalador antigo não se atualiza pelo app
 

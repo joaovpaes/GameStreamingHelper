@@ -9,7 +9,7 @@ Windows, e quando o ambiente do Claude (plugins e MCP) for assunto.
 - Cada dependência faz uma parte; monitor, resolução e HDR são do Game Streaming Helper (opções `dd_*` do Sunshine
   desligadas).
 - **Aprovar versão nova** de Sunshine, Playnite, ViGEmBus ou RTSS (o fluxo semanal avisa): um PR que baixa o arquivo oficial, confere a assinatura, troca
-  versão, endereço, tamanho e SHA-256 em `ApprovedComponents.cs` e deixa a CI instalar. Nunca pré-versão. No Sunshine, conferir antes se ele ainda aceita o
+  versão, endereço, tamanho e SHA-256 em `ApprovedComponents.cs` e deixa a CI baixar e instalar (trabalho `components` do fluxo semanal, que roda nesse PR). Nunca pré-versão. No Sunshine, conferir antes se ele ainda aceita o
   ViGEmBus (U1-CT, ADR 0042).
 - Biblioteca nova que vai no pacote: linha no `THIRD_PARTY_LICENSES.md` (um teste confere).
 - Nada pago nem de código fechado novo (RTSS é a exceção já registrada).

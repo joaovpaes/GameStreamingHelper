@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace GameStreamingHelper.Protocol;
 
 /// <summary>A program made by someone else that the app needs or works better with
@@ -14,7 +16,12 @@ public enum ComponentId
 /// <param name="Name">The name the app gives it on this PC.</param>
 /// <param name="Bytes">The exact size.</param>
 /// <param name="Sha256">The SHA-256 of the whole file, in lower case.</param>
-public sealed record ApprovedFile(string Name, long Bytes, string Sha256);
+public sealed record ApprovedFile(string Name, long Bytes, string Sha256)
+{
+    /// <summary>Reads all of it, from where it is.</summary>
+    public bool Matches(Stream content) =>
+        content.Length == Bytes && Convert.ToHexStringLower(SHA256.HashData(content)).Equals(Sha256, StringComparison.Ordinal);
+}
 
 /// <summary>The one version of a component this app installs.</summary>
 /// <param name="Id">Which one.</param>

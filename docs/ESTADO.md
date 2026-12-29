@@ -2,8 +2,8 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E21b** (baixar com conferência e instalar o Playnite); depois E21c (auxiliar de administrador) e E21d (tela e aviso)
-- **E21a:** lista aprovada e detecção dos 4 programas, só leitura (ADR 0027). E4 completo; assinatura no fim (SS1)
+- **Próximo: E21c** (Sunshine, ViGEmBus e RTSS pelo auxiliar de administrador); depois E21d (tela e aviso)
+- **E21a e E21b:** detecta os 4 programas, baixa com conferência e instala o Playnite; sem tela até o E21d (ADR 0027)
 - **E4c e T8:** o app instalado procura, avisa, baixa e se atualiza (tela Geral); `app.updates` desligado de fábrica
 - **E4b:** `Setup.exe` ao lado do zip; no app instalado a pasta fixa (E4a) vale sempre; no zip, `programs.fixedFolder` desligado de fábrica
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu

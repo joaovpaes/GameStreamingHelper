@@ -15,6 +15,8 @@ on:
       - tools/relatorio_progresso.py
       - tools/checar_semanal.py
       - tools/checar_componentes.py
+      - src/GameStreamingHelper.Protocol/ApprovedComponents.cs
+      - src/GameStreamingHelper.Infrastructure/Components/**
       - tools/comparar_benchmarks.py
       - tools/relatorio_performance.py
       - tools/quarentena.py
@@ -128,3 +130,33 @@ jobs:
           path: benchmarks-result/results
           if-no-files-found: error
           retention-days: 30
+
+  # E21 (ADR 0027): the approved files really come from their addresses and really install, on a machine that is thrown
+  # away. In a pull request that changes them it must pass; on Fridays it only warns, like the rest of this workflow.
+  components:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Download and install the approved programs
+        id: trial
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        env:
+          GSH_COMPONENT_TRIAL: "1"
+        run: >
+          dotnet test tests/GameStreamingHelper.Infrastructure.Tests -c Release
+          --filter "FullyQualifiedName~ComponentTrialTests" --logger "console;verbosity=detailed"
+
+      - name: Warn
+        if: steps.trial.outcome == 'failure'
+        shell: bash
+        run: echo "::warning::Um programa aprovado não baixou ou não instalou numa máquina limpa; veja o log deste job." | tee -a "$GITHUB_STEP_SUMMARY"

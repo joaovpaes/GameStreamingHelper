@@ -410,6 +410,12 @@ public static class DiagnosticEvents
     /// <summary>Looking for it, downloading it or installing it did not work.</summary>
     public static DiagnosticEvent AppUpdateFailed { get; } = new(9021, "app-update-failed");
 
+    /// <summary>A program made by someone else was downloaded or installed because the person asked (ADR 0027, E21).</summary>
+    public static DiagnosticEvent Component { get; } = new(9030, "component");
+
+    /// <summary>Downloading it or installing it did not work.</summary>
+    public static DiagnosticEvent ComponentFailed { get; } = new(9031, "component-failed");
+
     public static IReadOnlyList<DiagnosticEvent> All { get; } =
     [
         SessionStartAnswered,
@@ -573,5 +579,7 @@ public static class DiagnosticEvents
         Uninstalling,
         AppUpdate,
         AppUpdateFailed,
+        Component,
+        ComponentFailed,
     ];
 }
