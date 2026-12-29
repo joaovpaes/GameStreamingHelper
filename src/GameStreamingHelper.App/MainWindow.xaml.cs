@@ -46,6 +46,7 @@ public partial class MainWindow : Window
         WatchUpdates();
         WatchComponents();
         WatchSunshine();
+        WatchHealth();
         _host.Settings.Changed += settings => _host.Fire(Dispatcher.InvokeAsync(() => OnSettingsPublished(settings)).Task, "ui", "OnSettingsPublished");
 
         // Not set in XAML: SelectionChanged would fire before PageTitle exists.
@@ -110,7 +111,9 @@ public partial class MainWindow : Window
         ControllerCard.Visibility = isController ? Visibility.Visible : Visibility.Collapsed;
         bool isShortcuts = page == "Shortcuts";
         ShortcutsCard.Visibility = isShortcuts ? Visibility.Visible : Visibility.Collapsed;
-        NotReadyCard.Visibility = isPanel || isGeneral || isProfiles || isDevices || isLog || isController || isShortcuts ? Visibility.Collapsed : Visibility.Visible;
+        bool isHealth = page == "Health";
+        HealthCard.Visibility = isHealth ? Visibility.Visible : Visibility.Collapsed;
+        NotReadyCard.Visibility = isPanel || isGeneral || isProfiles || isDevices || isLog || isController || isShortcuts || isHealth ? Visibility.Collapsed : Visibility.Visible;
 
         // The controller is read only while this screen is on (and a combo is being recorded or tried).
         NewProfileButton.Visibility = isProfiles && !IsEditingProfile ? Visibility.Visible : Visibility.Collapsed;
@@ -161,6 +164,11 @@ public partial class MainWindow : Window
         if (isGeneral)
         {
             LoadGeneral();
+        }
+
+        if (isHealth)
+        {
+            LookAtHealth();
         }
 
         if (isPanel)

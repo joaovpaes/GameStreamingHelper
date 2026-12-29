@@ -157,8 +157,11 @@ transmissão (P3)
 - `A/Health/HealthReader.cs`: lê o PC inteiro para a regra (`HealthFacts`); uma leitura que falha não cala as outras. Fora da linha da tela
 - `A/Health/IHealthProbe.cs` e `I/Health/WindowsHealthProbe.cs`: o que só a saúde pergunta ao Windows (registro do Sunshine, RTSS, extensão, atualizador antigo do ViGEmBus)
 - `A/Health/HealthSource.cs`: a linha `health:` do pacote de diagnóstico, só com o que não está certo
+- `A/Health/HealthService.cs`: quando conferir (nunca com transmissão) e um conserto por vez; `A/Health/HealthFixes.cs`: o que cada botão faz, pelas peças que já faziam;
+  `A/Health/IHealthActions.cs` e `I/Health/WindowsHealthActions.cs`: RTSS e permissões; `A/Health/HealthRow.cs`: o botão e a resposta de cada linha
+- `App/MainWindow.Health.cs` só desenha a tela Saúde; `App/Services/AppHost.Health.cs` liga as peças (`app.setupAssistant`, desligado de fábrica)
 
-**Testes:** `A.T/Health/`, `I.T/Health/`
+**Testes:** `A.T/Health/`, `I.T/Health/`, `App.T/Rendering/HealthPageTests.cs`
 **Antes de mexer:** ADR 0027 (decisão do E5), 0041, 0042, 0051; `docs/regras/dependencias-e-plataforma.md`
 **Armadilhas:** o Windows testado (`HealthRule.TestedWindowsBuild`) muda junto com o PC do autor (P14)
 

@@ -26,7 +26,14 @@ public partial class MainWindow
     {
         if (_host.Components is { } components)
         {
-            components.Changed += () => _host.Fire(Dispatcher.InvokeAsync(RefreshComponents).Task, "ui", "RefreshComponents");
+            components.Changed += () => _host.Fire(
+                Dispatcher.InvokeAsync(() =>
+                {
+                    RefreshComponents();
+                    RefreshHealth();
+                }).Task,
+                "ui",
+                "RefreshComponents");
         }
     }
 

@@ -57,7 +57,10 @@ internal static class Sta
             var stretched = new ResourceDictionary();
             foreach (System.Collections.DictionaryEntry entry in texts)
             {
-                stretched[entry.Key] = entry.Value is string { Length: > 0 } text ? text + " " + text[..(int)Math.Ceiling(text.Length * 0.4)] : entry.Value;
+                // The part added never has half of a "{0}" in it.
+                stretched[entry.Key] = entry.Value is string { Length: > 0 } text
+                    ? text + " " + text[..(int)Math.Ceiling(text.Length * 0.4)].Replace('{', ' ').Replace('}', ' ')
+                    : entry.Value;
             }
 
             texts = stretched;

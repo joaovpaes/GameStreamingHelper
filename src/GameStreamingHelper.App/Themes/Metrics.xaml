@@ -63,6 +63,7 @@
     <Thickness x:Key="Space.Button.Wide">24,0</Thickness>
     <Thickness x:Key="Pad.Callout">16</Thickness>
     <Thickness x:Key="Pad.Chip">10,0</Thickness>
+    <Thickness x:Key="Pad.Badge">6,0</Thickness>
     <Thickness x:Key="Space.Chip">0,0,8,0</Thickness>
     <Thickness x:Key="Space.Inline">8,0</Thickness>
     <!-- The cards at the top right (PV9): read on a phone and from the sofa, with the TV text sizes. -->

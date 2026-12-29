@@ -90,6 +90,19 @@
                             <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Text="{DynamicResource Nav.Shortcuts}" />
                         </StackPanel>
                     </ListBoxItem>
+                    <ListBoxItem x:Name="NavHealth" Tag="Health" AutomationProperties.Name="{DynamicResource Nav.Health}" Visibility="Collapsed">
+                        <DockPanel>
+                            <Border x:Name="HealthBadge" Style="{StaticResource Nav.Badge}" Visibility="Collapsed">
+                                <TextBlock x:Name="HealthBadgeText" Style="{StaticResource Text.Badge}" />
+                            </Border>
+                            <Viewbox Style="{StaticResource Nav.Icon}">
+                                <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                    <Path Data="{StaticResource Icon.HeartPulse}" Style="{StaticResource Nav.IconPath}" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Text="{DynamicResource Nav.Health}" />
+                        </DockPanel>
+                    </ListBoxItem>
                     <ListBoxItem x:Name="NavGeneral" Tag="General" AutomationProperties.Name="{DynamicResource Nav.General}">
                         <StackPanel Orientation="Horizontal">
                             <Viewbox Style="{StaticResource Nav.Icon}">
@@ -1077,6 +1090,25 @@
             </StackPanel>
 
             <!-- General: the short list of the prototype; what it does not draw sits in "More options". -->
+            <!-- Whether the PC is ready for a stream (E5): one line per thing, drawn by MainWindow.Health.cs. -->
+            <StackPanel x:Name="HealthCard" Visibility="Collapsed">
+                <ContentControl x:Name="HealthCallout" Margin="{StaticResource Space.Top.8}" Style="{StaticResource Callout.Warn}" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button x:Name="HealthCalloutButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}"
+                                Style="{StaticResource Button.Primary}" Padding="{StaticResource Space.Button}" Click="OnHealthFix" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="HealthCalloutTitle" Style="{StaticResource Text.Strong}" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="HealthCalloutText" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </ContentControl>
+                <TextBlock x:Name="HealthSentence" Margin="{StaticResource Space.Top.8}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+                <Border x:Name="HealthPanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}" Visibility="Collapsed">
+                    <StackPanel x:Name="HealthList" />
+                </Border>
+            </StackPanel>
+
             <StackPanel x:Name="GeneralCard" Visibility="Collapsed">
                 <ContentControl Margin="{StaticResource Space.Top.8}" Style="{StaticResource Callout.Info}">
                     <DockPanel>

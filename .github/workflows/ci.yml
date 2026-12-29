@@ -129,9 +129,9 @@ jobs:
 
       - name: Test Domain and Application
         # Both projects run even when the first fails, so the summary shows every failure.
-        # The two classes left out assume Windows paths; the windows job runs every test.
+        # The classes left out assume Windows paths; the windows job runs every test.
         env:
-          LINUX_FILTER: FullyQualifiedName!~LogPathRuleTests&FullyQualifiedName!~PlayniteExtensionServiceTests&Category!=Quarantine
+          LINUX_FILTER: FullyQualifiedName!~LogPathRuleTests&FullyQualifiedName!~PlayniteExtensionServiceTests&FullyQualifiedName!~HealthFixesTests&Category!=Quarantine
         run: |
           status=0
           for project in tests/GameStreamingHelper.Domain.Tests tests/GameStreamingHelper.Application.Tests; do

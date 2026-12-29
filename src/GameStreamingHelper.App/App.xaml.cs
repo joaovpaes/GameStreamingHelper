@@ -147,6 +147,7 @@ public partial class App : System.Windows.Application
         WireUpdates(e.Args);
         _host.PrepareComponents();
         _host.PrepareSunshine();
+        _host.PrepareHealth();
         WireComponents();
         StartTrayStateTimer();
 

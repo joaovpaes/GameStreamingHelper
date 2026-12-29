@@ -2,7 +2,7 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E5c** (tela Saúde). 7 partes, E5a a E5g (ADR 0027, decisão do E5); E5b no PR
+- **Próximo: E5d** (janela do assistente). 7 partes, E5a a E5g (ADR 0027, decisão do E5); E5c no PR
 - **E52:** cartão Configuração do Sunshine (tela Geral): antes e depois, Aplicar e Desfazer, 1 UAC, com vídeo
   AMD (ADRs 0027 e 0017, seção 12); `app.sunshineSetup` desligado de fábrica
 - **E21:** cartão Programas (tela Geral) instala e atualiza os 4 programas, 1 UAC (ADRs 0027 e 0017, seção 11); `app.components` desligado de fábrica

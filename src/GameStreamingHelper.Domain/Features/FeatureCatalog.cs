@@ -93,6 +93,10 @@ public static class FeatureCatalog
     /// docs/adr/0027-instalacao-completa-e-smart-wizard.md). Also keeps the fixed folder, where the commands point to.</summary>
     public const string SunshineSetupKey = "app.sunshineSetup";
 
+    /// <summary>The Health screen and the assistant that sets the PC up (E5, docs/adr/0027-instalacao-completa-e-smart-wizard.md). It leads to
+    /// the cards of <see cref="ComponentsKey"/> and <see cref="SunshineSetupKey"/>, so with it on they are on too.</summary>
+    public const string SetupAssistantKey = "app.setupAssistant";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -111,7 +115,11 @@ public static class FeatureCatalog
         new FeatureDefinition(AppUpdatesKey, "Feature.AppUpdates", Group: FeatureGroup.Testing),
         new FeatureDefinition(ComponentsKey, "Feature.Components", Group: FeatureGroup.Testing),
         new FeatureDefinition(SunshineSetupKey, "Feature.SunshineSetup", Group: FeatureGroup.Testing),
+        new FeatureDefinition(SetupAssistantKey, "Feature.SetupAssistant", Group: FeatureGroup.Testing),
     ];
+
+    /// <summary>The switch that, on, keeps this one on whatever its own value is; null for none.</summary>
+    public static string? KeptOnBy(string key) => key is ComponentsKey or SunshineSetupKey ? SetupAssistantKey : null;
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>
     public static IReadOnlyList<FeatureDefinition> InGroup(FeatureGroup group) => [.. All.Where(f => f.Group == group)];

@@ -13,7 +13,10 @@ public sealed record FeatureSettings
     /// <summary>The value in the file; a missing key takes the catalog default (off for keys the catalog
     /// does not know, so a hand-edited file never turns on something unknown).</summary>
     public bool IsEnabled(string key) =>
-        Flags.TryGetValue(key, out bool on) ? on : Features.FeatureCatalog.IsOnByDefault(key);
+        (Flags.TryGetValue(key, out bool on) ? on : Features.FeatureCatalog.IsOnByDefault(key)) || IsKeptOn(key);
+
+    /// <summary>On because another switch needs it, so its own cannot turn it off.</summary>
+    public bool IsKeptOn(string key) => Features.FeatureCatalog.KeptOnBy(key) is { } other && IsEnabled(other);
 
     /// <summary>A copy with <paramref name="key"/> set. Other keys, even ones this build does not
     /// know, are kept as they are.</summary>
