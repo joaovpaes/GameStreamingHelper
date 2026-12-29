@@ -14,6 +14,9 @@ public sealed class SunshineSetupTests
     private const string Playnite = @"""C:\Users\José\AppData\Local\Playnite\Playnite.FullscreenApp.exe""";
     private const string OldFolder = @"C:\Apps\Game Streaming Helper";
 
+    /// <summary>What every PC gets; the video of an AMD card has tests of its own.</summary>
+    private const SunshineParts Both = SunshineParts.Screen | SunshineParts.Commands;
+
     /// <summary>As Sunshine writes it: four spaces, names in order.</summary>
     private const string AppsAsWritten =
         """
@@ -53,7 +56,7 @@ public sealed class SunshineSetupTests
         const string conf = "amd_max_au_size = 6400000\ngamepad = x360\nmin_log_level = 1\n";
         string apps = Apps(App("Playnite", Gate + " " + Playnite, Prep(Trigger + " start", Trigger + " end")));
 
-        var plan = SunshineSetup.Plan(conf, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(conf, apps, Folder, Both)!;
 
         plan.Changes.ShouldBeEmpty();
         plan.Conf.ShouldBe(conf);
@@ -63,7 +66,7 @@ public sealed class SunshineSetupTests
     [Fact]
     public void O_app_que_abre_o_Playnite_ganha_os_comandos_e_o_resto_do_arquivo_fica_igual()
     {
-        var plan = SunshineSetup.Plan(string.Empty, AppsAsWritten, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(string.Empty, AppsAsWritten, Folder, Both)!;
 
         plan.Changes.ShouldHaveSingleItem().ShouldBe(
             new SunshineChange(SunshineChangeKind.Preparation, "Playnite", null, Trigger + " start", null, Trigger + " end"));
@@ -83,14 +86,14 @@ public sealed class SunshineSetupTests
     [InlineData(@"C:\Steam\steam.exe -bigpicture", false)]
     [InlineData("", false)]
     public void So_o_app_que_abre_o_Playnite_em_tela_cheia_ganha_os_comandos(string command, bool expected) =>
-        SunshineSetup.Plan(string.Empty, Apps(App("X", command)), Folder, SunshineParts.All)!.Changes.Any(change => change.IsNew).ShouldBe(expected);
+        SunshineSetup.Plan(string.Empty, Apps(App("X", command)), Folder, Both)!.Changes.Any(change => change.IsNew).ShouldBe(expected);
 
     [Fact]
     public void O_Playnite_aberto_pelos_comandos_soltos_tambem_conta()
     {
         string apps = JsonSerializer.Serialize(new { apps = new[] { new Dictionary<string, object> { ["name"] = "X", ["detached"] = new[] { Playnite } } } });
 
-        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, Both)!;
 
         plan.Changes.ShouldHaveSingleItem().IsNew.ShouldBeTrue();
         Preparations(plan.Apps!, "X").ShouldBe([(Trigger + " start", Trigger + " end", false)]);
@@ -105,7 +108,7 @@ public sealed class SunshineSetupTests
     {
         string apps = $$"""{"apps":[{"name":"P","prep-cmd":{{empty}},"cmd":"Playnite.FullscreenApp.exe"}],"env":{} }""";
 
-        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, Both)!;
 
         Preparations(plan.Apps!, "P").ShouldBe([(Trigger + " start", Trigger + " end", false)]);
     }
@@ -118,7 +121,7 @@ public sealed class SunshineSetupTests
         string gate = $"\"{oldGate}\" {Playnite} --hidesplashscreen";
         string apps = Apps(App("Playnite", gate, Prep($"\"{oldTrigger}\" start", $"\"{oldTrigger}\" end")));
 
-        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, Both)!;
 
         plan.Changes.ShouldBe(
         [
@@ -135,14 +138,14 @@ public sealed class SunshineSetupTests
     [InlineData("\"C:/Users/José/AppData/Local/GameStreamingHelper/bin/GameStreamingHelper.Trigger.exe\" start")]
     [InlineData(@"""c:\users\josé\appdata\local\gamestreaminghelper\bin\gamestreaminghelper.trigger.exe"" start")]
     public void O_mesmo_programa_escrito_de_outro_jeito_fica_como_esta(string command) =>
-        SunshineSetup.Plan(string.Empty, Apps(App("P", Playnite, Prep(command, Trigger + " end"))), Folder, SunshineParts.All)!.Changes.ShouldBeEmpty();
+        SunshineSetup.Plan(string.Empty, Apps(App("P", Playnite, Prep(command, Trigger + " end"))), Folder, Both)!.Changes.ShouldBeEmpty();
 
     [Fact]
     public void O_Trigger_deixa_de_rodar_como_administrador()
     {
         string apps = Apps(App("P", Playnite, Prep(Trigger + " start", Trigger + " end", "true")));
 
-        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, Both)!;
 
         plan.Changes.ShouldHaveSingleItem().WasElevated.ShouldBeTrue();
         Preparations(plan.Apps!, "P").ShouldBe([(Trigger + " start", Trigger + " end", false)]);
@@ -157,7 +160,7 @@ public sealed class SunshineSetupTests
     {
         string apps = Apps(App("P", Playnite, Prep(command, string.Empty, "true")));
 
-        SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!.Apps.ShouldBe(apps);
+        SunshineSetup.Plan(string.Empty, apps, Folder, Both)!.Apps.ShouldBe(apps);
     }
 
     [Theory]
@@ -168,7 +171,7 @@ public sealed class SunshineSetupTests
     {
         string apps = $$"""{"apps":[{"name":"P","elevated":{{elevated}},"cmd":"C:\\A\\GameStreamingHelper.LaunchWait.exe x","prep-cmd":[{"do":"C:\\A\\GameStreamingHelper.Trigger.exe start","undo":"","elevated":{{elevated}}}]}],"env":{} }""";
 
-        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, Both)!;
 
         plan.Changes.ShouldHaveSingleItem().Kind.ShouldBe(SunshineChangeKind.Preparation);
         Preparations(plan.Apps!, "P").ShouldBe([(Trigger + " start", "", false)]);
@@ -181,7 +184,7 @@ public sealed class SunshineSetupTests
         const string both = @"cmd /c C:\Apps\GameStreamingHelper.Trigger.exe start & echo fim";
         string apps = Apps(App("P", Playnite, Prep(both, string.Empty)));
 
-        SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!.Changes.ShouldHaveSingleItem().After
+        SunshineSetup.Plan(string.Empty, apps, Folder, Both)!.Changes.ShouldHaveSingleItem().After
             .ShouldBe($"cmd /c {Trigger} start & echo fim");
     }
 
@@ -190,7 +193,7 @@ public sealed class SunshineSetupTests
     {
         string conf = "a = 1\nglobal_prep_cmd = " + Preps(Prep("nircmd.exe x", "nircmd.exe y", "true"), Prep(@"C:\A\GameStreamingHelper.Trigger.exe start", @"C:\A\GameStreamingHelper.Trigger.exe end")) + "\nb = 2\n";
 
-        var plan = SunshineSetup.Plan(conf, Apps(App("Playnite", Playnite)), Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(conf, Apps(App("Playnite", Playnite)), Folder, Both)!;
 
         plan.Changes.ShouldHaveSingleItem().Name.ShouldBeNull();
         plan.Conf.ShouldBe("a = 1\nglobal_prep_cmd = " + Preps(Prep("nircmd.exe x", "nircmd.exe y", "true"), Prep(Trigger + " start", Trigger + " end")) + "\nb = 2\n");
@@ -202,7 +205,7 @@ public sealed class SunshineSetupTests
         string conf = "global_prep_cmd = " + Preps(Prep(Trigger + " start", Trigger + " end"));
         string apps = $$"""{"apps":[{"name":"P","exclude-global-prep-cmd":"true","cmd":"Playnite.FullscreenApp.exe"}],"env":{} }""";
 
-        SunshineSetup.Plan(conf, apps, Folder, SunshineParts.All)!.Changes.ShouldHaveSingleItem().IsNew.ShouldBeTrue();
+        SunshineSetup.Plan(conf, apps, Folder, Both)!.Changes.ShouldHaveSingleItem().IsNew.ShouldBeTrue();
     }
 
     [Theory]
@@ -214,7 +217,7 @@ public sealed class SunshineSetupTests
     {
         string conf = $"dd_resolution_option = manual\r\ndd_configuration_option = {value}\r\nencoder = amdvce\r\n";
 
-        var plan = SunshineSetup.Plan(conf, null, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(conf, null, Folder, Both)!;
 
         plan.Changes.ShouldHaveSingleItem().ShouldBe(new SunshineChange(SunshineChangeKind.Option, "dd_configuration_option", value, "disabled"));
         plan.Conf.ShouldBe("dd_resolution_option = manual\r\ndd_configuration_option = disabled\r\nencoder = amdvce\r\n");
@@ -226,7 +229,7 @@ public sealed class SunshineSetupTests
     {
         const string conf = "dd_configuration_option = ensure_active   # minha tela\n";
 
-        var plan = SunshineSetup.Plan(conf, null, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(conf, null, Folder, Both)!;
 
         plan.Changes.ShouldHaveSingleItem().Before.ShouldBe("ensure_active");
         plan.Conf.ShouldBe("dd_configuration_option = disabled   # minha tela\n");
@@ -240,7 +243,7 @@ public sealed class SunshineSetupTests
     [InlineData("dd_configuration_option = outra")]
     [InlineData("dd_configuration_option = disabled\ndd_configuration_option = ensure_active")]
     public void Tela_ja_desligada_no_Sunshine_nao_muda_nada(string conf) =>
-        SunshineSetup.Plan(conf, null, Folder, SunshineParts.All)!.Changes.ShouldBeEmpty();
+        SunshineSetup.Plan(conf, null, Folder, Both)!.Changes.ShouldBeEmpty();
 
     [Fact]
     public void Cada_parte_so_muda_o_que_e_dela()
@@ -250,6 +253,7 @@ public sealed class SunshineSetupTests
 
         SunshineSetup.Plan(conf, apps, Folder, SunshineParts.Screen)!.Changes.ShouldHaveSingleItem().Kind.ShouldBe(SunshineChangeKind.Option);
         SunshineSetup.Plan(conf, apps, Folder, SunshineParts.Commands)!.Changes.ShouldHaveSingleItem().Kind.ShouldBe(SunshineChangeKind.Preparation);
+        SunshineSetup.Plan(conf, apps, Folder, SunshineParts.Video)!.Changes.ShouldAllBe(change => SunshineSetup.PartOf(change) == SunshineParts.Video);
         SunshineSetup.Plan(conf, apps, Folder, SunshineParts.None)!.Changes.ShouldBeEmpty();
     }
 
@@ -263,7 +267,7 @@ public sealed class SunshineSetupTests
     [InlineData("""{"apps":[{"name":"\uD800"}]}""")]
     public void Lista_de_apps_que_nao_se_entende_nao_muda(string apps)
     {
-        SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All).ShouldBeNull();
+        SunshineSetup.Plan(string.Empty, apps, Folder, Both).ShouldBeNull();
         SunshineSetup.Undo(string.Empty, apps, [], _ => false).ShouldBeNull();
     }
 
@@ -272,7 +276,7 @@ public sealed class SunshineSetupTests
     {
         const string apps = """{"apps":["x",3,{"cmd":"Playnite.FullscreenApp.exe"},{"name":7,"cmd":"Playnite.FullscreenApp.exe"}]}""";
 
-        SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!.Apps.ShouldBe(apps);
+        SunshineSetup.Plan(string.Empty, apps, Folder, Both)!.Apps.ShouldBe(apps);
     }
 
     // Sunshine reads "$" as the beginning of a variable, "#" as a comment and brackets as the end of the list.
@@ -288,7 +292,7 @@ public sealed class SunshineSetupTests
         string old = @"C:\A\GameStreamingHelper.Trigger.exe start";
         string conf = "global_prep_cmd = " + Preps(Prep(old, string.Empty));
 
-        var plan = SunshineSetup.Plan(conf, Apps(App("P", Playnite, Prep(old, string.Empty))), folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(conf, Apps(App("P", Playnite, Prep(old, string.Empty))), folder, Both)!;
 
         plan.Conf.ShouldBe(conf);
         plan.Changes.Count.ShouldBe(expected);
@@ -322,10 +326,10 @@ public sealed class SunshineSetupTests
     [MemberData(nameof(Files))]
     public void Aplicar_de_novo_nao_muda_nada_e_desfazer_devolve_como_era(string conf, string apps)
     {
-        var plan = SunshineSetup.Plan(conf, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(conf, apps, Folder, Both)!;
         plan.Changes.ShouldNotBeEmpty();
 
-        SunshineSetup.Plan(plan.Conf, plan.Apps, Folder, SunshineParts.All)!.Changes.ShouldBeEmpty();
+        SunshineSetup.Plan(plan.Conf, plan.Apps, Folder, Both)!.Changes.ShouldBeEmpty();
 
         var undone = SunshineSetup.Undo(plan.Conf, plan.Apps, plan.Changes, _ => false)!;
         undone.Changes.Count.ShouldBe(plan.Changes.Count);
@@ -337,8 +341,8 @@ public sealed class SunshineSetupTests
     public void Desfazer_duas_mudancas_de_pasta_volta_a_primeira()
     {
         string apps = Apps(App("P", Playnite, Prep(@"C:\A\GameStreamingHelper.Trigger.exe start", string.Empty)));
-        var first = SunshineSetup.Plan(string.Empty, apps, @"D:\B", SunshineParts.All)!;
-        var second = SunshineSetup.Plan(string.Empty, first.Apps, Folder, SunshineParts.All)!;
+        var first = SunshineSetup.Plan(string.Empty, apps, @"D:\B", Both)!;
+        var second = SunshineSetup.Plan(string.Empty, first.Apps, Folder, Both)!;
 
         SunshineSetup.Undo(string.Empty, second.Apps, [.. first.Changes, .. second.Changes], _ => false)!.Apps.ShouldBe(apps);
     }
@@ -346,7 +350,7 @@ public sealed class SunshineSetupTests
     [Fact]
     public void Desfazer_nao_mexe_no_que_a_pessoa_mudou_depois()
     {
-        var plan = SunshineSetup.Plan("dd_configuration_option = ensure_active\n", Apps(App("P", Playnite)), Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan("dd_configuration_option = ensure_active\n", Apps(App("P", Playnite)), Folder, Both)!;
         const string conf = "dd_configuration_option = ensure_primary\n";
         string apps = Apps(App("P", "outro.exe", Prep(Trigger + " start", "meu.exe")), App("Novo", "x"));
 
@@ -364,7 +368,7 @@ public sealed class SunshineSetupTests
     public void Desfazer_nao_devolve_o_administrador_ao_Trigger(string trigger, int expected)
     {
         string preparation = Prep($"\"{trigger}\" start", $"\"{trigger}\" end", "true");
-        var plan = SunshineSetup.Plan("global_prep_cmd = " + Preps(preparation), Apps(App("P", Playnite, preparation)), Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan("global_prep_cmd = " + Preps(preparation), Apps(App("P", Playnite, preparation)), Folder, Both)!;
         plan.Changes.Count.ShouldBe(2);
 
         var undone = SunshineSetup.Undo(plan.Conf, plan.Apps, plan.Changes, _ => false)!;
@@ -374,12 +378,46 @@ public sealed class SunshineSetupTests
         undone.Conf.ShouldBe("global_prep_cmd = " + Preps(Prep($"\"{trigger}\" start", $"\"{trigger}\" end")));
     }
 
+    [Theory]
+    [InlineData("", "amd_max_au_size = 6400000\nav1_mode = 1\n")]
+    [InlineData("gamepad = x360\r\n", "gamepad = x360\r\namd_max_au_size = 6400000\r\nav1_mode = 1\r\n")]
+    // What the person chose stays, even another value.
+    [InlineData("av1_mode = 2\n", "av1_mode = 2\namd_max_au_size = 6400000\n")]
+    [InlineData("amd_max_au_size = 0\n", "amd_max_au_size = 0\nav1_mode = 1\n")]
+    public void Placa_AMD_ganha_so_o_ajuste_de_video_que_falta_e_desfazer_tira(string conf, string expected)
+    {
+        var plan = SunshineSetup.Plan(conf, null, Folder, SunshineParts.All)!;
+
+        plan.Conf.ShouldBe(expected);
+        plan.Changes.ShouldAllBe(change => change.Before == null && SunshineSetup.PartOf(change) == SunshineParts.Video);
+        SunshineSetup.Plan(plan.Conf, null, Folder, SunshineParts.All)!.Changes.ShouldBeEmpty();
+        var undone = SunshineSetup.Undo(plan.Conf, null, plan.Changes, _ => false)!;
+        undone.Conf.ShouldBe(conf);
+        undone.Changes.Count.ShouldBe(plan.Changes.Count);
+    }
+
+    [Fact]
+    public void Sem_a_parte_do_video_o_video_nao_muda() => SunshineSetup.Plan(string.Empty, null, Folder, Both)!.Changes.ShouldBeEmpty();
+
+    [Fact]
+    public void Desfazer_o_video_nao_mexe_no_que_a_pessoa_mudou_depois()
+    {
+        var plan = SunshineSetup.Plan(string.Empty, null, Folder, SunshineParts.Video)!;
+        plan.Changes.Count.ShouldBe(2);
+
+        // One has another value now; the other one was taken out.
+        var undone = SunshineSetup.Undo("amd_max_au_size = 8000000\n", null, plan.Changes, _ => false)!;
+
+        undone.Changes.ShouldBeEmpty();
+        undone.Conf.ShouldBe("amd_max_au_size = 8000000\n");
+    }
+
     // The person ticked "Run as administrator" on the application after the change.
     [Fact]
     public void Desfazer_nao_troca_o_comando_de_um_app_que_hoje_roda_como_administrador()
     {
         string apps = Apps(App("P", @"C:\A\GameStreamingHelper.LaunchWait.exe " + Playnite, Prep(Trigger + " start", Trigger + " end")));
-        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, Both)!;
         string now = plan.Apps!.Replace("\"name\": \"P\"", "\"name\": \"P\", \"elevated\": true", StringComparison.Ordinal);
 
         var undone = SunshineSetup.Undo(string.Empty, now, plan.Changes, _ => false)!;
@@ -394,7 +432,7 @@ public sealed class SunshineSetupTests
         string old = @"C:\A\GameStreamingHelper.Trigger.exe start";
         string conf = "global_prep_cmd = " + Preps(Prep(old, string.Empty));
         string apps = Apps(App("P", @"C:\A\GameStreamingHelper.LaunchWait.exe " + Playnite, Prep(old, string.Empty)));
-        var plan = SunshineSetup.Plan(conf, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(conf, apps, Folder, Both)!;
         plan.Changes.Count.ShouldBe(3);
 
         var undone = SunshineSetup.Undo(string.Empty, null, plan.Changes, _ => false)!;
@@ -411,7 +449,7 @@ public sealed class SunshineSetupTests
     {
         const string apps = """{"apps":[{"name":"P","prep-cmd":[{"do":"\"C:\\A\\GameStreamingHelper.Trigger.exe\" start"}]}]}""";
 
-        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, Both)!;
 
         plan.Changes.ShouldHaveSingleItem().ShouldBe(new SunshineChange(
             SunshineChangeKind.Preparation, "P", @"""C:\A\GameStreamingHelper.Trigger.exe"" start", Trigger + " start"));
@@ -422,7 +460,7 @@ public sealed class SunshineSetupTests
     [Fact]
     public void Desfazer_repoe_a_opcao_que_a_pagina_do_Sunshine_tirou_do_arquivo()
     {
-        var plan = SunshineSetup.Plan("dd_configuration_option = ensure_active\n", null, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan("dd_configuration_option = ensure_active\n", null, Folder, Both)!;
 
         SunshineSetup.Undo("encoder = nvenc\n", null, plan.Changes, _ => false)!.Conf.ShouldBe("encoder = nvenc\ndd_configuration_option = ensure_active\n");
     }
@@ -433,7 +471,7 @@ public sealed class SunshineSetupTests
     {
         const string gone = @"C:\A\GameStreamingHelper.Trigger.exe";
         string apps = Apps(App("P", @"D:\B\GameStreamingHelper.LaunchWait.exe " + Playnite, Prep(gone + " start", gone + " end")));
-        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, Both)!;
 
         var undone = SunshineSetup.Undo(string.Empty, plan.Apps, plan.Changes, path => path == gone)!;
 
@@ -445,7 +483,7 @@ public sealed class SunshineSetupTests
     [Fact]
     public void Diz_quando_a_mudanca_rodaria_um_programa_que_nao_existe()
     {
-        var plan = SunshineSetup.Plan("dd_configuration_option = ensure_active", Apps(App("P", Playnite)), Folder, SunshineParts.All)!;
+        var plan = SunshineSetup.Plan("dd_configuration_option = ensure_active", Apps(App("P", Playnite)), Folder, Both)!;
 
         SunshineSetup.RunsWhatIsNotThere(plan, _ => false).ShouldBeFalse();
         SunshineSetup.RunsWhatIsNotThere(plan, path => path == Folder + @"\GameStreamingHelper.Trigger.exe").ShouldBeTrue();

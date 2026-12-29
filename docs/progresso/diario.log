@@ -461,3 +461,5 @@
 2026-12-29 | - | E52a | feito | #676 | - | feat(sunshine): Work out the least that changes in Sunshine, and how to undo it (E52a) | 793 | 1 | nao
 2026-12-29 | - | CI-RELOGIO-TESTE-CORRIDA | feito | #676 | - | feat(sunshine): Work out the least that changes in Sunshine, and how to undo it (E52a) | 793 | 1 | nao
 2026-12-29 | - | E52b | feito | #677 | - | feat(sunshine): Change Sunshine as administrator, and undo it (E52b) | 1200 | 1 | nao
+2026-12-29 | - | E52c | feito | #678 | - | feat(sunshine): Show what changes in Sunshine, before and after, with Apply and Undo (E52c) | 699 | 0 | nao
+2026-12-29 | - | E52 | feito | #678 | - | feat(sunshine): Show what changes in Sunshine, before and after, with Apply and Undo (E52c) | 699 | 0 | nao

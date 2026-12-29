@@ -2,6 +2,8 @@ using System.ComponentModel;
 using System.Security;
 using System.Security.Principal;
 using GameStreamingHelper.Application.Sunshine;
+using GameStreamingHelper.Domain.Monitoring;
+using GameStreamingHelper.Infrastructure.Monitoring;
 using GameStreamingHelper.Infrastructure.Programs;
 using GameStreamingHelper.Protocol;
 using Microsoft.Win32;
@@ -32,7 +34,8 @@ public sealed class WindowsSunshineConfiguration(string? auxiliary = null, Func<
             return new SunshineLook(IsInstalled: false, null, CanUndo: false);
         }
 
-        return new SunshineLook(IsInstalled: true, Read(config), File.Exists(record));
+        var files = Read(config);
+        return new SunshineLook(IsInstalled: true, files, File.Exists(record), files is not null && UsesAmd(config, files.Conf));
     }
 
     public Task<SunshineSetupResult> ApplyAsync(SunshineFiles files, SunshineParts parts, CancellationToken cancellationToken) =>
@@ -55,6 +58,10 @@ public sealed class WindowsSunshineConfiguration(string? auxiliary = null, Func<
             return new SunshineSetupResult(SunshineSetupOutcome.Failed, ex.NativeErrorCode);
         }
     }
+
+    /// <summary>Sunshine tries the encoders when it opens, so what it found is near the beginning of its log.</summary>
+    private static bool UsesAmd(string config, string conf) =>
+        SunshineEncoderRule.IsAmd(SunshineLogSampler.Read(Path.Combine(config, SunshineOptions.Find(conf, "log_path")?.Value.Trim() ?? "sunshine.log")));
 
     private static SunshineFiles? Read(string config)
     {

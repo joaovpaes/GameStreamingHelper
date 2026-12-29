@@ -369,7 +369,8 @@ um pedido só, confere os serviços, a limpeza, o arquivo que falta e o RTSS abe
 `set-up-sunshine <SID de quem clicou> <impressão dos arquivos> <partes>` e `undo-sunshine <SID> <impressão>`.
 
 1. **O auxiliar calcula a mudança sozinho**, com a mesma regra que o app usou para mostrar o antes e depois (`SunshineSetup`, ADR 0027, decisão do E52). Ele nunca
-   recebe caminho, valor nem comando. As partes são dois nomes fixos: `screen` e `commands`.
+   recebe caminho, valor nem comando. As partes são nomes fixos: `screen`, `commands` e, desde o S-VALOR-AMD, `video` (dois valores fixos de imagem, que não abrem
+   programa nenhum; quem confere se a placa é AMD é o app).
 2. **Só muda o que a pessoa viu:** a impressão (SHA-256 dos dois arquivos) tem de bater com o que está no PC. Bate de novo com o Sunshine já parado.
 3. **Só o Sunshine instalado em `Program Files`:** a pasta vem do serviço `SunshineService`, no registro, onde só administradores gravam. Em outra pasta, link no caminho ou
    arquivo que não se entende: recusa.

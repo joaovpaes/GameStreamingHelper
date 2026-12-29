@@ -12,7 +12,10 @@ public enum SunshineParts
     /// <summary>The commands that run the Trigger and the gate.</summary>
     Commands = 2,
 
-    All = Screen | Commands,
+    /// <summary>What is recommended for the video of an AMD card (S-VALOR-AMD). Only asked for when Sunshine uses one.</summary>
+    Video = 4,
+
+    All = Screen | Commands | Video,
 }
 
 /// <summary>What is changed.</summary>

@@ -13,8 +13,6 @@ namespace GameStreamingHelper.App;
 /// before and after, one button to do it and one to take it back. <see cref="SunshineSetupService"/> decides; this only draws.</summary>
 public partial class MainWindow
 {
-    private static readonly SunshineParts[] _eachSunshinePart = [SunshineParts.Screen, SunshineParts.Commands];
-
     /// <summary>What the person left chosen.</summary>
     private SunshineParts _sunshineParts = SunshineParts.All;
 
@@ -44,7 +42,7 @@ public partial class MainWindow
         }
 
         bool busy = sunshine.IsBusy;
-        bool changes = state.Standing == SunshineStanding.ToChange;
+        bool changes = state.Changes.Count > 0;
         SunshinePanel.Visibility = Visibility.Visible;
         SunshineReadyChip.Visibility = Shown(state is { Standing: SunshineStanding.Ready, Note: SunshineCommandsNote.None });
         SunshineSentence.Text = Text("SunshineSetup.Standing." + state.Standing);
@@ -85,7 +83,7 @@ public partial class MainWindow
     private void DrawSunshineChanges(SunshineSetupState state)
     {
         SunshineChanges.Children.Clear();
-        foreach (var part in _eachSunshinePart)
+        foreach (var part in SunshineSetupContract.EachPart)
         {
             if (state.Of(part) is { Count: > 0 } changes)
             {
@@ -117,8 +115,8 @@ public partial class MainWindow
     {
         var name = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = SunshineNameOf(change) };
         name.SetResourceReference(StyleProperty, "Text.Caption");
-        var before = SunshineValue("Text.Diff.Before", "SunshineSetup.Before", change.Before, change.UndoBefore, change.WasElevated);
-        var after = SunshineValue("Text.Diff.After", "SunshineSetup.After", change.After, change.UndoAfter, elevated: false);
+        var before = SunshineValue("Text.Diff.Before", "SunshineSetup.Before", SunshineValueOf(change, change.Before), change.UndoBefore, change.WasElevated);
+        var after = SunshineValue("Text.Diff.After", "SunshineSetup.After", SunshineValueOf(change, change.After), change.UndoAfter, elevated: false);
         var arrow = new TextBlock { Text = "›", Margin = (Thickness)FindResource("Space.Inline") };
         arrow.SetResourceReference(StyleProperty, "Text.Caption");
 
@@ -136,10 +134,16 @@ public partial class MainWindow
 
     private string SunshineNameOf(SunshineChange change) => change switch
     {
-        { Kind: SunshineChangeKind.Option } => Text("SunshineSetup.Change.Option"),
+        { Kind: SunshineChangeKind.Option } => Text("SunshineSetup.Option." + change.Name),
         { Name: null } => Text("SunshineSetup.Change.AllApps"),
         _ => string.Format(CultureInfo.CurrentCulture, Text("SunshineSetup.Change." + change.Kind), change.Name),
     };
+
+    /// <summary>A value of an option says what it means, when the word alone does not.</summary>
+    private string? SunshineValueOf(SunshineChange change, string? value) =>
+        change.Kind != SunshineChangeKind.Option ? value
+        : value is null ? Text("SunshineSetup.Default")
+        : TryFindResource($"SunshineSetup.Value.{change.Name}.{value}") as string ?? value;
 
     private TextBlock SunshineValue(string style, string spoken, string? value, string? undo, bool elevated)
     {

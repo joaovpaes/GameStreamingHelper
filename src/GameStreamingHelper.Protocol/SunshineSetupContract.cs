@@ -39,6 +39,9 @@ public static class SunshineSetupContract
     /// <summary>Neither file of Sunshine comes near this size.</summary>
     public const int MaxFileBytes = 4 * 1024 * 1024;
 
+    /// <summary>Every part, in the order they are asked for and shown.</summary>
+    public static IReadOnlyList<SunshineParts> EachPart { get; } = [SunshineParts.Screen, SunshineParts.Commands, SunshineParts.Video];
+
     /// <summary>The name of a part in the arguments.</summary>
     public static string NameOf(SunshineParts part) => part.ToString().ToLowerInvariant();
 
@@ -55,9 +58,8 @@ public static class SunshineSetupContract
         var parts = SunshineParts.None;
         foreach (string name in arguments.Skip(2))
         {
-            var part = name == NameOf(SunshineParts.Screen) ? SunshineParts.Screen
-                : name == NameOf(SunshineParts.Commands) ? SunshineParts.Commands
-                : SunshineParts.None;
+            // None, which is not in the list, when nothing has this name.
+            var part = EachPart.FirstOrDefault(one => NameOf(one) == name);
             if (part == SunshineParts.None || parts.HasFlag(part))
             {
                 return null;

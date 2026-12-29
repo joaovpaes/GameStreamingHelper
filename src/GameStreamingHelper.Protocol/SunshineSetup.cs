@@ -6,7 +6,7 @@ namespace GameStreamingHelper.Protocol;
 /// <summary>
 /// The least that has to change in Sunshine for the app to work, worked out from its two files (docs/adr/0027-instalacao-completa-e-smart-wizard.md,
 /// decision of E52): its screen options off, and the commands of the Trigger and of the gate running from the folder that no update touches.
-/// Encoder, bitrate, network and everything else stay as the person left them. The app uses it to show the difference and the auxiliary to make
+/// Bitrate, network and everything else stay as the person left them; the encoder too, except for what an AMD card lacks. The app uses it to show the difference and the auxiliary to make
 /// it, so what the person saw is what is done. It only works out texts: it reads and writes no file.
 /// </summary>
 public static class SunshineSetup
@@ -18,6 +18,16 @@ public static class SunshineSetup
     private const string AllAppsPreparations = "global_prep_cmd";
     private const string AppsFileOption = "file_apps";
 
+    /// <summary>The largest frame, in bits: above it Sunshine sends the frame without protection against losses in the network.</summary>
+    public const string FrameSizeOption = "amd_max_au_size";
+    public const string FrameSize = "6400000";
+
+    /// <summary>The limit above does nothing in AV1, so Sunshine stops offering it.</summary>
+    public const string Av1Option = "av1_mode";
+    public const string Av1Off = "1";
+
+    private static readonly (string Name, string Value)[] _video = [(FrameSizeOption, FrameSize), (Av1Option, Av1Off)];
+
     // What Sunshine takes as "change the screen"; any other word is the same as off to it.
     private static readonly string[] _screenOn = ["verify_only", "ensure_active", "ensure_primary", "ensure_only_display"];
 
@@ -27,6 +37,15 @@ public static class SunshineSetup
     /// <summary>Whether Sunshine can run the Trigger and the gate from this folder: one of this PC, in full, because a command that is not found
     /// keeps the stream from opening (P3), and without a "$", which to Sunshine begins a variable.</summary>
     public static bool CanRunFrom(string folder) => folder is [_, ':', '\\', ..] && !folder.Contains('$', StringComparison.Ordinal);
+
+    /// <summary>The part of the choice a change belongs to.</summary>
+    public static SunshineParts PartOf(SunshineChange change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return change.Kind != SunshineChangeKind.Option ? SunshineParts.Commands
+            : _video.Any(option => option.Name == change.Name) ? SunshineParts.Video
+            : SunshineParts.Screen;
+    }
 
     /// <summary>Null when <c>apps.json</c> is there and could not be understood: then nothing is changed.</summary>
     /// <param name="conf">The text of <c>sunshine.conf</c>.</param>
@@ -54,6 +73,16 @@ public static class SunshineSetup
             if (apps is not null && !PointApps(ref apps, folder, allAppsHaveIt, changes))
             {
                 return null;
+            }
+        }
+
+        if (parts.HasFlag(SunshineParts.Video))
+        {
+            // Only what is missing: a value the person chose stays.
+            foreach (var (name, value) in _video.Where(option => SunshineOptions.Find(conf, option.Name) is null).ToArray())
+            {
+                changes.Add(new SunshineChange(SunshineChangeKind.Option, name, null, value));
+                conf = SunshineOptions.Set(conf, name, value);
             }
         }
 
@@ -117,14 +146,14 @@ public static class SunshineSetup
 
     private static bool UndoOption(ref string conf, SunshineChange change)
     {
-        // The page of Sunshine takes out of the file an option that is as it comes from the factory.
-        string now = SunshineOptions.Find(conf, change.Name!)?.Value.Trim() ?? ScreenOff;
-        if (now != change.After || change.Before is null)
+        // The page of Sunshine takes out of the file an option that is as it comes from the factory: for the screen, off.
+        string? now = SunshineOptions.Find(conf, change.Name!)?.Value.Trim() ?? (change.Name == ScreenOption ? ScreenOff : null);
+        if (now != change.After)
         {
             return false;
         }
 
-        conf = SunshineOptions.Set(conf, change.Name!, change.Before);
+        conf = change.Before is null ? SunshineOptions.Remove(conf, change.Name!) : SunshineOptions.Set(conf, change.Name!, change.Before);
         return true;
     }
 

@@ -33,6 +33,26 @@ public static class SunshineOptions
         return conf + (conf.Length == 0 || IsLineEnd(conf[^1]) ? string.Empty : newLine) + name + " = " + value + newLine;
     }
 
+    /// <summary>Takes the line of the option that counts out of the text; without it, nothing changes.</summary>
+    public static string Remove(string conf, string name)
+    {
+        ArgumentNullException.ThrowIfNull(conf);
+        if (Find(conf, name) is not { } option)
+        {
+            return conf;
+        }
+
+        int begin = option.Start;
+        while (begin > 0 && !IsLineEnd(conf[begin - 1]))
+        {
+            begin--;
+        }
+
+        int end = Skip(conf, option.End, conf.Length, character => !IsLineEnd(character));
+        end += conf.AsSpan(end).StartsWith("\r\n") ? 2 : end < conf.Length ? 1 : 0;
+        return conf[..begin] + conf[end..];
+    }
+
     public static IEnumerable<SunshineOption> Read(string conf)
     {
         ArgumentNullException.ThrowIfNull(conf);
