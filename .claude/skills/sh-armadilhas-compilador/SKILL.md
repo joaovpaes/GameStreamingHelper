@@ -60,6 +60,7 @@ As ações `github/codeql-action/*` andam juntas num grupo: `init`, `autobuild` 
 |---|---|---|
 | `App/App.xaml.cs` (atributo na classe) | CA1001 | O campo descartável é liberado em `OnExit`, que o analisador não enxerga |
 | `App/App.xaml.cs` (`OnStartup`) | VSTHRD100 | O WPF fixa a assinatura `async void`; o `try/catch` cobre o método inteiro |
+| `App/Program.cs` (`SayFarewell`) | VSTHRD002 | O Velopack chama e encerra o processo quando ela volta; ainda não há janela nem laço de mensagens |
 | `Application/Overlay/IOverlayClock.cs` | CA1716 | `Start` e `Stop` são o vocabulário de todo temporizador; nenhuma outra linguagem .NET usa a interface |
 | `Elevated/ElevatedClose/WindowsElevatedProcessSystem.cs` (2 `#pragma`) | CS0649 | Structs nativos: campos só existem para o layout ou são preenchidos pela chamada nativa |
 | `Infrastructure/CloseGame/ProcessTree.cs` (`#pragma`) | CS0649 | Igual: struct preenchido pela chamada nativa, só alguns campos são lidos |

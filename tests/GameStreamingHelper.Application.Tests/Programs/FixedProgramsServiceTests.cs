@@ -231,6 +231,20 @@ public class FixedProgramsServiceTests
         service.CommandsFolder.ShouldBe(FakePrograms.App);
     }
 
+    // Decision of 2026-12-29 (E4b): next to the installed app an update would end the stream, and an uninstall would leave Sunshine
+    // without its Trigger.
+    [Fact]
+    public async Task No_app_instalado_a_pasta_fixa_vale_mesmo_com_o_recurso_desligado()
+    {
+        Switch(on: false);
+        var service = NewService(installed: true);
+
+        await service.CheckAsync(CancellationToken.None);
+
+        _programs.InPlace.ShouldBe(_programs.Bundled);
+        service.CommandsFolder.ShouldBe(FakePrograms.Fixed);
+    }
+
     [Fact]
     public async Task O_laco_olha_ao_abrir_e_segue_depois_de_um_erro()
     {
@@ -255,8 +269,8 @@ public class FixedProgramsServiceTests
         await loop;
     }
 
-    private FixedProgramsService NewService() =>
-        new(_programs, new FeatureFlags(_settings), () => _streamOn, TimeProvider.System, _log);
+    private FixedProgramsService NewService(bool installed = false) =>
+        new(_programs, new FeatureFlags(_settings), () => _streamOn, TimeProvider.System, _log, installed);
 
     private void Switch(bool on) =>
         _settings.Current = _settings.Current with { Features = _settings.Current.Features.With(FeatureCatalog.FixedProgramFolderKey, on) };

@@ -90,6 +90,30 @@ public sealed class WindowsStartupRegistrationTests : IDisposable
         registration.IsEnabled().ShouldBeFalse();
     }
 
+    // ADR 0028, section 4: the app that is being removed takes its own entry along, and only that.
+    [Fact]
+    public void Quem_desinstala_leva_a_propria_entrada()
+    {
+        Create().Enable(ExePath);
+
+        Create().DisableFor(ExePath.ToUpperInvariant()).ShouldBeTrue();
+
+        Create().IsEnabled().ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Quem_desinstala_deixa_a_entrada_de_outra_copia()
+    {
+        Create().Enable(@"C:\Zip\GameStreamingHelper.exe");
+
+        Create().DisableFor(ExePath).ShouldBeFalse();
+
+        ReadValue(_keyPath, "GameStreamingHelperTest").ShouldBe(WindowsStartupRegistration.BuildCommand(@"C:\Zip\GameStreamingHelper.exe"));
+    }
+
+    [Fact]
+    public void Quem_desinstala_sem_entrada_nao_faz_nada() => Create().DisableFor(ExePath).ShouldBeFalse();
+
     // ADR 0071, item 5: the entry of the old name becomes the entry of the new one.
     [Fact]
     public void A_entrada_do_nome_antigo_vira_a_do_novo()

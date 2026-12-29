@@ -3,7 +3,7 @@
 Este guia vale para a `v0.2.0`, uma versão **estável** (o mesmo código da candidata `v0.2.0-rc.2`). Quando uma transmissão do
 Sunshine começa, o app aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando ela acaba, devolve tudo
 como estava. Durante a transmissão, um painel aberto pelo controle (o **overlay**) deixa você cuidar do PC sem teclado nem mouse.
-O app ainda **não tem instalador** e **não é assinado**.
+O app **não é assinado**. O **instalador** existe a partir da primeira preview da 0.3; a `v0.2.0` tem só o zip.
 
 > **O app mudou de nome.** Até a `v0.2.0-rc.1` ele se chamava SunshineHelper. Se você já o usava, siga "Vindo do SunshineHelper",
 > logo abaixo: são alguns passos a mais, uma vez só.
@@ -28,6 +28,19 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
    Se nada abrir, confira se o `PresentationFramework.dll` está na mesma pasta: sem ele o app não abre e o Windows não avisa.
 5. Na tela **Geral**, se aparecer **Atualizar** ou **Reinstalar** na extensão do Playnite ou na permissão de administrador,
    clique. Depois de atualizar a extensão, reinicie o Playnite.
+
+### Com o instalador (a partir da primeira preview da 0.3)
+
+O instalador põe o app no lugar certo, cria o atalho no Menu Iniciar e aparece em **Aplicativos instalados**, no Windows. Não pede administrador.
+
+1. Em **Assets**, baixe o arquivo que termina em `Setup.exe` e abra-o. Se o Windows mostrar "O Windows protegeu o computador", clique em
+   "Mais informações" e "Executar assim mesmo", se você confia na origem.
+2. Se você usava o zip, feche antes o app dele (bandeja, **Sair**). Deu certo se o app abre com os seus perfis.
+3. Confira os comandos do Sunshine: eles devem apontar para a pasta fixa, como no passo 3 da seção "Pasta fixa para o Trigger e o porteiro". Nunca
+   aponte o Sunshine para a pasta `GameStreamingHelperApp`: ela é trocada a cada versão. Depois de uma transmissão completa, você pode apagar
+   a pasta do zip.
+
+Para passar a uma versão mais nova, por enquanto, baixe e abra o `Setup.exe` dela, sem transmissão no ar. O app ainda não avisa nem atualiza sozinho.
 
 ### Vindo do SunshineHelper (até a `v0.2.0-rc.1`)
 
@@ -106,6 +119,10 @@ depois de atualizar não está nela.
 
 ## Desinstalar
 
+Se você usou o **instalador**, siga os mesmos passos e, no lugar de apagar a pasta do app, use Configurações do Windows › **Aplicativos** ›
+**Aplicativos instalados** › **Game Streaming Helper** › **Desinstalar**. Se houver uma transmissão no ar, o app devolve o PC antes de sair. As configurações e
+a pasta fixa ficam: enquanto os comandos estiverem no Sunshine, a transmissão continua abrindo, sem perfil.
+
 1. Na tela **Geral**, se você ligou: desmarque **Iniciar com o Windows** e clique em **Remover** na permissão de jogos de
    administrador e na extensão do Playnite.
 2. Feche o app pela bandeja (**Sair**).
@@ -121,7 +138,7 @@ depois de atualizar não está nela.
 
 - O **Playnite** é o único launcher (a "estante" que abre os jogos) com que o app trabalha.
 - O **RTSS** é o único limitador de FPS usado.
-- **Planejado, ainda não existe:** instalador, vários monitores e monitor virtual.
+- **Planejado, ainda não existe:** atualização pelo próprio app, vários monitores e monitor virtual.
 
 ### O que o Game Streaming Helper faz — e o que não faz
 
@@ -165,7 +182,7 @@ tem de ser igual ao do arquivo).
 
 - **Sem assinatura de código:** o Windows mostra "O Windows protegeu o computador" (SmartScreen). Clique em
   "Mais informações" e "Executar assim mesmo", se você confia na origem.
-- **Sem instalador:** descompacte numa pasta sua (por exemplo `C:\Programas\GameStreamingHelper`) e abra o
+- **Com o zip:** descompacte numa pasta sua (por exemplo `C:\Programas\GameStreamingHelper`) e abra o
   `GameStreamingHelper.exe`.
 - **O app precisa estar aberto antes da transmissão.** Se estiver fechado, o auxiliar desiste em 2 s e a
   transmissão começa sem perfil. Para abrir junto com o Windows, já na bandeja, marque na tela **Geral** a opção
@@ -198,8 +215,9 @@ tem de ser igual ao do arquivo).
    a caixa **Elevated** (coluna **Run as Admin**).
    **Opcional, para o caso de esquecer o app fechado:** acrescente, **antes** do `Trigger start`, um comando
    **Do** que abre o app sem travar o Sunshine (que espera cada comando terminar):
-   `cmd /c start "" "C:\caminho\da\pasta\GameStreamingHelper.exe"` (deixe a caixa **Elevated** desmarcada, para o app
-   abrir na sua conta). O app abre em alguns segundos e o auxiliar só espera 2 s, então, se o app estava fechado,
+   `cmd /c if exist "C:\caminho\da\pasta\GameStreamingHelper.exe" start "" "C:\caminho\da\pasta\GameStreamingHelper.exe"` (deixe a caixa
+   **Elevated** desmarcada, para o app abrir na sua conta; o `if exist` evita que a transmissão falhe se o app não estiver mais lá). Com o instalador, a
+   pasta é `C:\Users\SEU_USUARIO\AppData\Local\GameStreamingHelperApp\current`. O app abre em alguns segundos e o auxiliar só espera 2 s, então, se o app estava fechado,
    a primeira transmissão pode começar sem perfil. Para dar tempo, ponha entre os dois um comando de espera:
    `cmd /c ping -n 6 127.0.0.1 >nul` (custa uns 5 s em toda transmissão). Ele não abre uma segunda cópia se o app
    já estiver aberto. Na **Undo** não é preciso nada para o app.
@@ -245,6 +263,8 @@ você mover a pasta do app, corrija o caminho no Sunshine.
 Hoje o Sunshine abre o Trigger e o porteiro na pasta em que você descompactou o app. Se você muda a pasta a cada versão, precisa corrigir os
 comandos no Sunshine. Com este recurso, o app guarda uma cópia dos dois numa pasta que não muda e a atualiza sozinho, nunca durante a
 transmissão. Você muda o Sunshine uma vez só.
+
+Quem instalou pelo `Setup.exe` já tem a pasta fixa, com a opção marcada ou não: comece pelo passo 2.
 
 1. Na tela **Geral**, em **Recursos em teste**, marque **Pasta fixa para os programas que o Sunshine abre**.
 2. Espere uns segundos, aperte **Windows + R**, cole `%LOCALAPPDATA%\GameStreamingHelper\bin` e tecle **Enter**. Deu certo se a pasta tem o

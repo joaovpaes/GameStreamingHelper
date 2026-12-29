@@ -13,6 +13,11 @@ public static class ProductName
     /// <summary>What the computer reads: the program, the data folder, the start with Windows, the named objects.</summary>
     public const string Id = "GameStreamingHelper";
 
+    /// <summary>The name of the installer's package, and so of the folder it owns: installing empties that folder and uninstalling deletes
+    /// it. Never the name of the data folder, which is <see cref="Id"/>: it would take the person's profiles. It never changes after the
+    /// first version with an installer (docs/adr/0028-instalador-e-atualizacao-com-velopack.md, section 1).</summary>
+    public const string InstallerId = Id + "App";
+
     /// <summary><see cref="Id"/> for the names of files the person sees or that last a moment.</summary>
     public const string LowerId = "gamestreaminghelper";
 

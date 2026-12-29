@@ -34,6 +34,7 @@ using GameStreamingHelper.Infrastructure.Playnite;
 using GameStreamingHelper.Infrastructure.Programs;
 using GameStreamingHelper.Infrastructure.Session;
 using GameStreamingHelper.Infrastructure.Settings;
+using GameStreamingHelper.Infrastructure.Startup;
 using GameStreamingHelper.Infrastructure.Transitions;
 
 namespace GameStreamingHelper.App.Services;
@@ -225,14 +226,46 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         BuildAsync(
             diagnosticLog,
             uiTestGamepad,
-            new AppPaths(SettingsPath, FileSessionSnapshotStore.DefaultPath(), PausedGamePath, DevicesPath),
+            UserPaths,
             offlineSettings: null,
             cancellationToken,
             backdrop);
 
+    /// <summary>Undoes what a stream left on the PC, as every start does, and starts nothing else: the app is being uninstalled
+    /// (docs/adr/0028-instalador-e-atualizacao-com-velopack.md, section 4). True when all of it went back.</summary>
+    internal static async Task<bool> PutPcBackAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken)
+    {
+        var host = await BuildAsync(
+            diagnosticLog,
+            uiTestGamepad: null,
+            UserPaths,
+            offlineSettings: null,
+            cancellationToken,
+            new GoneBackdrop(),
+            restoreOnly: true).ConfigureAwait(false);
+        await host.DisposeAsync().ConfigureAwait(false);
+        return host.RestoreNotices.Count == 0;
+    }
+
+    /// <summary>The black window went away with the app that had it.</summary>
+    private sealed class GoneBackdrop : ISessionBackdrop
+    {
+        public Task ShowAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task<bool> HideAsync(CancellationToken cancellationToken) => Task.FromResult(false);
+    }
+
     /// <param name="offlineSettings">Set only by <see cref="StartOfflineAsync"/>: the settings to use instead of the
     /// file, and the sign for "offline".</param>
-    private static async Task<AppHost> BuildAsync(IDiagnosticLog diagnosticLog, IGamepadReader? uiTestGamepad, AppPaths paths, AppSettings? offlineSettings, CancellationToken cancellationToken, ISessionBackdrop? backdrop = null)
+    /// <param name="restoreOnly">Set only by <see cref="PutPcBackAsync"/>: nothing is left listening or watching.</param>
+    private static async Task<AppHost> BuildAsync(
+        IDiagnosticLog diagnosticLog,
+        IGamepadReader? uiTestGamepad,
+        AppPaths paths,
+        AppSettings? offlineSettings,
+        CancellationToken cancellationToken,
+        ISessionBackdrop? backdrop = null,
+        bool restoreOnly = false)
     {
         bool offline = offlineSettings is not null;
         List<string> problems = [];
@@ -426,7 +459,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             new FeatureFlags(settings),
             () => store.Exists() || new WindowsEndSessionPlaynite().GateRunning(),
             TimeProvider.System,
-            diagnosticLog);
+            diagnosticLog,
+            InstalledCopy.IsThisOne);
         var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets, live, playniteGame, fixedPrograms)
         {
             SettingsFile = paths.Settings,
@@ -470,6 +504,11 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
 
         // Q4b: a mute this app left behind (crash) is undone at start and when Playnite plays again.
         await playniteAudio.RecoverAsync().ConfigureAwait(false);
+        if (restoreOnly)
+        {
+            return host;
+        }
+
         var audioWatcher = new PlayniteAudioSessionWatcher(() =>
         {
             // F-10: the log tells whether the event arrived (the recovery then logs what it did).
@@ -515,6 +554,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         host.StartControllerWatcher();
         return host;
     }
+
+    private static AppPaths UserPaths => new(SettingsPath, FileSessionSnapshotStore.DefaultPath(), PausedGamePath, DevicesPath);
 
     /// <summary>Where the files of one host live: the user's own folders, or a test folder.</summary>
     private sealed record AppPaths(string Settings, string Snapshot, string Paused, string Devices);

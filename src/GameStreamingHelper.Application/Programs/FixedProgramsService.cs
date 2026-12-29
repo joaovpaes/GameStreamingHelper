@@ -15,12 +15,15 @@ namespace GameStreamingHelper.Application.Programs;
 /// <param name="streamOn">Whether there is a stream, or something of one: a session to undo, the gate running.</param>
 /// <param name="timeProvider">The clock.</param>
 /// <param name="log">The log.</param>
+/// <param name="installed">The app came from the installer: the switch no longer decides. Its own folder is the updater's, so a Trigger or
+/// a gate run from there would end the stream at an update and be missing after an uninstall.</param>
 public sealed class FixedProgramsService(
     IFixedPrograms programs,
     IFeatureFlags flags,
     Func<bool> streamOn,
     TimeProvider timeProvider,
-    IDiagnosticLog log)
+    IDiagnosticLog log,
+    bool installed = false)
 {
     /// <summary>How often the switch and the stream are looked at. The files, only until they are right (P13).</summary>
     public static readonly TimeSpan DefaultInterval = TimeSpan.FromSeconds(30);
@@ -36,9 +39,11 @@ public sealed class FixedProgramsService(
 
     /// <summary>The folder for the commands to paste in Sunshine: the fixed one, once both programs are there.</summary>
     public string CommandsFolder =>
-        flags.IsEnabled(FeatureCatalog.FixedProgramFolderKey) && FixedProgramRule.Files.All(programs.IsThere)
+        IsOn && FixedProgramRule.Files.All(programs.IsThere)
             ? programs.FixedFolder
             : programs.AppFolder;
+
+    private bool IsOn => installed || flags.IsEnabled(FeatureCatalog.FixedProgramFolderKey);
 
     public async Task RunAsync(TimeSpan interval, CancellationToken cancellationToken)
     {
@@ -68,7 +73,7 @@ public sealed class FixedProgramsService(
     /// <summary>One round over the programs that are not right yet.</summary>
     public async Task CheckAsync(CancellationToken cancellationToken)
     {
-        if (!flags.IsEnabled(FeatureCatalog.FixedProgramFolderKey))
+        if (!IsOn)
         {
             _finished.Clear();
             _failedRounds = 0;

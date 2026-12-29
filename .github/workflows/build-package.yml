@@ -145,17 +145,11 @@ jobs:
           --configuration Release
           --output publish/playnite
 
-      - name: Check the signature, when there is one (ADR 0047)
-        shell: pwsh
-        run: >
-          ./scripts/ci-check-signature.ps1 -Path
-          publish/app/GameStreamingHelper.exe,
-          publish/trigger/GameStreamingHelper.Trigger.exe,
-          publish/elevated/GameStreamingHelper.Elevated.exe,
-          publish/launchwait/GameStreamingHelper.LaunchWait.exe,
-          publish/playnite/GameStreamingHelper.PlayniteBridge.dll
+      # The packer of the installer (vpk), on the version of .config/dotnet-tools.json.
+      - name: Restore tools
+        run: dotnet tool restore
 
-      - name: Make the zip and the checksums
+      - name: Make the zip, the installer and the checksums
         shell: pwsh
         run: |
           $name = "GameStreamingHelper-$env:TAG-win-x64"
@@ -173,13 +167,30 @@ jobs:
           New-Item -ItemType Directory -Path $extension -Force | Out-Null
           Copy-Item 'publish/playnite/GameStreamingHelper.PlayniteBridge.dll', 'publish/playnite/extension.yaml' $extension
           Compress-Archive -Path $stage -DestinationPath "dist/$name.zip"
+          # E4b (ADR 0028): the same files as an installer. A fix of 0.2 is built from code that has none.
+          if (Test-Path 'scripts/make-installer.ps1') {
+            $channel = if ($env:KIND -eq 'stable') { 'stable' } else { 'preview' }
+            ./scripts/make-installer.ps1 -Folder (Resolve-Path $stage) -Version $env:VERSION -Channel $channel -SetupPath (Join-Path $PWD "dist/$name-Setup.exe")
+          }
           Remove-Item $stage -Recurse -Force
-          $sums = Get-ChildItem 'dist/*.zip' | ForEach-Object {
+          $sums = Get-ChildItem 'dist/*.zip', 'dist/*.exe' | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($_.Name)"
           }
           $sums | Out-File -FilePath 'dist/SHA256SUMS.txt' -Encoding ascii
           Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Check the signature, when there is one (ADR 0047)
+        shell: pwsh
+        run: |
+          $programs = @(
+            'publish/app/GameStreamingHelper.exe'
+            'publish/trigger/GameStreamingHelper.Trigger.exe'
+            'publish/elevated/GameStreamingHelper.Elevated.exe'
+            'publish/launchwait/GameStreamingHelper.LaunchWait.exe'
+            'publish/playnite/GameStreamingHelper.PlayniteBridge.dll'
+          )
+          ./scripts/ci-check-signature.ps1 -Path ($programs + (Get-ChildItem 'dist/*.exe').FullName)
 
       - name: Upload the package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

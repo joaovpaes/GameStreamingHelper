@@ -12,6 +12,8 @@
     <AssemblyTitle>Game Streaming Helper</AssemblyTitle>
     <Product>Game Streaming Helper</Product>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Not the Main that WPF writes: the installer has to be answered before any window (ADR 0028). -->
+    <StartupObject>GameStreamingHelper.App.Program</StartupObject>
     <!-- Saves 9 to 15 MB; the overlay opens and moves the same without it (PF0, addendum 2 of ADR 0043). -->
     <TieredPGO>false</TieredPGO>
   </PropertyGroup>
@@ -24,6 +26,11 @@
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\tray\*.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The installer and, later, the updates (ADR 0028). -->
+    <PackageReference Include="Velopack" />
   </ItemGroup>
 
   <ItemGroup>
