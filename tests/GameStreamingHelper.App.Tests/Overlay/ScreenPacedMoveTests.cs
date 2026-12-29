@@ -85,7 +85,7 @@ public sealed class ScreenPacedMoveTests
             },
             TimeProvider.System);
 
-        bool ended = await move.RunAsync().WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        bool ended = await move.RunAsync().WaitAsync(OverlayHostTest.Patience, TestContext.Current.CancellationToken);
 
         ended.ShouldBeTrue();
         _steps[^1].ShouldBe(1);

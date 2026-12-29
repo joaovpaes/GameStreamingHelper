@@ -2,7 +2,8 @@
 Última atualização: 2026-12-28 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: CI-APP-ESPERA-5S** (espera curta em 2 testes; reprovou a CI do #663 na 1ª tentativa)
+- **Próximo: S5** (estudo do instalador; abre o marco 0.3)
+- **Testes do App que falhavam na CI: corrigidos** (CI-APP-ESPERA-5S)
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu
 - **Loja congelada ao abrir o overlay: corrigida (PR #661)** e provada no PC
 - **Modo janela do Playnite que não voltava no "Sair do Jogo": corrigido (PR #660)** e provado com o Playnite de verdade no PC (AP4: 3 de 3)

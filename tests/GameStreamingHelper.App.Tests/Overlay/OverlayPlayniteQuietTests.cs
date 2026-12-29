@@ -32,7 +32,7 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
 
         Host.Open();
         Step();
-        SpinWait.SpinUntil(() => !_calls.IsEmpty, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => !_calls.IsEmpty);
         Clock.Advance(TimeSpan.FromMilliseconds(300));
         Step();
         _calls.Count.ShouldBeGreaterThan(1); // Repeated while open.
@@ -105,13 +105,13 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
         Env.ClosesPolitely.Add(Game.Id);
         Host.Open();
         Step();
-        SpinWait.SpinUntil(() => !_calls.IsEmpty, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => !_calls.IsEmpty);
 
         Choose(OverlayItem.CloseGame);
         Press(GamepadButtons.A);
 
         Host.IsOpen.ShouldBeFalse();
-        SpinWait.SpinUntil(() => _calls.Contains("on:" + PlayniteWindow), TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => _calls.Contains("on:" + PlayniteWindow));
     }
 
     /// <summary>Opens over the game, with the question of "Close the game" on screen.</summary>
@@ -147,7 +147,7 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
         Press(GamepadButtons.A);
 
         Services.CloseGameAlert.Snapshot().Result.ShouldBe(CloseGameResult.Forced);
-        SpinWait.SpinUntil(() => ToldActive, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => ToldActive);
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
         overlay.Start();
         overlay.Join();
 
-        SpinWait.SpinUntil(() => ToldActive, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => ToldActive);
         thread.ShouldNotBe(overlay.ManagedThreadId);
     }
 
@@ -177,7 +177,7 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
 
         Press(GamepadButtons.A);
 
-        SpinWait.SpinUntil(() => Logged("launcher returned failed in the background: InvalidOperationException: no window"), TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => Logged("launcher returned failed in the background: InvalidOperationException: no window"));
     }
 
     [Fact]
@@ -292,7 +292,7 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
     private void WaitUntilTold(PlayniteOverlayQuiet quiet, string moment)
     {
         Task told = Services.Lines.WaitForAsync(DiagnosticLevel.Info, moment + ": told Playnite it is not active");
-        SpinWait.SpinUntil(() => told.IsCompleted, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Eventually(() => told.IsCompleted);
         quiet.LauncherReturned();
     }
 
