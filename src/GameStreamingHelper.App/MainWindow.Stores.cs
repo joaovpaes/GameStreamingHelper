@@ -36,8 +36,8 @@ public partial class MainWindow
             right.Children.Add(row.HasSwitch ? StoreBox(row, on) : StoreChip("General.Stores.Curtain", on));
 
             var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Opacity = StoreOpacity(on) };
-            texts.Children.Add(StoreText("Text.Strong", "General.Stores.Name." + row.Launcher));
-            texts.Children.Add(StoreText("Text.Caption", "General.Stores." + row.Detail));
+            texts.Children.Add(RowParts.Text("Text.Strong", "General.Stores.Name." + row.Launcher));
+            texts.Children.Add(RowParts.Text("Text.Caption", "General.Stores." + row.Detail));
             line.Children.Add(texts);
 
             var border = new Border { Child = line };
@@ -53,19 +53,11 @@ public partial class MainWindow
 
     private double StoreOpacity(bool on) => on ? 1 : (double)FindResource("Opacity.Disabled");
 
-    private static TextBlock StoreText(string style, string text)
-    {
-        var block = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        block.SetResourceReference(StyleProperty, style);
-        block.SetResourceReference(TextBlock.TextProperty, text);
-        return block;
-    }
-
     private Border StoreChip(string text, bool on)
     {
         var chip = new Border
         {
-            Child = StoreText("Text.Chip", text),
+            Child = RowParts.Text("Text.Chip", text),
             Margin = (Thickness)FindResource("Space.Left.3"),
             VerticalAlignment = VerticalAlignment.Center,
             Opacity = StoreOpacity(on),

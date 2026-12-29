@@ -66,6 +66,7 @@
     <Thickness x:Key="Pad.Badge">6,0</Thickness>
     <Thickness x:Key="Space.Chip">0,0,8,0</Thickness>
     <Thickness x:Key="Space.Inline">8,0</Thickness>
+    <Thickness x:Key="Space.Inline.3">12,0</Thickness>
     <!-- The cards at the top right (PV9): read on a phone and from the sofa, with the TV text sizes. -->
     <sys:Double x:Key="Size.Alert">480</sys:Double>
     <sys:Double x:Key="Size.AlertBar">8</sys:Double>
@@ -180,4 +181,14 @@
     <sys:Double x:Key="Size.Modal">520</sys:Double>
     <Thickness x:Key="Pad.Modal">32</Thickness>
     <GridLength x:Key="Size.ModalGap">12</GridLength>
+    <!-- The assistant (E5, protótipo, telas 17 to 24): head, band of the steps, body and foot. -->
+    <sys:Double x:Key="Size.WizardWidth">1000</sys:Double>
+    <sys:Double x:Key="Size.WizardMinWidth">840</sys:Double>
+    <Thickness x:Key="Pad.WizardHead">40,32</Thickness>
+    <Thickness x:Key="Pad.WizardBand">40,24</Thickness>
+    <Thickness x:Key="Pad.Wizard">40</Thickness>
+    <Thickness x:Key="Pad.RowBoxed">16,12</Thickness>
+    <Thickness x:Key="Space.Group">0,20,0,8</Thickness>
+    <sys:Double x:Key="Size.Step">28</sys:Double>
+    <Thickness x:Key="Line.Step">2</Thickness>
 </ResourceDictionary>

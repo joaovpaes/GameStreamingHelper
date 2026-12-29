@@ -1,0 +1,85 @@
+<Window x:Class="GameStreamingHelper.App.AssistantWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Assistant.Title}"
+        Icon="Assets/app.ico"
+        Width="{StaticResource Size.WizardWidth}" Height="{StaticResource Size.WindowHeight}"
+        MinWidth="{StaticResource Size.WizardMinWidth}" MinHeight="{StaticResource Size.WindowMinHeight}"
+        Background="{DynamicResource Brush.Surface}"
+        WindowStartupLocation="CenterOwner">
+    <!-- In the order the keyboard goes through them. -->
+    <Grid Background="{DynamicResource Brush.Surface}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- What this is, and how far it went. -->
+        <Border Grid.Row="0" Padding="{StaticResource Pad.WizardHead}"
+                BorderBrush="{DynamicResource Brush.Line}" BorderThickness="{StaticResource Line.Bottom}">
+            <DockPanel>
+                <Viewbox DockPanel.Dock="Left" VerticalAlignment="Center"
+                         Width="{StaticResource Size.CalloutIcon}" Height="{StaticResource Size.CalloutIcon}">
+                    <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                        <Path Data="{StaticResource Icon.Wand}" Fill="{DynamicResource Brush.AccentText}" />
+                    </Canvas>
+                </Viewbox>
+                <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}" Style="{StaticResource Chip}">
+                    <TextBlock x:Name="StepChipText" Style="{StaticResource Text.Chip}" />
+                </Border>
+                <StackPanel Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource Text.WizardTitle}" TextWrapping="Wrap" Text="{DynamicResource Assistant.Title}" />
+                    <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Text="{DynamicResource Assistant.Subtitle}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1" Padding="{StaticResource Pad.WizardBand}" Background="{DynamicResource Brush.SurfaceRaised}"
+                BorderBrush="{DynamicResource Brush.Line}" BorderThickness="{StaticResource Line.Bottom}">
+            <Grid x:Name="StepsBar" />
+        </Border>
+
+        <ScrollViewer Grid.Row="2" x:Name="BodyScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="{StaticResource Pad.Wizard}">
+                <TextBlock x:Name="BodyTitle" Style="{StaticResource Text.WizardTitle}" TextWrapping="Wrap" />
+                <TextBlock x:Name="BodyLead" Margin="{StaticResource Space.Top.1}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+                <ContentControl x:Name="GuideCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Info}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}"
+                                Style="{StaticResource Button.Secondary}" Padding="{StaticResource Space.Button}"
+                                Content="{DynamicResource General.Tuning.Open}" Click="OnOpenGuide" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource General.Tuning.Title}" />
+                            <TextBlock x:Name="GuideText" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource General.Tuning.Body}" />
+                        </StackPanel>
+                    </DockPanel>
+                </ContentControl>
+                <StackPanel x:Name="Body" Margin="{StaticResource Space.Top.6}" />
+                <ContentControl x:Name="AdministratorCallout" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Callout.Info}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Assistant.Administrator.Title}" />
+                        <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource Assistant.Administrator.Text}" />
+                    </StackPanel>
+                </ContentControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="3" Padding="{StaticResource Pad.WizardBand}"
+                BorderBrush="{DynamicResource Brush.Line}" BorderThickness="{StaticResource Line.Top}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}">
+                    <Button x:Name="AgainButton" Style="{StaticResource Button.Secondary}" Padding="{StaticResource Space.Button}"
+                            Content="{DynamicResource Assistant.Again}" Click="OnAgain" />
+                    <Button x:Name="BackButton" Style="{StaticResource Button.Secondary}" Padding="{StaticResource Space.Button}"
+                            Content="{DynamicResource Assistant.Back}" Click="OnBack" />
+                    <Button x:Name="GoOnButton" Margin="{StaticResource Space.Left.3}" Style="{StaticResource Button.Primary}"
+                            Padding="{StaticResource Space.Button}" IsDefault="True" Click="OnGoOn" />
+                </StackPanel>
+                <TextBlock x:Name="FootText" VerticalAlignment="Center" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

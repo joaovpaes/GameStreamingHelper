@@ -2,8 +2,6 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Shapes;
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Health;
 using GameStreamingHelper.Protocol;
@@ -73,7 +71,7 @@ public partial class MainWindow
         if (first is not null)
         {
             HealthCalloutTitle.Text = title;
-            HealthCalloutText.Text = Text("Health.Subject." + first.Subject) + ": " + SentenceOf(first);
+            HealthCalloutText.Text = Text("Health.Subject." + first.Subject) + ": " + HealthLook.SentenceOf(this, first);
             ShowHealthButton(HealthCalloutButton, first, RowOf(first, state));
         }
     }
@@ -97,16 +95,8 @@ public partial class MainWindow
         {
             var line = _healthLines[item.Subject];
             var row = RowOf(item, state);
-            (string icon, string brush, string tile) = item.Level switch
-            {
-                HealthLevel.Ok => ("Icon.Check", "Brush.AccentText", "Tile.Row.Ok"),
-                HealthLevel.Attention => ("Icon.Warning", "Brush.Warn", "Tile.Row.Warn"),
-                _ => ("Icon.Info", "Brush.Info", "Tile.Row"),
-            };
-            line.Icon.Data = (Geometry)FindResource(icon);
-            line.Icon.SetResourceReference(Shape.FillProperty, brush);
-            line.Tile.SetResourceReference(StyleProperty, tile);
-            line.Sentence.Text = SentenceOf(item);
+            HealthLook.Show(line.Tile, item.Level);
+            line.Sentence.Text = HealthLook.SentenceOf(this, item);
             line.Note.Visibility = Shown(row.Note is not null);
             line.Note.Text = row.Note is null ? string.Empty : NoteOf(row.Note, item.Subject);
             line.Ready.Visibility = Shown(item.Level == HealthLevel.Ok && row.Do is null);
@@ -144,27 +134,14 @@ public partial class MainWindow
         return _host.Components?.All.FirstOrDefault(state => state.Id == id);
     }
 
-    /// <summary>A version or a name that could not be read leaves the sentence that does without it.</summary>
-    private string SentenceOf(HealthItem item)
-    {
-        string key = "Health.Finding." + item.Finding;
-        return item.Detail is null && TryFindResource(key + ".Plain") is string plain
-            ? plain
-            : string.Format(CultureInfo.CurrentCulture, Text(key), item.Detail);
-    }
-
     private string NoteOf(string key, HealthSubject subject) => ProgramOf(subject) is { } program
         ? string.Format(CultureInfo.CurrentCulture, Text(key), program.Version, ApprovedComponents.Of(program.Id).Version, program.Percent)
         : Text(key);
 
     private HealthLine AddHealthLine(HealthSubject subject, bool first, bool last)
     {
-        var icon = new Path();
-        var canvas = new Canvas { Width = (double)FindResource("Size.Icon"), Height = (double)FindResource("Size.Icon"), Children = { icon } };
-        var tile = new Border { Child = new Viewbox { Width = (double)FindResource("Size.NavIcon"), Height = (double)FindResource("Size.NavIcon"), Child = canvas } };
-        DockPanel.SetDock(tile, Dock.Left);
-
-        var ready = ComponentChip("Health.Ok", accent: true);
+        var tile = RowParts.Tile(this, "Icon.Info");
+        var ready = RowParts.Chip(this, "Health.Ok", accent: true);
         var button = new Button { VerticalAlignment = VerticalAlignment.Center, Margin = (Thickness)FindResource("Space.Left.4") };
         button.SetResourceReference(PaddingProperty, "Space.Button");
         button.Click += OnHealthFix;
@@ -178,7 +155,7 @@ public partial class MainWindow
         note.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
         AutomationProperties.SetLiveSetting(note, AutomationLiveSetting.Polite);
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = (Thickness)FindResource("Space.Left.4") };
-        texts.Children.Add(StoreText("Text.Strong", "Health.Subject." + subject));
+        texts.Children.Add(RowParts.Text("Text.Strong", "Health.Subject." + subject));
         texts.Children.Add(sentence);
         texts.Children.Add(note);
 
@@ -195,7 +172,7 @@ public partial class MainWindow
         }
 
         HealthList.Children.Add(border);
-        return new HealthLine(tile, icon, sentence, note, ready, button);
+        return new HealthLine(tile, sentence, note, ready, button);
     }
 
     private void OnHealthFix(object sender, RoutedEventArgs e)
@@ -225,5 +202,5 @@ public partial class MainWindow
     }
 
     /// <summary>The parts of a line that change.</summary>
-    private sealed record HealthLine(Border Tile, Path Icon, TextBlock Sentence, TextBlock Note, Border Ready, Button Button);
+    private sealed record HealthLine(Border Tile, TextBlock Sentence, TextBlock Note, Border Ready, Button Button);
 }

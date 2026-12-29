@@ -2,8 +2,6 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Shapes;
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Domain.Components;
 using GameStreamingHelper.Domain.Features;
@@ -100,8 +98,8 @@ public partial class MainWindow
     {
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         DockPanel.SetDock(right, Dock.Right);
-        right.Children.Add(ComponentChip("Component.License." + id, accent: false));
-        var installed = ComponentChip("Component.Installed", accent: true);
+        right.Children.Add(RowParts.Chip(this, "Component.License." + id, accent: false));
+        var installed = RowParts.Chip(this, "Component.Installed", accent: true);
         right.Children.Add(installed);
         var button = new Button { Tag = id, Margin = (Thickness)FindResource("Space.Left.3") };
         button.SetResourceReference(StyleProperty, "Button.Secondary");
@@ -113,11 +111,11 @@ public partial class MainWindow
         sentence.SetResourceReference(StyleProperty, "Text.Caption");
         AutomationProperties.SetLiveSetting(sentence, AutomationLiveSetting.Polite);
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = (Thickness)FindResource("Space.Left.4") };
-        texts.Children.Add(StoreText("Text.Strong", "Component.Name." + id));
-        texts.Children.Add(StoreText("Text.Caption", "Component.Use." + id));
+        texts.Children.Add(RowParts.Text("Text.Strong", "Component.Name." + id));
+        texts.Children.Add(RowParts.Text("Text.Caption", "Component.Use." + id));
         texts.Children.Add(sentence);
 
-        var border = new Border { Child = new DockPanel { Children = { ComponentTile(id), right, texts } } };
+        var border = new Border { Child = new DockPanel { Children = { RowParts.Tile(this, RowParts.IconOf(id)), right, texts } } };
         border.SetResourceReference(StyleProperty, "Row");
         if (last)
         {
@@ -126,42 +124,6 @@ public partial class MainWindow
 
         ComponentsList.Children.Add(border);
         return new ComponentLine(sentence, installed, button);
-    }
-
-    private Border ComponentTile(ComponentId id)
-    {
-        var icon = new Path
-        {
-            Data = (Geometry)FindResource(id switch
-            {
-                ComponentId.Playnite => "Icon.Library",
-                ComponentId.Sunshine => "Icon.Brightness",
-                ComponentId.ViGEmBus => "Icon.Controller",
-                _ => "Icon.Gauge",
-            }),
-        };
-        icon.SetResourceReference(Shape.FillProperty, "Brush.Info");
-        var canvas = new Canvas { Width = (double)FindResource("Size.Icon"), Height = (double)FindResource("Size.Icon"), Children = { icon } };
-        var tile = new Border
-        {
-            Child = new Viewbox { Width = (double)FindResource("Size.NavIcon"), Height = (double)FindResource("Size.NavIcon"), Child = canvas },
-        };
-        tile.SetResourceReference(StyleProperty, "Tile.Row");
-        DockPanel.SetDock(tile, Dock.Left);
-        return tile;
-    }
-
-    private Border ComponentChip(string text, bool accent)
-    {
-        string kind = accent ? ".Accent" : string.Empty;
-        var chip = new Border
-        {
-            Child = StoreText("Text.Chip" + kind, text),
-            Margin = (Thickness)FindResource("Space.Left.3"),
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        chip.SetResourceReference(StyleProperty, "Chip" + kind);
-        return chip;
     }
 
     private void OnComponent(object sender, RoutedEventArgs e) => _host.Fire(OnComponentAsync(sender), "ui", "OnComponent");
