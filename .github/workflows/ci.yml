@@ -560,11 +560,19 @@ jobs:
           }
           $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe | Select-Object -First 1
           $out = Join-Path $env:RUNNER_TEMP 'installer'
-          # 0.0.3 and 0.0.4 are stable, for the next step. Three at a time; the last one is made from the package of the third.
-          '0.0.1', '0.0.2', '0.0.3' | ForEach-Object -Parallel {
-            $channel = if ($_ -eq '0.0.3') { 'stable' } else { 'preview' }
-            & "$using:PWD/scripts/make-installer.ps1" -Folder $using:stage -Version $_ -Channel $channel -SetupPath "$using:out/$_-Setup.exe" -UpdatesFolder "$using:out/$_"
+          # 0.0.3 and 0.0.4 are stable, for the next step. Three at a time, each in its own process (make-installer.ps1 says why); the
+          # last one is made from the package of the third.
+          $make = Join-Path $PWD 'scripts/make-installer.ps1'
+          $jobs = foreach ($version in '0.0.1', '0.0.2', '0.0.3') {
+            $channel = if ($version -eq '0.0.3') { 'stable' } else { 'preview' }
+            Start-Job -Name $version -ArgumentList $make, $stage, $version, $channel, $out -ScriptBlock {
+              param($make, $stage, $version, $channel, $out)
+              & $make -Folder $stage -Version $version -Channel $channel -SetupPath "$out/$version-Setup.exe" -UpdatesFolder "$out/$version"
+            }
           }
+          $jobs | Receive-Job -Wait -ErrorAction Continue
+          $failed = @($jobs | Where-Object State -ne 'Completed')
+          if ($failed) { throw "Installer not made: $($failed.Name -join ', ')" }
           Set-Content (Join-Path $stage 'new-in-0.0.4.txt') 'came with the update'
           ./scripts/make-installer.ps1 -Folder $stage -Version '0.0.4' -Channel stable -SetupPath "$out/0.0.4-Setup.exe" -UpdatesFolder "$out/0.0.4" -PreviousPackage (Get-Item "$out/0.0.3/*-full.nupkg").FullName
           ./scripts/ci-smoke-installer.ps1 -SetupExe "$out/0.0.1-Setup.exe" -NextSetupExe "$out/0.0.2-Setup.exe" -NextVersion '0.0.2' -GameExe $game.FullName

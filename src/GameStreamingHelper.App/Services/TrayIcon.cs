@@ -1,5 +1,6 @@
 using System.IO;
 using GameStreamingHelper.Application.Session;
+using GameStreamingHelper.Application.Updates;
 
 namespace GameStreamingHelper.App.Services;
 
@@ -18,6 +19,7 @@ internal sealed class TrayIcon : IDisposable
     private readonly Func<bool> _markEnabled;
     private readonly Dictionary<TrayState, System.Drawing.Icon> _stateIcons = [];
     private TrayState _state = TrayState.Normal;
+    private Action? _noticeClicked;
 
     /// <param name="markProblem">"Mark problem" (T3b); the item shows only while <paramref name="markEnabled"/> says
     /// the release switch is on, checked each time the menu opens.</param>
@@ -43,6 +45,7 @@ internal sealed class TrayIcon : IDisposable
             Visible = true,
         };
         _icon.DoubleClick += (_, _) => open();
+        _icon.BalloonTipClicked += (_, _) => _noticeClicked?.Invoke();
         RefreshTexts();
     }
 
@@ -65,11 +68,26 @@ internal sealed class TrayIcon : IDisposable
 
     /// <summary>A Windows notification with an Info icon, texts from the string tables.</summary>
     public void ShowInfo(string titleKey, string textKey) =>
-        _icon.ShowBalloonTip(0, Text(titleKey), Text(textKey), System.Windows.Forms.ToolTipIcon.Info);
+        Show(titleKey, Text(textKey), System.Windows.Forms.ToolTipIcon.Info);
 
     /// <summary>A Windows notification from the tray icon, with texts from the string tables.</summary>
     public void ShowWarning(string titleKey, string textKey) =>
-        _icon.ShowBalloonTip(0, Text(titleKey), Text(textKey), System.Windows.Forms.ToolTipIcon.Warning);
+        Show(titleKey, Text(textKey), System.Windows.Forms.ToolTipIcon.Warning);
+
+    /// <summary>About the version of the app (ADR 0028): the text names it, and a click on the notice opens where to go on.</summary>
+    public void ShowUpdate(AppUpdateNotice notice, Action clicked) =>
+        Show(
+            notice.TextKey + ".Title",
+            string.Format(System.Globalization.CultureInfo.CurrentCulture, Text(notice.TextKey + ".Text"), notice.Version),
+            notice.Warning ? System.Windows.Forms.ToolTipIcon.Warning : System.Windows.Forms.ToolTipIcon.Info,
+            clicked);
+
+    // Windows shows one notice of the icon at a time, so the click belongs to the last one.
+    private void Show(string titleKey, string text, System.Windows.Forms.ToolTipIcon icon, Action? clicked = null)
+    {
+        _noticeClicked = clicked;
+        _icon.ShowBalloonTip(0, Text(titleKey), text, icon);
+    }
 
     /// <summary>Swaps the icon for the state (ADR 0060); does nothing while the state is the same,
     /// so the timer can call it every pass.</summary>

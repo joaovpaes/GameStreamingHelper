@@ -81,6 +81,10 @@ public static class FeatureCatalog
     /// docs/adr/0028-instalador-e-atualizacao-com-velopack.md, section 2).</summary>
     public const string FixedProgramFolderKey = "programs.fixedFolder";
 
+    /// <summary>The installed app looks for a new stable version by itself and tells the person (E4c and T8,
+    /// docs/adr/0028-instalador-e-atualizacao-com-velopack.md, section 3).</summary>
+    public const string AppUpdatesKey = "app.updates";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -96,6 +100,7 @@ public static class FeatureCatalog
         new FeatureDefinition(EndOpenedBeforeKey, "Feature.EndOpenedBefore", OnByDefault: true),
         new FeatureDefinition(DesktopModeKey, "Feature.DesktopMode", OnByDefault: true),
         new FeatureDefinition(FixedProgramFolderKey, "Feature.FixedProgramFolder", Group: FeatureGroup.Testing),
+        new FeatureDefinition(AppUpdatesKey, "Feature.AppUpdates", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

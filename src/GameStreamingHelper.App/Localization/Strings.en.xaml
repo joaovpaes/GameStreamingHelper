@@ -176,6 +176,14 @@
     <sys:String x:Key="Trigger.Missing.Text">Your antivirus may have quarantined it, and the stream may not open. See the Panel screen.</sys:String>
     <sys:String x:Key="Gamepad.Problem.Title">The overlay may not see your controller</sys:String>
     <sys:String x:Key="Gamepad.Problem.Text">Sunshine is not creating the controller the app reads. See what is missing on the Panel screen.</sys:String>
+    <sys:String x:Key="Update.Found.Title">New version of the app</sys:String>
+    <sys:String x:Key="Update.Found.Text">Version {0} is ready to download. Click here or open the app, on the General screen. Nothing is downloaded unless you ask.</sys:String>
+    <sys:String x:Key="Update.Ready.Title">The new version is waiting to be installed</sys:String>
+    <sys:String x:Key="Update.Ready.Text">Version {0} is on your PC already. To install it, click here or open the app, on the General screen.</sys:String>
+    <sys:String x:Key="Update.Done.Title">App updated</sys:String>
+    <sys:String x:Key="Update.Done.Text">You are now on version {0}. Your profiles and settings are the same.</sys:String>
+    <sys:String x:Key="Update.NotInstalled.Title">The new version did not go in</sys:String>
+    <sys:String x:Key="Update.NotInstalled.Text">Most often another program is using the app's folder. Version {0} keeps working. Close the windows open in that folder and try again on the General screen.</sys:String>
     <sys:String x:Key="Crash.Startup.Title">Game Streaming Helper did not start</sys:String>
     <sys:String x:Key="Crash.Startup.Text">The app closes now. Open it again; if this repeats, make a diagnostic package.</sys:String>
 
@@ -786,6 +794,8 @@
     <sys:String x:Key="Feature.DesktopMode.Hint">Did a store freeze, or did an error window show up? On the overlay's Problem tab, "Desktop mode" shows Windows without ending the Playnite stream. Use it only to fix the error: do not open games or Playnite from there. Playnite and the game are minimized, and the game stays paused for up to 10 minutes. A card in the corner of the screen has the "Back to Playnite" and "Task Manager" buttons. To click with the controller, turn on Moonlight's mouse mode: on Xbox, View + Menu and "Enter Mouse Mode"; on other devices, hold Menu for 1 second. The mode ends on its own when a game opens, when Playnite is in front again or when the stream ends. What you open stays open. With a game that runs as administrator it does not open: close the game first.</sys:String>
     <sys:String x:Key="Feature.FixedProgramFolder.Name">Fixed folder for the programs Sunshine runs</sys:String>
     <sys:String x:Key="Feature.FixedProgramFolder.Hint">The app keeps a copy of the Trigger and of the gate, the two small programs Sunshine opens, in a folder that stays the same in every version: %LOCALAPPDATA%\GameStreamingHelper\bin. When a new version brings changes, the app updates the copy by itself, never during a stream. For it to count, point the commands in Sunshine to that folder (the guide shows how): the app does not change Sunshine. Before turning this off, point the commands back to the folder of the app: the copy stays there, but is no longer updated.</sys:String>
+    <sys:String x:Key="Feature.AppUpdates.Name">Tell me when a new version of the app is out</sys:String>
+    <sys:String x:Key="Feature.AppUpdates.Hint">Only in the app installed by Setup.exe. Once a day, outside a stream, the app looks for a newer stable version on the project's GitHub page and tells you near the clock. It downloads only when you ask, and installs only when you click "Update now". The request carries no information about you or your PC.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Hide the mouse during the stream</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">The mouse pointer disappears while the stream lasts, on the PC and on the device, and comes back as it was at the end. If the app closes with an error, it comes back when the app opens again or when you restart the PC. To show the mouse during the stream, use the "Mouse" row on the overlay's Settings and features tab.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">End session</sys:String>

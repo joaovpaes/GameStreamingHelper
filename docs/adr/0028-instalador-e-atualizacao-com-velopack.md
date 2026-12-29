@@ -110,6 +110,8 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
 - **Instalar:** o app fecha, um programa do Velopack troca a pasta e abre o app de novo, dizendo de que versão saiu. Se a versão é a mesma, a nova não entrou, e
   o app avisa. Provado: com outro programa preso na pasta, a versão antiga ficou inteira e abriu sozinha em 11 s.
 - **Durante a transmissão:** procurar também espera, além de baixar e instalar. Uma transmissão que começa no meio do download o interrompe em 1 s.
+- **Avisar:** a primeira procura é 2 min depois de o app abrir; as outras, uma vez por dia (1 h depois, se falhar). Cada versão é avisada uma vez enquanto o app
+  está aberto, na bandeja, e de novo quando acaba a transmissão que interrompeu o que a pessoa pediu. Interruptor `app.updates`.
 - **Prova na CI:** `--update-test <endereço>` faz os três cliques sozinho e só aceita um endereço do próprio PC.
 - **Correção de uma linha antiga** (uma `0.3.2` depois da `0.4.0`): publicar sem marcar "Latest", senão o app deixa de ver a `0.4.0`.
 

@@ -298,6 +298,11 @@ internal sealed partial class AppHost
             await _gamepadCheckTask.ConfigureAwait(false);
         }
 
+        if (_updateWatchTask is not null)
+        {
+            await _updateWatchTask.ConfigureAwait(false);
+        }
+
         if (_controllerTask is not null)
         {
             await _controllerTask.ConfigureAwait(false);

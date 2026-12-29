@@ -99,13 +99,15 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 
 - `A/Updates/AppUpdateService.cs`: procurar, baixar e instalar, uma coisa por vez e nunca com transmissão; `A/Updates/AppUpdateState.cs`: em que pé está;
   `A/Updates/IAppUpdater.cs` e `I/Updates/VelopackUpdater.cs`: quem faz
+- `A/Updates/AppUpdateWatch.cs`: procurar sozinho e avisar (`app.updates`); qual aviso: `AppUpdateNotice.cs`; quem mostra: `App/App.Updates.cs`
 - `I/Updates/StableReleaseSource.cs`: de onde vem a lista e o que se tira dela; `A/Updates/UpdateArguments.cs`: a linha de comando
 - Criado em `App/Services/AppHost.Updates.cs`, só na cópia instalada
 - Publicar: `scripts/make-installer.ps1` (`-UpdatesFolder`) e `scripts/get-previous-package.ps1`, só na estável
 
 **Testes:** `A.T/Updates/`, `I.T/Updates/`, `scripts/ci-smoke-update.ps1` (o app instalado se atualiza de verdade)
 **Antes de mexer:** ADR 0028 (seção 3 e adendo do E4c); `docs/regras/dependencias-e-plataforma.md`
-**Armadilhas:** o pedido não leva nada do usuário (P11); o pacote pequeno só sobre a versão de onde ele saiu; no zip nada disto existe
+**Armadilhas:** o pedido não leva nada do usuário (P11); o pacote pequeno só sobre a versão de onde ele saiu; no zip nada disto existe; o desinstalador
+volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um app instalado nesse meio-tempo
 
 ### Monitor do log do Sunshine
 
