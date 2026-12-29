@@ -29,11 +29,14 @@ public sealed class WindowsSunshineConfiguration(
     private readonly Func<bool> _hasViGEmBus = hasViGEmBus ?? (() => new WindowsSystemFactsReader().VirtualGamepadDriver() is { Installed: true });
     private readonly string _programFiles = programFiles ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
 
+    /// <summary>Where Sunshine writes its log; null when there is no Sunshine this app can set up.</summary>
+    public string? FindLog() => FindConfig() is { } config ? LogIn(config, Read(config)?.Conf ?? string.Empty) : null;
+
     public SunshineLook Look()
     {
         string record = Path.Combine(
             _programFiles, ElevatedCloseContract.InstallFolderName, SunshineSetupContract.RecordFolder, SunshineSetupContract.RecordFile);
-        if (SunshineSetupContract.ConfigFolderOf(_servicePath(), _programFiles) is not { } config || !Directory.Exists(config))
+        if (FindConfig() is not { } config)
         {
             return new SunshineLook(IsInstalled: false, null, CanUndo: false);
         }
@@ -47,6 +50,9 @@ public sealed class WindowsSunshineConfiguration(
 
     public Task<SunshineSetupResult> UndoAsync(SunshineFiles files, CancellationToken cancellationToken) =>
         RunAsync(sid => SunshineRequest.Undo(sid, files), cancellationToken);
+
+    private string? FindConfig() =>
+        SunshineSetupContract.ConfigFolderOf(_servicePath(), _programFiles) is { } config && Directory.Exists(config) ? config : null;
 
     private async Task<SunshineSetupResult> RunAsync(Func<string, string> argumentsFor, CancellationToken cancellationToken)
     {
@@ -64,8 +70,10 @@ public sealed class WindowsSunshineConfiguration(
     }
 
     /// <summary>Sunshine tries the encoders when it opens, so what it found is near the beginning of its log.</summary>
-    private static bool UsesAmd(string config, string conf) =>
-        SunshineEncoderRule.IsAmd(SunshineLogSampler.Read(Path.Combine(config, SunshineOptions.Find(conf, "log_path")?.Value.Trim() ?? "sunshine.log")));
+    private static bool UsesAmd(string config, string conf) => SunshineEncoderRule.IsAmd(SunshineLogSampler.Read(LogIn(config, conf)));
+
+    private static string LogIn(string config, string conf) =>
+        Path.Combine(config, SunshineOptions.Find(conf, "log_path")?.Value.Trim() ?? "sunshine.log");
 
     private static SunshineFiles? Read(string config)
     {

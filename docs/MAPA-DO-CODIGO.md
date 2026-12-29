@@ -150,6 +150,18 @@ auxiliar; nunca neste PC)
 **Armadilhas:** opção repetida no `sunshine.conf`: vale a primeira; a página do Sunshine regrava o arquivo e tira o que está no padrão; comando que falha impede a
 transmissão (P3)
 
+### Dizer se o PC está pronto (saúde)
+
+- `A/Health/HealthRule.cs`: uma linha por assunto (`HealthItem`): o que foi achado, se pede atenção e o conserto. Só decide; não mexe em nada. O que não deu para ler
+  é "não deu para conferir", nunca problema
+- `A/Health/HealthReader.cs`: lê o PC inteiro para a regra (`HealthFacts`); uma leitura que falha não cala as outras. Fora da linha da tela
+- `A/Health/IHealthProbe.cs` e `I/Health/WindowsHealthProbe.cs`: o que só a saúde pergunta ao Windows (registro do Sunshine, RTSS, extensão, atualizador antigo do ViGEmBus)
+- `A/Health/HealthSource.cs`: a linha `health:` do pacote de diagnóstico, só com o que não está certo
+
+**Testes:** `A.T/Health/`, `I.T/Health/`
+**Antes de mexer:** ADR 0027 (decisão do E5), 0041, 0042, 0051; `docs/regras/dependencias-e-plataforma.md`
+**Armadilhas:** o Windows testado (`HealthRule.TestedWindowsBuild`) muda junto com o PC do autor (P14)
+
 ### Monitor do log do Sunshine
 
 - `A/Monitoring/SunshineSessionMonitor.cs`, `A/Monitoring/SunshineProcessWatchdog.cs`, `D/Monitoring/SunshineLogLineParser.cs`,

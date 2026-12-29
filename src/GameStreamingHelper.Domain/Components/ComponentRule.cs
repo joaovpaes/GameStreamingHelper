@@ -5,7 +5,8 @@ namespace GameStreamingHelper.Domain.Components;
 /// <summary>A component found on the PC.</summary>
 /// <param name="Version">As written by its installer; null when it could not be read.</param>
 /// <param name="CanUpdate">False when it was installed in a way the approved installer does not take over.</param>
-public sealed record InstalledComponent(string? Version, bool CanUpdate = true);
+/// <param name="Publisher">Who made it, as its installer tells Windows; null when it does not.</param>
+public sealed record InstalledComponent(string? Version, bool CanUpdate = true, string? Publisher = null);
 
 /// <summary>Where a component of the PC stands against the approved version.</summary>
 public enum ComponentStanding
@@ -51,6 +52,10 @@ public static class ComponentRule
 
         return installed.CanUpdate ? ComponentStanding.Old : ComponentStanding.ByHand;
     }
+
+    /// <summary>Whether it is ahead of the approved version; false when either cannot be told.</summary>
+    public static bool IsNewer(string? installedVersion, string approvedVersion) =>
+        Parse(installedVersion) is { } here && Parse(approvedVersion) is { } approved && Compare(here, approved) > 0;
 
     /// <summary>The numbers at the start, as in <c>v7.3.8 Beta 2</c>; null when there are none.</summary>
     private static List<int>? Parse(string? version)

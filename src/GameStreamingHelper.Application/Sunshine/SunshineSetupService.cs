@@ -157,13 +157,14 @@ public sealed class SunshineSetupService(
         }
 
         var state = new SunshineSetupState(SunshineStanding.ToChange, plan.Changes, CanUndo: look.CanUndo, Answer: answer);
+        state = state with { HasPlaynite = state.Of(SunshineParts.Commands).Count > 0 || SunshineSetup.CallsTheTrigger(files.Conf, files.Apps) };
         var note = NoteOf(files, state, look.HasViGEmBus);
         if (note == SunshineNote.ProgramsNotThere)
         {
             state = state with { Changes = state.Of(~SunshineParts.Commands) };
         }
 
-        return new Seen(files, state with { Note = note, Standing = StandingOf(files, state, note) });
+        return new Seen(files, state with { Note = note, Standing = StandingOf(state, note) });
     }
 
     private SunshineNote NoteOf(SunshineFiles files, SunshineSetupState state, bool hasViGEmBus) =>
@@ -174,9 +175,9 @@ public sealed class SunshineSetupService(
         : !hasViGEmBus ? SunshineNote.NoViGEmBus
         : SunshineNote.None;
 
-    private static SunshineStanding StandingOf(SunshineFiles files, SunshineSetupState state, SunshineNote note) =>
+    private static SunshineStanding StandingOf(SunshineSetupState state, SunshineNote note) =>
         state.Of(~SunshineParts.Video).Count > 0 ? SunshineStanding.ToChange
-        : note is SunshineNote.None or SunshineNote.NoViGEmBus && !SunshineSetup.CallsTheTrigger(files.Conf, files.Apps) ? SunshineStanding.NoPlaynite
+        : note is SunshineNote.None or SunshineNote.NoViGEmBus && !state.HasPlaynite ? SunshineStanding.NoPlaynite
         : state.Changes.Count > 0 ? SunshineStanding.Suggestion
         : SunshineStanding.Ready;
 

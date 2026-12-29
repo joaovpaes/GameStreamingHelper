@@ -71,7 +71,7 @@ public sealed class WindowsInstalledComponents(RegistryKey user, RegistryKey mac
             using var entry = Open(list!, name);
             if (displayName.Equals(entry?.GetValue("DisplayName") as string, StringComparison.OrdinalIgnoreCase))
             {
-                return new InstalledComponent(entry?.GetValue("DisplayVersion") as string);
+                return Read(entry!);
             }
         }
 
@@ -81,8 +81,11 @@ public sealed class WindowsInstalledComponents(RegistryKey user, RegistryKey mac
     private static InstalledComponent? Entry(RegistryKey root, string list, string name)
     {
         using var entry = Open(root, list + "\\" + name);
-        return entry is null ? null : new InstalledComponent(entry.GetValue("DisplayVersion") as string);
+        return entry is null ? null : Read(entry);
     }
+
+    private static InstalledComponent Read(RegistryKey entry) =>
+        new(entry.GetValue("DisplayVersion") as string, Publisher: entry.GetValue("Publisher") as string);
 
     private static RegistryKey? Open(RegistryKey root, string path)
     {
