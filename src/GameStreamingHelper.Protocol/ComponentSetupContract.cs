@@ -83,7 +83,13 @@ public static class ComponentSetupAnswer
 
     /// <summary>Null when the code is not an answer about each program.</summary>
     public static ComponentSetupOutcome? For(ComponentId id, int exitCode) =>
-        (exitCode & MarkerMask) == Marker ? (ComponentSetupOutcome)((exitCode >> ShiftOf(id)) & OutcomeMask) : null;
+        IsAnswer(exitCode) ? (ComponentSetupOutcome)((exitCode >> ShiftOf(id)) & OutcomeMask) : null;
+
+    /// <summary>The code is an answer about each program, not a refusal of everything.</summary>
+    public static bool IsAnswer(int exitCode) => (exitCode & MarkerMask) == Marker;
+
+    /// <summary>The outcomes of <see cref="PcSetupAnswer"/>, as this one has them.</summary>
+    internal static int WithMarker(int outcomes) => Marker | outcomes;
 
     private static int ShiftOf(ComponentId id) => (int)id * BitsEach;
 }

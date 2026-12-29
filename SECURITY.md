@@ -76,6 +76,9 @@ where a vulnerability matters most:
   only administrators can write in. The scheduled task above cannot reach these modes. Anything that makes it write something else, elsewhere,
   or a command that runs as administrator, is in scope, also when undoing: a Trigger that once ran as administrator does not go back to it.
   Known and accepted: any program running as you can show you that same UAC prompt.
+- **Both at once, for the setup assistant** (ADR 0017, section 13). The mode `set-up-pc` of the auxiliary does the two items above, one after the
+  other, with a single UAC prompt: the same fixed names, the same refusals. On a PC without Sunshine there are no files to have seen, and it says so;
+  the auxiliary then only changes the Sunshine it has just installed itself, never one that was there before. The scheduled task cannot reach it.
 - **The diagnostic report**, which must never leak IPs, MAC addresses, Sunshine keys or the Windows user name.
 
 Out of scope: vulnerabilities in Sunshine, Moonlight, RTSS or Windows themselves (report those to their own
@@ -161,10 +164,13 @@ importam principalmente:
 - **Mudar a configuração do Sunshine** (ADR 0017, seção 12). Só quando o usuário clica, e pelo UAC: o auxiliar, nos modos `set-up-sunshine` e
   `undo-sunshine`, recebe nomes fixos e a impressão dos dois arquivos que o usuário viu, nunca um caminho, um valor ou um comando. Ele acha o
   Sunshine pelo serviço do Windows, só dentro de Program Files, calcula a mudança sozinho e grava só ela: as opções de tela do Sunshine
-  desligadas e os comandos do Trigger e do porteiro, nunca como administrador. A lista usada para desfazer fica numa pasta onde só
-  administradores gravam. A tarefa agendada acima não alcança estes modos. Qualquer forma de fazê-lo gravar outra coisa, em outro lugar, ou um
+  desligadas, os comandos do Trigger e do porteiro, nunca como administrador, e algumas opções com valores fixos (vídeo de placa AMD, controle
+  virtual, nível do log). A lista usada para desfazer fica numa pasta onde só administradores gravam. A tarefa agendada acima não alcança estes modos. Qualquer forma de fazê-lo gravar outra coisa, em outro lugar, ou um
   comando que rode como administrador, está no escopo, também ao desfazer: um Trigger que rodava como administrador não volta a rodar assim.
   Conhecido e aceito: qualquer programa rodando como você pode mostrar esse mesmo aviso do UAC.
+- **Os dois de uma vez, para o assistente** (ADR 0017, seção 13). O modo `set-up-pc` do auxiliar faz os dois itens acima, um depois do outro, com um
+  aviso só do UAC: os mesmos nomes fixos, as mesmas recusas. Num PC sem Sunshine não há arquivos que você pudesse ter visto, e o pedido diz isso; o
+  auxiliar então só muda o Sunshine que ele mesmo acabou de instalar, nunca um que já estava lá. A tarefa agendada não alcança este modo.
 - **O relatório de diagnóstico**, que nunca pode vazar IPs, MACs, chaves do Sunshine nem o nome de usuário do
   Windows.
 

@@ -33,19 +33,11 @@ internal static class SunshineSetupMode
                 return (int)refused;
             }
 
-            // Known-folder lookups, not environment variables: the user's environment could point them somewhere they can write.
-            string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-            if (SunshineSetupContract.ConfigFolderOf(ServiceProgramPath(), programFiles) is not { } config || !Directory.Exists(config))
+            if (Changer() is not { } changer)
             {
                 return (int)SunshineSetupExitCode.NotFound;
             }
 
-            string programs = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                ComponentSetupContract.DataFolderName,
-                SunshineSetupContract.ProgramsFolder);
-            var changer = new SunshineChanger(
-                config, programs, ElevatedCloseInstallPaths.Under(programFiles).Folder, ProtectedFolder.LockToAdministrators, new WindowsSunshineService());
             return apply is { } wanted ? changer.Apply(wanted.Fingerprint, wanted.Parts) : changer.Undo(undo!.Value.Fingerprint);
         }
         catch (Exception)
@@ -54,6 +46,29 @@ internal static class SunshineSetupMode
             return (int)ElevatedCloseSetupExitCode.UnexpectedError;
         }
     }
+
+    /// <summary>Over the Sunshine of this PC; null when there is none inside Program Files.</summary>
+    internal static SunshineChanger? Changer()
+    {
+        // Known-folder lookups, not environment variables: the user's environment could point them somewhere they can write.
+        string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        if (SunshineSetupContract.ConfigFolderOf(ServiceProgramPath(), programFiles) is not { } config)
+        {
+            return null;
+        }
+
+        string programs = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            ComponentSetupContract.DataFolderName,
+            SunshineSetupContract.ProgramsFolder);
+        return new SunshineChanger(
+            config, programs, ElevatedCloseInstallPaths.Under(programFiles).Folder, ProtectedFolder.LockToAdministrators, new WindowsSunshineService());
+    }
+
+    /// <summary>Some Sunshine is here, or was: a service, wherever it is, or files left in the place where the approved one goes.</summary>
+    internal static bool IsAnyThere() =>
+        ServiceProgramPath() is not null
+        || Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Sunshine", "config"));
 
     /// <summary>From the part of the registry only administrators can write. A variable in it is not filled in: it could come from the person.</summary>
     private static string? ServiceProgramPath()

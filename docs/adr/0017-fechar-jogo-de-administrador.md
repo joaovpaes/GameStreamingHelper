@@ -401,6 +401,29 @@ estado do serviço pelo nome do programa, e links acima da pasta de configuraç�
 **Prova na CI:** cada recusa e cada falha no meio do caminho, com arquivos e links de verdade; e o trabalho `components` do fluxo semanal, com o auxiliar publicado, muda o Sunshine
 instalado numa máquina limpa, confere no log dele que ele leu o valor novo, desfaz e compara os arquivos. Roda em todo PR que muda o auxiliar ou a regra.
 
+### 13. Adendo (2026-12-29, E5e): instalar e configurar com um aviso só
+
+**Problema:** o assistente (ADR 0027, decisão do E5) instala programas (seção 11) e muda o Sunshine (seção 12). Seriam dois avisos do Windows para um clique, e o P4
+permite um. O segundo ainda apareceria minutos depois, no fim da instalação, com a pessoa já longe do PC.
+
+**Decisão:** um modo novo do auxiliar, `set-up-pc <SID de quem clicou> <impressão dos arquivos ou "new"> <programas e partes>`, que faz as duas coisas em ordem.
+
+1. **Nada que o auxiliar já não fizesse:** os nomes são os das seções 11 e 12, pelo menos um programa e uma parte, nenhum repetido. Cada metade é o mesmo código e recusa
+   o mesmo que recusava sozinha. A tarefa agendada não alcança este modo.
+2. **`new`, para o PC sem Sunshine:** não há arquivo que a pessoa pudesse ter visto. Só vale se este mesmo pedido instalou o Sunshine e se, **antes** de instalar, não havia
+   serviço dele em lugar nenhum nem a pasta de configuração em `Program Files`. Havendo, os arquivos podem dizer qualquer coisa: a resposta é "mudou", e o app mostra o
+   antes e depois. O Sunshine abre primeiro, porque é ele quem escreve os próprios arquivos; se ainda escrevia, a leitura recomeça, até três vezes.
+3. **O que depende do que falhou não é tentado:** sem o Sunshine, nenhum ajuste; pedido o ViGEmBus e não instalado, a parte `controller` fica de fora, porque o Sunshine
+   não criaria controle nenhum.
+4. **A resposta** é um código de saída só, com o resultado de cada programa e o do Sunshine.
+
+**Fora daqui:** a permissão do perfil do RTSS (ADR 0012). A pasta dela só nasce quando o RTSS abre pela primeira vez; quem cuida é a tela Saúde.
+
+**Riscos:** os das seções 11 e 12. Este modo não soma nenhum: quem consegue mostrar este aviso já conseguia mostrar os outros dois.
+
+**Prova na CI:** cada recusa; e o trabalho `one-prompt` do fluxo semanal, com o auxiliar publicado, instala o Sunshine e o ViGEmBus numa máquina que nunca os teve, já
+configurados, e desfaz. Roda em todo PR que muda o auxiliar ou a regra.
+
 ## Riscos aceitos
 
 - **Qualquer programa rodando como o usuário pode disparar a tarefa.** O Windows não deixa restringir isso só ao app. O

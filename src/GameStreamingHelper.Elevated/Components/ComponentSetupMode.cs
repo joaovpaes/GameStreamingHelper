@@ -26,18 +26,24 @@ internal static class ComponentSetupMode
                 return (int)refused;
             }
 
-            // Known-folder lookups, not environment variables: the user's environment could point them somewhere they can write.
-            string downloads = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                ComponentSetupContract.DataFolderName,
-                ComponentSetupContract.DownloadsFolderName);
-            var paths = ElevatedCloseInstallPaths.Under(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
-            return new ComponentSetup(downloads, paths.Folder, ProtectedFolder.LockToAdministrators, new WindowsComponentSetupSystem()).Install(programs);
+            return Setup().Install(programs);
         }
         catch (Exception)
         {
             // Any failure means "stop here"; the exit code reports it, and the app looks at what is on the PC.
             return (int)ElevatedCloseSetupExitCode.UnexpectedError;
         }
+    }
+
+    /// <summary>Over this PC.</summary>
+    internal static ComponentSetup Setup()
+    {
+        // Known-folder lookups, not environment variables: the user's environment could point them somewhere they can write.
+        string downloads = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            ComponentSetupContract.DataFolderName,
+            ComponentSetupContract.DownloadsFolderName);
+        var paths = ElevatedCloseInstallPaths.Under(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
+        return new ComponentSetup(downloads, paths.Folder, ProtectedFolder.LockToAdministrators, new WindowsComponentSetupSystem());
     }
 }

@@ -1,5 +1,6 @@
 using GameStreamingHelper.Elevated.Components;
 using GameStreamingHelper.Elevated.ElevatedClose;
+using GameStreamingHelper.Elevated.Setup;
 using GameStreamingHelper.Elevated.Sunshine;
 
 // GameStreamingHelper.Elevated: the only program of this app that ever runs as administrator, and the
@@ -34,6 +35,13 @@ if (args.Length > 0 && ComponentSetupMode.IsVerb(args[0]))
 if (args.Length > 0 && SunshineSetupMode.IsVerb(args[0]))
 {
     return SunshineSetupMode.Run(args);
+}
+
+// "set-up-pc": the two above, one after the other, so the assistant asks for the administrator only once
+// (ADR 0017, section 13). Out of the task's reach too.
+if (args.Length > 0 && PcSetupMode.IsVerb(args[0]))
+{
+    return PcSetupMode.Run(args);
 }
 
 // Anything else is refused: nothing is done.

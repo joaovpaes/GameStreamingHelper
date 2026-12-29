@@ -23,6 +23,7 @@
     <Compile Include="..\..\src\GameStreamingHelper.Elevated\ElevatedClose\*.cs" Link="Linked\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\GameStreamingHelper.Elevated\Components\*.cs" Link="Linked\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\GameStreamingHelper.Elevated\Sunshine\*.cs" Link="Linked\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\GameStreamingHelper.Elevated\Setup\*.cs" Link="Linked\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\GameStreamingHelper.Elevated\*.cs" Exclude="..\..\src\GameStreamingHelper.Elevated\Program.cs" Link="Linked\%(Filename)%(Extension)" />
   </ItemGroup>
 
