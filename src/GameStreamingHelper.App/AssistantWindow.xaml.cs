@@ -266,6 +266,7 @@ public partial class AssistantWindow : Window
     {
         GuideTitle.SetResourceReference(TextBlock.TextProperty, NeedsThePerson(state) ? "Assistant.End.Tuning.Later" : "Assistant.End.Tuning");
         GuideText.SetResourceReference(TextBlock.TextProperty, "Assistant.End.Tuning.Text");
+        GuideButton.SetResourceReference(ContentProperty, "General.Tuning.Open");
         if (state.IsSunshineNew)
         {
             var text = RowParts.Text("Text.Caption", "Assistant.End.Sunshine.Text");

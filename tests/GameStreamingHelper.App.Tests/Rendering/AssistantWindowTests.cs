@@ -100,6 +100,35 @@ public sealed class AssistantWindowTests : IDisposable
             seen => seen.Buttons.ShouldBe(["[Check again]", "[Continue]"]));
     });
 
+    // E40, ADR 0052: the limit is told before anything is chosen, and again when all is done, without holding anyone.
+    [Theory]
+    [InlineData("en", "What Game Streaming Helper does and what is up to you", "It does not set up your games.", "Only the fine tuning is left")]
+    [InlineData("pt-BR", "O que o Game Streaming Helper faz e o que fica com você", "Ele não configura os jogos.", "Falta só o ajuste fino")]
+    public async Task It_tells_what_is_up_to_the_person_first_and_last(string language, string first, string limit, string last) =>
+        await WithAssistantAsync(async (host, assistant) =>
+        {
+            MakeReady();
+            await assistant.LookAsync(CancellationToken.None);
+            var start = Guide(host, assistant, language);
+            await GoToAsync(assistant, SetupStep.Components);
+            var middle = Guide(host, assistant, language);
+            await GoToAsync(assistant, SetupStep.Check);
+            await assistant.FinishAsync(CancellationToken.None);
+            var end = Guide(host, assistant, language);
+
+            start.ShouldSatisfyAllConditions(
+                seen => seen.IsShown.ShouldBeTrue(),
+                seen => seen.Title.ShouldBe(first),
+                seen => seen.Text.ShouldContain(limit),
+                seen => seen.CanGoOn.ShouldBeTrue("it is a notice, not a question"));
+            middle.IsShown.ShouldBeFalse();
+            end.ShouldSatisfyAllConditions(
+                seen => seen.IsShown.ShouldBeTrue(),
+                seen => seen.Title.ShouldBe(last),
+                seen => seen.CanGoOn.ShouldBeTrue());
+            _environment.Calls.ShouldBe(["OpenLink " + MainWindow.TuningGuide.AbsoluteUri, "OpenLink " + MainWindow.TuningGuide.AbsoluteUri]);
+        });
+
     // P1, P13.
     [Fact]
     public async Task With_a_stream_it_says_why_it_waits() => await WithAssistantAsync(async (host, assistant) =>
@@ -565,6 +594,28 @@ public sealed class AssistantWindowTests : IDisposable
             Trial(content),
             [.. ((StackPanel)content.FindName("LeftList")).Children.OfType<Border>().Select(row => TextsOf(row)[0])],
             assistant.State.Lines is null || assistant.State.Step != SetupStep.Apply ? [] : [.. ((StackPanel)content.FindName("Body")).Children.OfType<Border>().Select(LineOf)]);
+    });
+
+    /// <summary>The notice of ADR 0052, as the step shows it; where it is shown, its button is pressed too.</summary>
+    private (bool IsShown, string Title, string Text, bool CanGoOn) Guide(AppHost host, SetupAssistant assistant, string language) => Sta.Run(() =>
+    {
+        try
+        {
+            Sta.UseTexts(longer: false, language);
+            var content = Open(host, assistant);
+            bool isShown = ((UIElement)content.FindName("GuideCallout")).Visibility == Visibility.Visible;
+            var seen = (isShown, TextOf(content, "GuideTitle"), TextOf(content, "GuideText"), ((Button)content.FindName("GoOnButton")).IsEnabled);
+            if (isShown)
+            {
+                Press(content, "GuideButton");
+            }
+
+            return seen;
+        }
+        finally
+        {
+            Sta.UseTexts(longer: false);
+        }
     });
 
     private static string? Trial(FrameworkElement content) => ((UIElement)content.FindName("TrialCard")).Visibility != Visibility.Visible

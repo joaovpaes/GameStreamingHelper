@@ -1185,6 +1185,9 @@
     <sys:String x:Key="Assistant.Detect.Title">What is on your PC</sys:String>
     <sys:String x:Key="Assistant.Detect.Lead">This is what the app found. What is missing comes in the next steps.</sys:String>
     <sys:String x:Key="Assistant.Detect.Foot">Read only: nothing was changed.</sys:String>
+    <sys:String x:Key="Assistant.Detect.Limit">What Game Streaming Helper does and what is up to you</sys:String>
+    <sys:String x:Key="Assistant.Detect.Limit.Text">Game Streaming Helper gets the PC ready to stream: screen, HDR, FPS limit and controller. It does not set up your games. Resolution, quality and frame generation inside each game, and tuning Moonlight and Sunshine for your equipment, are up to you.</sys:String>
+    <sys:String x:Key="Assistant.Detect.Limit.Open">Read the tuning guide</sys:String>
     <sys:String x:Key="Assistant.Components.Title">Components</sys:String>
     <sys:String x:Key="Assistant.Components.Lead">What is missing is installed for you. What the app needs to work is already selected. The rest is up to you.</sys:String>
     <sys:String x:Key="Assistant.Components.Foot">Only from official sources. The app checks each file before installing it.</sys:String>

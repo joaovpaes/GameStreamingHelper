@@ -428,12 +428,12 @@
                              AutomationProperties.Name="{DynamicResource Profiles.Card.List}" />
                     <TextBlock x:Name="ProfilesEmpty" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Text.Dim}"
                                Text="{DynamicResource Profiles.Empty}" />
-                    <ContentControl Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Info}">
+                    <ContentControl x:Name="ProfilesNotice" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Info}">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Button.Secondary}"
+                            <Button x:Name="ProfilesGuideButton" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Button.Secondary}"
                                     Content="{DynamicResource Profiles.Guide}" Click="OnOpenGuide" />
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Profiles.Notice.Title}" />
+                                <TextBlock x:Name="ProfilesNoticeTitle" Style="{StaticResource Text.Strong}" Text="{DynamicResource Profiles.Notice.Title}" />
                                 <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource Profiles.Notice.Body}" />
                             </StackPanel>
                         </DockPanel>

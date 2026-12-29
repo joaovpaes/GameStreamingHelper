@@ -130,6 +130,34 @@ public sealed class ProfilesPageTests : IDisposable
         }
     }
 
+    // E40, ADR 0052: the notice is there with or without profiles, and its button opens the guide.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_notice_says_that_a_profile_does_not_change_the_game(bool hasProfile)
+    {
+        var host = hasProfile ? await StartAsync(Living()) : await StartAsync();
+        try
+        {
+            var environment = new FakeMainWindowEnvironment();
+            var seen = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, environment, "Profiles");
+                var notice = (FrameworkElement)content.FindName("ProfilesNotice");
+                Click(content, "ProfilesGuideButton");
+                return (IsDrawn: notice.IsVisible || notice.ActualHeight > 0, Title: TextOf(content, "ProfilesNoticeTitle"));
+            });
+
+            seen.IsDrawn.ShouldBeTrue();
+            seen.Title.ShouldBe("A profile changes the PC, not the game");
+            environment.Calls.ShouldBe(["OpenLink " + MainWindow.TuningGuide.AbsoluteUri]);
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
     [Fact]
     public async Task Edit_opens_the_form_of_the_chosen_profile_and_back_returns_to_the_cards()
     {

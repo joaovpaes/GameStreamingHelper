@@ -1185,6 +1185,9 @@
     <sys:String x:Key="Assistant.Detect.Title">O que há no seu PC</sys:String>
     <sys:String x:Key="Assistant.Detect.Lead">Veja o que o app achou. O que falta entra nos próximos passos.</sys:String>
     <sys:String x:Key="Assistant.Detect.Foot">Só leitura: nada foi alterado.</sys:String>
+    <sys:String x:Key="Assistant.Detect.Limit">O que o Game Streaming Helper faz e o que fica com você</sys:String>
+    <sys:String x:Key="Assistant.Detect.Limit.Text">O Game Streaming Helper prepara o PC para a transmissão: tela, HDR, limite de FPS e controle. Ele não configura os jogos. Resolução, qualidade e geração de quadros dentro de cada jogo, e o ajuste do Moonlight e do Sunshine ao seu equipamento, são com você.</sys:String>
+    <sys:String x:Key="Assistant.Detect.Limit.Open">Ler o guia de ajuste</sys:String>
     <sys:String x:Key="Assistant.Components.Title">Componentes</sys:String>
     <sys:String x:Key="Assistant.Components.Lead">O que falta é instalado para você. O que o app precisa para funcionar já vem marcado. O resto, você escolhe.</sys:String>
     <sys:String x:Key="Assistant.Components.Foot">Só de fontes oficiais. O app confere cada arquivo antes de instalar.</sys:String>
