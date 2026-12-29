@@ -85,6 +85,10 @@ public static class FeatureCatalog
     /// docs/adr/0028-instalador-e-atualizacao-com-velopack.md, section 3).</summary>
     public const string AppUpdatesKey = "app.updates";
 
+    /// <summary>The General screen says where Playnite, Sunshine, ViGEmBus and RTSS stand, installs them and tells about a newer approved
+    /// version (E21, docs/adr/0027-instalacao-completa-e-smart-wizard.md).</summary>
+    public const string ComponentsKey = "app.components";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -101,6 +105,7 @@ public static class FeatureCatalog
         new FeatureDefinition(DesktopModeKey, "Feature.DesktopMode", OnByDefault: true),
         new FeatureDefinition(FixedProgramFolderKey, "Feature.FixedProgramFolder", Group: FeatureGroup.Testing),
         new FeatureDefinition(AppUpdatesKey, "Feature.AppUpdates", Group: FeatureGroup.Testing),
+        new FeatureDefinition(ComponentsKey, "Feature.Components", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

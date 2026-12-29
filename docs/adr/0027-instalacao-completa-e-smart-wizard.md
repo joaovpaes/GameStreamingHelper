@@ -61,6 +61,7 @@ As provas estão em `docs/plano/e21-resultado.md` (instaladores oficiais, em má
 1. **A lista aprovada mora no código** (`ApprovedComponents`): uma versão por programa, com endereço, tamanho e SHA-256. É a mesma lista no app e no
    auxiliar de administrador. Num arquivo solto, quem o trocasse escolheria o que instalar como administrador.
 2. **Só quatro programas:** Playnite, Sunshine, ViGEmBus e RTSS. A extensão do Playnite já tem o botão dela; o tema é do E22; o monitor virtual, do E11.
+   Jogos como itens no Moonlight ficaram fora (ADR 0025, adendo de 2026-12-21).
 3. **O app não usa o winget**, nem para conferir. Versão nova entra por PR. O fluxo semanal avisa quando sai uma (`tools/checar_componentes.py`) e
    quando um endereço deixa de entregar o arquivo aprovado.
 4. **Em que pé está cada um:** falta; antigo; antigo, mas só a pessoa atualiza; pronto; versão ilegível. O app nunca volta para uma versão mais antiga e não
@@ -73,6 +74,11 @@ As provas estão em `docs/plano/e21-resultado.md` (instaladores oficiais, em má
    ADR 0042).
 9. **Um aviso do Windows para os três que pedem administrador** (Sunshine, ViGEmBus e RTSS), pelo auxiliar: ADR 0017, seção 11.
 10. **RTSS aberto ou com arquivo em uso:** o app pede para fechar e não abre o instalador, que perguntaria se pode reiniciar o PC.
+11. **A tela (E21d):** o cartão **Programas**, na tela Geral, primeiro de "Mais opções". Uma linha por programa, com a licença e um botão com o próximo passo;
+    **Instalar o que falta** aparece quando faltam dois ou mais e gasta um aviso do Windows só. O passo 2 do assistente (E5) pode usar as mesmas linhas.
+12. **O aviso de versão nova** não consulta a internet: a versão aprovada vem com o app. Ele sai uma vez a cada abertura do app, fora da transmissão, e não
+    sai se a pessoa já viu o cartão.
+13. **Sunshine instalado agora:** falta criar o usuário e a senha na página dele. O app diz isso e abre a página; não escolhe nem guarda a senha (P5, P11).
 
 **Divisão do E21 (um PR por parte):**
 - **E21a:** lista, detecção, licenças (NB9) e aviso semanal. Só lê.

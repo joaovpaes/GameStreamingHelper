@@ -30,7 +30,7 @@ public sealed class ComponentService(
     private volatile IReadOnlyList<ComponentState> _all = [];
     private int _busy;
 
-    /// <summary>Raised on any thread, after <see cref="All"/> changed.</summary>
+    /// <summary>Raised on any thread, after <see cref="All"/> or <see cref="IsBusy"/> changed.</summary>
     public event Action? Changed;
 
     /// <summary>In the order of the approved list; empty before the first look.</summary>
@@ -40,22 +40,10 @@ public sealed class ComponentService(
     public bool IsBusy => Volatile.Read(ref _busy) != 0;
 
     /// <summary>Reads the PC again. It reads whole files, so not on the thread of the screen.</summary>
-    public void Look()
-    {
-        if (Interlocked.Exchange(ref _busy, 1) != 0)
-        {
-            return;
-        }
+    public void Look() => Alone(() => Publish([.. ApprovedComponents.All.Select(LookAgainAt)]));
 
-        try
-        {
-            Publish([.. ApprovedComponents.All.Select(LookAt)]);
-        }
-        finally
-        {
-            Volatile.Write(ref _busy, 0);
-        }
-    }
+    /// <summary>The person went to the page of a program that had just arrived: there is nothing more to say about it.</summary>
+    public void Opened(ComponentId id) => Alone(() => Change(id, state => state with { JustArrived = false }));
 
     /// <summary>Only brings the file: installing it is another click.</summary>
     public Task DownloadAsync(ComponentId id, CancellationToken cancellationToken) =>
@@ -110,7 +98,11 @@ public sealed class ComponentService(
             var now = LookAt(component);
             if (now.Standing == ComponentStanding.Ready)
             {
-                Change(component.Id, _ => now with { RestartNeeded = result.Outcome == ComponentInstallOutcome.RestartNeeded });
+                Change(component.Id, before => now with
+                {
+                    RestartNeeded = result.Outcome == ComponentInstallOutcome.RestartNeeded,
+                    JustArrived = before.Standing == ComponentStanding.Missing,
+                });
                 log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.Component, $"{component.Id} {now.Version} installed ({result.Outcome})");
                 continue;
             }
@@ -234,8 +226,40 @@ public sealed class ComponentService(
         }
         finally
         {
-            Volatile.Write(ref _busy, 0);
+            Free();
         }
+    }
+
+    private void Alone(Action work)
+    {
+        if (Interlocked.Exchange(ref _busy, 1) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            work();
+        }
+        finally
+        {
+            Free();
+        }
+    }
+
+    private void Free()
+    {
+        Volatile.Write(ref _busy, 0);
+        Changed?.Invoke();
+    }
+
+    /// <summary>What is left for the person to do does not go away by looking.</summary>
+    private ComponentState LookAgainAt(ApprovedComponent component)
+    {
+        var now = LookAt(component);
+        return _all.FirstOrDefault(state => state.Id == component.Id) is { } before && before.Version == now.Version
+            ? now with { RestartNeeded = before.RestartNeeded, JustArrived = before.JustArrived }
+            : now;
     }
 
     private ComponentState LookAt(ApprovedComponent component)

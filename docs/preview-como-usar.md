@@ -285,6 +285,23 @@ Quem instalou pelo `Setup.exe` já tem a pasta fixa, com a opção marcada ou n�
 Para voltar atrás, primeiro volte os comandos para a pasta do app e só depois desmarque a opção. Desmarcada, a cópia continua lá, mas deixa de ser
 atualizada.
 
+## Instalar e atualizar Playnite, Sunshine, controle virtual e RTSS (em teste, opcional)
+
+O app pode instalar os quatro programas com que trabalha e avisar quando sair uma versão nova já conferida pelo projeto.
+
+1. Na tela **Geral**, em **Recursos em teste**, marque **Instalar e atualizar os programas que o app usa**. Deu certo se aparece o cartão **Programas**, logo
+   abaixo de **Mais opções**.
+2. Falta algum? Clique em **Instalar** na linha dele, ou em **Instalar o que falta**. Se o Windows pedir permissão de administrador, escolha **Sim**. Deu
+   certo se a linha mostra **Instalado**.
+3. Se o Sunshine foi instalado agora, clique em **Abrir a página** e crie o usuário e a senha dele. O navegador avisa que a página não é segura: é normal,
+   porque ela é deste PC.
+
+**Versão nova:** o app avisa perto do relógio. No cartão, clique em **Baixar** e depois em **Atualizar agora**. Nada é baixado nem instalado durante a
+transmissão. O RTSS precisa estar fechado, e os jogos também.
+
+**O que o app não faz:** não desinstala esses programas (use **Aplicativos**, nas Configurações do Windows), não troca um Sunshine que veio do instalador
+antigo e não atualiza um Playnite portátil. Nesses dois casos, a linha explica o que fazer.
+
 ## Resolução maior que a do monitor (Super Resolução)
 
 O app só **pede ao Windows** a resolução do perfil. Se o seu monitor é 2560x1440 e o perfil pede 3840x2160, o

@@ -145,6 +145,8 @@ public partial class App : System.Windows.Application
         Uri? updateTest = UpdateArguments.ParseTest(e.Args);
         _host.PrepareUpdates(updateTest);
         WireUpdates(e.Args);
+        _host.PrepareComponents();
+        WireComponents();
         StartTrayStateTimer();
 
         // The combo fires on a background thread; the window must open on this one.
