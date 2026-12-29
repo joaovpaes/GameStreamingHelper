@@ -238,6 +238,15 @@ tem de ser igual ao do arquivo).
    deixe-o em **janela sem borda**, com a frequência (Hz) do monitor do PC se ele oferecer essa opção nesse modo. O passo a passo e os
    motivos estão em `docs/ajuste-por-jogo.md`, no GitHub.
 
+## Ajuste do Sunshine por marca da placa de vídeo
+
+- **AMD (recomendado):** na página do Sunshine, em **Configuration**, ponha `6400000` em **AMF Max AU Size (bits)**, na parte **AMD AMF Encoder**, e em **AV1 Support**,
+  na parte **Advanced**, escolha a opção que não anuncia o AV1. Salve e aplique. Serve para a imagem falhar menos quando a rede perde dados. É o que o autor usa, numa
+  RX 9070 XT. Para voltar, apague o número e escolha a opção marcada como recomendada.
+- **NVIDIA:** deixe no padrão. Só se a imagem congelar e o som continuar: desligue o **Agendamento de GPU acelerado por hardware**, nas configurações de vídeo do Windows, e
+  reinicie o PC.
+- **Intel:** deixe no padrão (não testado pelo autor). Se a transmissão ficar lenta depois de atualizar o driver, escolha **HEVC** no Moonlight.
+
 ## Fechar o Playnite encerra a transmissão (porteiro, opcional)
 
 O porteiro é um programa pequeno que abre o Playnite no lugar do Sunshine e só sai quando não sobrar nenhum Playnite em tela

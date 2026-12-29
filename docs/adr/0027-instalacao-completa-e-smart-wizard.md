@@ -115,6 +115,40 @@ Cumpre os quatro princípios do adendo de 2026-12-08. Conferido no código do Su
 - **E52b:** gravar e desfazer pelo auxiliar, com cópia de segurança e reinício do Sunshine (adendo do ADR 0017).
 - **E52c:** a tela com o antes e depois, **Aplicar** e **Desfazer**.
 
+## Adendo (2026-12-29, decisão do autor): ajuste de vídeo por marca da placa (S-VALOR-AMD)
+
+O valor que faltava foi achado no `sunshine.conf` do autor: `amd_max_au_size = 6400000`. **Decisão dele:** recomendar aos usuários de placa AMD exatamente o que ele
+usa; em NVIDIA e Intel, deixar o Sunshine no padrão. É a única exceção ao princípio 2 ("encoder fica como o usuário deixou").
+
+| Placa | O que o app recomenda | Base |
+|---|---|---|
+| AMD | `amd_max_au_size = 6400000` e `av1_mode = 1` | Em uso pelo autor (RX 9070 XT). É também o valor de exemplo da documentação do Sunshine |
+| NVIDIA | nada | O autor testou a instalação padrão em outro PC. Nenhuma fonte recomenda mudar para todos |
+| Intel | nada | Sem teste do autor. Nenhuma fonte recomenda mudar |
+
+`gamepad`, `gamepad_driver` e `min_log_level`, os outros três ajustes dele, não são da marca: valem para todos e já estavam no E5.
+
+**Para que servem os dois:** o Sunshine protege cada quadro contra perda na rede, mas só até um tamanho. Placas AMD às vezes geram um quadro maior, que vai sem
+proteção (`Skipping FEC for abnormally large encoded frame`). O primeiro valor limita o quadro. Ele não funciona em AV1, por isso o AV1 fica desligado.
+
+**O que a conferência mostrou (Sunshine v2026.914):**
+- **O limite não segura sempre.** No registro do autor, com o valor ligado, uma transmissão em 4K a 60 com 80 Mbps teve 15 avisos em 10 minutos, com quadros de mais de
+  9,6 Mbit para um limite de 6,4 Mbit. As outras 144 transmissões do mesmo registro, em resolução menor, não tiveram nenhum. Falta comparar com o valor desligado.
+- A documentação o chama de último recurso: baixo demais, piora a imagem. Este valor tem folga e nenhum dano foi relatado.
+- Quem tem AV1 na placa deixa de usá-lo. Nenhuma fonte diz que o AV1 é pior em AMD; ele sai só porque o limite não vale nele.
+- Há relato de `amd_rc = cbr` com `amd_enforce_hrd` resolver onde o padrão falhava, e relato de não resolver. **Não entra** sem teste no PC do autor.
+- **NVIDIA, só com sintoma:** imagem congelada com o som seguindo. A causa conhecida é o driver com o agendamento de GPU do Windows (HAGS) e a memória de vídeo quase cheia.
+  Quem mantém o Sunshine prefere desligar o HAGS. `nvenc_realtime_hags = disabled` também evita, mas um relato mediu queda para 20 quadros por segundo com a placa a 100%.
+- **Intel, só com sintoma:** um driver de 2023 quebrou o H.264 e o Sunshine passou a usar o processador. HEVC e AV1 seguiam funcionando.
+
+**Como entra no cartão (decisões técnicas, valem na implementação):**
+1. Terceira parte do cartão Configuração do Sunshine, com chave própria, antes e depois e Desfazer. Só aparece se o Sunshine diz que usa o codificador da AMD
+   (`amdvce`), porque um PC pode ter duas placas.
+2. Só acrescenta o que **falta**. Valor que a pessoa já escolheu fica como está.
+3. Sintoma de NVIDIA e Intel vai no guia, não no app.
+
+Fontes: documentação do Sunshine v2026.914 (`configuration.md`), LizardByte/Sunshine #4926, #1281, #5956 e #1614, AlkaidLab/foundation-sunshine #1098.
+
 ## Alternativas consideradas
 
 - **Gravar pela página do Sunshine (E52):** é a interface oficial dele, mas pede o usuário e a senha, que o app não guarda (P11), e regrava o arquivo inteiro.
@@ -155,4 +189,4 @@ Vale para o `sunshine.conf` e para o `apps.json`.
 Só lê arquivos, então é testável com arquivos de exemplo. **Antes de qualquer código: estudo de formatos, sem código.**
 
 **Anotação:** o João precisou ajustar um valor do Sunshine em placa AMD e não lembra qual; vai abrir o `sunshine.conf`
-para identificar. O valor **ainda não está registrado** e não deve ser inventado.
+para identificar. O valor **ainda não está registrado** e não deve ser inventado. *Achado em 2026-12-29: adendo "ajuste de vídeo por marca da placa".*
