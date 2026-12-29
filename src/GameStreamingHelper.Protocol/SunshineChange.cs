@@ -1,0 +1,57 @@
+namespace GameStreamingHelper.Protocol;
+
+/// <summary>What the person can choose to have set up in Sunshine.</summary>
+[Flags]
+public enum SunshineParts
+{
+    None = 0,
+
+    /// <summary>Its options that change the screen: the app does that itself (ADR 0026).</summary>
+    Screen = 1,
+
+    /// <summary>The commands that run the Trigger and the gate.</summary>
+    Commands = 2,
+
+    All = Screen | Commands,
+}
+
+/// <summary>What is changed.</summary>
+public enum SunshineChangeKind
+{
+    /// <summary>An option of <c>sunshine.conf</c>.</summary>
+    Option,
+
+    /// <summary>One of the Command Preparations: Do and Undo.</summary>
+    Preparation,
+
+    /// <summary>The command of an application.</summary>
+    Command,
+}
+
+/// <summary>One change in the configuration of Sunshine: enough to show it to the person, and to undo it later.</summary>
+/// <param name="Kind">What is changed.</param>
+/// <param name="Name">The option, or the application it belongs to; null for the preparations of all applications.</param>
+/// <param name="Before">How it was: the value, the command, or Do; null when it was not there.</param>
+/// <param name="After">How it is after.</param>
+/// <param name="UndoBefore">For a preparation, how Undo was.</param>
+/// <param name="UndoAfter">For a preparation, how Undo is after.</param>
+/// <param name="WasElevated">For a preparation, whether it ran as administrator. After the change it never does: any program of the person
+/// can change the file it runs (ADR 0028, section 2).</param>
+public sealed record SunshineChange(
+    SunshineChangeKind Kind,
+    string? Name,
+    string? Before,
+    string? After,
+    string? UndoBefore = null,
+    string? UndoAfter = null,
+    bool WasElevated = false)
+{
+    /// <summary>A preparation that was not there.</summary>
+    public bool IsNew => Kind == SunshineChangeKind.Preparation && Before is null && UndoBefore is null;
+}
+
+/// <summary>The two files of Sunshine after some changes, and the changes.</summary>
+/// <param name="Conf">The text of <c>sunshine.conf</c>.</param>
+/// <param name="Apps">The text of <c>apps.json</c>; null when there is none to change.</param>
+/// <param name="Changes">What is different; empty when everything is as it should.</param>
+public sealed record SunshinePlan(string Conf, string? Apps, IReadOnlyList<SunshineChange> Changes);

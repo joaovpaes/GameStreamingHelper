@@ -60,6 +60,14 @@ public class VirtualGamepadRuleTests
         verdict.Problems.ShouldBe(VirtualGamepadProblems.DriverOptionNotViGEm);
     }
 
+    // As in parse_config of its config.cpp: the first one stays.
+    [Fact]
+    public void Opcao_repetida_vale_a_primeira_como_no_Sunshine()
+    {
+        VirtualGamepadRule.Evaluate(Good + "gamepad = auto\n", driverInstalled: true).IsOk.ShouldBeTrue();
+        VirtualGamepadRule.Evaluate("gamepad = auto\n" + Good, driverInstalled: true).Problems.ShouldBe(VirtualGamepadProblems.GamepadNotX360);
+    }
+
     [Fact]
     public void Sem_ler_nada_nao_acusa_problema_e_fica_desconhecido()
     {

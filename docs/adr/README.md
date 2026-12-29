@@ -31,7 +31,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0024 | RTSS como único limitador de FPS (exceção consciente ao código aberto) | aceita | 2026-12-01 |
 | 0025 | Escopo exclusivo Playnite; adendo: jogos como itens no Moonlight ficam fora (MK5) | aceita | — |
 | 0026 | Monitor virtual como complemento opcional por provedor (Nenhum e Driver; sem hardware) | planejada | — |
-| 0027 | Instalação completa e smart wizard (dependências, apps do Sunshine, Playnite, modo resgate); E21: lista aprovada no código, sem winget, só Playnite, Sunshine, ViGEmBus e RTSS | planejada; E21 decidido | 2026-12-29 (E21) |
+| 0027 | Instalação completa e smart wizard (dependências, apps do Sunshine, Playnite, modo resgate); E21: lista aprovada no código, sem winget, só Playnite, Sunshine, ViGEmBus e RTSS; E52: mudar o mínimo no Sunshine, valor por valor, com desfazer que preserva o que a pessoa mudou | planejada; E21 e E52 decididos | 2026-12-29 (E21, E52) |
 | 0028 | Instalador e atualização com Velopack: app, dados e programas do Sunshine em pastas separadas; o app avisa só de versão estável e o usuário autoriza baixar e clica para instalar, sem transmissão; Trigger e porteiro numa pasta fixa do usuário, sem administrador | aceita | 2026-12-28 |
 | 0029 | Overlay congela antes de aparecer; pausa obrigatória; alvo pela extensão; adendo 5: programa de loja nunca é pausado; adendo 6: janela antes de congelar, testada e retirada (entrada lenta em jogo a 60 é limitação conhecida) | aceita | 2026-12-06 |
 | 0030 | Congelar o Playnite com o overlay aberto | aceita | 2026-12-06 |

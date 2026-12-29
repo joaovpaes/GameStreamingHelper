@@ -2,9 +2,10 @@ namespace GameStreamingHelper.Application.Tests.Settings;
 
 /// <summary>A clock whose timers fire while it is advanced, on the thread of the test: a wait of 5 minutes ends at once. One that
 /// fired can be armed again. An error in what a timer runs goes to the test; in the app it goes to Windows, which ends the
-/// app.</summary>
+/// app. What is tested may arm a timer on another thread while the test advances the clock, so the list has a lock.</summary>
 public sealed class TimerClock(DateTimeOffset now) : FakeTimeProvider(now)
 {
+    private readonly Lock _lock = new();
     private readonly List<Timer> _timers = [];
 
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
@@ -18,14 +19,28 @@ public sealed class TimerClock(DateTimeOffset now) : FakeTimeProvider(now)
     public void Advance(TimeSpan by)
     {
         DateTimeOffset until = Now + by;
-        while (_timers.Where(timer => timer.Due <= until).MinBy(timer => timer.Due) is { } next)
+        while (TakeNext(until) is { } next)
         {
-            Now = next.Due;
-            _timers.Remove(next);
+            // Outside the lock: what it runs may arm another one.
             next.Fire();
         }
 
         Now = until;
+    }
+
+    private Timer? TakeNext(DateTimeOffset until)
+    {
+        lock (_lock)
+        {
+            var next = _timers.Where(timer => timer.Due <= until).MinBy(timer => timer.Due);
+            if (next is not null)
+            {
+                Now = next.Due;
+                _timers.Remove(next);
+            }
+
+            return next;
+        }
     }
 
     private sealed class Timer(TimerClock owner, Action fire) : ITimer
@@ -38,21 +53,27 @@ public sealed class TimerClock(DateTimeOffset now) : FakeTimeProvider(now)
 
         public bool Change(TimeSpan dueTime, TimeSpan period)
         {
-            if (_disposed)
+            lock (owner._lock)
             {
-                return false;
-            }
+                if (_disposed)
+                {
+                    return false;
+                }
 
-            Due = owner.Now + dueTime;
-            owner._timers.Remove(this);
-            owner._timers.Add(this);
-            return true;
+                Due = owner.Now + dueTime;
+                owner._timers.Remove(this);
+                owner._timers.Add(this);
+                return true;
+            }
         }
 
         public void Dispose()
         {
-            _disposed = true;
-            owner._timers.Remove(this);
+            lock (owner._lock)
+            {
+                _disposed = true;
+                owner._timers.Remove(this);
+            }
         }
 
         public ValueTask DisposeAsync()

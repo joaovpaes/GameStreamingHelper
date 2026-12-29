@@ -86,10 +86,9 @@ public static class VirtualGamepadRule
         return new VirtualGamepadVerdict(problems, sunshineConf is not null, driverInstalled, driverOption, gamepadOption);
     }
 
-    /// <summary>The value of <c>key = value</c>; the last one wins, as in Sunshine. Null when absent.</summary>
+    /// <summary>The value of <c>key = value</c>; the first one wins, as in Sunshine. Null when absent.</summary>
     private static string? Value(string conf, string key)
     {
-        string? found = null;
         foreach (string raw in conf.Split('\n'))
         {
             string line = raw.Trim();
@@ -97,10 +96,11 @@ public static class VirtualGamepadRule
             if (equals > 0 && !line.StartsWith('#')
                 && line.AsSpan(0, equals).Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
             {
-                found = line[(equals + 1)..].Trim();
+                string found = line[(equals + 1)..].Trim();
+                return found.Length == 0 ? null : found;
             }
         }
 
-        return string.IsNullOrEmpty(found) ? null : found;
+        return null;
     }
 }
