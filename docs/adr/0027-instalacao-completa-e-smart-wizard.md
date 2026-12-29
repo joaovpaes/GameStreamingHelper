@@ -1,7 +1,7 @@
 # 0027. Instalação completa e smart wizard (dependências, apps do Sunshine, Playnite, modo resgate)
 
-- Status: planejada; a parte do E21 (programas de terceiros) decidida em 2026-12-29
-- Data: 2026-12-29 (E21)
+- Status: planejada; as partes do E21 (programas de terceiros) e do E52 (mudar o Sunshine) decididas em 2026-12-29
+- Data: 2026-12-29 (E21 e E52)
 - Marco: 0.3 (E21, E22, E13)
 - Relacionados: 0028 (Velopack), 0041 (dependências), 0024 (RTSS), 0042 (ViGEmBus), 0058 (monitor virtual), P4, P8
 
@@ -86,7 +86,35 @@ As provas estão em `docs/plano/e21-resultado.md` (instaladores oficiais, em má
 - **E21c:** instalar Sunshine, ViGEmBus e RTSS pelo auxiliar de administrador, em um UAC (adendo do ADR 0017).
 - **E21d:** a tela e o aviso de atualização.
 
+## Decisão do E52 (2026-12-29, decisões técnicas do Claude, com a autonomia dada pelo autor): mudar o Sunshine
+
+Cumpre os quatro princípios do adendo de 2026-12-08. Conferido no código do Sunshine v2026.914 (`config.cpp`, `process.cpp`, `confighttp.cpp`).
+
+1. **Uma regra só** (`SunshineSetup`) calcula a mudança a partir dos dois arquivos. O app a usa para mostrar o antes e depois, e o auxiliar de administrador, para
+   gravar: o que a pessoa viu é o que é feito.
+2. **O que pode mudar, e nada mais:**
+   - `dd_configuration_option` vira `disabled` se estava ligada. Só ela: com ela desligada, o Sunshine ignora as outras `dd_*`, que ficam como estavam.
+   - O app que abre o Playnite em tela cheia ganha os comandos do Trigger, se não os tem.
+   - Trigger e porteiro de outra pasta, ou com o nome antigo, passam para a pasta fixa (ADR 0028), e o Trigger deixa de rodar como administrador.
+3. **Os comandos vão só no app do Playnite**, não em todos (João, 2026-12-22, D-CORTINA-OUTRO-APP). Isto corrige o "continuam globais" do Contexto. Se o Trigger já
+   está nos comandos de todos os apps, só a pasta é corrigida, e ele não é repetido no app.
+4. **Troca valor por valor:** o resto do arquivo fica igual, até nos espaços. Arquivo que não se entende não é mudado.
+5. **Nada que rode como administrador passa a apontar para a pasta fixa**, porque qualquer programa da pessoa escreve nela. Um comando de
+   administrador com outra coisa junto fica como está.
+6. **Desfazer tira só o que foi posto** e ainda está igual. O que a pessoa mudou depois fica. Um comando cujo programa de antes sumiu
+   também fica: o Sunshine não abre a transmissão quando um comando falha (P3). O Trigger não volta a rodar como administrador, porque
+   qualquer programa da pessoa pode ter posto outro arquivo no lugar dele (revisão de segurança do E52b).
+7. **Fora do E52:** criar o app do Playnite (E22), controle virtual (CT2, no E5) e nível de log (E5). Entram na mesma regra.
+
+**Divisão (um PR por parte):**
+- **E52a:** a regra. Não grava nada.
+- **E52b:** gravar e desfazer pelo auxiliar, com cópia de segurança e reinício do Sunshine (adendo do ADR 0017).
+- **E52c:** a tela com o antes e depois, **Aplicar** e **Desfazer**.
+
 ## Alternativas consideradas
+
+- **Gravar pela página do Sunshine (E52):** é a interface oficial dele, mas pede o usuário e a senha, que o app não guarda (P11), e regrava o arquivo inteiro.
+- **Devolver a cópia de segurança inteira ao desfazer (E52):** apagaria o que a pessoa mudou no Sunshine depois.
 
 - **Lista baixada da internet (E21):** uma correção de segurança do Sunshine chegaria sem versão nova do app, mas quem controlasse esse endereço instalaria o
   que quisesse, como administrador, em todos os PCs. Exigiria assinatura própria.

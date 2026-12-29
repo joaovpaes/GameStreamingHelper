@@ -2,7 +2,8 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E52** (assistente: ler antes de escrever, mudar o mínimo, mostrar a diferença)
+- **Próximo: E52b** (gravar e desfazer pelo auxiliar de administrador, com revisão de segurança); depois E52c (tela)
+- **E52a:** a regra que calcula a menor mudança no Sunshine e como desfazê-la (ADR 0027); ainda não grava nada
 - **E21:** cartão Programas (tela Geral) instala e atualiza os 4 programas, 1 UAC (ADRs 0027 e 0017, seção 11); `app.components` desligado de fábrica
 - **E4c e T8:** o app instalado procura, avisa, baixa e se atualiza (tela Geral); `app.updates` desligado de fábrica
 - **E4b:** `Setup.exe` ao lado do zip; no app instalado a pasta fixa (E4a) vale sempre; no zip, `programs.fixedFolder` desligado de fábrica
@@ -12,8 +13,6 @@
 - **Tela que caía ao fechar o jogo: corrigida (PR #656) e provada pelo João** no notebook. Piscadas com o jogo aberto não
   serão tratadas (decisão dele, ADR 0010). As correções saem na próxima versão
 - **`v0.2.0` publicada em 2026-12-28**, do mesmo commit da `rc.2` (`main` a0a121aa). NB1 decidido: ouvir 5 pessoas (opção A)
-- **Exceções aceitas pelo João, só na `v0.2.0`:** a parada rara do overlay (limite 250 ms) sobre o Playnite (até 442 ms) e sobre jogo (318 ms);
-  uso livre no celular (AP2) no lugar dos 15 min no AP4
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
   `overlay.desktopMode` (0070)

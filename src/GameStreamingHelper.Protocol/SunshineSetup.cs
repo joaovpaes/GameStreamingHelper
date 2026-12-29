@@ -1,0 +1,367 @@
+using System.Text;
+using System.Text.Json;
+
+namespace GameStreamingHelper.Protocol;
+
+/// <summary>
+/// The least that has to change in Sunshine for the app to work, worked out from its two files (docs/adr/0027-instalacao-completa-e-smart-wizard.md,
+/// decision of E52): its screen options off, and the commands of the Trigger and of the gate running from the folder that no update touches.
+/// Encoder, bitrate, network and everything else stay as the person left them. The app uses it to show the difference and the auxiliary to make
+/// it, so what the person saw is what is done. It only works out texts: it reads and writes no file.
+/// </summary>
+public static class SunshineSetup
+{
+    /// <summary>With it off, Sunshine ignores all its other options that change the screen.</summary>
+    public const string ScreenOption = "dd_configuration_option";
+    public const string ScreenOff = "disabled";
+
+    private const string AllAppsPreparations = "global_prep_cmd";
+    private const string AppsFileOption = "file_apps";
+
+    // What Sunshine takes as "change the screen"; any other word is the same as off to it.
+    private static readonly string[] _screenOn = ["verify_only", "ensure_active", "ensure_primary", "ensure_only_display"];
+
+    /// <summary>Sunshine was told to keep its applications in another file: <c>apps.json</c> is not the one it reads.</summary>
+    public static bool KeepsAppsElsewhere(string conf) => SunshineOptions.Find(conf, AppsFileOption) is not null;
+
+    /// <summary>Null when <c>apps.json</c> is there and could not be understood: then nothing is changed.</summary>
+    /// <param name="conf">The text of <c>sunshine.conf</c>.</param>
+    /// <param name="apps">The text of <c>apps.json</c>; null when there is none, or when Sunshine keeps it elsewhere.</param>
+    /// <param name="folder">Where Sunshine should run the Trigger and the gate from (ADR 0028).</param>
+    /// <param name="parts">What the person chose.</param>
+    public static SunshinePlan? Plan(string conf, string? apps, string folder, SunshineParts parts)
+    {
+        ArgumentNullException.ThrowIfNull(conf);
+        ArgumentException.ThrowIfNullOrWhiteSpace(folder);
+
+        List<SunshineChange> changes = [];
+        // A space before a comment makes Sunshine not know the word. It says "on" to a person, though, and may to another version of Sunshine.
+        if (parts.HasFlag(SunshineParts.Screen)
+            && SunshineOptions.Find(conf, ScreenOption)?.Value.Trim() is { } screen
+            && _screenOn.Contains(screen, StringComparer.Ordinal))
+        {
+            changes.Add(new SunshineChange(SunshineChangeKind.Option, ScreenOption, screen, ScreenOff));
+            conf = SunshineOptions.Set(conf, ScreenOption, ScreenOff);
+        }
+
+        // Only a folder of this PC, in full: a command that Sunshine does not find keeps the stream from opening (P3). It would also read a "$"
+        // as the beginning of a variable.
+        if (parts.HasFlag(SunshineParts.Commands) && folder is [_, ':', '\\', ..] && !folder.Contains('$', StringComparison.Ordinal))
+        {
+            bool allAppsHaveIt = PointPreparationsOfAll(ref conf, folder, changes);
+            if (apps is not null && !PointApps(ref apps, folder, allAppsHaveIt, changes))
+            {
+                return null;
+            }
+        }
+
+        return new SunshinePlan(conf, apps, changes);
+    }
+
+    /// <summary>Takes back the changes that are still there as they were made. What the person changed since then stays, and so does a command
+    /// whose program from before is gone: Sunshine does not open a stream when a command does not run (P3). The Trigger never goes back to
+    /// running as administrator: the file that was in its place before may be another one by now.</summary>
+    /// <param name="conf">The text of <c>sunshine.conf</c> now.</param>
+    /// <param name="apps">The text of <c>apps.json</c> now.</param>
+    /// <param name="done">What was changed, the first one first.</param>
+    /// <param name="isGone">Whether the program with this full path is not on the PC.</param>
+    /// <returns>With what was taken back in <see cref="SunshinePlan.Changes"/>; null when <c>apps.json</c> could not be understood.</returns>
+    public static SunshinePlan? Undo(string conf, string? apps, IReadOnlyList<SunshineChange> done, Func<string, bool> isGone)
+    {
+        ArgumentNullException.ThrowIfNull(conf);
+        ArgumentNullException.ThrowIfNull(done);
+        ArgumentNullException.ThrowIfNull(isGone);
+        if (apps is not null && AppsOf(Bytes(apps)) is null)
+        {
+            return null;
+        }
+
+        List<SunshineChange> undone = [];
+        foreach (var change in done.Reverse())
+        {
+            bool wasUndone = change switch
+            {
+                { Kind: SunshineChangeKind.Option } => UndoOption(ref conf, change),
+                _ when SunshineProgramText.AnyGone([change.Before, change.UndoBefore], isGone) => false,
+                { WasElevated: true } when change.Before == change.After && change.UndoBefore == change.UndoAfter => false,
+                { Kind: SunshineChangeKind.Command } => UndoCommand(ref apps, change),
+                { Name: null } => UndoPreparationOfAll(ref conf, change),
+                _ => UndoPreparation(ref apps, change),
+            };
+            if (wasUndone)
+            {
+                undone.Add(change);
+            }
+        }
+
+        return new SunshinePlan(conf, apps, undone);
+    }
+
+    private static bool UndoOption(ref string conf, SunshineChange change)
+    {
+        // The page of Sunshine takes out of the file an option that is as it comes from the factory.
+        string now = SunshineOptions.Find(conf, change.Name!)?.Value.Trim() ?? ScreenOff;
+        if (now != change.After || change.Before is null)
+        {
+            return false;
+        }
+
+        conf = SunshineOptions.Set(conf, change.Name!, change.Before);
+        return true;
+    }
+
+    /// <summary>The preparations for all applications, in <c>sunshine.conf</c>. None is added: the Trigger goes only where Playnite is opened
+    /// (João, 2026-12-22).</summary>
+    /// <returns>Whether the Trigger is there.</returns>
+    private static bool PointPreparationsOfAll(ref string conf, string folder, List<SunshineChange> changes)
+    {
+        if (PreparationsOfAll(conf) is not var (option, json, list))
+        {
+            return false;
+        }
+
+        // Sunshine reads this one by counting brackets, and takes "#" as the beginning of a comment.
+        if (folder.AsSpan().IndexOfAny("[]#") < 0)
+        {
+            List<(int, int, string)> edits = [];
+            PointPreparations(list, null, folder, edits, changes);
+            conf = conf[..option.Start] + JsonSpan.Change(json, edits) + conf[option.End..];
+        }
+
+        return HasTheTrigger(list);
+    }
+
+    private static bool UndoPreparationOfAll(ref string conf, SunshineChange change)
+    {
+        if (PreparationsOfAll(conf) is not var (option, json, list) || UndoIn(list, change) is not { } edits)
+        {
+            return false;
+        }
+
+        conf = conf[..option.Start] + JsonSpan.Change(json, edits) + conf[option.End..];
+        return true;
+    }
+
+    private static (SunshineOption Option, byte[] Json, JsonSpan List)? PreparationsOfAll(string conf)
+    {
+        if (SunshineOptions.Find(conf, AllAppsPreparations) is not { } option)
+        {
+            return null;
+        }
+
+        string written = conf[option.Start..option.End];
+        byte[] json = Bytes(written);
+        return !written.Contains('#', StringComparison.Ordinal) && JsonSpan.Read(json) is { Kind: JsonTokenType.StartArray } list ? (option, json, list) : null;
+    }
+
+    private static bool PointApps(ref string apps, string folder, bool allAppsHaveIt, List<SunshineChange> changes)
+    {
+        byte[] json = Bytes(apps);
+        if (AppsOf(json) is not { } list)
+        {
+            return false;
+        }
+
+        List<(int, int, string)> edits = [];
+        foreach (var app in list.Items)
+        {
+            // Sunshine opens none of its applications when one has no name; there is nothing to say about it either.
+            if (app["name"]?.AsString is { } name)
+            {
+                PointApp(app, name, folder, allAppsHaveIt, edits, changes);
+            }
+        }
+
+        apps = JsonSpan.Change(json, edits);
+        return true;
+    }
+
+    private static void PointApp(
+        JsonSpan app, string name, string folder, bool allAppsHaveIt, List<(int, int, string)> edits, List<SunshineChange> changes)
+    {
+        var preparations = app["prep-cmd"];
+        if (preparations is { Kind: JsonTokenType.StartArray })
+        {
+            PointPreparations(preparations, name, folder, edits, changes);
+        }
+
+        // Run as administrator, it is left alone: it would run a file that any program of the person can change.
+        if (app["cmd"] is { AsString: { } command } place
+            && !IsOn(app["elevated"])
+            && SunshineProgramText.PointTo(command, folder) is { } pointed
+            && pointed != command)
+        {
+            edits.Add((place.Start, place.End, JsonSpan.Quote(pointed)));
+            changes.Add(new SunshineChange(SunshineChangeKind.Command, name, command, pointed));
+        }
+
+        bool hasIt = HasTheTrigger(preparations) || (allAppsHaveIt && !IsOn(app["exclude-global-prep-cmd"]));
+        bool opensPlaynite = SunshineProgramText.OpensPlaynite(app["cmd"]?.AsString)
+            || (app["detached"]?.Items.Any(one => SunshineProgramText.OpensPlaynite(one.AsString)) ?? false);
+        if (opensPlaynite && !hasIt)
+        {
+            Add(app, preparations, name, folder, edits, changes);
+        }
+    }
+
+    private static void Add(
+        JsonSpan app, JsonSpan? preparations, string name, string folder, List<(int, int, string)> edits, List<SunshineChange> changes)
+    {
+        string start = SunshineProgramText.TriggerCommand(folder, "start");
+        string end = SunshineProgramText.TriggerCommand(folder, "end");
+        string entry = $"{{\"do\": {JsonSpan.Quote(start)}, \"elevated\": false, \"undo\": {JsonSpan.Quote(end)}}}";
+        edits.Add(preparations switch
+        {
+            null => (app.Start + 1, app.Start + 1, $"\"prep-cmd\": [{entry}], "), // the application has a name, so something comes after it
+            { Kind: JsonTokenType.StartArray, Items: [.., var last] } => (last.End, last.End, ", " + entry),
+            _ => (preparations.Start, preparations.End, $"[{entry}]"),
+        });
+        changes.Add(new SunshineChange(SunshineChangeKind.Preparation, name, null, start, null, end));
+    }
+
+    private static void PointPreparations(JsonSpan list, string? app, string folder, List<(int, int, string)> edits, List<SunshineChange> changes)
+    {
+        foreach (var entry in list.Items)
+        {
+            var start = entry["do"];
+            var undo = entry["undo"];
+            if (!HasTheTrigger(entry))
+            {
+                continue;
+            }
+
+            bool elevated = IsOn(entry["elevated"]);
+            if (elevated && !(IsOnlyOurs(start) && IsOnlyOurs(undo)))
+            {
+                // Something else runs with it, and may need the administrator.
+                continue;
+            }
+
+            string? newStart = Point(start, folder, edits);
+            string? newUndo = Point(undo, folder, edits);
+            if (elevated)
+            {
+                edits.Add((entry["elevated"]!.Start, entry["elevated"]!.End, "false"));
+            }
+
+            if (elevated || newStart != start?.AsString || newUndo != undo?.AsString)
+            {
+                changes.Add(new SunshineChange(
+                    SunshineChangeKind.Preparation, app, start?.AsString, newStart, undo?.AsString, newUndo, elevated));
+            }
+        }
+    }
+
+    private static string? Point(JsonSpan? place, string folder, List<(int, int, string)> edits)
+    {
+        if (place?.AsString is not { } command)
+        {
+            return null;
+        }
+
+        string pointed = SunshineProgramText.PointTo(command, folder);
+        if (pointed != command)
+        {
+            edits.Add((place.Start, place.End, JsonSpan.Quote(pointed)));
+        }
+
+        return pointed;
+    }
+
+    private static bool UndoPreparation(ref string? apps, SunshineChange change)
+    {
+        if (apps is null)
+        {
+            return false;
+        }
+
+        byte[] json = Bytes(apps);
+        foreach (var app in Named(json, change.Name))
+        {
+            if (app["prep-cmd"] is { } list && UndoIn(list, change) is { } edits)
+            {
+                apps = JsonSpan.Change(json, edits);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool UndoCommand(ref string? apps, SunshineChange change)
+    {
+        if (apps is null || change.Before is null)
+        {
+            return false;
+        }
+
+        byte[] json = Bytes(apps);
+        foreach (var app in Named(json, change.Name))
+        {
+            if (app["cmd"] is { AsString: { } command } place && command == change.After)
+            {
+                apps = JsonSpan.Change(json, [(place.Start, place.End, JsonSpan.Quote(change.Before))]);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static List<(int, int, string)>? UndoIn(JsonSpan list, SunshineChange change)
+    {
+        for (int index = 0; index < list.Items.Count; index++)
+        {
+            var entry = list.Items[index];
+            if (entry["do"]?.AsString != change.After || entry["undo"]?.AsString != change.UndoAfter || IsOn(entry["elevated"]))
+            {
+                continue;
+            }
+
+            if (change.IsNew)
+            {
+                return [Without(list.Items, index)];
+            }
+
+            List<(int, int, string)> edits = [];
+            PutBack(entry["do"], change.Before, edits);
+            PutBack(entry["undo"], change.UndoBefore, edits);
+            return edits;
+        }
+
+        return null;
+    }
+
+    private static void PutBack(JsonSpan? place, string? before, List<(int, int, string)> edits)
+    {
+        if (place is not null && before is not null)
+        {
+            edits.Add((place.Start, place.End, JsonSpan.Quote(before)));
+        }
+    }
+
+    /// <summary>Takes one out of the list, with the comma it no longer needs.</summary>
+    private static (int, int, string) Without(IReadOnlyList<JsonSpan> items, int index) =>
+        index > 0 ? (items[index - 1].End, items[index].End, string.Empty)
+        : items.Count > 1 ? (items[0].Start, items[1].Start, string.Empty)
+        : (items[0].Start, items[0].End, string.Empty);
+
+    private static IEnumerable<JsonSpan> Named(byte[] json, string? name) =>
+        (AppsOf(json)?.Items ?? []).Where(app => app["name"]?.AsString == name);
+
+    private static JsonSpan? AppsOf(byte[] json) => JsonSpan.Read(json)?["apps"] is { Kind: JsonTokenType.StartArray } apps ? apps : null;
+
+    /// <summary>In the list, or in one preparation of it.</summary>
+    private static bool HasTheTrigger(JsonSpan? value) => value is not null
+        && (value.Items.Any(HasTheTrigger)
+            || SunshineProgramText.Runs(value["do"]?.AsString, SunshineProgramText.Trigger)
+            || SunshineProgramText.Runs(value["undo"]?.AsString, SunshineProgramText.Trigger));
+
+    private static bool IsOnlyOurs(JsonSpan? command) =>
+        string.IsNullOrWhiteSpace(command?.AsString) || SunshineProgramText.IsOnlyTheTrigger(command.AsString);
+
+    /// <summary>Sunshine takes true and "true"; anything it might take as yes counts as yes.</summary>
+    private static bool IsOn(JsonSpan? value) => value is not null && value.Kind != JsonTokenType.Null && value.Text is not ("false" or "0" or "");
+
+    private static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
+}

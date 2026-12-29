@@ -130,6 +130,18 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
 **Antes de mexer:** ADRs 0027 (decisão do E21), 0017 (seção 11), 0041, 0042; skill `sh-revisao-elevado`; `docs/plano/e21-resultado.md`; `docs/regras/dependencias-e-plataforma.md`
 **Armadilhas:** o `RTSS.exe` diz uma versão diferente da do instalador (vale a de "Aplicativos"); Sunshine do instalador antigo não se atualiza pelo app
 
+### Mudar a configuração do Sunshine
+
+- `P/SunshineSetup.cs`: a menor mudança em `sunshine.conf` e `apps.json`, e como desfazê-la; a mesma regra para o app e para o auxiliar de administrador.
+  Só trabalha com textos; não lê nem grava arquivo
+- `P/SunshineChange.cs`: uma mudança, com antes e depois; `P/SunshineOptions.cs`: o `sunshine.conf` lido como o Sunshine lê;
+  `P/SunshineProgramText.cs`: Trigger e porteiro dentro de um comando; `P/JsonSpan.cs`: onde cada valor está escrito no JSON
+
+**Testes:** `A.T/Sunshine/`
+**Antes de mexer:** ADRs 0027 (decisão do E52), 0028 (seção 2), 0026
+**Armadilhas:** opção repetida no `sunshine.conf`: vale a primeira; a página do Sunshine regrava o arquivo e tira o que está no padrão; comando que falha impede a
+transmissão (P3)
+
 ### Monitor do log do Sunshine
 
 - `A/Monitoring/SunshineSessionMonitor.cs`, `A/Monitoring/SunshineProcessWatchdog.cs`, `D/Monitoring/SunshineLogLineParser.cs`,
