@@ -144,11 +144,7 @@ public partial class App : System.Windows.Application
         _host.StartTriggerWatch();
         Uri? updateTest = UpdateArguments.ParseTest(e.Args);
         _host.PrepareUpdates(updateTest);
-        if (UpdateArguments.ParseUpdatedFrom(e.Args) is { } previousVersion)
-        {
-            _host.Updates?.ReopenedFrom(previousVersion);
-        }
-
+        WireUpdates(e.Args);
         StartTrayStateTimer();
 
         // The combo fires on a background thread; the window must open on this one.
@@ -248,23 +244,6 @@ public partial class App : System.Windows.Application
         _host?.Log(result.Passed ? DiagnosticLevel.Info : DiagnosticLevel.Warning, "perf", "perf smoke: " + result.ToJson());
         IsExiting = true;
         Shutdown(result.Passed ? 0 : 1);
-    }
-
-    /// <summary>The proof of the CI (<c>--update-test</c>, ADR 0028): the three clicks of the person, one after the other. The app that the
-    /// updater opens is a common one, and its log says how it went.</summary>
-    private async Task RunUpdateTestAsync()
-    {
-        if (_host?.Updates is not { } updates)
-        {
-            return;
-        }
-
-        await updates.LookAsync(CancellationToken.None);
-        await updates.DownloadAsync(CancellationToken.None);
-        if (updates.Install())
-        {
-            ExitApp();
-        }
     }
 
     protected override void OnExit(ExitEventArgs e)

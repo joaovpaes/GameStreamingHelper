@@ -13,7 +13,7 @@ public class AppUpdateServiceTests
 
     private readonly FakeUpdater _updater = new() { Newest = _found };
     private readonly TimerClock _clock = new(new DateTimeOffset(2026, 12, 29, 12, 0, 0, TimeSpan.Zero));
-    private readonly ListLog _log = new();
+    private readonly UpdateLog _log = new();
     private readonly List<AppUpdateStep> _steps = [];
     private bool _streamOn;
 
@@ -243,6 +243,20 @@ public class AppUpdateServiceTests
         _log.Events.ShouldBe([DiagnosticEvents.AppUpdateFailed]);
     }
 
+    [Fact]
+    public async Task Quando_a_transmissao_acaba_o_aviso_dela_sai_e_a_versao_continua_la()
+    {
+        var service = await FoundAsync();
+        _streamOn = true;
+        await service.DownloadAsync(CancellationToken.None);
+        service.State.Problem.ShouldBe(AppUpdateProblem.StreamOn);
+
+        service.ForgetStream().ShouldBeTrue();
+
+        service.State.ShouldBe(new AppUpdateState(AppUpdateStep.Available, _found));
+        service.ForgetStream().ShouldBeFalse("there is nothing left to forget");
+    }
+
     private async Task<AppUpdateService> FoundAsync()
     {
         var service = NewService();
@@ -255,68 +269,5 @@ public class AppUpdateServiceTests
         var service = new AppUpdateService(_updater, () => _streamOn, _clock, _log);
         service.Changed += () => _steps.Add(service.State.Step);
         return service;
-    }
-
-    private sealed class FakeUpdater : IAppUpdater
-    {
-        public string CurrentVersion => "0.3.0";
-
-        public AppUpdate? Newest { get; set; }
-
-        public Exception? LookFails { get; set; }
-
-        public Exception? InstallFails { get; set; }
-
-        /// <summary>Keeps the download going until it is set.</summary>
-        public TaskCompletionSource? Hold { get; set; }
-
-        public Action<Action<int>> OnDownload { get; set; } = _ => { };
-
-        public int Looks { get; private set; }
-
-        public int Downloads { get; private set; }
-
-        public IReadOnlyList<string>? RestartArguments { get; private set; }
-
-        public Task<AppUpdate?> LookAsync(CancellationToken cancellationToken)
-        {
-            Looks++;
-            return LookFails is null ? Task.FromResult(Newest) : Task.FromException<AppUpdate?>(LookFails);
-        }
-
-        public async Task DownloadAsync(Action<int> progress, CancellationToken cancellationToken)
-        {
-            Downloads++;
-            OnDownload(progress);
-            if (Hold is not null)
-            {
-                await Hold.Task.WaitAsync(cancellationToken);
-            }
-        }
-
-        public void InstallOnceClosed(IReadOnlyList<string> restartArguments)
-        {
-            if (InstallFails is not null)
-            {
-                throw InstallFails;
-            }
-
-            RestartArguments = restartArguments;
-        }
-    }
-
-    private sealed class ListLog : IDiagnosticLog
-    {
-        public List<string> Lines { get; } = [];
-
-        public List<DiagnosticEvent> Events { get; } = [];
-
-        public void Write(DiagnosticLevel level, string area, string message) => Lines.Add(message);
-
-        public void Write(DiagnosticLevel level, string area, DiagnosticEvent logEvent, string message)
-        {
-            Events.Add(logEvent);
-            Lines.Add(message);
-        }
     }
 }

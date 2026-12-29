@@ -176,6 +176,14 @@
     <sys:String x:Key="Trigger.Missing.Text">O antivírus pode tê-lo posto em quarentena, e a transmissão pode não abrir. Veja a tela Painel.</sys:String>
     <sys:String x:Key="Gamepad.Problem.Title">O overlay pode não ver o seu controle</sys:String>
     <sys:String x:Key="Gamepad.Problem.Text">O Sunshine não está criando o controle que o app lê. Veja o que falta na tela Painel.</sys:String>
+    <sys:String x:Key="Update.Found.Title">Versão nova do app</sys:String>
+    <sys:String x:Key="Update.Found.Text">A versão {0} já pode ser baixada. Clique aqui ou abra o app, na tela Geral. Nada é baixado sem você pedir.</sys:String>
+    <sys:String x:Key="Update.Ready.Title">Falta instalar a versão nova</sys:String>
+    <sys:String x:Key="Update.Ready.Text">A versão {0} já está no PC. Para instalar, clique aqui ou abra o app, na tela Geral.</sys:String>
+    <sys:String x:Key="Update.Done.Title">App atualizado</sys:String>
+    <sys:String x:Key="Update.Done.Text">Agora você usa a versão {0}. Seus perfis e configurações continuam iguais.</sys:String>
+    <sys:String x:Key="Update.NotInstalled.Title">A versão nova não entrou</sys:String>
+    <sys:String x:Key="Update.NotInstalled.Text">Quase sempre é outro programa usando a pasta do app. A versão {0} continua funcionando. Feche as janelas abertas nessa pasta e tente de novo na tela Geral.</sys:String>
     <sys:String x:Key="Crash.Startup.Title">O Game Streaming Helper não abriu</sys:String>
     <sys:String x:Key="Crash.Startup.Text">O app vai fechar agora. Abra de novo; se repetir, gere o pacote de diagnóstico.</sys:String>
 
@@ -786,6 +794,8 @@
     <sys:String x:Key="Feature.DesktopMode.Hint">Uma loja travou ou apareceu uma janela de erro? Na aba Problema do overlay, "Modo desktop" mostra o Windows sem encerrar a transmissão do Playnite. Use só para corrigir o erro: não abra jogos nem o Playnite por ali. O Playnite e o jogo são minimizados, e o jogo fica pausado por até 10 minutos. Um cartão no canto da tela tem os botões "Voltar ao Playnite" e "Gerenciador de Tarefas". Para clicar com o controle, ligue o modo mouse do Moonlight: no Xbox, View + Menu e "Enter Mouse Mode"; nos outros aparelhos, segure Menu por 1 segundo. O modo termina sozinho quando um jogo abre, quando o Playnite volta à frente ou quando a transmissão acaba. O que você abrir continua aberto. Com um jogo que roda como administrador, ele não abre: feche o jogo antes.</sys:String>
     <sys:String x:Key="Feature.FixedProgramFolder.Name">Pasta fixa para os programas que o Sunshine abre</sys:String>
     <sys:String x:Key="Feature.FixedProgramFolder.Hint">O app guarda uma cópia do Trigger e do porteiro, os dois programas pequenos que o Sunshine abre, numa pasta que não muda de uma versão para outra: %LOCALAPPDATA%\GameStreamingHelper\bin. Quando uma versão nova traz mudanças, o app atualiza a cópia sozinho, nunca durante a transmissão. Para valer, aponte os comandos do Sunshine para essa pasta (o guia mostra como): o app não muda o Sunshine. Antes de desligar, volte os comandos para a pasta do app: a cópia continua lá, mas deixa de ser atualizada.</sys:String>
+    <sys:String x:Key="Feature.AppUpdates.Name">Avisar quando sair uma versão nova do app</sys:String>
+    <sys:String x:Key="Feature.AppUpdates.Hint">Só no app instalado pelo Setup.exe. Uma vez por dia, fora da transmissão, o app procura uma versão estável mais nova na página do projeto no GitHub e avisa perto do relógio. Ele só baixa quando você pede e só instala quando você clica em "Atualizar agora". O pedido não leva nenhuma informação sua nem do PC.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Esconder o mouse na transmissão</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">O ponteiro do mouse some enquanto a transmissão dura, no PC e no aparelho, e volta como era no fim. Se o app fechar com erro, ele volta quando o app abrir de novo ou quando você reiniciar o PC. Para mostrar o mouse no meio da transmissão, use a linha "Mouse", na aba Ajustes e recursos do overlay.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">Encerrar sessão</sys:String>

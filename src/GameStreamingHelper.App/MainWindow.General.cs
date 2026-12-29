@@ -14,6 +14,9 @@ namespace GameStreamingHelper.App;
 /// report.</summary>
 public partial class MainWindow
 {
+    /// <summary>Goes to this screen, like a click on the menu.</summary>
+    internal void ShowGeneral() => NavList.SelectedItem = NavGeneral;
+
     private void LoadGeneral()
     {
         // Filling the controls must not count as the user changing them.

@@ -25,6 +25,11 @@ public sealed class AppUpdateService(IAppUpdater updater, Func<bool> streamOn, T
 
     public AppUpdateState State => _state;
 
+    public string CurrentVersion => updater.CurrentVersion;
+
+    /// <summary>Something is being looked for, downloaded or installed.</summary>
+    public bool IsBusy => Volatile.Read(ref _busy) != 0;
+
     public Task LookAsync(CancellationToken cancellationToken) =>
         RunAsync(AppUpdateStep.Looking, AppUpdateProblem.LookFailed, LookAtNewestAsync, cancellationToken);
 
@@ -79,6 +84,25 @@ public sealed class AppUpdateService(IAppUpdater updater, Func<bool> streamOn, T
 
         log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.AppUpdate, $"updated from {version} to {updater.CurrentVersion}");
         return true;
+    }
+
+    /// <summary>The stream that stopped something is over. True when there was one to forget.</summary>
+    public bool ForgetStream()
+    {
+        if (_state.Problem != AppUpdateProblem.StreamOn || Interlocked.Exchange(ref _busy, 1) != 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            Publish(_state with { Problem = AppUpdateProblem.None });
+            return true;
+        }
+        finally
+        {
+            Volatile.Write(ref _busy, 0);
+        }
     }
 
     private async Task<AppUpdateState> LookAtNewestAsync(CancellationToken cancellationToken)
