@@ -68,6 +68,14 @@ não confia em nada que recebe e, na dúvida, **recusa**.
 - [ ] Nada com transmissão; RTSS em uso nem começa; a pasta `setup` sai no fim
 - [ ] Provado numa máquina limpa (trabalho `components` do `semanal.yml`)
 
+## Mudar o Sunshine (`set-up-sunshine` e `undo-sunshine`, adendo 12 do ADR 0017)
+- [ ] Só pelo UAC, com SID conferido, partes de nome fixo e a impressão dos arquivos; nunca caminho, valor ou comando
+- [ ] A mudança sai de `SunshineSetup`; nada gravado roda como administrador, nem ao desfazer
+- [ ] Só o Sunshine do serviço, dentro de Program Files; link ou arquivo estranho: recusa
+- [ ] Registro e cópia na pasta trancada, antes de mudar; o Desfazer só lê de lá; se a volta falhar, eles ficam
+- [ ] Nada com transmissão; o Sunshine volta a rodar em todo caminho, inclusive nos de falha
+- [ ] Provado numa máquina limpa (trabalho `components` do `semanal.yml`)
+
 ## Fechamento
 - [ ] Regras numa parte pura com testes de processos falsos, incluindo cada recusa
 - [ ] Os modos `start` e `end` continuam saindo com 0 (P3)

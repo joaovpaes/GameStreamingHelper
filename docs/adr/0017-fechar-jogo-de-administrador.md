@@ -361,6 +361,44 @@ alcança. Este modo lê um arquivo da pasta da pessoa, escreve só na pasta tran
 **Prova na CI:** cada recusa com pastas e links de verdade; e o trabalho `components` do fluxo semanal, com o auxiliar publicado, instala os três numa máquina limpa em
 um pedido só, confere os serviços, a limpeza, o arquivo que falta e o RTSS aberto. Roda em todo PR que muda o auxiliar ou a lista.
 
+### 12. Adendo (2026-12-29, E52b; vale com o "pode mesclar" do João no PR): mudar a configuração do Sunshine
+
+**Problema:** o `sunshine.conf` e o `apps.json` ficam em `Program Files`, e só administradores gravam lá. O app não roda como administrador (P4).
+
+**Decisão:** dois modos novos do auxiliar, com um aviso do Windows por ação:
+`set-up-sunshine <SID de quem clicou> <impressão dos arquivos> <partes>` e `undo-sunshine <SID> <impressão>`.
+
+1. **O auxiliar calcula a mudança sozinho**, com a mesma regra que o app usou para mostrar o antes e depois (`SunshineSetup`, ADR 0027, decisão do E52). Ele nunca
+   recebe caminho, valor nem comando. As partes são dois nomes fixos: `screen` e `commands`.
+2. **Só muda o que a pessoa viu:** a impressão (SHA-256 dos dois arquivos) tem de bater com o que está no PC. Bate de novo com o Sunshine já parado.
+3. **Só o Sunshine instalado em `Program Files`:** a pasta vem do serviço `SunshineService`, no registro, onde só administradores gravam. Em outra pasta, link no caminho ou
+   arquivo que não se entende: recusa.
+4. **Nada passa a rodar como administrador:** os comandos gravados apontam para a pasta fixa, onde a pessoa escreve, e por isso vão sempre com administrador desligado.
+   Antes de gravar, o auxiliar confere se os programas existem e se a pasta é deste PC (P3).
+5. **Cópia e registro antes de mudar**, em `%ProgramFiles%\GameStreamingHelper\sunshine`, uma pasta trancada como na seção 5: os dois arquivos de antes e a lista das
+   mudanças. O Desfazer usa a lista, nunca algo que a pessoa possa gravar. A cópia é só para consulta.
+6. **Ordem:** conferir se há transmissão (porteiro rodando), parar o serviço, conferir os arquivos de novo, gravar cada um de uma vez só (nunca meio arquivo), ligar o serviço e ver se ele
+   fica de pé: o estado do serviço vem do Windows, e o mesmo `sunshine.exe` tem de continuar aberto por 3 segundos. Se algo falhar, os arquivos voltam e o Sunshine é
+   ligado de novo. Se nem a volta gravar, o registro e a cópia ficam, e a resposta diz que sobrou uma parte. Se o Sunshine não voltar a abrir, a resposta também diz. Um Sunshine que já estava parado continua parado.
+7. **Desfazer** tira só o que foi posto e ainda está igual. A pasta `sunshine` sai junto. **O Trigger nunca volta a rodar como administrador**, mesmo que rodasse antes:
+   o arquivo que estava no lugar antigo pode ser outro. A resposta diz que desfez em parte.
+
+**O que muda nas seções 3 a 5:** nada para o `elevated-close`, o único modo que a tarefa alcança. Estes modos só escrevem na pasta do Sunshine e na pasta trancada, e só
+iniciam o `sc.exe` e o `icacls.exe` do Windows.
+
+**Riscos:**
+- Um programa rodando como a pessoa pode pedir o mesmo aviso. O pior que consegue é a configuração que o app faria, ou a volta ao que era antes dela, sem administrador.
+- Reiniciar o Sunshine derruba uma transmissão sem o porteiro, que o auxiliar não vê. O app confere antes, pela sessão.
+- Quem já grava na pasta do Sunshine, porque alguém a abriu, já pode rodar o que quiser como administrador por ele: o auxiliar não aumenta isso.
+- Um programa com o nome `sunshine.exe` pode atrapalhar a conferência de que o Sunshine ficou de pé, nunca mudar o que é gravado.
+- Os comandos do Sunshine passam a rodar um arquivo que qualquer programa da pessoa pode trocar, sem administrador (ADR 0028, Consequências).
+
+**Revisão de segurança separada (2026-12-29):** aprovada com consertos, todos feitos: o administrador que voltava ao desfazer, o registro apagado quando a volta falhava, o
+estado do serviço pelo nome do programa, e links acima da pasta de configuração.
+
+**Prova na CI:** cada recusa e cada falha no meio do caminho, com arquivos e links de verdade; e o trabalho `components` do fluxo semanal, com o auxiliar publicado, muda o Sunshine
+instalado numa máquina limpa, confere no log dele que ele leu o valor novo, desfaz e compara os arquivos. Roda em todo PR que muda o auxiliar ou a regra.
+
 ## Riscos aceitos
 
 - **Qualquer programa rodando como o usuário pode disparar a tarefa.** O Windows não deixa restringir isso só ao app. O

@@ -21,20 +21,9 @@ internal static class ComponentSetupMode
                 return (int)ElevatedCloseSetupExitCode.BadArguments;
             }
 
-            if (!WindowsElevatedProcessSystem.IsCurrentProcessElevated())
+            if (ElevatedCaller.Refuse(sid) is { } refused)
             {
-                return (int)ElevatedCloseSetupExitCode.NotElevated;
-            }
-
-            if ((WindowsElevatedProcessSystem.CurrentUserSid() is { } own ? SidText.Format(own) : null) is not { } user)
-            {
-                return (int)ElevatedCloseSetupExitCode.UserUnknown;
-            }
-
-            // Approved by another administrator: the files are in the folder of whoever clicked, and this process sees its own.
-            if (!string.Equals(sid, user, StringComparison.OrdinalIgnoreCase))
-            {
-                return (int)ElevatedCloseSetupExitCode.OtherAccount;
+                return (int)refused;
             }
 
             // Known-folder lookups, not environment variables: the user's environment could point them somewhere they can write.

@@ -17,16 +17,7 @@ internal sealed class WindowsComponentSetupSystem : IComponentSetupSystem
     private const int InUseTries = 3;
     private const int InUseWaitMs = 700;
 
-    public bool IsStreamOn()
-    {
-        Process[] gates = Process.GetProcessesByName(ComponentSetupContract.GateProcessName);
-        foreach (Process gate in gates)
-        {
-            gate.Dispose();
-        }
-
-        return gates.Length > 0;
-    }
+    public bool IsStreamOn() => StreamGate.IsRunning();
 
     public string RtssFolder => InstalledRtssFolder() ?? Path.Combine(Folder(Environment.SpecialFolder.ProgramFilesX86), "RivaTuner Statistics Server");
 

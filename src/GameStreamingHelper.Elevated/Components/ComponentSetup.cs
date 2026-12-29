@@ -51,7 +51,7 @@ internal sealed class ComponentSetup(string downloads, string protectedFolder, F
         }
         finally
         {
-            DeleteIfEmpty(protectedFolder);
+            ProtectedFolder.DeleteIfEmpty(protectedFolder);
         }
     }
 
@@ -192,21 +192,6 @@ internal sealed class ComponentSetup(string downloads, string protectedFolder, F
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Something an installer started is still running from there. Only administrators can change it, and the next run deletes it.
-        }
-    }
-
-    private static void DeleteIfEmpty(string folder)
-    {
-        try
-        {
-            if (!Directory.EnumerateFileSystemEntries(folder).Any())
-            {
-                Directory.Delete(folder);
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // An empty folder in Program Files harms nobody.
         }
     }
 }

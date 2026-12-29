@@ -458,3 +458,5 @@
 2026-12-29 | - | E21c | feito | #674 | - | feat(components): Install Sunshine, ViGEmBus and RTSS through the auxiliary (E21c) | 1009 | 0 | nao
 2026-12-29 | - | E21d | feito | #675 | - | feat(components): Show, install and update the approved programs from the General screen (E21d) | 643 | 0 | nao
 2026-12-29 | - | E21 | feito | #675 | - | feat(components): Show, install and update the approved programs from the General screen (E21d) | 643 | 0 | nao
+2026-12-29 | - | E52a | feito | #676 | - | feat(sunshine): Work out the least that changes in Sunshine, and how to undo it (E52a) | 793 | 1 | nao
+2026-12-29 | - | CI-RELOGIO-TESTE-CORRIDA | feito | #676 | - | feat(sunshine): Work out the least that changes in Sunshine, and how to undo it (E52a) | 793 | 1 | nao
