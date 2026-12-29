@@ -118,7 +118,8 @@ try {
     $said = @(Get-Content $appLog | Select-Object -Skip $logStart | Where-Object { $_ -match 'uninstalling: nothing of a stream is left on the PC' })
     Assert-That ($said.Count -eq 1) 'the log says so'
     Assert-That ($null -eq (Get-StartEntry)) 'the app does not start with Windows any more'
-    Wait-Until { -not (Test-Path $app) } 'the app is gone'
+    # The whole folder: the uninstaller comes back for it some 3 s later, and would take Update.exe from an app installed meanwhile.
+    Wait-Until { -not (Test-Path $installed) } 'the app is gone, with its folder'
     Assert-That (-not (Test-Path $programsKey) -and -not (Test-Path $shortcut)) 'so are its entry in Windows and its shortcut'
     Assert-That (Test-Settings) 'the settings stayed'
     foreach ($helper in $helpers) { Assert-That (Test-Path (Join-Path $fixed $helper)) "$helper stayed in the fixed folder" }

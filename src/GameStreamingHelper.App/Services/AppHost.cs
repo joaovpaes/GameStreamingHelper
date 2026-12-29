@@ -457,7 +457,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         var fixedPrograms = new FixedProgramsService(
             new FixedProgramFiles(AppContext.BaseDirectory, Path.Combine(Path.GetDirectoryName(paths.Settings)!, FixedProgramRule.FolderName)),
             new FeatureFlags(settings),
-            () => store.Exists() || new WindowsEndSessionPlaynite().GateRunning(),
+            () => IsStreamOn(store),
             TimeProvider.System,
             diagnosticLog,
             InstalledCopy.IsThisOne);

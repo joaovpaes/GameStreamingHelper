@@ -151,6 +151,8 @@ jobs:
 
       - name: Make the zip, the installer and the checksums
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $name = "GameStreamingHelper-$env:TAG-win-x64"
           $stage = Join-Path 'dist' $name
@@ -170,10 +172,17 @@ jobs:
           # E4b (ADR 0028): the same files as an installer. A fix of 0.2 is built from code that has none.
           if (Test-Path 'scripts/make-installer.ps1') {
             $channel = if ($env:KIND -eq 'stable') { 'stable' } else { 'preview' }
-            ./scripts/make-installer.ps1 -Folder (Resolve-Path $stage) -Version $env:VERSION -Channel $channel -SetupPath (Join-Path $PWD "dist/$name-Setup.exe")
+            $updates = @{}
+            # E4c: only a stable version is ever offered by the app, so only it carries the update files.
+            if ($channel -eq 'stable' -and (Test-Path 'scripts/get-previous-package.ps1')) {
+              $updates.UpdatesFolder = Join-Path $PWD 'dist'
+              $previous = ./scripts/get-previous-package.ps1 -Repository $env:GITHUB_REPOSITORY -Version $env:VERSION -Folder 'previous'
+              if ($previous) { $updates.PreviousPackage = Resolve-Path $previous }
+            }
+            ./scripts/make-installer.ps1 -Folder (Resolve-Path $stage) -Version $env:VERSION -Channel $channel -SetupPath (Join-Path $PWD "dist/$name-Setup.exe") @updates
           }
           Remove-Item $stage -Recurse -Force
-          $sums = Get-ChildItem 'dist/*.zip', 'dist/*.exe' | ForEach-Object {
+          $sums = Get-ChildItem 'dist/*.zip', 'dist/*.exe', 'dist/*.nupkg' | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($_.Name)"
           }

@@ -22,6 +22,8 @@
     <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
     <!-- Reads the Windows event logs for the diagnostic package (ADR 0038); ships inside the app. -->
     <PackageReference Include="System.Diagnostics.EventLog" />
+    <!-- Finds, downloads and installs a new version of the app (ADR 0028). -->
+    <PackageReference Include="Velopack" />
   </ItemGroup>
 
   <!-- No package is needed for the named-pipe ACL: PipeSecurity, PipeAccessRule and

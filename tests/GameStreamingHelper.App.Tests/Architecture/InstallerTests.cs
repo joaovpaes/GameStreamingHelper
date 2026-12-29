@@ -58,6 +58,17 @@ public sealed partial class InstallerTests
     public void No_update_installs_itself_when_the_app_opens() =>
         Read("src", "GameStreamingHelper.App", "Program.cs").ShouldContain(".SetAutoApplyOnStartup(false)");
 
+    /// <summary>The app only reads the stable list (section 3), and a preview with these files would be 75 MB that nobody downloads.</summary>
+    [Fact]
+    public void Only_a_stable_version_publishes_the_update_files()
+    {
+        string workflow = Read(".github", "workflows", "build-package.yml");
+
+        int gate = workflow.IndexOf("if ($channel -eq 'stable' -and", StringComparison.Ordinal);
+        gate.ShouldBeGreaterThan(0);
+        workflow.IndexOf("$updates.UpdatesFolder", StringComparison.Ordinal).ShouldBeGreaterThan(gate);
+    }
+
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine([ReferencePictures.RepositoryRoot, .. parts]));
 
     [GeneratedRegex(@"\$packId = '([^']+)'")]
