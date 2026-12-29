@@ -374,6 +374,20 @@ public sealed class SunshineSetupTests
         undone.Conf.ShouldBe("global_prep_cmd = " + Preps(Prep($"\"{trigger}\" start", $"\"{trigger}\" end")));
     }
 
+    // The person ticked "Run as administrator" on the application after the change.
+    [Fact]
+    public void Desfazer_nao_troca_o_comando_de_um_app_que_hoje_roda_como_administrador()
+    {
+        string apps = Apps(App("P", @"C:\A\GameStreamingHelper.LaunchWait.exe " + Playnite, Prep(Trigger + " start", Trigger + " end")));
+        var plan = SunshineSetup.Plan(string.Empty, apps, Folder, SunshineParts.All)!;
+        string now = plan.Apps!.Replace("\"name\": \"P\"", "\"name\": \"P\", \"elevated\": true", StringComparison.Ordinal);
+
+        var undone = SunshineSetup.Undo(string.Empty, now, plan.Changes, _ => false)!;
+
+        undone.Changes.ShouldBeEmpty();
+        undone.Apps.ShouldBe(now);
+    }
+
     [Fact]
     public void Sem_o_que_foi_mudado_nao_ha_o_que_desfazer()
     {
@@ -425,6 +439,16 @@ public sealed class SunshineSetupTests
 
         undone.Changes.ShouldHaveSingleItem().Kind.ShouldBe(SunshineChangeKind.Command);
         Preparations(undone.Apps!, "P").ShouldBe([(Trigger + " start", Trigger + " end", false)]);
+    }
+
+    // The same when applying: checked before anything is written.
+    [Fact]
+    public void Diz_quando_a_mudanca_rodaria_um_programa_que_nao_existe()
+    {
+        var plan = SunshineSetup.Plan("dd_configuration_option = ensure_active", Apps(App("P", Playnite)), Folder, SunshineParts.All)!;
+
+        SunshineSetup.RunsWhatIsNotThere(plan, _ => false).ShouldBeFalse();
+        SunshineSetup.RunsWhatIsNotThere(plan, path => path == Folder + @"\GameStreamingHelper.Trigger.exe").ShouldBeTrue();
     }
 
     [Theory]

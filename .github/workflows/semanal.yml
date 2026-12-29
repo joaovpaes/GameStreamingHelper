@@ -17,8 +17,10 @@ on:
       - tools/checar_componentes.py
       - src/GameStreamingHelper.Protocol/ApprovedComponents.cs
       - src/GameStreamingHelper.Protocol/ComponentSetupContract.cs
+      - src/GameStreamingHelper.Protocol/Sunshine*.cs
       - src/GameStreamingHelper.Elevated/**
       - src/GameStreamingHelper.Infrastructure/Components/**
+      - src/GameStreamingHelper.Infrastructure/Sunshine/**
       - tools/comparar_benchmarks.py
       - tools/relatorio_performance.py
       - tools/quarentena.py
@@ -163,7 +165,18 @@ jobs:
           dotnet test tests/GameStreamingHelper.Infrastructure.Tests -c Release
           --filter "FullyQualifiedName~ComponentTrialTests" --logger "console;verbosity=detailed"
 
+      # Over the Sunshine that the step before installed: changed by the published auxiliary and put back (ADR 0017, section 12).
+      - name: Set up Sunshine and undo it
+        id: sunshine
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        env:
+          GSH_COMPONENT_TRIAL: "1"
+          GSH_COMPONENT_AUXILIARY: ${{ github.workspace }}\publish\elevated\GameStreamingHelper.Elevated.exe
+        run: >
+          dotnet test tests/GameStreamingHelper.Infrastructure.Tests -c Release --no-build
+          --filter "FullyQualifiedName~SunshineTrialTests" --logger "console;verbosity=detailed"
+
       - name: Warn
-        if: steps.trial.outcome == 'failure'
+        if: steps.trial.outcome == 'failure' || steps.sunshine.outcome == 'failure'
         shell: bash
-        run: echo "::warning::Um programa aprovado não baixou ou não instalou numa máquina limpa; veja o log deste job." | tee -a "$GITHUB_STEP_SUMMARY"
+        run: echo "::warning::Um programa aprovado não baixou, não instalou ou, no caso do Sunshine, não aceitou a configuração numa máquina limpa; veja o log deste job." | tee -a "$GITHUB_STEP_SUMMARY"

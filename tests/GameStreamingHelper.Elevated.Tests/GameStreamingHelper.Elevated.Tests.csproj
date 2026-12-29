@@ -22,7 +22,8 @@
   <ItemGroup>
     <Compile Include="..\..\src\GameStreamingHelper.Elevated\ElevatedClose\*.cs" Link="Linked\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\GameStreamingHelper.Elevated\Components\*.cs" Link="Linked\%(Filename)%(Extension)" />
-    <Compile Include="..\..\src\GameStreamingHelper.Elevated\ProtectedFolder.cs;..\..\src\GameStreamingHelper.Elevated\SystemTool.cs" Link="Linked\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\GameStreamingHelper.Elevated\Sunshine\*.cs" Link="Linked\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\GameStreamingHelper.Elevated\*.cs" Exclude="..\..\src\GameStreamingHelper.Elevated\Program.cs" Link="Linked\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Only for the test that keeps the auxiliary's fixed list of names in step with the app's. -->

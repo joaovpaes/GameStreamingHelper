@@ -1,0 +1,95 @@
+using System.ComponentModel;
+using System.Security;
+using System.Security.Principal;
+using GameStreamingHelper.Application.Sunshine;
+using GameStreamingHelper.Infrastructure.Programs;
+using GameStreamingHelper.Protocol;
+using Microsoft.Win32;
+
+namespace GameStreamingHelper.Infrastructure.Sunshine;
+
+/// <summary>
+/// <see cref="ISunshineConfiguration"/> over the installed Sunshine. Changing it is done by the auxiliary next to the app, through UAC
+/// (docs/adr/0017-fechar-jogo-de-administrador.md, section 12): it finds the same files by itself and works out the same change.
+/// </summary>
+/// <param name="auxiliary">The auxiliary; only the tests give another one.</param>
+/// <param name="servicePath">The program of the service of Sunshine; only the tests give another one.</param>
+/// <param name="programFiles">Program Files; only the tests give another one.</param>
+public sealed class WindowsSunshineConfiguration(string? auxiliary = null, Func<string?>? servicePath = null, string? programFiles = null) : ISunshineConfiguration
+{
+    private const string ServiceKey = @"SYSTEM\CurrentControlSet\Services\" + SunshineSetupContract.ServiceName;
+
+    private readonly string _auxiliary = auxiliary ?? Path.Combine(AppContext.BaseDirectory, ElevatedCloseContract.ExecutableName);
+    private readonly Func<string?> _servicePath = servicePath ?? ServicePath;
+    private readonly string _programFiles = programFiles ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+
+    public SunshineLook Look()
+    {
+        string record = Path.Combine(
+            _programFiles, ElevatedCloseContract.InstallFolderName, SunshineSetupContract.RecordFolder, SunshineSetupContract.RecordFile);
+        if (SunshineSetupContract.ConfigFolderOf(_servicePath(), _programFiles) is not { } config || !Directory.Exists(config))
+        {
+            return new SunshineLook(IsInstalled: false, null, CanUndo: false);
+        }
+
+        return new SunshineLook(IsInstalled: true, Read(config), File.Exists(record));
+    }
+
+    public Task<SunshineSetupResult> ApplyAsync(SunshineFiles files, SunshineParts parts, CancellationToken cancellationToken) =>
+        RunAsync(sid => SunshineRequest.Apply(sid, files, parts), cancellationToken);
+
+    public Task<SunshineSetupResult> UndoAsync(SunshineFiles files, CancellationToken cancellationToken) =>
+        RunAsync(sid => SunshineRequest.Undo(sid, files), cancellationToken);
+
+    private async Task<SunshineSetupResult> RunAsync(Func<string, string> argumentsFor, CancellationToken cancellationToken)
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        try
+        {
+            int? code = await AdministratorRun.RunAsync(_auxiliary, argumentsFor(identity.User?.Value ?? string.Empty), cancellationToken).ConfigureAwait(false);
+            return new SunshineSetupResult(SunshineRequest.OutcomeOf(code), code);
+        }
+        catch (Win32Exception ex)
+        {
+            // The auxiliary is gone, taken by an antivirus for instance (ADR 0061).
+            return new SunshineSetupResult(SunshineSetupOutcome.Failed, ex.NativeErrorCode);
+        }
+    }
+
+    private static SunshineFiles? Read(string config)
+    {
+        try
+        {
+            return SunshineFiles.From(name => ReadFile(Path.Combine(config, name)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Sunshine may be writing them; the next look reads them again.
+            return null;
+        }
+    }
+
+    private static byte[]? ReadFile(string path)
+    {
+        var file = new FileInfo(path);
+        if (!file.Exists)
+        {
+            return null;
+        }
+
+        return file.Length <= SunshineSetupContract.MaxFileBytes ? File.ReadAllBytes(path) : throw new IOException("Not a file of Sunshine.");
+    }
+
+    private static string? ServicePath()
+    {
+        try
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(ServiceKey);
+            return key?.GetValue("ImagePath", null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            return null;
+        }
+    }
+}

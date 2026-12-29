@@ -24,6 +24,10 @@ public static class SunshineSetup
     /// <summary>Sunshine was told to keep its applications in another file: <c>apps.json</c> is not the one it reads.</summary>
     public static bool KeepsAppsElsewhere(string conf) => SunshineOptions.Find(conf, AppsFileOption) is not null;
 
+    /// <summary>Whether Sunshine can run the Trigger and the gate from this folder: one of this PC, in full, because a command that is not found
+    /// keeps the stream from opening (P3), and without a "$", which to Sunshine begins a variable.</summary>
+    public static bool CanRunFrom(string folder) => folder is [_, ':', '\\', ..] && !folder.Contains('$', StringComparison.Ordinal);
+
     /// <summary>Null when <c>apps.json</c> is there and could not be understood: then nothing is changed.</summary>
     /// <param name="conf">The text of <c>sunshine.conf</c>.</param>
     /// <param name="apps">The text of <c>apps.json</c>; null when there is none, or when Sunshine keeps it elsewhere.</param>
@@ -44,9 +48,7 @@ public static class SunshineSetup
             conf = SunshineOptions.Set(conf, ScreenOption, ScreenOff);
         }
 
-        // Only a folder of this PC, in full: a command that Sunshine does not find keeps the stream from opening (P3). It would also read a "$"
-        // as the beginning of a variable.
-        if (parts.HasFlag(SunshineParts.Commands) && folder is [_, ':', '\\', ..] && !folder.Contains('$', StringComparison.Ordinal))
+        if (parts.HasFlag(SunshineParts.Commands) && CanRunFrom(folder))
         {
             bool allAppsHaveIt = PointPreparationsOfAll(ref conf, folder, changes);
             if (apps is not null && !PointApps(ref apps, folder, allAppsHaveIt, changes))
@@ -95,6 +97,15 @@ public static class SunshineSetup
         }
 
         return new SunshinePlan(conf, apps, undone);
+    }
+
+    /// <summary>A command of the plan runs a program that is not there: Sunshine would open no stream (P3).</summary>
+    /// <param name="plan">The changes to make.</param>
+    /// <param name="isGone">Whether the program with this full path is not on the PC.</param>
+    public static bool RunsWhatIsNotThere(SunshinePlan plan, Func<string, bool> isGone)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return SunshineProgramText.AnyGone(plan.Changes.SelectMany(change => new[] { change.After, change.UndoAfter }), isGone);
     }
 
     private static bool UndoOption(ref string conf, SunshineChange change)
@@ -298,7 +309,8 @@ public static class SunshineSetup
         byte[] json = Bytes(apps);
         foreach (var app in Named(json, change.Name))
         {
-            if (app["cmd"] is { AsString: { } command } place && command == change.After)
+            // Made to run as administrator since then: a file from the folder of before may be another one by now.
+            if (app["cmd"] is { AsString: { } command } place && command == change.After && !IsOn(app["elevated"]))
             {
                 apps = JsonSpan.Change(json, [(place.Start, place.End, JsonSpan.Quote(change.Before))]);
                 return true;

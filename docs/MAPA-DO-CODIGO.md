@@ -136,9 +136,13 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
   Só trabalha com textos; não lê nem grava arquivo
 - `P/SunshineChange.cs`: uma mudança, com antes e depois; `P/SunshineOptions.cs`: o `sunshine.conf` lido como o Sunshine lê;
   `P/SunshineProgramText.cs`: Trigger e porteiro dentro de um comando; `P/JsonSpan.cs`: onde cada valor está escrito no JSON
+- `El/Sunshine/SunshineChanger.cs`: grava e desfaz como administrador, só pelo aviso do Windows; `El/Sunshine/WindowsSunshineService.cs`: para e liga o Sunshine;
+  `P/SunshineSetupContract.cs`: o combinado entre os dois lados
+- `A/Sunshine/ISunshineConfiguration.cs`, `A/Sunshine/SunshineRequest.cs` e `I/Sunshine/WindowsSunshineConfiguration.cs`: o lado do app
 
-**Testes:** `A.T/Sunshine/`
-**Antes de mexer:** ADRs 0027 (decisão do E52), 0028 (seção 2), 0026
+**Testes:** `A.T/Sunshine/`, `El.T/Sunshine/`, `I.T/Sunshine/`; `SunshineTrialTests.cs` muda um Sunshine de verdade numa máquina limpa (fluxo semanal e PR que muda o
+auxiliar; nunca neste PC)
+**Antes de mexer:** ADRs 0027 (decisão do E52), 0017 (seção 12), 0028 (seção 2), 0026; skill `sh-revisao-elevado`
 **Armadilhas:** opção repetida no `sunshine.conf`: vale a primeira; a página do Sunshine regrava o arquivo e tira o que está no padrão; comando que falha impede a
 transmissão (P3)
 

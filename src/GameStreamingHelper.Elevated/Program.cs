@@ -1,5 +1,6 @@
 using GameStreamingHelper.Elevated.Components;
 using GameStreamingHelper.Elevated.ElevatedClose;
+using GameStreamingHelper.Elevated.Sunshine;
 
 // GameStreamingHelper.Elevated: the only program of this app that ever runs as administrator, and the
 // only one Sunshine never runs (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md). It is apart
@@ -26,6 +27,13 @@ if (args.Length > 0 && ElevatedCloseSetupMode.IsSetupVerb(args[0]))
 if (args.Length > 0 && ComponentSetupMode.IsVerb(args[0]))
 {
     return ComponentSetupMode.Run(args);
+}
+
+// "set-up-sunshine" and "undo-sunshine": started by the app through UAC to change the few settings of
+// Sunshine the app needs, and to take them back (ADR 0017, section 12). Out of the task's reach too.
+if (args.Length > 0 && SunshineSetupMode.IsVerb(args[0]))
+{
+    return SunshineSetupMode.Run(args);
 }
 
 // Anything else is refused: nothing is done.
