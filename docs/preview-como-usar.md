@@ -195,10 +195,10 @@ tem de ser igual ao do arquivo).
    Coloque os dois só nesse app. Sem eles, a transmissão de outro app do Sunshine (a área de trabalho, por exemplo) não
    aciona o Game Streaming Helper.
    O auxiliar lê sozinho o nome e as configurações do aparelho que o Sunshine envia. Funciona com ou sem
-   "Run as elevated".
+   a caixa **Elevated** (coluna **Run as Admin**).
    **Opcional, para o caso de esquecer o app fechado:** acrescente, **antes** do `Trigger start`, um comando
    **Do** que abre o app sem travar o Sunshine (que espera cada comando terminar):
-   `cmd /c start "" "C:\caminho\da\pasta\GameStreamingHelper.exe"` (deixe "Run as elevated" **desmarcado**, para o app
+   `cmd /c start "" "C:\caminho\da\pasta\GameStreamingHelper.exe"` (deixe a caixa **Elevated** desmarcada, para o app
    abrir na sua conta). O app abre em alguns segundos e o auxiliar só espera 2 s, então, se o app estava fechado,
    a primeira transmissão pode começar sem perfil. Para dar tempo, ponha entre os dois um comando de espera:
    `cmd /c ping -n 6 127.0.0.1 >nul` (custa uns 5 s em toda transmissão). Ele não abre uma segunda cópia se o app
@@ -249,7 +249,8 @@ transmissão. Você muda o Sunshine uma vez só.
 1. Na tela **Geral**, em **Recursos em teste**, marque **Pasta fixa para os programas que o Sunshine abre**.
 2. Espere uns segundos, aperte **Windows + R**, cole `%LOCALAPPDATA%\GameStreamingHelper\bin` e tecle **Enter**. Deu certo se a pasta tem o
    `GameStreamingHelper.Trigger.exe` e o `GameStreamingHelper.LaunchWait.exe`. Se ela não abrir, espere a transmissão acabar e tente de novo.
-3. No Sunshine, no app que abre o Playnite, troque a pasta nos comandos (use o nome do seu usuário) e deixe **Run as elevated** desmarcado:
+3. No Sunshine, em **Applications**, clique em **Edit** no app que abre o Playnite, troque a pasta nos comandos (use o nome do seu usuário), deixe a
+   caixa **Elevated** (coluna **Run as Admin**) desmarcada e clique em **Save**:
    - **Do:** `"C:\Users\SEU_USUARIO\AppData\Local\GameStreamingHelper\bin\GameStreamingHelper.Trigger.exe" start`
    - **Undo:** `"C:\Users\SEU_USUARIO\AppData\Local\GameStreamingHelper\bin\GameStreamingHelper.Trigger.exe" end`
    - **Command**, se você usa o porteiro: `"C:\Users\SEU_USUARIO\AppData\Local\GameStreamingHelper\bin\GameStreamingHelper.LaunchWait.exe"`,
@@ -288,9 +289,9 @@ Sem ela, dá para fechar o jogo pelo overlay.
   da transmissão** (tela Geral) e tudo que já estava aberto antes da transmissão. Depois que o jogo fecha, o combo fica parado
   por 5 s, para não atingir o que volta para a frente.
 - **Jogo como administrador:** o app não é administrador e o Windows não deixa ele fechar sozinho um programa que
-  é. Com a permissão da seção abaixo, o combo fecha esses jogos também. Se o Playnite está com "Run as elevated" no
-  Sunshine, os jogos dele ficam todos elevados; se o jogo não precisa disso, o melhor é desmarcar "Run as elevated"
-  no app do Playnite, no Sunshine.
+  é. Com a permissão da seção abaixo, o combo fecha esses jogos também. Se o app do Playnite está com **Run as Admin** marcado no
+  Sunshine, os jogos dele ficam todos elevados; se o jogo não precisa disso, o melhor é desmarcar **Run as Admin**
+  nesse app, no Sunshine.
 - **Mudar o combo ou o tempo:** na tela **Controle** (menu à esquerda) clique em **Gravar**, segure os botões do novo combo
   e solte tudo. O app avisa se a combinação não vale (de 2 a 4 botões, nunca Start + Select juntos, nunca igual à
   do outro combo). Os botões **−** e **+** mudam o tempo de segurar, e a barra mostra, ao vivo, quanto você já segurou.
