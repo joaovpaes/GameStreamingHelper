@@ -21,9 +21,12 @@ public sealed class PlayniteInstaller(Func<bool> playniteOpen, string? folder = 
 
     public bool IsOpen(ComponentId id) => id == ComponentId.Playnite && playniteOpen();
 
-    public async Task<ComponentInstallResult> InstallAsync(IReadOnlyList<ApprovedComponent> components, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ComponentInstallResult>> InstallAsync(
+        IReadOnlyList<ApprovedComponent> components, CancellationToken cancellationToken) =>
+        [await InstallAsync(components.Single(), cancellationToken).ConfigureAwait(false)];
+
+    private async Task<ComponentInstallResult> InstallAsync(ApprovedComponent playnite, CancellationToken cancellationToken)
     {
-        var playnite = components.Single();
         string setup = Path.Combine(folder ?? ComponentDownloads.DefaultFolder, playnite.Setup.Name);
         try
         {
@@ -31,7 +34,7 @@ public sealed class PlayniteInstaller(Func<bool> playniteOpen, string? folder = 
             await using var held = new FileStream(setup, FileMode.Open, FileAccess.Read, FileShare.Read);
             if (!playnite.Setup.Matches(held))
             {
-                return new ComponentInstallResult(ComponentInstallOutcome.Failed);
+                return new ComponentInstallResult(ComponentInstallOutcome.WrongFile);
             }
 
             using var process = Process.Start(new ProcessStartInfo(setup, Arguments)

@@ -32,6 +32,12 @@ public enum ComponentProblem
     /// <summary>The person, or Windows, said no to the administrator prompt.</summary>
     NotAllowed,
 
+    /// <summary>The administrator prompt was approved with another account, which does not see the files of this one.</summary>
+    OtherAccount,
+
+    /// <summary>Windows is installing something else.</summary>
+    WindowsBusy,
+
     /// <summary>The installer ran, and the approved version is not there.</summary>
     NotInstalled,
 }

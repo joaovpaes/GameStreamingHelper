@@ -27,6 +27,21 @@ public enum ComponentInstallOutcome
 
     /// <summary>The administrator prompt was refused.</summary>
     NotAllowed,
+
+    /// <summary>The administrator prompt was approved with another account.</summary>
+    OtherAccount,
+
+    /// <summary>A stream began before its turn.</summary>
+    StreamOn,
+
+    /// <summary>The program is in use, and its installer would ask to restart the PC.</summary>
+    InUse,
+
+    /// <summary>The file is not the approved one any more.</summary>
+    WrongFile,
+
+    /// <summary>Windows is installing something else.</summary>
+    Busy,
     Failed,
 }
 
@@ -40,5 +55,6 @@ public interface IComponentInstaller
     /// <summary>The program is open, and its installer cannot replace it like that.</summary>
     bool IsOpen(ComponentId id);
 
-    Task<ComponentInstallResult> InstallAsync(IReadOnlyList<ApprovedComponent> components, CancellationToken cancellationToken);
+    /// <summary>One result for each, in the same order.</summary>
+    Task<IReadOnlyList<ComponentInstallResult>> InstallAsync(IReadOnlyList<ApprovedComponent> components, CancellationToken cancellationToken);
 }

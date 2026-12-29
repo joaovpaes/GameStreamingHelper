@@ -26,7 +26,7 @@ public sealed class ComponentDownloads(string? folder = null, HttpMessageHandler
     private readonly Lazy<HttpClient> _http = new(
         () => new HttpClient(connection ?? new SocketsHttpHandler { UseCookies = false }) { Timeout = Timeout.InfiniteTimeSpan });
 
-    public static string DefaultFolder { get; } = AppDataFolder.In("downloads");
+    public static string DefaultFolder { get; } = AppDataFolder.In(ComponentSetupContract.DownloadsFolderName);
 
     public bool IsHere(ApprovedComponent component)
     {

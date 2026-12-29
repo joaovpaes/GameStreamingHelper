@@ -51,7 +51,8 @@ public static class ElevatedCloseContract
     public const string UninstallVerb = "uninstall";
 }
 
-/// <summary>Exit codes of the auxiliary's <c>install</c> and <c>uninstall</c> modes.</summary>
+/// <summary>Exit codes of the auxiliary's <c>install</c> and <c>uninstall</c> modes, and of <c>install-programs</c> when it refuses
+/// everything (<see cref="ComponentSetupAnswer"/> otherwise).</summary>
 public enum ElevatedCloseSetupExitCode
 {
     /// <summary>Done.</summary>

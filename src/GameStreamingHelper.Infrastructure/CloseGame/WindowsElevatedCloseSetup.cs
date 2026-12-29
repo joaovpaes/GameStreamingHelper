@@ -1,9 +1,8 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Security.Principal;
 using GameStreamingHelper.Application.CloseGame;
+using GameStreamingHelper.Infrastructure.Programs;
 using GameStreamingHelper.Protocol;
 
 namespace GameStreamingHelper.Infrastructure.CloseGame;
@@ -16,7 +15,6 @@ namespace GameStreamingHelper.Infrastructure.CloseGame;
 /// </summary>
 public sealed class WindowsElevatedCloseSetup
 {
-    private const int UacCanceled = 1223;
     private const string AdministratorsSid = "S-1-5-32-544";
     private static readonly TimeSpan _queryTimeout = TimeSpan.FromSeconds(10);
 
@@ -92,32 +90,15 @@ public sealed class WindowsElevatedCloseSetup
             return new ElevatedCloseSetupResult(ElevatedCloseSetupOutcome.Failed);
         }
 
-        var info = new ProcessStartInfo(BundledPath)
-        {
-            Arguments = arguments,
-            UseShellExecute = true,
-            Verb = "runas",
-            WindowStyle = ProcessWindowStyle.Hidden,
-        };
-
-        try
-        {
-            using var process = Process.Start(info);
-            if (process is null)
-            {
-                return new ElevatedCloseSetupResult(ElevatedCloseSetupOutcome.Failed);
-            }
-
-            await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-            var code = (ElevatedCloseSetupExitCode)process.ExitCode;
-            return new ElevatedCloseSetupResult(
-                code == ElevatedCloseSetupExitCode.Done ? ElevatedCloseSetupOutcome.Done : ElevatedCloseSetupOutcome.Failed,
-                code);
-        }
-        catch (Win32Exception ex) when (ex.NativeErrorCode == UacCanceled)
+        if (await AdministratorRun.RunAsync(BundledPath, arguments, cancellationToken).ConfigureAwait(false) is not { } exitCode)
         {
             return new ElevatedCloseSetupResult(ElevatedCloseSetupOutcome.Canceled);
         }
+
+        var code = (ElevatedCloseSetupExitCode)exitCode;
+        return new ElevatedCloseSetupResult(
+            code == ElevatedCloseSetupExitCode.Done ? ElevatedCloseSetupOutcome.Done : ElevatedCloseSetupOutcome.Failed,
+            code);
     }
 
     private static bool SameContent(string first, string second)

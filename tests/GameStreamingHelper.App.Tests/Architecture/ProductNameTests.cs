@@ -45,6 +45,8 @@ public sealed partial class ProductNameTests
         typeof(AppHost).Assembly.GetCustomAttribute<AssemblyTitleAttribute>()!.Title.ShouldBe(ProductName.Display);
         ElevatedCloseContract.OldInstallFolderName.ShouldBe(ProductName.OldId);
         ElevatedCloseContract.ExecutableName.ShouldBe(ProductName.ElevatedProgram + ".exe");
+        ComponentSetupContract.DataFolderName.ShouldBe(ProductName.Id);
+        ComponentSetupContract.GateProcessName.ShouldBe(ProductName.LaunchWaitProgram);
 
         AssemblyNameOf("src", "GameStreamingHelper.App", "GameStreamingHelper.App.csproj").ShouldBe(ProductName.Id);
         AssemblyNameOf("src", "GameStreamingHelper.Trigger", "GameStreamingHelper.Trigger.csproj").ShouldBe(ProductName.TriggerProgram);

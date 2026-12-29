@@ -57,6 +57,9 @@ internal sealed class FakeInstaller(FakeInstalled installed) : IComponentInstall
 
     public ComponentInstallResult Result { get; set; } = new(ComponentInstallOutcome.Done, 0);
 
+    /// <summary>For the ones that go differently from <see cref="Result"/>.</summary>
+    public Dictionary<ComponentId, ComponentInstallResult> Results { get; } = [];
+
     public Exception? Throws { get; set; }
 
     /// <summary>What each run was asked for.</summary>
@@ -64,12 +67,13 @@ internal sealed class FakeInstaller(FakeInstalled installed) : IComponentInstall
 
     public bool IsOpen(ComponentId id) => Open.Contains(id);
 
-    public Task<ComponentInstallResult> InstallAsync(IReadOnlyList<ApprovedComponent> components, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<ComponentInstallResult>> InstallAsync(
+        IReadOnlyList<ApprovedComponent> components, CancellationToken cancellationToken)
     {
         Runs.Add([.. components.Select(component => component.Id)]);
         if (Throws is not null)
         {
-            return Task.FromException<ComponentInstallResult>(Throws);
+            return Task.FromException<IReadOnlyList<ComponentInstallResult>>(Throws);
         }
 
         foreach (var component in components.Where(component => !DoNothing.Contains(component.Id)))
@@ -77,6 +81,7 @@ internal sealed class FakeInstaller(FakeInstalled installed) : IComponentInstall
             installed[component.Id] = new InstalledComponent(component.Version);
         }
 
-        return Task.FromResult(Result);
+        return Task.FromResult<IReadOnlyList<ComponentInstallResult>>(
+            [.. components.Select(component => Results.GetValueOrDefault(component.Id, Result))]);
     }
 }

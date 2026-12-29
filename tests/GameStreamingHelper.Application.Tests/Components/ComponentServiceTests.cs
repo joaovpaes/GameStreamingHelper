@@ -248,6 +248,11 @@ public sealed class ComponentServiceTests
     [InlineData(ComponentInstallOutcome.Failed, ComponentProblem.NotInstalled)]
     [InlineData(ComponentInstallOutcome.Done, ComponentProblem.NotInstalled)]
     [InlineData(ComponentInstallOutcome.NotAllowed, ComponentProblem.NotAllowed)]
+    [InlineData(ComponentInstallOutcome.OtherAccount, ComponentProblem.OtherAccount)]
+    [InlineData(ComponentInstallOutcome.StreamOn, ComponentProblem.StreamOn)]
+    [InlineData(ComponentInstallOutcome.InUse, ComponentProblem.ProgramOpen)]
+    [InlineData(ComponentInstallOutcome.WrongFile, ComponentProblem.WrongFile)]
+    [InlineData(ComponentInstallOutcome.Busy, ComponentProblem.WindowsBusy)]
     public async Task Quem_diz_se_instalou_e_o_PC_e_nao_o_instalador(ComponentInstallOutcome outcome, ComponentProblem expected)
     {
         _forThePc.DoNothing.Add(ComponentId.Sunshine);
@@ -266,7 +271,7 @@ public sealed class ComponentServiceTests
     public async Task Num_pedido_com_varios_cada_um_diz_como_foi()
     {
         _forThePc.DoNothing.Add(ComponentId.Sunshine);
-        _forThePc.Result = new ComponentInstallResult(ComponentInstallOutcome.Failed, 1);
+        _forThePc.Results[ComponentId.Sunshine] = new ComponentInstallResult(ComponentInstallOutcome.Failed, 1);
         var service = NewService();
 
         await service.InstallAsync([ComponentId.Sunshine, ComponentId.ViGEmBus], CancellationToken.None);

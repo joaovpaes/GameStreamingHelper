@@ -103,8 +103,8 @@ public sealed class ComponentService(
             Change(component.Id, state => state with { Step = ComponentStep.Installing });
         }
 
-        var result = await RunInstallerAsync(components, cancellationToken).ConfigureAwait(false);
-        foreach (var component in components)
+        var results = await RunInstallerAsync(components, cancellationToken).ConfigureAwait(false);
+        foreach ((var component, var result) in components.Zip(results))
         {
             // What is on the PC now says how it went, not the installer: some end well without having done it (S5).
             var now = LookAt(component);
@@ -115,13 +115,24 @@ public sealed class ComponentService(
                 continue;
             }
 
-            var problem = result.Outcome == ComponentInstallOutcome.NotAllowed ? ComponentProblem.NotAllowed : ComponentProblem.NotInstalled;
+            var problem = ProblemOf(result.Outcome);
             Change(component.Id, _ => now with { Problem = problem });
             log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.ComponentFailed, $"{component.Id} {component.Version}: {problem} (code {result.Code})");
         }
     }
 
-    private async Task<ComponentInstallResult> RunInstallerAsync(List<ApprovedComponent> components, CancellationToken cancellationToken)
+    private static ComponentProblem ProblemOf(ComponentInstallOutcome outcome) => outcome switch
+    {
+        ComponentInstallOutcome.NotAllowed => ComponentProblem.NotAllowed,
+        ComponentInstallOutcome.OtherAccount => ComponentProblem.OtherAccount,
+        ComponentInstallOutcome.StreamOn => ComponentProblem.StreamOn,
+        ComponentInstallOutcome.InUse => ComponentProblem.ProgramOpen,
+        ComponentInstallOutcome.WrongFile => ComponentProblem.WrongFile,
+        ComponentInstallOutcome.Busy => ComponentProblem.WindowsBusy,
+        _ => ComponentProblem.NotInstalled,
+    };
+
+    private async Task<IReadOnlyList<ComponentInstallResult>> RunInstallerAsync(List<ApprovedComponent> components, CancellationToken cancellationToken)
     {
         try
         {
@@ -131,7 +142,7 @@ public sealed class ComponentService(
         {
             // Any kind: what is on the PC still has to be read again, and the person has to be able to try again.
             log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.ComponentFailed, "the installer did not run: " + ex.GetType().Name);
-            return new ComponentInstallResult(ComponentInstallOutcome.Failed);
+            return [.. components.Select(_ => new ComponentInstallResult(ComponentInstallOutcome.Failed))];
         }
     }
 
