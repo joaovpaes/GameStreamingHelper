@@ -165,6 +165,16 @@ transmissão (P3)
 **Antes de mexer:** ADR 0027 (decisão do E5), 0041, 0042, 0051; `docs/regras/dependencias-e-plataforma.md`
 **Armadilhas:** o Windows testado (`HealthRule.TestedWindowsBuild`) muda junto com o PC do autor (P14)
 
+### Assistente (deixar o PC pronto)
+
+- `A/Setup/SetupPlan.cs`: a regra do que é proposto, do que não pode ficar de fora e do que foi escolhido. Não mexe em nada
+- `A/Setup/SetupAssistant.cs`: os passos, a leitura do PC (nunca com transmissão) e a escolha; o que mudaria num Sunshine ainda por instalar vem de
+  `SunshineSetupService.Foresee`
+- `App/AssistantWindow.xaml(.cs)` só desenha. Peças comuns com os cartões: `App/RowParts.cs`, `App/SunshineChangeRow.cs`, `App/HealthLook.cs`
+
+**Testes:** `A.T/Setup/`, `App.T/Rendering/AssistantWindowTests.cs`
+**Antes de mexer:** ADR 0027 (decisão do E5); telas 17 a 24 do protótipo; skill `sunrise-ds`
+
 ### Monitor do log do Sunshine
 
 - `A/Monitoring/SunshineSessionMonitor.cs`, `A/Monitoring/SunshineProcessWatchdog.cs`, `D/Monitoring/SunshineLogLineParser.cs`,

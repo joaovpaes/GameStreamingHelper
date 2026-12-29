@@ -1,11 +1,9 @@
 using System.Globalization;
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Controls;
 using GameStreamingHelper.Application.Sunshine;
 using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Protocol;
-using CheckBox = System.Windows.Controls.CheckBox;
 
 namespace GameStreamingHelper.App;
 
@@ -87,84 +85,18 @@ public partial class MainWindow
         {
             if (state.Of(part) is { Count: > 0 } changes)
             {
-                SunshineChanges.Children.Add(SunshinePartRow(part, changes));
+                var row = new Border { Child = SunshineChangeRow.Of(this, part, changes, _sunshineParts.HasFlag(part), OnSunshinePart) };
+                row.SetResourceReference(StyleProperty, "Row");
+                SunshineChanges.Children.Add(row);
             }
         }
     }
 
-    private Border SunshinePartRow(SunshineParts part, IReadOnlyList<SunshineChange> changes)
+    private void OnSunshinePart(SunshineParts part, bool isChosen)
     {
-        var choice = new CheckBox { Tag = part, IsChecked = _sunshineParts.HasFlag(part) };
-        choice.SetResourceReference(ContentControl.ContentProperty, "SunshineSetup.Part." + part);
-        choice.Checked += OnSunshinePart;
-        choice.Unchecked += OnSunshinePart;
-
-        var row = new StackPanel { Children = { choice, StoreText("Text.Caption", "SunshineSetup.Part." + part + ".Hint") } };
-        foreach (var change in changes)
+        if (_host.Sunshine is { State: { } state } sunshine)
         {
-            row.Children.Add(SunshineChangeLine(change));
-        }
-
-        var border = new Border { Child = row };
-        border.SetResourceReference(StyleProperty, "Row");
-        return border;
-    }
-
-    /// <summary>One changed value: what it is, how it was, how it will be.</summary>
-    private Grid SunshineChangeLine(SunshineChange change)
-    {
-        var name = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = SunshineNameOf(change) };
-        name.SetResourceReference(StyleProperty, "Text.Caption");
-        var before = SunshineValue("Text.Diff.Before", "SunshineSetup.Before", SunshineValueOf(change, change.Before), change.UndoBefore, change.WasElevated);
-        var after = SunshineValue("Text.Diff.After", "SunshineSetup.After", SunshineValueOf(change, change.After), change.UndoAfter, elevated: false);
-        var arrow = new TextBlock { Text = "›", Margin = (Thickness)FindResource("Space.Inline") };
-        arrow.SetResourceReference(StyleProperty, "Text.Caption");
-
-        var line = new Grid { Margin = (Thickness)FindResource("Space.Top.3") };
-        UIElement[] parts = [name, before, arrow, after];
-        for (int column = 0; column < parts.Length; column++)
-        {
-            line.ColumnDefinitions.Add(new ColumnDefinition { Width = parts[column] == arrow ? GridLength.Auto : new GridLength(1, GridUnitType.Star) });
-            Grid.SetColumn(parts[column], column);
-            line.Children.Add(parts[column]);
-        }
-
-        return line;
-    }
-
-    private string SunshineNameOf(SunshineChange change) => change switch
-    {
-        { Kind: SunshineChangeKind.Option } => Text("SunshineSetup.Option." + change.Name),
-        { Name: null } => Text("SunshineSetup.Change.AllApps"),
-        _ => string.Format(CultureInfo.CurrentCulture, Text("SunshineSetup.Change." + change.Kind), change.Name),
-    };
-
-    /// <summary>A value of an option says what it means, when the word alone does not.</summary>
-    private string? SunshineValueOf(SunshineChange change, string? value) =>
-        change.Kind != SunshineChangeKind.Option ? value
-        : value is null ? Text("SunshineSetup.Default")
-        : TryFindResource($"SunshineSetup.Value.{change.Name}.{value}") as string ?? value;
-
-    private TextBlock SunshineValue(string style, string spoken, string? value, string? undo, bool elevated)
-    {
-        string[] lines = [.. new[] { value, undo }.OfType<string>().Where(line => line.Length > 0)];
-        string text = lines.Length == 0 ? Text("SunshineSetup.None") : string.Join(Environment.NewLine, lines);
-        if (elevated)
-        {
-            text += Environment.NewLine + Text("SunshineSetup.Elevated");
-        }
-
-        var block = new TextBlock { Text = text };
-        block.SetResourceReference(StyleProperty, style);
-        AutomationProperties.SetName(block, string.Format(CultureInfo.CurrentCulture, Text(spoken), text));
-        return block;
-    }
-
-    private void OnSunshinePart(object sender, RoutedEventArgs e)
-    {
-        if (sender is CheckBox { Tag: SunshineParts part } choice && _host.Sunshine is { State: { } state } sunshine)
-        {
-            _sunshineParts = choice.IsChecked == true ? _sunshineParts | part : _sunshineParts & ~part;
+            _sunshineParts = isChosen ? _sunshineParts | part : _sunshineParts & ~part;
             RefreshSunshineApply(state, sunshine.IsBusy);
         }
     }

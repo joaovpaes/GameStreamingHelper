@@ -21,6 +21,9 @@ public sealed class SunshineSetupService(
     private const int Looking = 1;
     private const int Changing = 2;
 
+    /// <summary>A Sunshine nobody set up: no option of its own, and no application that opens Playnite.</summary>
+    private static readonly SunshineFiles _new = new(string.Empty, null);
+
     private volatile Seen? _seen;
     private int _doing = Free;
 
@@ -52,6 +55,20 @@ public sealed class SunshineSetupService(
         {
             End();
         }
+    }
+
+    /// <summary>What would change once these are on the PC. The card does not show it. Not on the thread of the screen.</summary>
+    /// <param name="withSunshine">As in a Sunshine that was just installed, when there is none.</param>
+    /// <param name="withViGEmBus">As if the driver of the controller were here.</param>
+    public SunshineSetupState Foresee(bool withSunshine, bool withViGEmBus)
+    {
+        var look = sunshine.Look();
+        if (withSunshine && !look.IsInstalled)
+        {
+            look = look with { IsInstalled = true, Files = _new };
+        }
+
+        return Read(look with { HasViGEmBus = look.HasViGEmBus || withViGEmBus }, null).State;
     }
 
     /// <summary>Makes the changes of these parts, the ones in <see cref="State"/>.</summary>
@@ -140,9 +157,10 @@ public sealed class SunshineSetupService(
     private static SunshineParts PartsToAsk(SunshineSetupState state, SunshineParts parts) =>
         state.Of(parts).Aggregate(SunshineParts.None, (all, change) => all | SunshineSetup.PartOf(change));
 
-    private Seen Read(SunshineAnswer? answer)
+    private Seen Read(SunshineAnswer? answer) => Read(sunshine.Look(), answer);
+
+    private Seen Read(SunshineLook look, SunshineAnswer? answer)
     {
-        var look = sunshine.Look();
         if (!look.IsInstalled)
         {
             return new Seen(null, new SunshineSetupState(SunshineStanding.Missing, [], Answer: answer));
