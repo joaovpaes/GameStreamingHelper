@@ -24,7 +24,7 @@ O teste no PC dependia de o autor descrever o que viu e mandar prints. Muito do 
 | T5 | Resultado sem digitar | `tools/ler_teste_semana.py` (5 linhas) e `fechar_pr.py ... "testado no PC"` | A10 |
 | T6 | Roteiro curto | Até 5 passos Dado/Quando/Então, com a linha de log esperada | A4 |
 | T7 | Jogos de referência | Kit fixo JR1 a JR4 (sem launcher normal, sem launcher administrador, loja da Microsoft, Steam); nomes só na conversa | 0.1 · C1 |
-| T8 | Atualização automática da preview | Canal de preview do Velopack | 0.3 · E4 |
+| T8 | Atualização automática da preview (mudou: a preview só atualiza para estável, ADR 0028, seção 3) | Canal de preview do Velopack | 0.3 · E4 |
 
 **Ritual semanal:** no fechamento do ciclo o Claude abre a issue da preview; na fase de teste o autor joga e marca as
 caixas, usa "Marcar problema" e as issues "Problema" e "Ideia"; na sexta 17h seguinte o Claude lê a issue e o

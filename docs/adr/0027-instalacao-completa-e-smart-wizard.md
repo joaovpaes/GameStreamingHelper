@@ -16,7 +16,7 @@ A instalação mais o smart wizard devem formar uma solução **completa**: o us
 
 | Componente | Nível | winget / origem | Licença |
 |---|---|---|---|
-| Sunshine (oficial, só estável) | obrigatório | `LizardByte.Sunshine` (conferir o pacote no S5: o instalador virou `.msi` e o repositório agora é `SunshineStream/Sunshine`) | GPL-3.0 |
+| Sunshine (oficial, só estável) | obrigatório | `LizardByte.Sunshine` (`.msi`, conferido no S5; repositório `SunshineStream/Sunshine`) | GPL-3.0 |
 | Playnite | obrigatório | `Playnite.Playnite` | MIT |
 | ViGEmBus (o overlay depende dele) | obrigatório | `ViGEm.ViGEmBus` | BSD-3 (projeto encerrado) |
 | Extensão SunshineHelper para o Playnite | obrigatório | pacote do app | MIT |
@@ -41,7 +41,18 @@ A instalação mais o smart wizard devem formar uma solução **completa**: o us
 
 ## Decisão
 
-A registrar no marco 0.3, com o resultado do spike S5. Até lá, o contexto acima é o plano.
+A registrar no marco 0.3 (E21, E5 e E22). Até lá, o contexto acima é o plano, com o que o S5 mudou (abaixo).
+
+**O que o S5 mostrou (2026-12-28, `docs/plano/s5-resultado.md`), a levar para o E21 e o E5:**
+- **Caminho principal: download oficial com SHA-256 da lista aprovada e `msiexec`**, em um UAC. O lado elevado não executa o winget, que fica numa pasta em que
+  o usuário grava (P4). O winget serve para conferir ID e versão.
+- **Sunshine:** nunca instalar nem atualizar com transmissão no ar (o serviço para); comparar versões antes, porque o `.msi` aceita voltar para uma mais
+  antiga; conferir o serviço depois, porque o `.msi` não acusa essa falha.
+- **ViGEmBus:** o Sunshine não o instala mais; é sempre do assistente (CT2).
+- **Sunshine do instalador antigo (`.exe`):** detectar e provar a troca no T-PCL antes de oferecer.
+- **Atualizar dependências (João, 2026-12-28):** o app avisa sem transmissão no ar, baixa depois da autorização e instala no clique; só versão estável da lista
+  aprovada (ADR 0028, seção 3).
+- **Comandos do Trigger:** pasta fixa e "Run as elevated" desmarcado (ADR 0028).
 
 ## Alternativas consideradas
 
@@ -49,7 +60,7 @@ A registrar no marco 0.3.
 
 ## Consequências
 
-Itens E21, E22 e E13 no ROADMAP (marco 0.3), dependentes do S5 e do ADR 0028.
+Itens E21, E22 e E13 no ROADMAP (marco 0.3), dependentes do ADR 0028.
 
 ## Adendo (2026-12-08, decisão do João): monitor virtual na tabela e princípios do assistente
 

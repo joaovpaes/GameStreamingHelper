@@ -88,7 +88,7 @@ Leia a issue com `python tools/ler_teste_semana.py <etiqueta>` (5 linhas); não 
   `gh workflow run promover.yml -f candidate=vX.Y.Z-rc.N` → conferir o rascunho → `gh release edit vX.Y.Z --draft=false
   --latest` → conferir que `gh api repos/{owner}/{repo}/commits/vX.Y.Z --jq .sha` é o commit da candidata.
 - Não há teste manual extra na estável: ela é o mesmo commit da candidata, já testada (15 min no AP4); o `promover.yml` confere o commit.
-- Velopack (a partir do 0.2): preview e candidata no canal `preview`; estável no canal `stable`.
+- Velopack (a partir do 0.3, ADR 0028): preview e candidata no canal `preview`; estável no canal `stable`. O app só avisa de versão estável, também a quem usa preview.
 
 ## Correção urgente (hotfix)
 - Só para `bloqueante` numa estável.

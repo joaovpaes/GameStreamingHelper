@@ -2,14 +2,11 @@
 Última atualização: 2026-12-28 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: S5** (estudo do instalador; abre o marco 0.3)
-- **Testes do App que falhavam na CI: corrigidos** (CI-APP-ESPERA-5S)
+- **Próximo: E4a** (Trigger e porteiro numa pasta fixa; 1ª das 4 partes do E4, ADR 0028)
+- **S5 concluído:** `docs/plano/s5-resultado.md`. O pacote do instalador nunca pode ter o nome da pasta de dados: apagaria os perfis
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu
-- **Loja congelada ao abrir o overlay: corrigida (PR #661)** e provada no PC
-- **Modo janela do Playnite que não voltava no "Sair do Jogo": corrigido (PR #660)** e provado com o Playnite de verdade no PC (AP4: 3 de 3)
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms), mas a parada rara não se repetiu.
   Fechar após 2 testes completos sem ela
-- **Overlay aberto ao fechar o jogo pela aba Janelas: corrigido (PR #658) e provado no AP4**
 - **Tela que caía ao fechar o jogo: corrigida (PR #656) e provada pelo João** no notebook. Piscadas com o jogo aberto não
   serão tratadas (decisão dele, ADR 0010). As correções saem na próxima versão
 - **`v0.2.0` publicada em 2026-12-28**, do mesmo commit da `rc.2` (`main` a0a121aa). NB1 decidido: ouvir 5 pessoas (opção A)
@@ -34,11 +31,12 @@
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - RV1, RV2 e RV5 · recomendações da revisão 40 · DECISÃO · não bloqueia
-- SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos · DECISÃO · não bloqueia
+- SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos (e `%LOCALAPPDATA%\GshSpikeS5-Fixed`, do S5) · DECISÃO · não bloqueia
+- E5 · no Sunshine, desmarcar "Run as elevated" nos comandos do Trigger · AÇÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
 - nenhum
 
 ## Histórico
-`docs/historico/ESTADO-ate-2026-12-23.md` tem o texto inteiro até esta data (não ler na rotina)
+`docs/historico/ESTADO-ate-2026-12-28.md` tem o texto inteiro até esta data (não ler na rotina)
