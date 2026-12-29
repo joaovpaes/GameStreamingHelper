@@ -1,4 +1,5 @@
 using GameStreamingHelper.Application.Components;
+using GameStreamingHelper.Application.Sunshine;
 using GameStreamingHelper.Infrastructure.Components;
 using GameStreamingHelper.Protocol;
 using Shouldly;
@@ -19,6 +20,17 @@ public sealed class AdministratorInstallerTests
 
         results.Count.ShouldBe(2);
         results.ShouldAllBe(result => result.Outcome == ComponentInstallOutcome.Failed);
+    }
+
+    [Fact]
+    public async Task Sem_o_auxiliar_o_pedido_dos_dois_falha_sem_pedir_nada()
+    {
+        var installer = new AdministratorInstaller(Path.Combine(Path.GetTempPath(), "no-such-" + Guid.NewGuid().ToString("N"), ElevatedCloseContract.ExecutableName));
+
+        var result = await installer.RunAsync([ApprovedComponents.Sunshine], seen: null, SunshineParts.Screen, TestContext.Current.CancellationToken);
+
+        result.Programs.Single().Outcome.ShouldBe(ComponentInstallOutcome.Failed);
+        result.Sunshine!.Outcome.ShouldBe(SunshineSetupOutcome.Failed);
     }
 
     [Fact]

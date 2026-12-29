@@ -35,17 +35,47 @@ internal sealed class SunshineChanger(
     private readonly string _recordFolder = Path.Combine(protectedFolder, SunshineSetupContract.RecordFolder);
     private readonly string _record = Path.Combine(protectedFolder, SunshineSetupContract.RecordFolder, SunshineSetupContract.RecordFile);
 
+    /// <summary>How many times the change starts again when a new Sunshine writes its first files meanwhile.</summary>
+    private const int TriesOnNew = 3;
+
     /// <summary>Makes the changes that are missing.</summary>
     /// <param name="fingerprint">Of the files the person saw.</param>
     /// <param name="parts">What the person chose.</param>
-    public int Apply(string fingerprint, SunshineParts parts) => Alone(() =>
+    public int Apply(string fingerprint, SunshineParts parts) => Alone(() => Apply(parts, fingerprint));
+
+    /// <summary>The same in a Sunshine this run has just installed, which has no files anybody could have seen.</summary>
+    public int ApplyToNew(SunshineParts parts) => Alone(() =>
     {
+        // Its first files are written by itself, when it opens.
+        if (!service.Start())
+        {
+            return SunshineSetupExitCode.NotRunning;
+        }
+
+        var result = SunshineSetupExitCode.Changed;
+        for (int tried = 0; tried < TriesOnNew && result == SunshineSetupExitCode.Changed; tried++)
+        {
+            result = Apply(parts, fingerprint: null);
+        }
+
+        return result;
+    });
+
+    /// <param name="parts">What the person chose.</param>
+    /// <param name="fingerprint">Of the files the person saw; null when there were none.</param>
+    private SunshineSetupExitCode Apply(SunshineParts parts, string? fingerprint)
+    {
+        if (!Directory.Exists(config))
+        {
+            return SunshineSetupExitCode.NotFound;
+        }
+
         if (Read() is not { } before || ReadRecord() is not { } done)
         {
             return SunshineSetupExitCode.Unreadable;
         }
 
-        if (before.Fingerprint != fingerprint)
+        if (fingerprint is not null && before.Fingerprint != fingerprint)
         {
             return SunshineSetupExitCode.Changed;
         }
@@ -84,12 +114,17 @@ internal sealed class SunshineChanger(
         }
 
         return result;
-    });
+    }
 
     /// <summary>Takes back what is still as it was left.</summary>
     /// <param name="fingerprint">Of the files the app saw.</param>
     public int Undo(string fingerprint) => Alone(() =>
     {
+        if (!Directory.Exists(config))
+        {
+            return SunshineSetupExitCode.NotFound;
+        }
+
         if (Read() is not { } before || ReadRecord() is not { } done)
         {
             return SunshineSetupExitCode.Unreadable;
@@ -132,7 +167,6 @@ internal sealed class SunshineChanger(
             }
 
             using var alone = new FileStream(_recordFolder + ".lock", FileMode.OpenOrCreate, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
-            Directory.CreateDirectory(_recordFolder);
             return (int)work();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -293,6 +327,7 @@ internal sealed class SunshineChanger(
     /// person changed in Sunshine since then.</summary>
     private void KeepCopy(SunshineFiles before)
     {
+        Directory.CreateDirectory(_recordFolder);
         File.WriteAllText(Path.Combine(_recordFolder, SunshineSetupContract.ConfFile), before.Conf);
         if (before.Apps is not null)
         {

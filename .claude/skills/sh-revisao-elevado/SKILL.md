@@ -76,6 +76,12 @@ não confia em nada que recebe e, na dúvida, **recusa**.
 - [ ] Nada com transmissão; o Sunshine volta a rodar em todo caminho, inclusive nos de falha
 - [ ] Provado numa máquina limpa (trabalho `components` do `semanal.yml`)
 
+## Os dois num pedido só (`set-up-pc`, adendo 13 do ADR 0017)
+- [ ] Só junta os dois modos acima: os mesmos nomes, o mesmo código e as mesmas recusas; nada próprio
+- [ ] `new` só vale para o Sunshine que este pedido instalou, sem serviço nem configuração de antes
+- [ ] O que depende de um programa que falhou não é tentado
+- [ ] Provado numa máquina que nunca teve o Sunshine (trabalho `one-prompt` do `semanal.yml`)
+
 ## Fechamento
 - [ ] Regras numa parte pura com testes de processos falsos, incluindo cada recusa
 - [ ] Os modos `start` e `end` continuam saindo com 0 (P3)

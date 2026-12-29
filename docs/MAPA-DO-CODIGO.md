@@ -170,10 +170,13 @@ transmissão (P3)
 - `A/Setup/SetupPlan.cs`: a regra do que é proposto, do que não pode ficar de fora e do que foi escolhido. Não mexe em nada
 - `A/Setup/SetupAssistant.cs`: os passos, a leitura do PC (nunca com transmissão) e a escolha; o que mudaria num Sunshine ainda por instalar vem de
   `SunshineSetupService.Foresee`
+- `El/Setup/`: instala e configura o Sunshine como administrador, com um aviso do Windows só; `P/PcSetupContract.cs`: o combinado entre os dois lados;
+  `A/Setup/PcSetupRequest.cs`: o lado do app; `A/Setup/TogetherInstaller.cs`: a instalação que leva junto o ajuste do Sunshine
 - `App/AssistantWindow.xaml(.cs)` só desenha. Peças comuns com os cartões: `App/RowParts.cs`, `App/SunshineChangeRow.cs`, `App/HealthLook.cs`
 
-**Testes:** `A.T/Setup/`, `App.T/Rendering/AssistantWindowTests.cs`
-**Antes de mexer:** ADR 0027 (decisão do E5); telas 17 a 24 do protótipo; skill `sunrise-ds`
+**Testes:** `A.T/Setup/`, `El.T/Setup/`, `App.T/Rendering/AssistantWindowTests.cs`; `I.T/Setup/PcSetupTrialTests.cs` instala e configura de verdade numa
+máquina limpa (trabalho `one-prompt` do `semanal.yml`; nunca neste PC)
+**Antes de mexer:** ADRs 0027 (decisão do E5) e 0017 (seção 13); skill `sh-revisao-elevado`; telas 17 a 24 do protótipo; skill `sunrise-ds`
 
 ### Monitor do log do Sunshine
 

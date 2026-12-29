@@ -17,9 +17,11 @@ on:
       - tools/checar_componentes.py
       - src/GameStreamingHelper.Protocol/ApprovedComponents.cs
       - src/GameStreamingHelper.Protocol/ComponentSetupContract.cs
+      - src/GameStreamingHelper.Protocol/PcSetupContract.cs
       - src/GameStreamingHelper.Protocol/Sunshine*.cs
       - src/GameStreamingHelper.Elevated/**
       - src/GameStreamingHelper.Application/Components/**
+      - src/GameStreamingHelper.Application/Setup/**
       - src/GameStreamingHelper.Application/Sunshine/**
       - src/GameStreamingHelper.Infrastructure/Components/**
       - src/GameStreamingHelper.Infrastructure/Sunshine/**
@@ -183,3 +185,36 @@ jobs:
         if: steps.trial.outcome == 'failure' || steps.sunshine.outcome == 'failure'
         shell: bash
         run: echo "::warning::Um programa aprovado não baixou, não instalou ou, no caso do Sunshine, não aceitou a configuração numa máquina limpa; veja o log deste job." | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # On a machine of its own, where there never was a Sunshine: installed and set up in one request (ADR 0017, section 13).
+  one-prompt:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Publish the auxiliary
+        run: dotnet publish src/GameStreamingHelper.Elevated/GameStreamingHelper.Elevated.csproj -c Release -r win-x64 -o publish/elevated -v q
+
+      - name: Install and set up Sunshine in one request
+        id: trial
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        env:
+          GSH_COMPONENT_TRIAL: "1"
+          GSH_COMPONENT_AUXILIARY: ${{ github.workspace }}\publish\elevated\GameStreamingHelper.Elevated.exe
+        run: >
+          dotnet test tests/GameStreamingHelper.Infrastructure.Tests -c Release
+          --filter "FullyQualifiedName~PcSetupTrialTests" --logger "console;verbosity=detailed"
+
+      - name: Warn
+        if: steps.trial.outcome == 'failure'
+        shell: bash
+        run: echo "::warning::Instalar e configurar o Sunshine com um pedido só falhou numa máquina limpa; veja o log deste job." | tee -a "$GITHUB_STEP_SUMMARY"

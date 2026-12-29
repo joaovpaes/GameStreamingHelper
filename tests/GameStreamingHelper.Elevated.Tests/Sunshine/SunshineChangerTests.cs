@@ -17,7 +17,7 @@ public sealed class SunshineChangerTests : IDisposable
     private readonly string _config;
     private readonly string _programs;
     private readonly string _protected;
-    private readonly FakeService _service = new();
+    private readonly FakeSunshineService _service = new();
 
     public SunshineChangerTests()
     {
@@ -445,6 +445,83 @@ public sealed class SunshineChangerTests : IDisposable
         Directory.Exists(_protected).ShouldBeFalse();
     }
 
+    [Fact]
+    public void O_recem_instalado_abre_primeiro_para_escrever_os_arquivos_dele()
+    {
+        Directory.Delete(_config, recursive: true);
+        _service.OnStart = () =>
+        {
+            _service.OnStart = null;
+            Directory.CreateDirectory(_config);
+            WriteConfig(string.Empty, Apps);
+        };
+
+        ApplyToNew().ShouldBe(SunshineSetupExitCode.Done);
+
+        _service.Calls.ShouldBe(["start", "stop", "start"]);
+        ReadConf().ShouldBe("min_log_level = 1\n");
+        ReadApps().ShouldContain("GameStreamingHelper.Trigger.exe");
+        Undo().ShouldBe(SunshineSetupExitCode.Done);
+        ReadConf().ShouldBeEmpty();
+        ReadApps().ShouldNotContain("Trigger");
+    }
+
+    [Fact]
+    public void Sem_a_pasta_do_Sunshine_nada_e_feito()
+    {
+        string seen = Fingerprint();
+        Directory.Delete(_config, recursive: true);
+
+        Changer().Apply(seen, SunshineParts.All).ShouldBe((int)SunshineSetupExitCode.NotFound);
+        Changer().Undo(seen).ShouldBe((int)SunshineSetupExitCode.NotFound);
+        _service.Calls.ShouldBeEmpty();
+        ApplyToNew().ShouldBe(SunshineSetupExitCode.NotFound);
+
+        Directory.Exists(_config).ShouldBeFalse();
+        Directory.Exists(_protected).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void O_recem_instalado_que_ainda_escrevia_e_lido_de_novo()
+    {
+        _service.OnStop = () =>
+        {
+            _service.OnStop = null;
+            WriteConfig("fps = [30]\n", Apps);
+        };
+
+        ApplyToNew().ShouldBe(SunshineSetupExitCode.Done);
+
+        _service.Calls.ShouldBe(["start", "stop", "start", "stop", "start"]);
+        ReadConf().ShouldBe("fps = [30]\nmin_log_level = 1\n");
+        File.ReadAllText(Path.Combine(_protected, "sunshine", "sunshine.conf")).ShouldBe("fps = [30]\n");
+    }
+
+    [Fact]
+    public void O_recem_instalado_que_nao_para_de_escrever_fica_como_esta()
+    {
+        int written = 0;
+        _service.OnStop = () => WriteConfig("fps = [" + ++written + "]\n", Apps);
+
+        ApplyToNew().ShouldBe(SunshineSetupExitCode.Changed);
+
+        written.ShouldBe(3);
+        ReadConf().ShouldBe("fps = [3]\n");
+        Directory.Exists(_protected).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void O_recem_instalado_que_nao_abre_fica_como_esta()
+    {
+        _service.StartAnswers.Enqueue(false);
+
+        ApplyToNew().ShouldBe(SunshineSetupExitCode.NotRunning);
+
+        _service.Calls.ShouldBe(["start"]);
+        ReadConf().ShouldBe(Conf);
+        Directory.Exists(_protected).ShouldBeFalse();
+    }
+
     [Theory]
     [InlineData()]
     [InlineData("set-up-sunshine")]
@@ -465,6 +542,8 @@ public sealed class SunshineChangerTests : IDisposable
     private SunshineChanger Changer() => new(_config, _programs, _protected, _ => true, _service);
 
     private SunshineSetupExitCode Apply(SunshineParts parts = SunshineParts.Screen | SunshineParts.Commands) => (SunshineSetupExitCode)Changer().Apply(Fingerprint(), parts);
+
+    private SunshineSetupExitCode ApplyToNew() => (SunshineSetupExitCode)Changer().ApplyToNew(SunshineParts.Log | SunshineParts.Commands);
 
     private SunshineSetupExitCode Undo() => (SunshineSetupExitCode)Changer().Undo(Fingerprint());
 
@@ -490,34 +569,4 @@ public sealed class SunshineChangerTests : IDisposable
         process.ExitCode.ShouldBe(0);
     }
 
-    private sealed class FakeService : ISunshineService
-    {
-        public List<string> Calls { get; } = [];
-
-        public bool StreamOn { get; set; }
-
-        public bool? StopAnswer { get; set; } = true;
-
-        public Queue<bool> StartAnswers { get; set; } = [];
-
-        public Action? OnStop { get; set; }
-
-        public Action? OnStart { get; set; }
-
-        public bool IsStreamOn() => StreamOn;
-
-        public bool? Stop()
-        {
-            Calls.Add("stop");
-            OnStop?.Invoke();
-            return StopAnswer;
-        }
-
-        public bool Start()
-        {
-            Calls.Add("start");
-            OnStart?.Invoke();
-            return !StartAnswers.TryDequeue(out bool answer) || answer;
-        }
-    }
 }
