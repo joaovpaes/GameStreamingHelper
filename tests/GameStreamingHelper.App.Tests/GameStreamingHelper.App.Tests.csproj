@@ -34,6 +34,7 @@
     <Compile Include="..\GameStreamingHelper.Application.Tests\CloseGame\FakeGameEnvironment.cs" Link="Shared\FakeGameEnvironment.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\CloseGame\SteppedWaits.cs" Link="Shared\SteppedWaits.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\CloseGame\QuitFakes.cs" Link="Shared\QuitFakes.cs" />
+    <Compile Include="..\GameStreamingHelper.Application.Tests\Components\FakeComponents.cs" Link="Shared\FakeComponents.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\DesktopWindows\FakeDesktopWindowList.cs" Link="Shared\FakeDesktopWindowList.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\Session\FakeSessionSnapshotStore.cs" Link="Shared\FakeSessionSnapshotStore.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\Session\ListDiagnosticLog.cs" Link="Shared\ListDiagnosticLog.cs" />

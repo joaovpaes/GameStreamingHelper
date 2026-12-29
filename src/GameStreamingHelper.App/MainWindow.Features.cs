@@ -75,5 +75,9 @@ public partial class MainWindow
         {
             RefreshUpdates();
         }
+        else if (key == FeatureCatalog.ComponentsKey)
+        {
+            LookAtComponents();
+        }
     }
 }

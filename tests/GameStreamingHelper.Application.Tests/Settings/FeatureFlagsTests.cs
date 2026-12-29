@@ -41,7 +41,7 @@ public class FeatureFlagsTests
         // PV0 (decision of the author, 2026-12-21): every switch proven on a device comes on (CE1 to CE5 on 2026-12-25); "Mark
         // problem", a tool for tests, stays off, and so does what still waits for a device.
         FeatureCatalog.All.Where(f => !f.OnByDefault).Select(f => f.Key).ShouldBe(
-            [FeatureCatalog.MarkProblemKey, FeatureCatalog.FixedProgramFolderKey, FeatureCatalog.AppUpdatesKey]);
+            [FeatureCatalog.MarkProblemKey, FeatureCatalog.FixedProgramFolderKey, FeatureCatalog.AppUpdatesKey, FeatureCatalog.ComponentsKey]);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public class FeatureFlagsTests
         FeatureCatalog.InGroup(FeatureGroup.Debug).Select(f => f.Key).ShouldBe(
             [FeatureCatalog.MarkProblemKey, FeatureCatalog.EventIdsKey], ignoreOrder: true);
         FeatureCatalog.InGroup(FeatureGroup.Testing).Select(f => f.Key).ShouldBe(
-            [FeatureCatalog.FixedProgramFolderKey, FeatureCatalog.AppUpdatesKey]);
+            [FeatureCatalog.FixedProgramFolderKey, FeatureCatalog.AppUpdatesKey, FeatureCatalog.ComponentsKey]);
         FeatureCatalog.InGroup(FeatureGroup.Proven).Select(f => f.Key).ShouldBe(
             [FeatureCatalog.EndStuckGameKey, FeatureCatalog.CurtainExitKey, FeatureCatalog.EndLeftoversKey, FeatureCatalog.EndOpenedBeforeKey, FeatureCatalog.DesktopModeKey]);
     }

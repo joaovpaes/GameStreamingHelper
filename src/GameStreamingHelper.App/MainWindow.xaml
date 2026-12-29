@@ -1149,6 +1149,19 @@
 
                 <TextBlock Margin="{StaticResource Space.Top.8}" Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.More}" />
 
+<Border x:Name="ComponentsPanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
+                    <DockPanel>
+                        <Button x:Name="InstallAllButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}"
+                                Style="{StaticResource Button.Primary}" Padding="{StaticResource Space.Button}"
+                                Content="{DynamicResource Component.InstallAll}" Click="OnInstallAll" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Component.Title}" />
+                            <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                                       Text="{DynamicResource Component.Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel x:Name="ComponentsList" Margin="{StaticResource Space.Top.6}" />
+</StackPanel></Border>
 <Border x:Name="StoresPanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}"><StackPanel>
                     <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Stores}" />
                     <StackPanel x:Name="StoresSwitch" />

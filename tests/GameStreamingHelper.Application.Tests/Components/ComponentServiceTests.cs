@@ -49,6 +49,49 @@ public sealed class ComponentServiceTests
     }
 
     [Fact]
+    public async Task O_que_falta_a_pessoa_fazer_nao_some_ao_olhar_de_novo()
+    {
+        _forThePc.Results[ComponentId.ViGEmBus] = new ComponentInstallResult(ComponentInstallOutcome.RestartNeeded, 3010);
+        var service = NewService();
+        await service.InstallAsync([ComponentId.Sunshine, ComponentId.ViGEmBus], CancellationToken.None);
+
+        service.Look();
+
+        Of(service, ComponentId.Sunshine).JustArrived.ShouldBeTrue();
+        Of(service, ComponentId.ViGEmBus).RestartNeeded.ShouldBeTrue();
+
+        _installed.Remove(ComponentId.Sunshine);
+        service.Look();
+        Of(service, ComponentId.Sunshine).ShouldBe(new ComponentState(ComponentId.Sunshine, ComponentStanding.Missing, null), "removed by the person");
+    }
+
+    [Fact]
+    public async Task Atualizar_um_que_ja_estava_nao_e_novidade()
+    {
+        _installed[ComponentId.Sunshine] = new InstalledComponent("2026.906.222525");
+        var service = NewService();
+
+        await service.InstallAsync([ComponentId.Sunshine], CancellationToken.None);
+
+        Of(service, ComponentId.Sunshine).ShouldBe(new ComponentState(ComponentId.Sunshine, ComponentStanding.Ready, ApprovedComponents.Sunshine.Version));
+    }
+
+    [Fact]
+    public async Task O_ultimo_aviso_de_mudanca_vem_com_o_servico_livre()
+    {
+        var service = NewService();
+        bool busy = true;
+        service.Changed += () => busy = service.IsBusy;
+
+        service.Look();
+        busy.ShouldBeFalse("the buttons come back by this notice");
+        busy = true;
+        await service.DownloadAsync(ComponentId.Playnite, CancellationToken.None);
+
+        busy.ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Baixar_conta_o_andamento_e_nao_instala()
     {
         var service = NewService();
@@ -75,7 +118,7 @@ public sealed class ComponentServiceTests
 
         await service.InstallAsync([ComponentId.Playnite], CancellationToken.None);
 
-        Of(service, ComponentId.Playnite).ShouldBe(new ComponentState(ComponentId.Playnite, ComponentStanding.Ready, ApprovedComponents.Playnite.Version));
+        Of(service, ComponentId.Playnite).ShouldBe(new ComponentState(ComponentId.Playnite, ComponentStanding.Ready, ApprovedComponents.Playnite.Version, JustArrived: true));
         _seen.Where(state => state.Id == ComponentId.Playnite).Select(state => state.Step).Distinct()
             .ShouldBe([ComponentStep.Idle, ComponentStep.Downloading, ComponentStep.Downloaded, ComponentStep.Installing]);
         _downloads.Deleted.ShouldBe([ComponentId.Playnite]);
@@ -178,7 +221,7 @@ public sealed class ComponentServiceTests
 
         await service.InstallAsync([ComponentId.Playnite], CancellationToken.None);
 
-        Of(service, ComponentId.Playnite).ShouldBe(new ComponentState(ComponentId.Playnite, ComponentStanding.Ready, ApprovedComponents.Playnite.Version));
+        Of(service, ComponentId.Playnite).ShouldBe(new ComponentState(ComponentId.Playnite, ComponentStanding.Ready, ApprovedComponents.Playnite.Version, JustArrived: true));
     }
 
     [Fact]
@@ -277,7 +320,7 @@ public sealed class ComponentServiceTests
         await service.InstallAsync([ComponentId.Sunshine, ComponentId.ViGEmBus], CancellationToken.None);
 
         Of(service, ComponentId.Sunshine).Problem.ShouldBe(ComponentProblem.NotInstalled);
-        Of(service, ComponentId.ViGEmBus).ShouldBe(new ComponentState(ComponentId.ViGEmBus, ComponentStanding.Ready, ApprovedComponents.ViGEmBus.Version));
+        Of(service, ComponentId.ViGEmBus).ShouldBe(new ComponentState(ComponentId.ViGEmBus, ComponentStanding.Ready, ApprovedComponents.ViGEmBus.Version, JustArrived: true));
     }
 
     [Fact]

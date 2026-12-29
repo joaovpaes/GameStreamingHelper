@@ -50,6 +50,7 @@ public enum ComponentProblem
 /// <param name="Percent">Of the download.</param>
 /// <param name="Problem">Stays until the person asks for something else.</param>
 /// <param name="RestartNeeded">Installed; Windows has to restart before it works.</param>
+/// <param name="JustArrived">The app installed it now, on a PC that did not have it.</param>
 public sealed record ComponentState(
     ComponentId Id,
     ComponentStanding Standing,
@@ -57,7 +58,8 @@ public sealed record ComponentState(
     ComponentStep Step = ComponentStep.Idle,
     int Percent = 0,
     ComponentProblem Problem = ComponentProblem.None,
-    bool RestartNeeded = false)
+    bool RestartNeeded = false,
+    bool JustArrived = false)
 {
     /// <summary>The app has something to offer for it.</summary>
     public bool CanInstall => Standing is ComponentStanding.Missing or ComponentStanding.Old;

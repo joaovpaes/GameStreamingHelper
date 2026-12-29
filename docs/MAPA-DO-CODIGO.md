@@ -119,10 +119,13 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
 - `I/Components/ComponentDownloads.cs`: baixa para `downloads` nos dados do app e confere tamanho e SHA-256; `PlayniteInstaller.cs`: o único sem administrador
 - `El/Components/`: instala Sunshine, ViGEmBus e RTSS como administrador, só pelo aviso do Windows; `P/ComponentSetupContract.cs`: o combinado entre os dois lados;
   `I/Components/AdministratorInstaller.cs` e `A/Components/AdministratorRequest.cs`: o lado do app; `I/Programs/AdministratorRun.cs`: abre algo pelo aviso
+- `A/Components/ComponentRow.cs`: o que cada linha do cartão Programas diz e oferece; `App/MainWindow.Components.cs` só desenha; `A/Components/ComponentWatch.cs`:
+  o aviso de versão nova na bandeja, uma vez a cada abertura do app; `App/Services/AppHost.Components.cs`: a ligação. Interruptor `app.components`
 - `A/Updates/StreamStop.cs`: para um download quando uma transmissão começa (também na atualização do app)
 - `tools/checar_componentes.py`: o aviso semanal de versão nova; `THIRD_PARTY_LICENSES.md`: licenças
 
-**Testes:** `D.T/Components/`, `A.T/Components/`, `I.T/Components/`, `El.T/Components/`, `App.T/Architecture/ThirdPartyLicensesTests.cs`, `tools/test_checar_componentes.py`;
+**Testes:** `D.T/Components/`, `A.T/Components/`, `I.T/Components/`, `El.T/Components/`, `App.T/Architecture/ThirdPartyLicensesTests.cs`,
+`App.T/Rendering/ComponentsCardTests.cs`, `App.T/Offline/ComponentHostTests.cs`, `tools/test_checar_componentes.py`;
 `ComponentTrialTests.cs` instala de verdade numa máquina limpa (fluxo semanal e PR que muda a lista, `GSH_COMPONENT_TRIAL=1`; nunca neste PC)
 **Antes de mexer:** ADRs 0027 (decisão do E21), 0017 (seção 11), 0041, 0042; skill `sh-revisao-elevado`; `docs/plano/e21-resultado.md`; `docs/regras/dependencias-e-plataforma.md`
 **Armadilhas:** o `RTSS.exe` diz uma versão diferente da do instalador (vale a de "Aplicativos"); Sunshine do instalador antigo não se atualiza pelo app

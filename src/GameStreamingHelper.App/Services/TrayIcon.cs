@@ -1,6 +1,7 @@
 using System.IO;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Updates;
+using GameStreamingHelper.Protocol;
 
 namespace GameStreamingHelper.App.Services;
 
@@ -76,11 +77,26 @@ internal sealed class TrayIcon : IDisposable
 
     /// <summary>About the version of the app (ADR 0028): the text names it, and a click on the notice opens where to go on.</summary>
     public void ShowUpdate(AppUpdateNotice notice, Action clicked) =>
-        Show(
-            notice.TextKey + ".Title",
-            string.Format(System.Globalization.CultureInfo.CurrentCulture, Text(notice.TextKey + ".Text"), notice.Version),
+        ShowAbout(
+            notice.TextKey,
+            notice.Version,
             notice.Warning ? System.Windows.Forms.ToolTipIcon.Warning : System.Windows.Forms.ToolTipIcon.Info,
             clicked);
+
+    /// <summary>Programs the app uses have a newer approved version (E21): the text names them, and a click opens where to go on.</summary>
+    public void ShowComponents(IReadOnlyList<ComponentId> programs, Action clicked) =>
+        ShowAbout(
+            "Component.Notice",
+            string.Join(", ", programs.Select(id => Text("Component.Name." + id))),
+            System.Windows.Forms.ToolTipIcon.Info,
+            clicked);
+
+    /// <param name="textKey">The UI strings <c>.Title</c> and <c>.Text</c>, whose {0} is <paramref name="what"/>.</param>
+    /// <param name="what">What the notice is about.</param>
+    /// <param name="icon">How serious it is.</param>
+    /// <param name="clicked">What a click on it does.</param>
+    private void ShowAbout(string textKey, string what, System.Windows.Forms.ToolTipIcon icon, Action clicked) =>
+        Show(textKey + ".Title", string.Format(System.Globalization.CultureInfo.CurrentCulture, Text(textKey + ".Text"), what), icon, clicked);
 
     // Windows shows one notice of the icon at a time, so the click belongs to the last one.
     private void Show(string titleKey, string text, System.Windows.Forms.ToolTipIcon icon, Action? clicked = null)

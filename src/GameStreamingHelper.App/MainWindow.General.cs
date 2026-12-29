@@ -43,6 +43,7 @@ public partial class MainWindow
         FillPlaynite(current);
         FillFeatures();
         RefreshUpdates();
+        LookAtComponents();
         GeneralMessage.Text = string.Empty;
         _loadingGeneral = false;
     }
@@ -105,6 +106,7 @@ public partial class MainWindow
         {
             ((App)System.Windows.Application.Current).ApplyLanguage(language);
             RefreshUpdates();
+            RefreshComponents();
             GeneralMessage.Text = string.Empty;
         }
     }

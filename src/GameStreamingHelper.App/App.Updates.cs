@@ -23,6 +23,16 @@ public partial class App
         host.StartUpdateWatch();
     }
 
+    /// <summary>What the person hears about the programs the app uses (E21d, docs/adr/0027-instalacao-completa-e-smart-wizard.md).</summary>
+    private void WireComponents()
+    {
+        if (_host is { ComponentWatch: { } watch } host)
+        {
+            watch.Waiting += programs => Post("tray", "tell about the new programs", () => _tray?.ShowComponents(programs, ShowGeneral));
+            host.StartComponentWatch();
+        }
+    }
+
     private void Tell(AppUpdateNotice notice) => _tray?.ShowUpdate(notice, ShowGeneral);
 
     private void ShowGeneral()

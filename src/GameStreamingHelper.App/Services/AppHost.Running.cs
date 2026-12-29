@@ -303,6 +303,8 @@ internal sealed partial class AppHost
             await _updateWatchTask.ConfigureAwait(false);
         }
 
+        await StopComponentsAsync().ConfigureAwait(false);
+
         if (_controllerTask is not null)
         {
             await _controllerTask.ConfigureAwait(false);
