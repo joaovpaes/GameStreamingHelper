@@ -95,6 +95,8 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
 - **Pacote:** só o atalho do Menu Iniciar; Windows 11 como mínimo (P14). Os arquivos de atualização só vão para os Releases no E4c, com o código que os lê.
 - **Limite:** o comando opcional do Sunshine que abre o app aponta para a pasta do Velopack e pode falhar depois de desinstalar. O guia passou a dar a
   forma que só abre se o programa existir.
+- **Limite:** uma loja (Steam e outras) que o app abriu para a transmissão continua aberta se ele for desinstalado com ela no ar. O app só a fecha 5 minutos
+  depois do fim, para o jogo salvar na nuvem (ADR 0034), e desinstalar não espera. Fechar na hora poderia cortar esse salvamento.
 
 ## Alternativas consideradas
 

@@ -120,8 +120,9 @@ depois de atualizar não está nela.
 ## Desinstalar
 
 Se você usou o **instalador**, siga os mesmos passos e, no lugar de apagar a pasta do app, use Configurações do Windows › **Aplicativos** ›
-**Aplicativos instalados** › **Game Streaming Helper** › **Desinstalar**. Se houver uma transmissão no ar, o app devolve o PC antes de sair. As configurações e
-a pasta fixa ficam: enquanto os comandos estiverem no Sunshine, a transmissão continua abrindo, sem perfil.
+**Aplicativos instalados** › **Game Streaming Helper** › **Desinstalar**. Se houver uma transmissão no ar, o app devolve o PC antes de sair (só uma
+loja, como a Steam, pode continuar aberta: feche-a por ela mesma). As configurações e a pasta fixa ficam: enquanto os comandos estiverem no
+Sunshine, a transmissão continua abrindo, sem perfil.
 
 1. Na tela **Geral**, se você ligou: desmarque **Iniciar com o Windows** e clique em **Remover** na permissão de jogos de
    administrador e na extensão do Playnite.
