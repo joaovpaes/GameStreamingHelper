@@ -71,5 +71,9 @@ public partial class MainWindow
         {
             FillStores();
         }
+        else if (key == FeatureCatalog.AppUpdatesKey)
+        {
+            RefreshUpdates();
+        }
     }
 }

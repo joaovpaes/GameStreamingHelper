@@ -1090,7 +1090,7 @@
                     </DockPanel>
                 </ContentControl>
 
-                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                <Border x:Name="GeneralList" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
                     <StackPanel>
                         <Border Style="{StaticResource Row}" BorderThickness="0" Padding="{StaticResource Pad.RowFirst}">
                             <DockPanel>
@@ -1134,10 +1134,15 @@
                             </DockPanel>
                         </Border>
                         <Border Style="{StaticResource Row}" Padding="{StaticResource Pad.RowLast}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource General.Updates}" />
-                                <TextBlock x:Name="AppVersionText" Style="{StaticResource Text.Caption}" />
-                            </StackPanel>
+                            <DockPanel>
+                                <Button x:Name="UpdateButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}"
+                                        Style="{StaticResource Button.Secondary}" Padding="{StaticResource Space.Button}" Click="OnUpdate" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource General.Updates}" />
+                                    <TextBlock x:Name="AppVersionText" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"
+                                               AutomationProperties.LiveSetting="Polite" />
+                                </StackPanel>
+                            </DockPanel>
                         </Border>
                     </StackPanel>
                 </Border>

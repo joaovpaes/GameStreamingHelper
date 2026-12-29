@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         BuildControllerPanels();
         _profileRecordTimer.Tick += (_, _) => OnProfileRecordTick();
         BuildProfileCombos();
+        WatchUpdates();
         _host.Settings.Changed += settings => _host.Fire(Dispatcher.InvokeAsync(() => OnSettingsPublished(settings)).Task, "ui", "OnSettingsPublished");
 
         // Not set in XAML: SelectionChanged would fire before PageTitle exists.

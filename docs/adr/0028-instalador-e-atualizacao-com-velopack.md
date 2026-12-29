@@ -2,7 +2,7 @@
 
 - Status: aceita (pelo autor, 2026-12-28)
 - Data: 2026-12-28
-- Marco: 0.3 (E4, T8, SS2)
+- Marco: 0.3 (E4, T8)
 - Pilares: P2, P3, P4, P8, P11
 - Relacionados: 0027 (smart wizard), 0041 (critério de "fork que virou a linha principal"), 0047 (assinatura), 0051, 0061 (Trigger e auxiliar)
 
@@ -69,7 +69,7 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
 1. **E4a:** pasta fixa do Trigger e do porteiro, ainda com o zip. Interruptor desligado na primeira preview.
 2. **E4b:** Velopack no começo do programa e `Setup.exe` montado na CI, sem atualizar sozinho.
 3. **E4c:** avisar, baixar e instalar, com as regras e as travas da seção 3. O T8 (quem usa preview só recebe estável) vem junto.
-4. **E4d:** assinatura (SS2), quando a SignPath aprovar (SS0).
+4. **E4d:** assinatura. Saiu do E4 em 2026-12-29 (decisão do autor): é o item SS1, no fim do projeto (ADR 0047, adendo).
 
 ## Adendo (2026-12-28, aceito pelo autor): a pasta fixa e o antivírus (E4a)
 
@@ -133,6 +133,6 @@ Hoje o app é distribuído em zip. Para outras pessoas instalarem, precisa de in
 - Um programa malicioso na conta do usuário poderia trocar o Trigger, como já pode com a pasta do zip. Sem "Run as elevated", ele não ganha nada que já não
   tenha. Por isso a regra da seção 2.
 - Quem usa o zip precisa trocar o caminho no Sunshine uma vez; o assistente mostra o antes e depois (E52).
-- `Setup.exe` sem assinatura mostra o aviso do SmartScreen até o SS2.
+- `Setup.exe` sem assinatura mostra o aviso do SmartScreen até o SS1 (ADR 0047).
 - Da preview para a estável, o app deve baixar o pacote inteiro (cerca de 75 MB), porque a atualização pequena é feita entre versões do mesmo canal.
 - Fica para provar: PC limpo (T-PCL), atualização pelo GitHub, da preview para a estável, e assinatura.

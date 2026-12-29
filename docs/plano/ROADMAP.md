@@ -12,7 +12,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | 1. Configuração fácil e estável, com transmissão consistente (prioridade) | PC pronto em menos de 15 min; monitor volta sozinho em 20 de 20 quedas; frame pacing regular em 60, 90 e 120 fps com RTSS | E4, E5, E21, E22, E52, E55, S-ADB, E48 |
 | 2. Controlar o PC inteiro pelo controle (diferencial) | Os três problemas do overlay resolvidos | E1, Q4, M9 |
 | 3. Chegar aos usuários | Relatos de 2 ou 3 testadores de fora | E36 (e `docs/validacao/`) |
-| 4. Confiança e colaboração | SmartScreen sem aviso; primeiro colaborador externo | SS0, SS4, E42 (e `CONTRIBUTING.md`) |
+| 4. Confiança e colaboração | SmartScreen sem aviso; primeiro colaborador externo | SS1, SS4, E42 (e `CONTRIBUTING.md`) |
 
 ## Marco 0.2 — Transições (uma preview ao fim de cada bloco; versão estável `0.2.0`)
 
@@ -104,7 +104,7 @@ As linhas estão na ordem de execução.
 | PF7 | **Comparação com e sem o app** por aparelho (mesma resolução, HDR e FPS; Prep Command desligado): prova de que o app não piora a latência nem a fluidez (P13); feita no AP4 (adendo 2 do ADR 0053) | — | 0.2 | contínuo | em andamento | — | 0043 | — |
 | S4 | Teste dos controles do autor (Xbox Series e Elite 2): todos os botões, traseiros, Share, vibração e resposta, pelo ViGEmBus como Xbox 360; resultado na matriz. **Estendido (ADR 0053):** o caminho do controle no AP4; AP1 e AP3 viram uso do dia a dia (adendo 2); e o possível conflito dos combos com **View** com o Menu rápido do Moonlight Xbox (seção 31.7). **Só teste, sem código** (ADR 0042) | — | 0.2 | contínuo | em andamento | — | 0042, 0053 | — |
 | AMB2 | MCP Microsoft Learn instalado pelo usuário, numa semana sem outra mudança de ambiente (seção 27) | — | 0.2 | contínuo | a fazer | — | 0049 | — |
-| SS4 | Revisar as políticas da SignPath quando o workflow mudar (contínuo; depende do SS0) (E42) | — | 0.2 | contínuo | a fazer | SS0 | 0047 | — |
+| SS4 | Revisar as políticas da SignPath quando o workflow mudar (contínuo; depende do SS1) (E42) | — | 0.2 | contínuo | a fazer | SS1 | 0047 | — |
 | E48 | **Cobertura automatizada** (decisão do João, 2026-12-07; `docs/plano/revisao-testes-2026-12-07.md`): só chega ao João o que não dá para automatizar; o resto dos roteiros vira teste. Vem **antes** do C3/C4. Meta: Domain e Application ≥ 90%, Infrastructure ≥ 75%, App ≥ 50% | E | 0.2 | contínuo | em andamento | TA0 a TA7, S-ADB | — | — |
 | E50 | Agrupar tarefas pequenas da mesma área num único PR (regra do plano, para gastar menos cota por PR) | E | 0.2 | contínuo | a fazer | — | 0055 | — |
 
@@ -136,7 +136,7 @@ As linhas estão na ordem de execução.
 | ID | Título | Tipo | Marco | Ciclo | Status | Dependências | ADR | Issue |
 |---|---|---|---|---|---|---|---|---|
 | S5 | Spike: Velopack × Trigger protegido e novo instalador `.msi` do Sunshine com o winget | — | 0.3 | Ciclo 0 | feito | — | 0028 | — |
-| E4 | Velopack e atualizador: avisa de versão estável nova, baixa com autorização e instala no **Atualizar agora**, nunca na transmissão (Prep Commands apontam para a pasta fixa do Trigger, nunca para a do Velopack); instalador e pacote de atualização assinados (SS2); em 4 partes, E4a a E4d (ADR 0028) | E | 0.3 | Bloco A · Instalação | a fazer | S5 | 0028 | — |
+| E4 | Velopack e atualizador: avisa de versão estável nova, baixa com autorização e instala no **Atualizar agora**, nunca na transmissão (Prep Commands apontam para a pasta fixa do Trigger, nunca para a do Velopack); em 3 partes, E4a a E4c (ADR 0028). A assinatura saiu daqui: SS1, na 1.0 | E | 0.3 | Bloco A · Instalação | a fazer | S5 | 0028 | — |
 | T8 | Quem usa preview ou candidata só recebe aviso de versão **estável** mais nova; junto do E4c (ADR 0028, seção 3; era a preview atualizar para preview, E42) | — | 0.3 | Bloco A | a fazer | E4 | 0028 | — |
 | E21 | Dependências: detectar e instalar obrigatórias, recomendadas e opcionais, **só versões estáveis da lista aprovada** (seções 11 e 22); avisar de atualização delas pela regra do ADR 0028, seção 3 | E | 0.3 | Bloco A | a fazer | — | 0027, 0041 | — |
 | E5 | Smart wizard: detectar, componentes, propor, aplicar com um UAC, verificar, vigiar, painel de saúde, Desfazer (M22); fixa `gamepad = x360` e um `gamepad_driver` que inclua o ViGEmBus; desliga as opções de monitor do Sunshine (`dd_*`); o painel de saúde alerta sobre fork ou pré-versão instalada (D17); **passo Monitores** que sempre pergunta o monitor de transmissão e o perfil, sem opção pré-marcada (seção 29; vai para o 0.4 com o E38, adendo do ADR 0050); a detecção de pré-requisitos só confere o que as dependências exigem e diz qual delas exige (P14) | E | 0.3 | Bloco A | a fazer | E4, E21 | 0027, 0042 | — |
@@ -236,6 +236,7 @@ FlaUI; **CT4**, só com o E14: comparar o que o overlay e três jogos veem com o
 | E15 | Documentação | E | 1.0 | — | a fazer | — | — | — |
 | E16 | Suporte | E | 1.0 | — | a fazer | — | — | — |
 | E17 | Formatos congelados | E | 1.0 | — | a fazer | — | — | — |
+| SS1 | **Assinatura digital** (com o SS2; era o E4d): nova inscrição na SignPath quando houver vários testadores e estrelas; depois, assinar na CI os programas, o instalador e o pacote de atualização (decisão do João, 2026-12-29) | — | 1.0 | — | a fazer | — | 0047 | — |
 
 **Acréscimos da revisão 40 na 1.0.** E15 gerada da wiki e das capturas do `--ui-test`; E16 com modelos de issue e o pacote EXT1;
 E17 congela settings, pipe v1, `playnite-*.json` e o pacote de diagnóstico, com teste de compatibilidade (o `results.json` da
@@ -260,7 +261,7 @@ matriz AP1 a AP6 coberta; nenhum interruptor vencido; E14 feito ou ViGEmBus aind
 | RV2 | 3 a 5 testadores externos antes da `v0.2.0` (decisão do João) | até a rc.1 |
 | RV3 | Decidir NB4 e NB1 antes de divulgar (decisão do João) | cumprido: os dois decididos até 2026-12-28 |
 | RV5 | Marcar os itens do 0.3 em diante como hipóteses, sem remover nada (decisão do João) | Fase 0 |
-| NB3 | `v0.2.0` → divulgação → nova tentativa na SignPath. Contradição aberta com o RV2 (3 a 5 testadores antes da `v0.2.0`): falta dizer de onde viriam | depois da `v0.2.0` |
+| NB3 | `v0.2.0` → divulgação; a nova tentativa na SignPath ficou para o fim (SS1). Contradição aberta com o RV2 (3 a 5 testadores antes da `v0.2.0`): falta dizer de onde viriam | depois da `v0.2.0` |
 | NB2, NB7 | Avisar "não suportado, pode funcionar" em Apollo, Vibepollo ou Foundation; 3 a 5 "good first issues" reais | depois da `v0.2.0` |
 | MK4 | Trazer o E28 do 0.4 para o 0.3? (decisão do João; o mesmo vale para o E14, do 0.5) | na revisão do 0.3 |
 | MK5 | Jogos como itens no Moonlight ficam fora | decidido: adendo do ADR 0025 (2026-12-21) |
