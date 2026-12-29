@@ -18,6 +18,9 @@ internal sealed partial class AppHost
 
     internal AppUpdateWatch? UpdateWatch { get; private set; }
 
+    /// <summary>Canceled when the app closes.</summary>
+    internal CancellationToken Stopping => _stopping.Token;
+
     /// <param name="testReleases">Only for the proof of the CI: where the versions come from.</param>
     internal void PrepareUpdates(Uri? testReleases)
     {

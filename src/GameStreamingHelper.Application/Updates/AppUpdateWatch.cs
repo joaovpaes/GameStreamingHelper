@@ -27,11 +27,14 @@ public sealed class AppUpdateWatch(
     public static readonly TimeSpan RetryInterval = TimeSpan.FromHours(1);
 
     private DateTimeOffset _nextLook = DateTimeOffset.MinValue;
-    private string? _told;
+    private volatile string? _told;
 
     /// <summary>A version waits for the person: to be downloaded or, if it is on the PC already, to be installed. Raised on a background
     /// thread, once for each version while the app is open, and again when a stream had stopped what the person asked for.</summary>
     public event Action<AppUpdate>? Waiting;
+
+    /// <summary>The person saw this version on the screen of the app: no notice about it.</summary>
+    public void Seen(string version) => _told = version;
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {

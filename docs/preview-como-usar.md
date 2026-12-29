@@ -40,7 +40,12 @@ O instalador põe o app no lugar certo, cria o atalho no Menu Iniciar e aparece 
    aponte o Sunshine para a pasta `GameStreamingHelperApp`: ela é trocada a cada versão. Depois de uma transmissão completa, você pode apagar
    a pasta do zip.
 
-Para passar a uma versão mais nova, por enquanto, baixe e abra o `Setup.exe` dela, sem transmissão no ar. O app ainda não avisa nem atualiza sozinho.
+**Para passar a uma versão mais nova**, há dois caminhos. As configurações e os perfis continuam iguais nos dois.
+
+- **Pelo app:** em **Geral**, no cartão **Recursos em teste**, ligue **Avisar quando sair uma versão nova do app**. Uma vez por dia, fora da transmissão, ele
+  procura uma versão estável mais nova e avisa perto do relógio. Na linha **Atualizações**, também em **Geral**, clique em **Baixar** e depois em **Atualizar
+  agora**: o app fecha e abre de novo sozinho. Deu certo se aparece o aviso "App atualizado". Se a versão nova não entrar, a sua continua funcionando.
+- **À mão:** baixe e abra o `Setup.exe` da versão nova, sem transmissão no ar. Preview nova é sempre à mão: o app só avisa de versão estável.
 
 ### Vindo do SunshineHelper (até a `v0.2.0-rc.1`)
 

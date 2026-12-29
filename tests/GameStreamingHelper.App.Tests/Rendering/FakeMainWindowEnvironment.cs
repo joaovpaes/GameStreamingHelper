@@ -48,6 +48,8 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
 
     public IReadOnlyCollection<CurtainLauncher> FindStores() => InstalledStores;
 
+    public void ExitApp() => Calls.Add("ExitApp");
+
     public void OpenLink(Uri link) => Calls.Add("OpenLink " + link.AbsoluteUri);
 
     public IReadOnlyList<string>? ReadLogLines(int maxLines)

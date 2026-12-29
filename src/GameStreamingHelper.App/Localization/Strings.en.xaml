@@ -184,6 +184,20 @@
     <sys:String x:Key="Update.Done.Text">You are now on version {0}. Your profiles and settings are the same.</sys:String>
     <sys:String x:Key="Update.NotInstalled.Title">The new version did not go in</sys:String>
     <sys:String x:Key="Update.NotInstalled.Text">Most often another program is using the app's folder. Version {0} keeps working. Close the windows open in that folder and try again on the General screen.</sys:String>
+    <sys:String x:Key="Update.Row.None">check automatically</sys:String>
+    <sys:String x:Key="Update.Row.Looking">looking for a new version…</sys:String>
+    <sys:String x:Key="Update.Row.UpToDate">the newest one</sys:String>
+    <sys:String x:Key="Update.Row.Available">{0} is available ({1} MB)</sys:String>
+    <sys:String x:Key="Update.Row.Downloading">downloading {0}: {2}%</sys:String>
+    <sys:String x:Key="Update.Row.Downloaded">{0} is ready. The app closes and opens again by itself in a few seconds.</sys:String>
+    <sys:String x:Key="Update.Row.Installing">closing to update…</sys:String>
+    <sys:String x:Key="Update.Row.LookFailed">it was not possible to look for a new version. Check the internet and try again.</sys:String>
+    <sys:String x:Key="Update.Row.DownloadFailed">the download of {0} did not finish, and nothing changed. Check the internet and the free disk space and try again.</sys:String>
+    <sys:String x:Key="Update.Row.NotInstalled">the new version did not go in, most often because another program is using the app's folder. Close the windows open in it and try again.</sys:String>
+    <sys:String x:Key="Update.Row.StreamOn">there is a stream now, and the app never updates during one. Go on when it ends.</sys:String>
+    <sys:String x:Key="Update.Do.Look">Check now</sys:String>
+    <sys:String x:Key="Update.Do.Download">Download</sys:String>
+    <sys:String x:Key="Update.Do.Install">Update now</sys:String>
     <sys:String x:Key="Crash.Startup.Title">Game Streaming Helper did not start</sys:String>
     <sys:String x:Key="Crash.Startup.Text">The app closes now. Open it again; if this repeats, make a diagnostic package.</sys:String>
 

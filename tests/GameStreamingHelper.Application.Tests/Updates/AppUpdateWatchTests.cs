@@ -182,6 +182,17 @@ public class AppUpdateWatchTests
     }
 
     [Fact]
+    public async Task Versao_que_a_pessoa_ja_viu_na_tela_nao_e_avisada()
+    {
+        await _service.LookAsync(CancellationToken.None);
+        _watch.Seen(_found.Version);
+
+        await RoundAsync();
+
+        _told.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Durante_um_download_nao_procura()
     {
         await RoundAsync();

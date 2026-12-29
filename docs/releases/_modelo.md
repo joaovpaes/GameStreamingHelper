@@ -34,6 +34,7 @@ Say whether this version is signed, and link the policy: https://github.com/joao
 
 ### How to check the file
 Compare the zip's SHA256 with the `SHA256SUMS.txt` on this page (in PowerShell: `Get-FileHash .\file.zip`).
+Leave the `.nupkg` and `releases.stable.json` files alone: the installed app uses them to update itself. (Stable versions only.)
 
 ## Português
 
@@ -71,3 +72,4 @@ Diga se esta versão é assinada e aponte a política: https://github.com/joaovp
 
 ### Como conferir o arquivo
 Compare o SHA256 do zip com o `SHA256SUMS.txt` desta página (no PowerShell: `Get-FileHash .\arquivo.zip`).
+Você não precisa dos arquivos `.nupkg` e `releases.stable.json`: o app instalado os usa para se atualizar. (Só nas versões estáveis.)

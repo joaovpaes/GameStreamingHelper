@@ -42,7 +42,7 @@ public partial class MainWindow
         RefreshElevatedClose();
         FillPlaynite(current);
         FillFeatures();
-        AppVersionText.Text = string.Format(CultureInfo.CurrentCulture, Text("General.About.Version"), _environment.AppVersion);
+        RefreshUpdates();
         GeneralMessage.Text = string.Empty;
         _loadingGeneral = false;
     }
@@ -104,6 +104,7 @@ public partial class MainWindow
         if (await TrySaveAsync(settings => settings with { Language = language }))
         {
             ((App)System.Windows.Application.Current).ApplyLanguage(language);
+            RefreshUpdates();
             GeneralMessage.Text = string.Empty;
         }
     }

@@ -95,6 +95,7 @@ Leia a issue com `python tools/ler_teste_semana.py <etiqueta>` (5 linhas); não 
 - Ramo `release/X.Y`, criado a partir da etiqueta da estável.
 - Correção mínima com teste; preview curta (`vX.Y.1-rc.1`) testada; depois a estável `vX.Y.1`.
 - A mesma correção volta para a `main` num PR.
+- Se já existe uma estável de número maior, publicar com `--latest=false`: o app instalado procura versão nova na "Latest" (ADR 0028, adendo do E4c).
 
 ## Notas de versão (modelo)
 O arquivo `docs/releases/<etiqueta>.md` é o texto da release no GitHub, **público**. Estrutura (a mesma nos dois idiomas,

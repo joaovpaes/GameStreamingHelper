@@ -184,6 +184,20 @@
     <sys:String x:Key="Update.Done.Text">Agora você usa a versão {0}. Seus perfis e configurações continuam iguais.</sys:String>
     <sys:String x:Key="Update.NotInstalled.Title">A versão nova não entrou</sys:String>
     <sys:String x:Key="Update.NotInstalled.Text">Quase sempre é outro programa usando a pasta do app. A versão {0} continua funcionando. Feche as janelas abertas nessa pasta e tente de novo na tela Geral.</sys:String>
+    <sys:String x:Key="Update.Row.None">verificar automaticamente</sys:String>
+    <sys:String x:Key="Update.Row.Looking">procurando uma versão nova…</sys:String>
+    <sys:String x:Key="Update.Row.UpToDate">é a mais nova</sys:String>
+    <sys:String x:Key="Update.Row.Available">a {0} está disponível ({1} MB)</sys:String>
+    <sys:String x:Key="Update.Row.Downloading">baixando a {0}: {2}%</sys:String>
+    <sys:String x:Key="Update.Row.Downloaded">a {0} está pronta. O app fecha e abre de novo sozinho em alguns segundos.</sys:String>
+    <sys:String x:Key="Update.Row.Installing">fechando para atualizar…</sys:String>
+    <sys:String x:Key="Update.Row.LookFailed">não foi possível procurar uma versão nova. Confira a internet e tente de novo.</sys:String>
+    <sys:String x:Key="Update.Row.DownloadFailed">o download da {0} não terminou, e nada mudou. Confira a internet e o espaço livre no disco e tente de novo.</sys:String>
+    <sys:String x:Key="Update.Row.NotInstalled">a versão nova não entrou, quase sempre porque outro programa está usando a pasta do app. Feche as janelas abertas nela e tente de novo.</sys:String>
+    <sys:String x:Key="Update.Row.StreamOn">há uma transmissão agora, e o app nunca se atualiza durante ela. Continue quando ela acabar.</sys:String>
+    <sys:String x:Key="Update.Do.Look">Verificar agora</sys:String>
+    <sys:String x:Key="Update.Do.Download">Baixar</sys:String>
+    <sys:String x:Key="Update.Do.Install">Atualizar agora</sys:String>
     <sys:String x:Key="Crash.Startup.Title">O Game Streaming Helper não abriu</sys:String>
     <sys:String x:Key="Crash.Startup.Text">O app vai fechar agora. Abra de novo; se repetir, gere o pacote de diagnóstico.</sys:String>
 

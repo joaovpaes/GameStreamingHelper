@@ -40,6 +40,9 @@ internal interface IMainWindowEnvironment
     /// <summary>Opens a web page in the user's browser.</summary>
     void OpenLink(Uri link);
 
+    /// <summary>Closes the app, like Exit in the tray: the new version is waiting for it (ADR 0028).</summary>
+    void ExitApp();
+
     /// <summary>The version shown at the foot of the menu (fixed in the tests, so the pictures do not change per release).</summary>
     string AppVersion { get; }
 
@@ -88,6 +91,8 @@ internal sealed class WindowsMainWindowEnvironment : IMainWindowEnvironment
 
     public void OpenLink(Uri link) =>
         Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+
+    public void ExitApp() => ((App)System.Windows.Application.Current).ExitApp();
 
     public IReadOnlyCollection<CurtainLauncher> FindStores() =>
         [.. LauncherCatalog.All.Select(entry => entry.Launcher).Where(launcher => _stores.PathOf(launcher) is not null)];

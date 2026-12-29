@@ -384,7 +384,7 @@ public partial class App : System.Windows.Application
         }
     }
 
-    private void ExitApp()
+    internal void ExitApp()
     {
         IsExiting = true;
         Shutdown();
