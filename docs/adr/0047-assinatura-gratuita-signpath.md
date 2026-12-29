@@ -2,7 +2,7 @@
 
 - Status: aceita
 - Data: — (sem data de decisão registrada; escrito no PR A6, 2026-12-05)
-- Marco: 0.1 (C1 SS0, C6 SS1), 0.3 (E4 SS2)
+- Marco: 0.1 (C1 SS0), 1.0 (SS1 e SS2; adendo de 2026-12-29)
 - Relacionados: 0028 (Velopack), 0036 (esteira), 0040 (lançamento)
 
 ## Contexto
@@ -51,6 +51,18 @@ alerta que não se repetiu.
 
 **Risco:** outra máquina pode receber o alerta, porque o programa continua sem assinatura. O efeito fica restrito ao recurso
 opcional de administrador (ADR 0061).
+
+## Adendo (2026-12-29, aceito pelo autor): a assinatura fica para o fim do projeto
+
+**Problema:** a SignPath recusou a inscrição em 2026-12-07, por falta de visibilidade pública; dá para reaplicar depois. As regras dela
+(<https://signpath.org/terms>, lidas em 2026-12-29) pedem uma "reputação verificável", sem dizer quanto, e que o projeto já esteja publicado na forma que
+será assinada. Nenhuma versão com instalador saiu ainda.
+
+**Decisão:**
+- Nova inscrição só com vários testadores e estrelas, com o projeto consolidado, e depois de publicada uma versão com o instalador. Pode ficar para o fim.
+- SS1 e SS2 viram um item só, **SS1**, no marco 1.0. O E4 termina sem assinatura (sai o E4d, ADR 0028), e nenhum outro item espera por ela.
+
+**Risco:** até lá, o Windows mostra o aviso do SmartScreen a quem baixa o app. O guia de uso explica o que fazer.
 
 ## Alternativas consideradas
 

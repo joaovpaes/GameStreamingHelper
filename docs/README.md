@@ -18,4 +18,4 @@
 | `diagnostico.md` | Relatório de diagnóstico e a ferramenta de diagnóstico externo |
 
 `testes-manuais.md` é só um ponteiro para `testes/`. `assinatura-signpath.md` guarda o texto da inscrição na SignPath
-(recusada; fica até a decisão SS0/SS1). Os registros das fases 0 e 1 e o estudo R1a estão em `historico/`.
+(recusada em 2026-12-07; nova tentativa no fim do projeto, SS1). Os registros das fases 0 e 1 e o estudo R1a estão em `historico/`.

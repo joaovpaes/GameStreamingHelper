@@ -5,6 +5,9 @@ em 2026-12-05). Exigências: <https://signpath.org/terms>. Campo com `*` é obri
 
 ## Antes de enviar
 
+- **Já foi recusada uma vez** (2026-12-07: falta visibilidade pública; dá para reaplicar). Enviar de novo só com vários testadores e estrelas e com uma
+  versão com instalador publicada: a SignPath pede o projeto já publicado na forma que será assinada (SS1; ADR 0047, adendo de 2026-12-29).
+- Atualize o texto de **Reputation** com os números e testadores do dia.
 - Confirme que a sua conta do GitHub tem **verificação em duas etapas** ligada (foto do perfil › **Settings** ›
   **Password and authentication**). A SignPath exige.
 - **Expectativa honesta:** o campo **Reputation** pede prova de que o projeto é muito usado ou confiável, e o projeto é
@@ -69,5 +72,5 @@ was created in November 2026 and has no significant stars, forks or download num
 ## Depois de enviar
 
 - A resposta chega por e-mail. Não há prazo informado nas páginas conferidas.
-- Aprovado: a assinatura na CI é o item **SS1** (C6, junto do A11). Recusado: registre no ADR 0047 e siga sem
+- Aprovado: a assinatura na CI é o item **SS1**. Recusado: registre no ADR 0047 e siga sem
   assinatura.
