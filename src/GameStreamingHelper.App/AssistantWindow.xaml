@@ -57,6 +57,14 @@
                         </StackPanel>
                     </DockPanel>
                 </ContentControl>
+                <Grid x:Name="Track" Margin="{StaticResource Space.Top.6}" Height="{StaticResource Size.ProgressBar}">
+                    <Border Background="{DynamicResource Brush.SurfaceRaised}" CornerRadius="{StaticResource Radius.Small}" />
+                    <Border Background="{DynamicResource Brush.Accent}" CornerRadius="{StaticResource Radius.Small}">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="Progress" ScaleX="0" />
+                        </Border.RenderTransform>
+                    </Border>
+                </Grid>
                 <StackPanel x:Name="Body" Margin="{StaticResource Space.Top.6}" />
                 <ContentControl x:Name="AdministratorCallout" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Callout.Info}">
                     <StackPanel>

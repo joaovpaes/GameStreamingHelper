@@ -36,6 +36,26 @@ public partial class MainWindow
         RefreshHealth();
     }
 
+    /// <summary>The open window of the assistant: another click brings it back to the front.</summary>
+    private AssistantWindow? _assistantWindow;
+
+    private void OnRunAssistant(object sender, RoutedEventArgs e)
+    {
+        if (_assistantWindow is not null)
+        {
+            _assistantWindow.Activate();
+            return;
+        }
+
+        if (_host.Assistant is { } assistant)
+        {
+            assistant.Begin();
+            _assistantWindow = new AssistantWindow(_host, _environment, assistant);
+            _assistantWindow.Closed += (_, _) => _assistantWindow = null;
+            _environment.OpenWindow(_assistantWindow, this);
+        }
+    }
+
     private void LookAtHealth()
     {
         RefreshHealth();

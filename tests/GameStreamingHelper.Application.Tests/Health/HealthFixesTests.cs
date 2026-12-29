@@ -89,6 +89,18 @@ public sealed class HealthFixesTests
         _playnite.Put.ShouldHaveSingleItem().ShouldStartWith(PlayniteData);
     }
 
+    // E5f: it makes its data folder only when it opens.
+    [Fact]
+    public async Task Num_Playnite_recem_instalado_a_extensao_ja_entra()
+    {
+        await RunAsync(HealthFix.InstallProgram, ComponentId.Playnite);
+
+        (await RunAsync(HealthFix.InstallExtension)).ShouldBe(HealthAnswer.None);
+
+        _settings.Playnite.Folder.ShouldBe(PlayniteData);
+        _playnite.Put.ShouldHaveSingleItem().ShouldStartWith(PlayniteData);
+    }
+
     [Fact]
     public async Task Com_o_Playnite_aberto_a_extensao_espera_e_a_pessoa_sabe_por_que()
     {

@@ -1,6 +1,8 @@
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Playnite;
+using GameStreamingHelper.Domain.Components;
 using GameStreamingHelper.Domain.Settings;
+using GameStreamingHelper.Protocol;
 
 namespace GameStreamingHelper.Application.Health;
 
@@ -66,6 +68,12 @@ public sealed class HealthFixes(
     {
         string? folder = settings().Playnite.Folder ?? extension.SuggestFolder(appData);
         var result = extension.Install(folder);
+        if (folder is null && components.All.Any(program => program is { Id: ComponentId.Playnite, Standing: not ComponentStanding.Missing }))
+        {
+            // Just installed, or never opened: it has no data folder yet.
+            (result, folder) = extension.InstallBeforeFirstRun(appData);
+        }
+
         if (result.Outcome != PlayniteExtensionOutcome.Done)
         {
             return result.PlayniteOpen ? HealthAnswer.PlayniteOpen : HealthAnswer.Failed;

@@ -8,8 +8,12 @@ using System.Windows.Threading;
 using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Health;
+using GameStreamingHelper.Application.Tests.Components;
+using GameStreamingHelper.Application.Tests.Setup;
+using GameStreamingHelper.Application.Tests.Sunshine;
 using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Settings;
+using GameStreamingHelper.Infrastructure.Startup;
 using GameStreamingHelper.Protocol;
 using Shouldly;
 using Xunit;
@@ -132,6 +136,26 @@ public sealed class HealthPageTests : IDisposable
         await host.Health!.FixAsync(_rtssClosed, CancellationToken.None);
 
         See(host).Lines[7].ShouldEndWith(" | RTSS did not open. Open it from the Start menu. | [Fix]");
+    });
+
+    // E5f.
+    [Fact]
+    public async Task The_assistant_opens_once_from_here() => await WithHostAsync(switchOn: true, host =>
+    {
+        Sta.Run(() =>
+        {
+            var content = PageLayout.Open(host, _environment, "Health");
+            IsShown(content, "AssistantButton").ShouldBeTrue();
+            Press(content, "AssistantButton");
+            Press(content, "AssistantButton");
+            var window = _environment.Windows.ShouldHaveSingleItem().ShouldBeOfType<AssistantWindow>();
+            window.Close();
+            Press(content, "AssistantButton");
+            _environment.Windows.Count.ShouldBe(2, "the one before was closed");
+            IsShown(PageLayout.Open(host, _environment, "General"), "AssistantButton").ShouldBeFalse();
+            return true;
+        });
+        return Task.CompletedTask;
     });
 
     [Fact]
@@ -375,6 +399,12 @@ public sealed class HealthPageTests : IDisposable
                 () => _streamOn,
                 TimeProvider.System,
                 new NullDiagnosticLog()));
+            FakeInstalled installed = [];
+            var installer = new FakeInstaller(installed);
+            FakeSunshine sunshine = new(string.Empty);
+            host.UseComponents(installed, new FakeDownloads(), installer, installer, new FakePcSetup(installer, sunshine), () => _streamOn);
+            host.UseSunshine(sunshine, string.Empty, () => true, () => _streamOn);
+            host.UseAssistant((_, _) => Task.FromResult(HealthAnswer.None), new WindowsStartupRegistration(@"Software\GameStreamingHelper.Tests\none", "app"), () => _streamOn);
             await check(host);
         }
         finally

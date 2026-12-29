@@ -1,6 +1,8 @@
 using GameStreamingHelper.App.Services;
 using GameStreamingHelper.App.Tests.Rendering;
 using GameStreamingHelper.Application.Tests.Components;
+using GameStreamingHelper.Application.Tests.Setup;
+using GameStreamingHelper.Application.Tests.Sunshine;
 using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Settings;
 using Shouldly;
@@ -38,7 +40,7 @@ public sealed class ComponentHostTests : IDisposable
         var host = await AppHost.StartOfflineAsync(settings with { Features = settings.Features.With(FeatureCatalog.ComponentsKey, true) }, _folder);
         FakeInstalled installed = [];
         var installer = new FakeInstaller(installed);
-        host.UseComponents(installed, new FakeDownloads(), installer, installer, () => false);
+        host.UseComponents(installed, new FakeDownloads(), installer, installer, new FakePcSetup(installer, new FakeSunshine(string.Empty)), () => false);
         host.StartComponentWatch();
 
         // The first look comes 3 minutes after the app opens: closing must cut that wait short.

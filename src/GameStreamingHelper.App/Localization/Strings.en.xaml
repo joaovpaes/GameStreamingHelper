@@ -1163,7 +1163,7 @@
     <sys:String x:Key="Health.Finding.WindowsOld">Older than the one tested with this app. Update it with Windows Update.</sys:String>
     <sys:String x:Key="Health.Finding.WindowsUnknown">It could not be checked.</sys:String>
     <sys:String x:Key="Feature.SetupAssistant.Name">Check whether the PC is ready to stream</sys:String>
-    <sys:String x:Key="Feature.SetupAssistant.Hint">Shows the Health screen on the menu: what is right, what is missing and a button to fix it. The app checks when it opens and after each stream, never during one. Nothing changes unless you click. It also turns on the Programs and Sunshine settings cards, here on the General screen.</sys:String>
+    <sys:String x:Key="Feature.SetupAssistant.Hint">Shows the Health screen on the menu: what is right, what is missing, a button to fix it and the assistant, which does it all at once. The app checks when it opens and after each stream, never during one. Nothing changes unless you click. It also turns on the Programs and Sunshine settings cards, here on the General screen.</sys:String>
     <!-- The assistant that sets the PC up (E5). -->
     <sys:String x:Key="Assistant.Title">Let's get everything ready</sys:String>
     <sys:String x:Key="Assistant.Subtitle">Nothing changes before you see it</sys:String>
@@ -1214,4 +1214,32 @@
     <sys:String x:Key="Assistant.Setting.StartWithWindows.After">every time you sign in to Windows</sys:String>
     <sys:String x:Key="Assistant.Administrator.Title">A single administrator prompt</sys:String>
     <sys:String x:Key="Assistant.Administrator.Text">The installations and changes that need it go together. Before changing Sunshine, the app keeps how it was, and you can undo it later.</sys:String>
+    <sys:String x:Key="Assistant.Run">Run the assistant</sys:String>
+    <sys:String x:Key="Assistant.Finish">Finish</sys:String>
+    <sys:String x:Key="Assistant.Apply.Title">Applying</sys:String>
+    <sys:String x:Key="Assistant.Apply.Lead">First the installations, then the settings. If Windows asks for permission, choose "Yes".</sys:String>
+    <sys:String x:Key="Assistant.Apply.Foot">Do not close the app during this step.</sys:String>
+    <sys:String x:Key="Assistant.Apply.Done.Title">Changes applied</sys:String>
+    <sys:String x:Key="Assistant.Apply.Done.Lead">Everything you chose is done.</sys:String>
+    <sys:String x:Key="Assistant.Apply.Done.Foot">The installed programs stay on the PC.</sys:String>
+    <sys:String x:Key="Assistant.Apply.Left.Title">Part of it did not work</sys:String>
+    <sys:String x:Key="Assistant.Apply.Left.Lead">See why below. Then click Back and apply again: the app only repeats what is missing.</sys:String>
+    <sys:String x:Key="Assistant.Apply.Left.Foot">What worked stays as it is.</sys:String>
+    <sys:String x:Key="Assistant.Task.Install.Playnite">Install Playnite</sys:String>
+    <sys:String x:Key="Assistant.Task.Install.Sunshine">Install Sunshine</sys:String>
+    <sys:String x:Key="Assistant.Task.Install.ViGEmBus">Install the virtual controller (ViGEmBus)</sys:String>
+    <sys:String x:Key="Assistant.Task.Install.Rtss">Install RTSS</sys:String>
+    <sys:String x:Key="Assistant.Task.Install.Extension">Install this app's extension in Playnite</sys:String>
+    <sys:String x:Key="Assistant.Task.Update.Playnite">Update Playnite</sys:String>
+    <sys:String x:Key="Assistant.Task.Update.Sunshine">Update Sunshine</sys:String>
+    <sys:String x:Key="Assistant.Task.Update.ViGEmBus">Update the virtual controller (ViGEmBus)</sys:String>
+    <sys:String x:Key="Assistant.Task.Update.Rtss">Update RTSS</sys:String>
+    <sys:String x:Key="Assistant.Task.Update.Extension">Update this app's extension in Playnite</sys:String>
+    <sys:String x:Key="Assistant.Task.Sunshine">Keep a copy and set up Sunshine</sys:String>
+    <sys:String x:Key="Assistant.Task.SunshineLog">Read the log of Sunshine</sys:String>
+    <sys:String x:Key="Assistant.Task.StartWithWindows">Open with Windows</sys:String>
+    <sys:String x:Key="Assistant.Line.Waiting">Waiting its turn</sys:String>
+    <sys:String x:Key="Assistant.Line.Working">Doing it now</sys:String>
+    <sys:String x:Key="Assistant.Line.Done">Done</sys:String>
+    <sys:String x:Key="Assistant.Skipped">Not done, because it needs something above that did not work.</sys:String>
 </ResourceDictionary>

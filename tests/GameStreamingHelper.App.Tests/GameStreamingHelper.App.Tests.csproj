@@ -37,6 +37,7 @@
     <Compile Include="..\GameStreamingHelper.Application.Tests\Components\FakeComponents.cs" Link="Shared\FakeComponents.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\DesktopWindows\FakeDesktopWindowList.cs" Link="Shared\FakeDesktopWindowList.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\Sunshine\FakeSunshine.cs" Link="Shared\FakeSunshine.cs" />
+    <Compile Include="..\GameStreamingHelper.Application.Tests\Setup\FakePcSetup.cs" Link="Shared\FakePcSetup.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\Session\FakeSessionSnapshotStore.cs" Link="Shared\FakeSessionSnapshotStore.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\Session\ListDiagnosticLog.cs" Link="Shared\ListDiagnosticLog.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\Session\TestProfiles.cs" Link="Shared\TestProfiles.cs" />

@@ -1,6 +1,7 @@
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Features;
+using GameStreamingHelper.Application.Setup;
 using GameStreamingHelper.Infrastructure.Components;
 using GameStreamingHelper.Infrastructure.Playnite;
 
@@ -18,21 +19,32 @@ internal sealed partial class AppHost
 
     internal ComponentWatch? ComponentWatch { get; private set; }
 
+    /// <summary>The installer of <see cref="Components"/> for the whole PC, which the assistant also uses to change Sunshine in the same prompt.</summary>
+    private TogetherInstaller? _together;
+
     internal void PrepareComponents()
     {
         _componentDownloads = new ComponentDownloads();
+        var administrator = new AdministratorInstaller();
         UseComponents(
             new WindowsInstalledComponents(() => Settings.Current.Playnite.Folder),
             _componentDownloads,
             new PlayniteInstaller(new FilePlayniteFiles().IsPlayniteOpen),
-            new AdministratorInstaller(),
+            administrator,
+            administrator,
             () => IsStreamOn(_store));
     }
 
     internal void UseComponents(
-        IInstalledComponents installed, IComponentDownloads downloads, IComponentInstaller forThePerson, IComponentInstaller forThePc, Func<bool> streamOn)
+        IInstalledComponents installed,
+        IComponentDownloads downloads,
+        IComponentInstaller forThePerson,
+        IComponentInstaller forThePc,
+        IPcSetup together,
+        Func<bool> streamOn)
     {
-        Components = new ComponentService(installed, downloads, forThePerson, forThePc, streamOn, TimeProvider.System, _diagnosticLog);
+        _together = new TogetherInstaller(forThePc, together);
+        Components = new ComponentService(installed, downloads, forThePerson, _together, streamOn, TimeProvider.System, _diagnosticLog);
         ComponentWatch = new ComponentWatch(Components, new FeatureFlags(Settings), streamOn, TimeProvider.System, _diagnosticLog);
     }
 

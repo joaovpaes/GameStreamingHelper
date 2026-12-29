@@ -1163,7 +1163,7 @@
     <sys:String x:Key="Health.Finding.WindowsOld">Mais antigo que o testado com este app. Atualize pelo Windows Update.</sys:String>
     <sys:String x:Key="Health.Finding.WindowsUnknown">Não deu para conferir.</sys:String>
     <sys:String x:Key="Feature.SetupAssistant.Name">Conferir se o PC está pronto para transmitir</sys:String>
-    <sys:String x:Key="Feature.SetupAssistant.Hint">Mostra a tela Saúde no menu: o que está certo, o que falta e um botão para corrigir. O app confere ao abrir e depois de cada transmissão, nunca durante ela. Nada muda sem você clicar. Também liga os cartões Programas e Configuração do Sunshine, aqui na tela Geral.</sys:String>
+    <sys:String x:Key="Feature.SetupAssistant.Hint">Mostra a tela Saúde no menu: o que está certo, o que falta, um botão para corrigir e o assistente, que resolve tudo de uma vez. O app confere ao abrir e depois de cada transmissão, nunca durante ela. Nada muda sem você clicar. Também liga os cartões Programas e Configuração do Sunshine, aqui na tela Geral.</sys:String>
     <!-- The assistant that sets the PC up (E5). -->
     <sys:String x:Key="Assistant.Title">Vamos deixar tudo pronto</sys:String>
     <sys:String x:Key="Assistant.Subtitle">Nada é alterado sem você ver antes</sys:String>
@@ -1214,4 +1214,32 @@
     <sys:String x:Key="Assistant.Setting.StartWithWindows.After">sempre que você entra no Windows</sys:String>
     <sys:String x:Key="Assistant.Administrator.Title">Um único pedido de administrador</sys:String>
     <sys:String x:Key="Assistant.Administrator.Text">As instalações e os ajustes que precisam dele vão juntos. Antes de mudar o Sunshine, o app guarda como ele estava, e dá para desfazer depois.</sys:String>
+    <sys:String x:Key="Assistant.Run">Rodar o assistente</sys:String>
+    <sys:String x:Key="Assistant.Finish">Concluir</sys:String>
+    <sys:String x:Key="Assistant.Apply.Title">Aplicando</sys:String>
+    <sys:String x:Key="Assistant.Apply.Lead">Primeiro as instalações, depois os ajustes. Se o Windows pedir permissão, escolha "Sim".</sys:String>
+    <sys:String x:Key="Assistant.Apply.Foot">Não feche o app durante este passo.</sys:String>
+    <sys:String x:Key="Assistant.Apply.Done.Title">Mudanças aplicadas</sys:String>
+    <sys:String x:Key="Assistant.Apply.Done.Lead">Tudo o que você escolheu foi feito.</sys:String>
+    <sys:String x:Key="Assistant.Apply.Done.Foot">Os programas instalados ficam no PC.</sys:String>
+    <sys:String x:Key="Assistant.Apply.Left.Title">Uma parte não deu certo</sys:String>
+    <sys:String x:Key="Assistant.Apply.Left.Lead">Veja abaixo o motivo. Depois, clique em Voltar e aplique de novo: o app só repete o que falta.</sys:String>
+    <sys:String x:Key="Assistant.Apply.Left.Foot">O que deu certo continua valendo.</sys:String>
+    <sys:String x:Key="Assistant.Task.Install.Playnite">Instalar o Playnite</sys:String>
+    <sys:String x:Key="Assistant.Task.Install.Sunshine">Instalar o Sunshine</sys:String>
+    <sys:String x:Key="Assistant.Task.Install.ViGEmBus">Instalar o controle virtual (ViGEmBus)</sys:String>
+    <sys:String x:Key="Assistant.Task.Install.Rtss">Instalar o RTSS</sys:String>
+    <sys:String x:Key="Assistant.Task.Install.Extension">Instalar a extensão deste app no Playnite</sys:String>
+    <sys:String x:Key="Assistant.Task.Update.Playnite">Atualizar o Playnite</sys:String>
+    <sys:String x:Key="Assistant.Task.Update.Sunshine">Atualizar o Sunshine</sys:String>
+    <sys:String x:Key="Assistant.Task.Update.ViGEmBus">Atualizar o controle virtual (ViGEmBus)</sys:String>
+    <sys:String x:Key="Assistant.Task.Update.Rtss">Atualizar o RTSS</sys:String>
+    <sys:String x:Key="Assistant.Task.Update.Extension">Atualizar a extensão deste app no Playnite</sys:String>
+    <sys:String x:Key="Assistant.Task.Sunshine">Guardar uma cópia e ajustar o Sunshine</sys:String>
+    <sys:String x:Key="Assistant.Task.SunshineLog">Ler o registro do Sunshine</sys:String>
+    <sys:String x:Key="Assistant.Task.StartWithWindows">Abrir junto com o Windows</sys:String>
+    <sys:String x:Key="Assistant.Line.Waiting">Na fila</sys:String>
+    <sys:String x:Key="Assistant.Line.Working">Fazendo agora</sys:String>
+    <sys:String x:Key="Assistant.Line.Done">Pronto</sys:String>
+    <sys:String x:Key="Assistant.Skipped">Não foi feito, porque depende de algo acima que não deu certo.</sys:String>
 </ResourceDictionary>

@@ -355,6 +355,9 @@ public static class DiagnosticEvents
     /// <summary>A button of the Health screen did what it says, or could not.</summary>
     public static DiagnosticEvent HealthFix { get; } = new(7025, "health-fix");
 
+    /// <summary>The assistant did one of the small things of its "Apply" step, or could not. The programs and Sunshine have events of their own.</summary>
+    public static DiagnosticEvent Setup { get; } = new(7026, "setup");
+
     public static DiagnosticEvent SunshineLogEvent { get; } = new(7021, "sunshine-log-event");
 
     public static DiagnosticEvent DevicesReadFailed { get; } = new(8001, "devices-read-failed");
@@ -567,6 +570,7 @@ public static class DiagnosticEvents
         SunshineSetupFailed,
         HealthNotRead,
         HealthFix,
+        Setup,
         SunshineLogEvent,
         DevicesReadFailed,
         DevicesInvalid,

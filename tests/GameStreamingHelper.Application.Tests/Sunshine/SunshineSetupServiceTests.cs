@@ -320,6 +320,62 @@ public sealed class SunshineSetupServiceTests
         Looked().State!.Standing.ShouldBe(SunshineStanding.Ready);
     }
 
+    // E5f: the assistant shows the changes by itself, and may ask while the card looks at the files.
+    [Fact]
+    public async Task O_assistente_aplica_os_arquivos_que_ele_mostrou()
+    {
+        var service = NewService();
+        (var state, var seen) = service.Foresee(withSunshine: false, withViGEmBus: false);
+        state.Changes.Count.ShouldBe(2);
+        seen.ShouldBe(_sunshine.Files);
+
+        (await service.ApplyAsync(seen!, SunshineParts.Screen, CancellationToken.None)).ShouldBe(SunshineAnswer.Applied);
+
+        service.State!.ShouldSatisfyAllConditions(now => now.CanUndo.ShouldBeTrue(), now => now.Answer.ShouldBe(SunshineAnswer.Applied));
+        (await service.ApplyAsync(seen!, SunshineParts.Commands, CancellationToken.None)).ShouldBe(SunshineAnswer.Changed, "they are not those anymore");
+        _streamOn = true;
+        (await service.ApplyAsync(_sunshine.Files!, SunshineParts.Commands, CancellationToken.None)).ShouldBe(SunshineAnswer.StreamOn);
+        _sunshine.Asked.Count.ShouldBe(2);
+        service.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Com_o_cartao_ocupado_o_assistente_sabe_que_nada_foi_pedido()
+    {
+        var service = Looked();
+        _sunshine.Hold = new TaskCompletionSource();
+        var card = service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+
+        (await service.ApplyAsync(_sunshine.Files!, SunshineParts.All, CancellationToken.None)).ShouldBeNull();
+        service.Answered(new SunshineSetupResult(SunshineSetupOutcome.StreamOn, 63)).ShouldBe(SunshineAnswer.StreamOn);
+
+        _sunshine.Hold.SetResult();
+        await card;
+        service.State!.Answer.ShouldBe(SunshineAnswer.Applied);
+        _sunshine.Asked.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_mudanca_que_foi_com_a_instalacao_aparece_no_cartao()
+    {
+        var service = NewService();
+
+        service.Answered(new SunshineSetupResult(SunshineSetupOutcome.NotAllowed, null)).ShouldBe(SunshineAnswer.NotAllowed);
+
+        service.State!.Answer.ShouldBe(SunshineAnswer.NotAllowed);
+        _log.Events.ShouldBe([DiagnosticEvents.SunshineSetupFailed]);
+    }
+
+    [Fact]
+    public void De_um_Sunshine_por_instalar_nao_ha_arquivos_vistos()
+    {
+        _sunshine.IsInstalled = false;
+
+        NewService().Foresee(withSunshine: true, withViGEmBus: true).Seen.ShouldBeNull();
+        NewService().Foresee(withSunshine: false, withViGEmBus: true).ShouldSatisfyAllConditions(
+            now => now.Seen.ShouldBeNull(), now => now.State.Standing.ShouldBe(SunshineStanding.Missing));
+    }
+
     private SunshineSetupService NewService() => new(_sunshine, Programs, () => _programsThere, () => _streamOn, _log);
 
     private SunshineSetupService Looked()

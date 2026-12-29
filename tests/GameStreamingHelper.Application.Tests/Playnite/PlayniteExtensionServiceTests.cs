@@ -338,6 +338,52 @@ public sealed class PlayniteExtensionServiceTests
         _service.Install(Folder).ShouldBe(new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, PlayniteExtensionState.Installed));
     }
 
+    // E5f: the assistant installs Playnite, which only makes its data folder when it opens.
+    [Fact]
+    public void Num_playnite_que_nunca_abriu_a_extensao_ja_fica_esperando()
+    {
+        _files.Directories.Clear();
+        _files.Files.Remove(Folder + "\\config.json");
+
+        (PlayniteExtensionResult result, string? folder) = _service.InstallBeforeFirstRun("C:\\Users\\me\\AppData\\Roaming");
+
+        _files.Replaced.ShouldBe([(Source, Target)]);
+        folder.ShouldBe(Folder);
+
+        // Windows makes the folders above along with it.
+        _files.Directories.Add(Folder);
+        result.Outcome.ShouldBe(PlayniteExtensionOutcome.Done);
+        _service.GetState(Folder).ShouldBe(PlayniteExtensionState.Installed);
+        _service.SuggestFolder("C:\\Users\\me\\AppData\\Roaming").ShouldBe(Folder);
+    }
+
+    [Fact]
+    public void Num_playnite_que_ja_abriu_e_a_instalacao_de_sempre()
+    {
+        _service.InstallBeforeFirstRun("C:\\Users\\me\\AppData\\Roaming").Folder.ShouldBe(Folder);
+        _service.GetState(Folder).ShouldBe(PlayniteExtensionState.Installed);
+    }
+
+    [Fact]
+    public void Antes_da_primeira_vez_tambem_ha_o_que_recusar()
+    {
+        _files.Files.Remove(Folder + "\\config.json");
+        _files.Directories.Add(Target);
+        _files.Files[Target + "\\extension.yaml"] = Manifest("0.1.0", "Other");
+        _service.InstallBeforeFirstRun("C:\\Users\\me\\AppData\\Roaming").Folder.ShouldBeNull("it is not this extension");
+
+        _files.Directories.Remove(Target);
+        _files.Files.Remove(Target + "\\extension.yaml");
+        _files.Throw = new UnauthorizedAccessException();
+        var (failed, folder) = _service.InstallBeforeFirstRun("C:\\Users\\me\\AppData\\Roaming");
+        (failed.Outcome, folder).ShouldBe((PlayniteExtensionOutcome.Failed, null));
+
+        _files.Throw = null;
+        _files.Files.Remove(Source + "\\extension.yaml");
+        _service.InstallBeforeFirstRun("C:\\Users\\me\\AppData\\Roaming").Result.State.ShouldBe(PlayniteExtensionState.SourceMissing);
+        _files.Replaced.ShouldBeEmpty();
+    }
+
     private sealed class FakeFiles : IPlayniteFiles
     {
         public bool PlayniteOpen { get; set; }

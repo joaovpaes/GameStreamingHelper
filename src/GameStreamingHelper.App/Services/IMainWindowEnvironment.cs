@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Windows;
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Domain.Launcher;
@@ -38,6 +39,9 @@ internal interface IMainWindowEnvironment
 
     /// <summary>Opens a web page in the user's browser.</summary>
     void OpenLink(Uri link);
+
+    /// <summary>Opens another window over the main one.</summary>
+    void OpenWindow(Window window, Window owner);
 
     /// <summary>Closes the app, like Exit in the tray: the new version is waiting for it (ADR 0028).</summary>
     void ExitApp();
@@ -88,6 +92,12 @@ internal sealed class WindowsMainWindowEnvironment : IMainWindowEnvironment
 
     public void OpenLink(Uri link) =>
         Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+
+    public void OpenWindow(Window window, Window owner)
+    {
+        window.Owner = owner;
+        window.Show();
+    }
 
     public void ExitApp() => ((App)System.Windows.Application.Current).ExitApp();
 

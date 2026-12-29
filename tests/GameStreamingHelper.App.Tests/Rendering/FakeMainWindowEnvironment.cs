@@ -1,3 +1,4 @@
+using System.Windows;
 using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Playnite;
@@ -49,6 +50,11 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
     public IReadOnlyCollection<CurtainLauncher> FindStores() => InstalledStores;
 
     public void ExitApp() => Calls.Add("ExitApp");
+
+    /// <summary>The windows asked for, which are never shown.</summary>
+    public List<Window> Windows { get; } = [];
+
+    public void OpenWindow(Window window, Window owner) => Windows.Add(window);
 
     public void OpenLink(Uri link) => Calls.Add("OpenLink " + link.AbsoluteUri);
 

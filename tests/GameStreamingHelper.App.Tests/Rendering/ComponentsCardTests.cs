@@ -7,6 +7,8 @@ using System.Windows.Media.Imaging;
 using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Tests.Components;
+using GameStreamingHelper.Application.Tests.Setup;
+using GameStreamingHelper.Application.Tests.Sunshine;
 using GameStreamingHelper.Domain.Components;
 using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Settings;
@@ -281,7 +283,7 @@ public sealed class ComponentsCardTests : IDisposable
         var host = await AppHost.StartOfflineAsync(settings with { Features = settings.Features.With(FeatureCatalog.ComponentsKey, switchOn) }, _folder);
         try
         {
-            host.UseComponents(_installed, _downloads, _forThePerson, _forThePc, () => false);
+            host.UseComponents(_installed, _downloads, _forThePerson, _forThePc, new FakePcSetup(_forThePc, new FakeSunshine(string.Empty)), () => false);
             await check(host);
         }
         finally

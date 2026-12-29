@@ -171,7 +171,10 @@ O desenho é o das páginas 7 e 18 a 25 do protótipo do autor. O que ele mostra
    meio não estraga nada, e ele pode ser aberto de novo pela tela Saúde.
    - O que falta e o app precisa (Playnite, Sunshine, ViGEmBus, extensão) não pode ser desmarcado; o RTSS e qualquer atualização, sim.
    - Quem usa o Playnite portátil é avisado de informar a pasta antes, para o app não instalar outro.
-   - A janela só ganha o botão que a abre no E5f, quando **Aplicar** existir.
+   - O botão que a abre fica na tela Saúde, e só apareceu com o E5f, quando **Aplicar** passou a existir.
+   - **Aplicar (E5f)** faz só o que falta, nesta ordem: programas com o ajuste do Sunshine junto (item 6), extensão do Playnite, registro do Sunshine e abrir com o
+     Windows. O que falha não impede o resto: a linha diz o motivo e, ao aplicar de novo, só o que falta é feito. Com transmissão, nada começa.
+   - A extensão entra também no Playnite recém-instalado que ainda não foi aberto: a pasta de dados dele é criada só com ela, e o Playnite faz o resto ao abrir.
 6. **Um aviso do Windows só (E5e):** um modo novo do auxiliar instala os programas escolhidos e ajusta o Sunshine em seguida (adendo do ADR 0017).
 7. **Desfazer:** o do Sunshine é o do E52. Programas instalados ficam (decisão do E21, item 8). O que o app ajusta em si mesmo volta pela tela Geral.
 8. **Interruptor:** `app.setupAssistant`, desligado de fábrica na primeira prévia. Ligado, abre sozinho uma vez, em quem nunca o terminou.
