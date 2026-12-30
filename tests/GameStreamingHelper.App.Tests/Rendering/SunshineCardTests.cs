@@ -217,7 +217,7 @@ public sealed class SunshineCardTests : IDisposable
         string[] names = Sta.Run(() => Lines(Open(host))[0].Children.OfType<TextBlock>().Select(AutomationProperties.GetName).ToArray());
 
         names[1].ShouldBe("Before: ensure_active");
-        names[3].ShouldBe("After: disabled");
+        names[2].ShouldBe("After: disabled");
     });
 
     // E13h: the covers, over real files.
@@ -496,7 +496,7 @@ public sealed class SunshineCardTests : IDisposable
             IsShown(content, "UndoSunshineButton"),
             IsShown(content, "ApplySunshineButton") ? (string)apply.Content : null,
             [.. Choices(content).Select(choice => (string)choice.Content)],
-            [.. Lines(content).Select(line => line.Children.OfType<TextBlock>().Select(text => text.Text).Where(text => text != "›").ToArray())]);
+            [.. Lines(content).Select(line => line.Children.OfType<TextBlock>().Select(text => text.Text).ToArray())]);
     });
 
     private static bool IsShown(FrameworkElement content, string name) => ((UIElement)content.FindName(name)).Visibility == Visibility.Visible;
