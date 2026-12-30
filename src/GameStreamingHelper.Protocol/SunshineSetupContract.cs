@@ -36,6 +36,9 @@ public static class SunshineSetupContract
     /// <summary>The folder of the Trigger and of the gate, inside the app's data (ADR 0028, section 2).</summary>
     public const string ProgramsFolder = "bin";
 
+    /// <summary>What the gate gets instead of a program: it finds the Playnite of the person by itself (ADR 0062, addendum 16).</summary>
+    public const string OpenPlaynite = "--playnite";
+
     /// <summary>Neither file of Sunshine comes near this size.</summary>
     public const int MaxFileBytes = 4 * 1024 * 1024;
 

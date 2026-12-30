@@ -1,7 +1,7 @@
 # TA4b (F-7): the published gate (GameStreamingHelper.LaunchWait) against a Playnite of pretend, on the CI runner.
 # Replaces steps 1, 3, 4 and 5 of the manual script f7-porteiro-reabre-playnite (docs/testes).
-#   1. Playnite open, no game, no desktop mode: the gate asks it to quit, starts it again, and ends (exit 0) when it
-#      closes.
+#   1. "--playnite" (addendum 16 of ADR 0062): with no Playnite on the PC the gate ends at once (exit 0). With one, it finds it by itself. That one
+#      is open, with no game and no desktop mode: the gate asks it to quit, starts it again, and ends (exit 0) when it closes.
 #   2. A game still running: nothing is closed ("GameRunning").
 #   3. A program opened in the stream holds it (CE3): inside a group like Sunshine's, the gate lists it and leaves after it.
 #   4. The same when Playnite closes by itself: the gate tells the app, and does what it answers.
@@ -66,7 +66,7 @@ function Wait-Until([scriptblock]$Condition, [int]$Seconds = 30) {
 # Only the pretend programs of this run (never a real Playnite on a machine that is not disposable).
 function Stop-Ours { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($work, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force }
 
-function Start-Gate { $p = Start-Process $GateExe -ArgumentList "`"$fullscreen`"" -PassThru; $null = $p.Handle; $p }
+function Start-Gate([string]$Program = "`"$fullscreen`"") { $p = Start-Process $GateExe -ArgumentList $Program -PassThru; $null = $p.Handle; $p }
 
 # Closes the pretend Playnite(s) the way the real one is closed, until the gate is over.
 function Stop-AllUntilGateEnds($Gate, [string]$Exe) {
@@ -129,6 +129,10 @@ function Open-GameFromRestartedPlaynite([string]$Command) {
     Assert-That (Wait-Until $shown) 'the second Playnite opened the administrator game'
 }
 
+# Where the installer of Playnite says it put it.
+$entry = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Playnite_is1'
+if (Test-Path $entry) { throw 'There is a real Playnite here.' }
+
 $helper = $null
 $playniteClosed = $null
 $game = $null
@@ -138,18 +142,26 @@ try {
     Copy-Item (Join-Path (Split-Path $FakePlayniteExe) '*') $fullscreenFolder -Recurse -Force
     Remove-Item $recordPath -ErrorAction SilentlyContinue
 
-    # --- 1. Playnite open: it is closed, started again, and the gate ends when it closes ------------------
+    # --- 1. "--playnite": none on the PC, and then one that is open ---------------------------------------
+    $mark = Get-LogMark
+    $gate = Start-Gate '--playnite'
+    Assert-That ($gate.WaitForExit(10000) -and $gate.ExitCode -eq 0) 'with no Playnite on the PC, the gate ends at once and exits 0'
+    Assert-That (Wait-LogLine $mark 'ending: failed to start (Playnite not found)') 'the log says why'
+    $null = New-Item $entry -Force
+    Set-ItemProperty $entry InstallLocation "$fullscreenFolder\"
+
     $first = Start-Process $fullscreen -PassThru
     $null = $first.Handle
     Assert-That (Wait-Until { (Get-StartCount) -eq 1 }) 'the pretend Playnite is open'
     $mark = Get-LogMark
-    $gate = Start-Gate
-    Assert-That (Wait-LogLine $mark "an instance was already open: no") 'the gate started Playnite again'
+    $gate = Start-Gate '--playnite'
+    Assert-That (Wait-LogLine $mark "an instance was already open: no") 'the gate found Playnite and started it again'
     $log = Get-LogSince $mark
     Assert-That ($log.Contains("reopening ${name}: it closed in")) 'the log says it asked Playnite to quit and it closed'
     Assert-That ($first.WaitForExit(10000)) 'the first Playnite is gone'
     # The second start is written a moment after the first one is gone: wait for it instead of counting at once.
     Assert-That (Wait-Until { (Get-StartCount) -eq 2 } 10) 'Playnite was started a second time'
+    Assert-That ((Get-Content (Join-Path $fullscreenFolder 'started.log'))[1].EndsWith(" $fullscreenFolder")) 'in its own folder, not in the one of the gate'
     Assert-That (-not $gate.HasExited) 'the gate keeps waiting while Playnite is open'
     Stop-AllUntilGateEnds $gate $fullscreen
     Assert-That ($gate.ExitCode -eq 0) 'closing Playnite ends the gate, which exits 0 (the stream would end)'
@@ -253,7 +265,7 @@ finally {
     if ($playniteClosed) { $playniteClosed.Dispose() }
     Stop-Ours
     Get-Process 'GameStreamingHelper.LaunchWait' -ErrorAction SilentlyContinue | Where-Object { $_.Id -eq $gate.Id } | Stop-Process -Force
-    Remove-Item $recordPath -ErrorAction SilentlyContinue
+    Remove-Item $recordPath, $entry -ErrorAction SilentlyContinue
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }
 exit 0

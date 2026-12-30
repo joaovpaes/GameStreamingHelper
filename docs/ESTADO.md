@@ -2,10 +2,9 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E22** (apps Playnite e Resgate no Sunshine, na instalação)
+- **Próximo: E22b** (o app cria o aplicativo do Playnite no Sunshine; ADR 0027, decisão do E22). O E22a ensinou o porteiro a achar o Playnite
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
-  com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. O E22 cria os apps no Sunshine. **Testado pelo João**
-  em 2026-12-29: ok; o **Aplicar** só rodou na CI
+  com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok; o **Aplicar** só rodou na CI
 - **Instalar e atualizar (E4, T8, E21, E52):** cartões na tela Geral, cada um com interruptor desligado de fábrica: `app.updates`,
   `app.components` e `app.sunshineSetup`; a pasta fixa (`programs.fixedFolder`) vale sempre no app instalado (ADRs 0017, 0027 e 0028)
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu

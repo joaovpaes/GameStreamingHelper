@@ -280,6 +280,28 @@ abria. O código do Playnite faz a pergunta de modo seguro também no modo janel
 **Riscos:** se uma extensão quebrou a abertura do Playnite durante a transmissão, a pergunta não aparece nessa volta; aparece na abertura seguinte, se
 ele quebrar de novo. Com o app fechado durante a espera, o modo janela volta só no próximo fim, como antes.
 
+### 16. Adendo (2026-12-29, E22a, decisão técnica do Claude, com a autonomia dada pelo autor para o E22): o porteiro acha o Playnite sozinho
+
+**Problema:** o E22 vai criar o aplicativo do Playnite no Sunshine (ADR 0027, decisão do E22). Quem grava lá é o auxiliar de administrador, que não recebe caminho
+nenhum (ADR 0017, seção 12). Ele também não pode procurar o Playnite: a pasta fica em lugares que qualquer programa da pessoa muda, e o administrador do aviso do Windows
+pode ser outra conta.
+
+**Decisão:** `GameStreamingHelper.LaunchWait.exe --playnite`. Com essa palavra no lugar do programa, o porteiro procura o `Playnite.FullscreenApp.exe` nesta ordem:
+1. a pasta informada no app (`playnite.folder`), para quem usa o Playnite portátil;
+2. a pasta que o instalador do Playnite registrou para esta pessoa;
+3. `%LOCALAPPDATA%\Playnite`, a pasta de fábrica dele.
+
+- Só vale pasta com caminho completo e com o programa dentro. Daí em diante nada muda: valem as regras de 1 a 15.
+- **Sem Playnite no PC:** o porteiro sai na hora, com código 0, e o log diz `ending: failed to start (Playnite not found)` (item 5).
+- **Pasta de trabalho:** a do Playnite, como a pessoa teria ao abrir por ele. Sem isso, seria a do porteiro, e um programa aberto pelo Playnite a deixaria em uso.
+- **O caminho escrito continua valendo:** quem já usa o porteiro com o caminho do Playnite não precisa mudar nada.
+- O Playnite que mudar de pasta depois continua abrindo, sem mexer no Sunshine.
+
+**Riscos:** um programa da pessoa pode trocar uma dessas três pastas e pôr outro no lugar do Playnite. Ele já podia trocar o próprio Playnite, que fica numa pasta dela, e
+tudo roda sem administrador.
+
+**Prova na CI:** `WindowsPlayniteLocatorTests`, e o porteiro publicado em `scripts/ci-smoke-launchwait.ps1`, sem nenhum Playnite e com um registrado.
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,

@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace GameStreamingHelper.FakePlaynite;
 
 // "Playnite.FullscreenApp.exe --shutdown" drops a flag next to the program and ends; any other start
-// records itself in started.log and waits for the flag (for at most two minutes), then ends.
+// records itself in started.log, with the folder it was started in, and waits for the flag (for at most two minutes), then ends.
 // restart.flag: the next start opens the program again and ends, as Playnite does after its automatic backup.
 // open.flag: the running one opens the program whose path is written there, as Playnite opens a game.
 // The flag is written by one process and deleted by another: while the other still has it open, the
@@ -21,7 +21,7 @@ internal static class Program
             return 0;
         }
 
-        Retry(() => File.AppendAllText(Path.Combine(folder, "started.log"), DateTimeOffset.Now.ToString("O") + Environment.NewLine));
+        Retry(() => File.AppendAllText(Path.Combine(folder, "started.log"), $"{DateTimeOffset.Now:O} {Environment.CurrentDirectory}{Environment.NewLine}"));
         string restart = Path.Combine(folder, "restart.flag");
         if (File.Exists(restart) && Retry(() => File.Delete(restart)))
         {
