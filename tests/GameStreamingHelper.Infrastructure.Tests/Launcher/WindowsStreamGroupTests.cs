@@ -23,6 +23,9 @@ public sealed partial class WindowsStreamGroupTests : IDisposable
         nint job = CreateJobObjectW(0, 0);
         try
         {
+            // Windows gives ping its console host (conhost) as it starts, and what is born in a group joins it. Its first line says that
+            // the host is already there, outside the group.
+            _program.StandardOutput.ReadLine().ShouldNotBeNull();
             WindowsStreamGroupReport.Members(job).ShouldBe([]);
             AssignProcessToJobObject(job, _program.Handle).ShouldBeTrue();
 
