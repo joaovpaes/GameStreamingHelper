@@ -12,6 +12,7 @@
 | `historico/` | Registros antigos (não ler na rotina) |
 | `MAPA-DO-CODIGO.md` | Onde fica cada área do código |
 | `ajuste-por-jogo.md` | Guia de ajuste por jogo e por aparelho (o que fica com o usuário) |
+| `guia-playnite.md` | Guia do Playnite: bibliotecas, capas, controle, tema e extensões (o que fica com o usuário) |
 | `matriz-dispositivos.md` | Aparelhos, controles e jogos de referência e os resultados das baterias |
 | `interruptores.md` | Registro dos interruptores de recurso |
 | `preview-como-usar.md` | Como instalar e testar uma versão (vai no zip como `LEIA-ME.md`) |

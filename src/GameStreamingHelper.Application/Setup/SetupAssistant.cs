@@ -313,6 +313,27 @@ public sealed class SetupAssistant(
         }
     }
 
+    /// <summary>The conclusion follows the PC: the person may come back from doing what was left.</summary>
+    public async Task LookAgainAsync(CancellationToken cancellationToken)
+    {
+        if (!State.IsOver || Interlocked.Exchange(ref _looking, 1) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await health.CheckAsync(cancellationToken).ConfigureAwait(false);
+
+            // The same is not said again: the screen would be drawn from the top.
+            Publish(state => state.IsOver && health.State.Items is { } items && !items.SequenceEqual(state.Items ?? []) ? state with { Items = items } : state);
+        }
+        finally
+        {
+            Volatile.Write(ref _looking, 0);
+        }
+    }
+
     public void Choose(Func<SetupChoice, SetupChoice> change)
     {
         ArgumentNullException.ThrowIfNull(change);

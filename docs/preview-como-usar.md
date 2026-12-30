@@ -321,7 +321,8 @@ O assistente junta num lugar só o que a tela Saúde conserta item por item. Nad
 
 4. Em **Verificar**, clique em **Testar**: a tela principal muda para 1280 × 720 por 10 segundos e volta sozinha, como numa transmissão. Deu certo se você viu a
    troca; clique em **Sim, mudou**. O teste é opcional.
-5. A conclusão diz se falta algo que só você pode fazer.
+5. A conclusão diz se falta algo que só você pode fazer, e se atualiza quando você volta para ela. Dali também saem o tema Solaris (opcional) e o
+   [guia do Playnite](https://github.com/joaovpaes/GameStreamingHelper/blob/main/docs/guia-playnite.md): bibliotecas, capas, controle e extensões.
 
 O assistente também abre sozinho uma vez, na primeira vez que a janela do app aparece com a opção marcada.
 

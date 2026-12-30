@@ -30,7 +30,7 @@ public partial class AssistantWindow : Window
     private readonly Dictionary<string, ApplyLine> _lines = [];
 
     /// <summary>What the body was drawn from: the same is not drawn again, so the keyboard stays where it is.</summary>
-    private (SetupStep Step, SetupPlan? Plan, bool IsOver)? _drawn;
+    private (SetupStep Step, SetupPlan? Plan, bool IsOver, IReadOnlyList<HealthItem>? Items)? _drawn;
 
     /// <param name="host">The app.</param>
     /// <param name="environment">What is outside of it.</param>
@@ -47,6 +47,7 @@ public partial class AssistantWindow : Window
         _assistant.Changed += OnAssistantChanged;
         Closed += (_, _) => _assistant.Changed -= OnAssistantChanged;
         Loaded += (_, _) => Look();
+        Activated += (_, _) => _host.Fire(Task.Run(() => _assistant.LookAgainAsync(_host.Stopping)), "ui", "LookAgainForAssistant");
         Refresh();
     }
 
@@ -60,7 +61,7 @@ public partial class AssistantWindow : Window
     private void Refresh()
     {
         var state = _assistant.State;
-        if (_drawn != (state.Step, state.Plan, state.IsOver))
+        if (_drawn != (state.Step, state.Plan, state.IsOver, state.Items))
         {
             if (_drawn?.Step != state.Step || state.IsOver)
             {
@@ -68,7 +69,7 @@ public partial class AssistantWindow : Window
                 BodyScroll.ScrollToTop();
             }
 
-            _drawn = (state.Step, state.Plan, state.IsOver);
+            _drawn = (state.Step, state.Plan, state.IsOver, state.Items);
             Body.Children.Clear();
             _lines.Clear();
             DrawBody(state);
@@ -269,32 +270,84 @@ public partial class AssistantWindow : Window
         GuideButton.SetResourceReference(ContentProperty, "General.Tuning.Open");
         if (state.IsSunshineNew)
         {
-            var text = RowParts.Text("Text.Caption", "Assistant.End.Sunshine.Text");
-            var open = new Button { VerticalAlignment = VerticalAlignment.Center, Margin = this.Space("Space.Left.4") };
-            open.SetResourceReference(StyleProperty, "Button.Secondary");
-            open.SetResourceReference(PaddingProperty, "Space.Button");
-            open.SetResourceReference(ContentProperty, "Health.Do.OpenPage");
-            open.Click += (_, _) => OpenPage(MainWindow.SunshinePage, text, "Assistant.OpenFailed");
-            DockPanel.SetDock(open, Dock.Right);
-            AddLeft(new DockPanel { Children = { RowParts.Tile(this, "Icon.Brightness"), open, Texts(RowParts.Text("Text.Strong", "Assistant.End.Sunshine"), text) } });
+            AddLeft(WithButton(
+                Tip("Icon.Brightness", "Assistant.End.Sunshine"), "Health.Do.OpenPage", text => OpenPage(MainWindow.SunshinePage, text, "Assistant.OpenFailed")));
         }
 
         foreach (var item in state.Left)
         {
-            AddLeft(Found(item));
+            // The others are fixed in the Health screen, where the main button leads.
+            AddLeft(item.Fix == HealthFix.OpenPlaynite
+                ? WithButton(Found(item), "Health.Do.OpenPlaynite", text => _host.Fire(OpenPlayniteAsync(item, text), "ui", "OpenPlayniteFromAssistant"))
+                : Found(item));
         }
 
-        AddGroup("Assistant.End.Playnite");
-        AddBoxed(Tip("Icon.Library", "Assistant.End.Libraries"));
-        AddBoxed(Tip("Icon.Download", "Assistant.End.Covers"));
+        AddPair(Tip("Icon.Library", "Assistant.End.Libraries"), Tip("Icon.Download", "Assistant.End.Covers"));
+        AddPair(
+            WithButton(
+                Tip("Icon.Wand", "Assistant.End.Theme"),
+                "Assistant.End.Theme.Open",
+                text => OpenPage(MainWindow.SolarisInPlaynite, text, "Assistant.End.Theme.OpenFailed")),
+            Tip("Icon.Controller", "Assistant.End.Extensions"));
+
+        var failed = RowParts.Text("Text.Caption");
+        failed.Visibility = Visibility.Collapsed;
+        var guide = new Button { HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
+        guide.SetResourceReference(StyleProperty, "Button.Link");
+        guide.SetResourceReference(ContentProperty, "Assistant.End.PlayniteGuide");
+        guide.Click += (_, _) => OpenPage(MainWindow.PlayniteGuide, failed, "Assistant.OpenFailed");
+        Body.Children.Add(guide);
+        Body.Children.Add(failed);
     }
 
-    private void AddLeft(UIElement content)
+    private async Task OpenPlayniteAsync(HealthItem item, TextBlock answer)
     {
-        var row = new Border { Child = content };
-        row.SetResourceReference(StyleProperty, "Row.Boxed");
-        LeftList.Children.Add(row);
+        if (_host.Health is not { } health)
+        {
+            return;
+        }
+
+        await Task.Run(() => health.FixAsync(item, _host.Stopping));
+        if (health.State is { Answer: not HealthAnswer.None and var said } state && state.Answered == item.Subject)
+        {
+            answer.Text = this.Words("Health.Answer." + said);
+        }
     }
+
+    /// <param name="row">What <see cref="Tip"/> or <see cref="Found"/> made.</param>
+    /// <param name="label">The UI string of the button.</param>
+    /// <param name="click">What it does, with the sentence of the row, where it can say how it went.</param>
+    private DockPanel WithButton(DockPanel row, string label, Action<TextBlock> click)
+    {
+        var sentence = row.Children.OfType<StackPanel>().Single().Children.OfType<TextBlock>().Last();
+        var button = new Button { VerticalAlignment = VerticalAlignment.Center, Margin = this.Space("Space.Left.4") };
+        button.SetResourceReference(StyleProperty, "Button.Secondary");
+        button.SetResourceReference(PaddingProperty, "Space.Button");
+        button.SetResourceReference(ContentProperty, label);
+        button.Click += (_, _) => click(sentence);
+        DockPanel.SetDock(button, Dock.Right);
+        row.Children.Insert(1, button); // before the texts, which take the room that is left
+        return row;
+    }
+
+    /// <summary>Two boxes side by side, as tall as each other.</summary>
+    private void AddPair(UIElement left, UIElement right)
+    {
+        var pair = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
+                new ColumnDefinition { Width = new GridLength(this.Space("Space.Left.2").Left) },
+                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
+            },
+            Children = { Boxed(left), Boxed(right) },
+        };
+        Grid.SetColumn(pair.Children[1], 2);
+        Body.Children.Add(pair);
+    }
+
+    private void AddLeft(UIElement content) => LeftList.Children.Add(Boxed(content));
 
     private DockPanel Tip(string icon, string text) => new()
     {
@@ -446,11 +499,13 @@ public partial class AssistantWindow : Window
         Body.Children.Add(title);
     }
 
-    private void AddBoxed(UIElement content)
+    private void AddBoxed(UIElement content) => Body.Children.Add(Boxed(content));
+
+    private static Border Boxed(UIElement content)
     {
-        var row = new Border { Child = content };
-        row.SetResourceReference(StyleProperty, "Row.Boxed");
-        Body.Children.Add(row);
+        var box = new Border { Child = content };
+        box.SetResourceReference(StyleProperty, "Row.Boxed");
+        return box;
     }
 
     private StackPanel Texts(params UIElement[] lines)
@@ -523,6 +578,7 @@ public partial class AssistantWindow : Window
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
             answer.Text = string.Format(CultureInfo.CurrentCulture, this.Words(failed), page);
+            answer.Visibility = Visibility.Visible;
         }
     }
 
