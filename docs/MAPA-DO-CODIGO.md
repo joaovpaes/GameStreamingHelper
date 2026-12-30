@@ -428,6 +428,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 
 - `LW/Program.cs`, `A/Launcher/LaunchWaitService.cs`, `D/Launcher/LaunchWaitRule.cs`, `I/Launcher/WindowsLaunchWaitTarget.cs`; `A/Launcher/LauncherModule.cs`: o Playnite
   como peça do snapshot
+- Achar o Playnite sozinho, com `--playnite` (adendo 16): `I/Launcher/WindowsPlayniteLocator.cs`
 - Reabrir o Playnite já aberto (F-7): `D/Launcher/PlayniteRestartRule.cs`, `I/Launcher/WindowsPlayniteRestartProbe.cs`
 - Reabrir o modo janela no fim (módulo `playnite-desktop`): `D/Launcher/PlayniteReopenRule.cs`, `A/Playnite/PlayniteDesktopModule.cs`,
   `I/Launcher/WindowsPlayniteDesktop.cs`. A espera pela tela cheia que ainda fecha (adendo 15): `A/Playnite/PlayniteDesktopReturn.cs`

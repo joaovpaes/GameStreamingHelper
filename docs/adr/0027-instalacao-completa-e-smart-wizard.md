@@ -1,7 +1,7 @@
 # 0027. Instalação completa e smart wizard (dependências, apps do Sunshine, Playnite, modo resgate)
 
-- Status: planejada; as partes do E21 (programas de terceiros) e do E52 (mudar o Sunshine) decididas em 2026-12-29
-- Data: 2026-12-29 (E21 e E52)
+- Status: planejada; as partes do E21 (programas de terceiros), do E52 (mudar o Sunshine), do E5 (assistente) e do E22 (apps no Sunshine) decididas em 2026-12-29
+- Data: 2026-12-29 (E21, E52, E5 e E22)
 - Marco: 0.3 (E21, E22, E13)
 - Relacionados: 0028 (Velopack), 0041 (dependências), 0024 (RTSS), 0042 (ViGEmBus), 0058 (monitor virtual), P4, P8
 
@@ -196,6 +196,35 @@ O desenho é o das páginas 7 e 18 a 25 do protótipo do autor. O que ele mostra
 - **E5f:** o passo Aplicar.
 - **E5g:** o passo Verificar, a conclusão e a abertura na primeira vez.
 
+## Decisão do E22 (2026-12-29, decisões técnicas do Claude, com a autonomia dada pelo autor para o E22): o Playnite no Sunshine
+
+Conferido no código do Sunshine v2026.914 (`process.cpp`) e no do Playnite (`CmdLineOptions.cs`, `PlayniteUriHandler.cs`).
+
+1. **Uma parte nova na mudança do Sunshine**, na mesma regra do E52, com antes e depois e Desfazer: **o aplicativo que abre o Playnite**.
+   - **Criar:** só quando nenhum aplicativo abre o Playnite nem chama o Trigger, e nenhum já se chama `Playnite`. Os da pessoa ficam como estão.
+   - **O comando** é o porteiro com `--playnite` (ADR 0062, adendo 16). Assim o auxiliar de administrador não recebe nem procura caminho nenhum, e o aplicativo serve
+     também para o Playnite portátil.
+   - **Passar pelo porteiro:** o aplicativo que abre a tela cheia do Playnite direto ganha o porteiro na frente, com o mesmo caminho. Sem ele, com o Playnite já
+     aberto, a transmissão não acaba quando o Playnite fecha (ADR 0062). Comando de administrador, comando com variável e o modo janela com `--startfullscreen` ficam
+     como estão.
+   - Os comandos do Trigger no aplicativo novo vêm da parte **Comandos**, que já existia.
+2. **`--hidesplashscreen` fica de fora:** a cortina já cobre a abertura, e esse caminho nunca foi testado com ela.
+3. **Desfazer** tira o aplicativo criado só se ele ainda está como o app deixou.
+4. **Só com o Playnite no PC** ou marcado para instalar. Se a instalação dele falhar, o aplicativo não é criado.
+5. **O Resgate não é criado no E22.** Ele abriria `--rescue`, que só passa a existir no E13. Um item no Moonlight que não faz nada seria um defeito. O E13 o acrescenta
+   por este mesmo caminho.
+6. **Tela cheia do Playnite:** o app confere se a primeira configuração do Playnite foi feita (sem ela, o Playnite mostra uma mensagem no PC e abre o modo janela) e se
+   o controle está ligado na tela cheia. Ele só avisa e abre o Playnite: as opções dele são da pessoa.
+7. **Tema Solaris:** só uma sugestão na conclusão, pelo endereço oficial de complementos do Playnite, que pergunta antes de instalar. O app não baixa nem troca
+   tema (P5, ADR 0067). Isto corrige o "recomendado (marcado)" do Contexto.
+8. **Interruptores:** nenhum novo. Tudo fica dentro de `app.sunshineSetup` e `app.setupAssistant`, desligados de fábrica.
+
+**Divisão (um PR por parte):**
+- **E22a:** o porteiro acha o Playnite sozinho.
+- **E22b:** criar o aplicativo e passar os que existem pelo porteiro, no cartão do Sunshine.
+- **E22c:** o mesmo no assistente e na tela Saúde, com a conferência da tela cheia do Playnite.
+- **E22d:** a conclusão, com o guia do Playnite e o Solaris opcional.
+
 ## Alternativas consideradas
 
 - **Gravar pela página do Sunshine (E52):** é a interface oficial dele, mas pede o usuário e a senha, que o app não guarda (P11), e regrava o arquivo inteiro.
@@ -206,7 +235,9 @@ O desenho é o das páginas 7 e 18 a 25 do protótipo do autor. O que ele mostra
 - **winget (E21):** instala sempre a versão mais nova, que pode não ter sido aprovada; pode faltar ou estar bloqueado; e não pode rodar como administrador (S5).
 - **Trocar `gamepad_driver` antes de instalar o ViGEmBus (E5):** deixaria a transmissão sem controle se a instalação falhasse.
 - **Dois avisos do Windows, um para instalar e outro para ajustar (E5):** já funcionava com os cartões, mas o plano pede um só, e o segundo aviso parece erro.
-- As do E22: a registrar com ele.
+- **Pôr no Sunshine o caminho do Playnite que o app achou (E22):** o auxiliar de administrador teria de receber um caminho de quem não é administrador, ou ler o
+  registro da pessoa. Com o porteiro procurando, ele grava sempre o mesmo comando.
+- **Criar já o aplicativo do Resgate, sem função (E22):** apareceria no Moonlight e não faria nada até o E13.
 
 ## Consequências
 

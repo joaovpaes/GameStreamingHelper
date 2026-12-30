@@ -23,6 +23,7 @@
     <Compile Include="..\GameStreamingHelper.Infrastructure\Diagnostics\FileDiagnosticLog.cs" Link="Linked\FileDiagnosticLog.cs" />
     <Compile Include="..\GameStreamingHelper.Infrastructure\Launcher\LaunchWaitRelease.cs" Link="Linked\LaunchWaitRelease.cs" />
     <Compile Include="..\GameStreamingHelper.Infrastructure\Launcher\WindowsLaunchWaitTarget.cs" Link="Linked\WindowsLaunchWaitTarget.cs" />
+    <Compile Include="..\GameStreamingHelper.Infrastructure\Launcher\WindowsPlayniteLocator.cs" Link="Linked\WindowsPlayniteLocator.cs" />
     <Compile Include="..\GameStreamingHelper.Infrastructure\Launcher\WindowsPlayniteRestartProbe.cs" Link="Linked\WindowsPlayniteRestartProbe.cs" />
     <Compile Include="..\GameStreamingHelper.Infrastructure\Launcher\WindowsPlayniteSafeStart.cs" Link="Linked\WindowsPlayniteSafeStart.cs" />
     <Compile Include="..\GameStreamingHelper.Infrastructure\Launcher\WindowsStreamGroupReport.cs" Link="Linked\WindowsStreamGroupReport.cs" />
