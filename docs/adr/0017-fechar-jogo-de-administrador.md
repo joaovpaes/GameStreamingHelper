@@ -375,6 +375,8 @@ um pedido só, confere os serviços, a limpeza, o arquivo que falta e o RTSS abe
    comando não tem caminho do Playnite: o porteiro o procura quando a transmissão começa, sem administrador (ADR 0062, adendo 16).
    O E13e acrescentou `rescue`: criar o aplicativo `Resgate (Rescue)`, sempre com o mesmo nome e o mesmo comando (o porteiro da pasta fixa com `--rescue`), sem
    administrador. O nome é um só para os dois idiomas: o auxiliar calcula a mudança sozinho e não sabe qual a pessoa usa.
+   O E13g acrescentou as **capas** do Moonlight: oito nomes fixos, no máximo um por aplicativo (`playnitebrand`, `rescuegreen`…). O auxiliar recebe só o nome e
+   calcula o caminho: um PNG na pasta `covers`, dentro da pasta fixa. A imagem que a pessoa já usa só muda se ela escolher outra, e o Desfazer a devolve.
 2. **Só muda o que a pessoa viu:** a impressão (SHA-256 dos dois arquivos) tem de bater com o que está no PC. Bate de novo com o Sunshine já parado.
 3. **Só o Sunshine instalado em `Program Files`:** a pasta vem do serviço `SunshineService`, no registro, onde só administradores gravam. Em outra pasta, link no caminho ou
    arquivo que não se entende: recusa.
@@ -397,6 +399,9 @@ iniciam o `sc.exe` e o `icacls.exe` do Windows.
 - Quem já grava na pasta do Sunshine, porque alguém a abriu, já pode rodar o que quiser como administrador por ele: o auxiliar não aumenta isso.
 - Um programa com o nome `sunshine.exe` pode atrapalhar a conferência de que o Sunshine ficou de pé, nunca mudar o que é gravado.
 - Os comandos do Sunshine passam a rodar um arquivo que qualquer programa da pessoa pode trocar, sem administrador (ADR 0028, Consequências).
+- **Capas (E13g):** o Sunshine, que roda como `SYSTEM`, lê um arquivo numa pasta onde a pessoa grava e o envia ao aparelho pareado. Um programa da pessoa pode trocar a
+  imagem. Se conseguir pôr no lugar um link simbólico (o Windows só deixa com administrador ou com o Modo de Desenvolvedor), o Sunshine leria outro arquivo do PC, e só
+  um aparelho já pareado o receberia. Aceito: quem está pareado já vê e controla o PC. Nada é executado.
 
 **Revisão de segurança separada (2026-12-29):** aprovada com consertos, todos feitos: o administrador que voltava ao desfazer, o registro apagado quando a volta falhava, o
 estado do serviço pelo nome do programa, e links acima da pasta de configuração.

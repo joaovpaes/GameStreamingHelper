@@ -226,7 +226,7 @@ public sealed class SunshineCardTests : IDisposable
             .. Enum.GetNames<SunshineStanding>().Select(name => "Standing." + name),
             .. Enum.GetNames<SunshineNote>().Where(name => name != "None").Select(name => "Note." + name),
             .. Enum.GetNames<SunshineAnswer>().Select(name => "Answer." + name),
-            .. Enum.GetNames<SunshineChangeKind>().Where(name => name != nameof(SunshineChangeKind.Option)).Select(name => "Change." + name),
+            .. Enum.GetNames<SunshineChangeKind>().Where(name => name is not (nameof(SunshineChangeKind.Option) or nameof(SunshineChangeKind.Cover))).Select(name => "Change." + name),
             .. new[] { SunshineSetup.ScreenOption, SunshineSetup.FrameSizeOption, SunshineSetup.Av1Option, SunshineSetup.GamepadOption, SunshineSetup.GamepadDriverOption, SunshineSetup.LogLevelOption }.Select(name => "Option." + name),
             .. SunshineSetupContract.EachPart.SelectMany(part => new[] { "Part." + part, $"Part.{part}.Hint" }),
         ];

@@ -66,7 +66,7 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Diagnóstico do jogo de administrador e do foco](diagnostico-admin-foco.md) | diagnóstico de 2026-11-30 | — | arquivado | evidência já colhida (diagnóstico de 2026-11-30) |
 | [Ajustes do Playnite durante a transmissão](e12c-ajustes-playnite-sessao.md) | E12c | — | a automatizar | Playnite (uso-do-dia-a-dia.md) |
 | [Restaurar o PC pelo menu do Playnite](e12d-restaurar-pelo-menu-playnite.md) | E12d | — | a automatizar | Playnite (uso-do-dia-a-dia.md) |
-| [Modo resgate pelo Moonlight e pelo Playnite](e13-modo-resgate.md) | E13 | `main` depois do E13f | pendente | — |
+| [Modo resgate pelo Moonlight e pelo Playnite](e13-modo-resgate.md) | E13 | `main` depois do E13f | testado no PC | — |
 | [Prova da cortina: abrir e fechar sem o Windows aparecer](e23-prova-da-cortina.md) | E23 (critério de saída do 0.2, ADR 0034) | v0.2.0-preview.8 com as correções #579 e #580 | automatizado | `tools/tablet_e2e.ps1 -Only cortina -Rounds 10` |
 | [Cortina de transição ligada à transmissão](e23c-cortina-ligacao.md) | E23c | — | a automatizar | S-ADB (tablet) |
 | [Cortina de transição: lojas à frente e aviso A/B](e23d-cortina-launchers.md) | E23d (#418) | — | a automatizar | S-ADB (tablet) |

@@ -12,9 +12,7 @@ public static class SunshineRequest
     public static string Apply(string sid, SunshineFiles files, SunshineParts parts)
     {
         ArgumentNullException.ThrowIfNull(files);
-        return string.Join(
-            ' ',
-            [SunshineSetupContract.ApplyVerb, sid, files.Fingerprint, .. SunshineSetupContract.EachPart.Where(part => parts.HasFlag(part)).Select(SunshineSetupContract.NameOf)]);
+        return string.Join(' ', [SunshineSetupContract.ApplyVerb, sid, files.Fingerprint, .. SunshineSetupContract.NamesOf(parts)]);
     }
 
     public static string Undo(string sid, SunshineFiles files)

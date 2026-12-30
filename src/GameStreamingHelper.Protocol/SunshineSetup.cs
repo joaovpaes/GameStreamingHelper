@@ -57,7 +57,8 @@ public static partial class SunshineSetup
     public static SunshineParts PartOf(SunshineChange change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        return IsOfTheRescue(change) ? SunshineParts.Rescue
+        return change.Kind == SunshineChangeKind.Cover ? SunshineCovers.At(change.After)
+            : IsOfTheRescue(change) ? SunshineParts.Rescue
             : change.Kind == SunshineChangeKind.Application || change.IsOfNewApp || PutsPlayniteThroughTheGate(change) ? SunshineParts.App
             : change.Kind != SunshineChangeKind.Option ? SunshineParts.Commands
             : _video.Any(option => option.Name == change.Name) ? SunshineParts.Video
@@ -85,7 +86,7 @@ public static partial class SunshineSetup
             SetOption(ref conf, ScreenOption, ScreenOff, changes);
         }
 
-        if (parts.HasFlag(SunshineParts.App) && CanRunFrom(folder) && apps is not null && !OpenPlaynite(conf, ref apps, folder, changes))
+        if (parts.HasFlag(SunshineParts.App) && CanRunFrom(folder) && apps is not null && !OpenPlaynite(conf, ref apps, folder, parts, changes))
         {
             return null;
         }
@@ -99,7 +100,12 @@ public static partial class SunshineSetup
             }
         }
 
-        if (parts.HasFlag(SunshineParts.Rescue) && CanRunFrom(folder) && apps is not null && !OpenRescue(ref apps, folder, changes))
+        if (parts.HasFlag(SunshineParts.Rescue) && CanRunFrom(folder) && apps is not null && !OpenRescue(ref apps, folder, parts, changes))
+        {
+            return null;
+        }
+
+        if ((parts & SunshineCovers.All) != SunshineParts.None && CanRunFrom(folder) && apps is not null && !SetCovers(ref apps, folder, parts, changes))
         {
             return null;
         }
@@ -159,6 +165,7 @@ public static partial class SunshineSetup
             bool wasUndone = change switch
             {
                 { Kind: SunshineChangeKind.Option } => UndoOption(ref conf, change),
+                { Kind: SunshineChangeKind.Cover } => UndoCover(ref apps, change),
                 _ when SunshineProgramText.AnyGone([change.Before, change.UndoBefore], isGone) => false,
                 { WasElevated: true } when change.Before == change.After && change.UndoBefore == change.UndoAfter => false,
                 // The gate opens the stream without it; Sunshine by itself does not.

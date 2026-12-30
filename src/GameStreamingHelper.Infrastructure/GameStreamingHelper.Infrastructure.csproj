@@ -26,6 +26,11 @@
     <PackageReference Include="Velopack" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The pictures Moonlight shows for Playnite and for the rescue mode, made by tools/gerar_capas.py (ADR 0027, decision of E13g). -->
+    <EmbeddedResource Include="Sunshine\Covers\*.png" LogicalName="Covers.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- No package is needed for the named-pipe ACL: PipeSecurity, PipeAccessRule and
        NamedPipeServerStreamAcl live in the System.IO.Pipes *namespace* and ship with the
        framework on a -windows TFM. "System.IO.Pipes.AccessControl" is the name of the

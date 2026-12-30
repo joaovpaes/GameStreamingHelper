@@ -73,10 +73,13 @@ where a vulnerability matters most:
   command. It finds Sunshine by its Windows service, only inside Program Files, works out the change by itself, and writes only that:
   Sunshine's screen options off, the commands of the Trigger and of the gate, never as administrator, one application named Playnite that opens
   the gate, when there is none, one with a fixed name that opens the rescue mode by the same gate, and a few options with fixed values
-  (video of an AMD card, virtual controller, level of the log). The list used to undo is in a folder
+  (video of an AMD card, virtual controller, level of the log). It may also give those two applications a picture, chosen by a fixed name; the
+  auxiliary works out the path, always inside the app's own folder. The list used to undo is in a folder
   only administrators can write in. The scheduled task above cannot reach these modes. Anything that makes it write something else, elsewhere,
   or a command that runs as administrator, is in scope, also when undoing: a Trigger that once ran as administrator does not go back to it.
-  Known and accepted: any program running as you can show you that same UAC prompt.
+  Known and accepted: any program running as you can show you that same UAC prompt. Also accepted: Sunshine, running as `SYSTEM`, reads those
+  pictures from a folder you can write in and sends them to paired devices, so a program that can already create symbolic links could make it send
+  another file, only to a device you have paired.
 - **Both at once, for the setup assistant** (ADR 0017, section 13). The mode `set-up-pc` of the auxiliary does the two items above, one after the
   other, with a single UAC prompt: the same fixed names, the same refusals. On a PC without Sunshine there are no files to have seen, and it says so;
   the auxiliary then only changes the Sunshine it has just installed itself, never one that was there before. The scheduled task cannot reach it.
@@ -166,9 +169,12 @@ importam principalmente:
   `undo-sunshine`, recebe nomes fixos e a impressão dos dois arquivos que o usuário viu, nunca um caminho, um valor ou um comando. Ele acha o
   Sunshine pelo serviço do Windows, só dentro de Program Files, calcula a mudança sozinho e grava só ela: as opções de tela do Sunshine
   desligadas, os comandos do Trigger e do porteiro, nunca como administrador, um aplicativo chamado Playnite que abre o porteiro, quando não há nenhum, e algumas
-  opções com valores fixos (vídeo de placa AMD, controle virtual, nível do log). A lista usada para desfazer fica numa pasta onde só administradores gravam. A tarefa agendada acima não alcança estes modos. Qualquer forma de fazê-lo gravar outra coisa, em outro lugar, ou um
+  opções com valores fixos (vídeo de placa AMD, controle virtual, nível do log). Também pode dar uma imagem a esses aplicativos, escolhida por um nome
+  fixo; o caminho quem calcula é o auxiliar, sempre dentro da pasta do app. A lista usada para desfazer fica numa pasta onde só administradores gravam. A tarefa agendada acima não alcança estes modos. Qualquer forma de fazê-lo gravar outra coisa, em outro lugar, ou um
   comando que rode como administrador, está no escopo, também ao desfazer: um Trigger que rodava como administrador não volta a rodar assim.
-  Conhecido e aceito: qualquer programa rodando como você pode mostrar esse mesmo aviso do UAC.
+  Conhecido e aceito: qualquer programa rodando como você pode mostrar esse mesmo aviso do UAC. Também aceito: o Sunshine, que roda como `SYSTEM`,
+  lê essas imagens de uma pasta onde você grava e as envia aos aparelhos pareados; um programa que já consiga criar links simbólicos poderia fazê-lo
+  enviar outro arquivo, só para um aparelho que você pareou.
 - **Os dois de uma vez, para o assistente** (ADR 0017, seção 13). O modo `set-up-pc` do auxiliar faz os dois itens acima, um depois do outro, com um
   aviso só do UAC: os mesmos nomes fixos, as mesmas recusas. Num PC sem Sunshine não há arquivos que você pudesse ter visto, e o pedido diz isso; o
   auxiliar então só muda o Sunshine que ele mesmo acabou de instalar, nunca um que já estava lá. A tarefa agendada não alcança este modo.

@@ -469,3 +469,5 @@
 2026-12-29 | - | E40 | feito | #689 | - | feat(profiles): Tell the person to try a new device with a game (E40) | 55 | 0 | nao
 2026-12-29 | - | D-PERFIL-AVISO-LONGE | feito | #689 | - | feat(profiles): Tell the person to try a new device with a game (E40) | 55 | 0 | nao
 2026-12-30 | - | E22 | feito | #694 | - | feat(setup): Lead from the conclusion to a complete Playnite (E22d) | 266 | 1 | nao
+2026-12-30 | - | E13 | feito | #700 | - | feat(rescue): Open the rescue mode from Playnite's menu (E13f) | 176 | 0 | nao
+2026-12-30 | - | E13 | testado no PC | #700 | - | Joao, 2026-12-30, pelo celular (main 11877a3f): Resgate aberto pelo Moonlight e pelo menu do Playnite, Abrir o Playnite, Fechar, Aplicar e Desfazer no Sunshine; 13 de 13 modulos devolvidos, 0 ERROR. O caso do app travado de verdade so foi provado na CI | 176 | 0 | nao
