@@ -56,7 +56,17 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
 
     public void OpenWindow(Window window, Window owner) => Windows.Add(window);
 
-    public void OpenLink(Uri link) => Calls.Add("OpenLink " + link.AbsoluteUri);
+    /// <summary>Nothing on the PC opens links like that.</summary>
+    public bool LinkFails { get; set; }
+
+    public void OpenLink(Uri link)
+    {
+        Calls.Add("OpenLink " + link.AbsoluteUri);
+        if (LinkFails)
+        {
+            throw new System.ComponentModel.Win32Exception();
+        }
+    }
 
     public IReadOnlyList<string>? ReadLogLines(int maxLines)
     {

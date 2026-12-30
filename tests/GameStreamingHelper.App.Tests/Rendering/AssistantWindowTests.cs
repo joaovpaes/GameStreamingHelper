@@ -322,7 +322,7 @@ public sealed class AssistantWindowTests : IDisposable
             seen => seen.Title.ShouldBe("Almost there"),
             seen => seen.Trial.ShouldBeNull(),
             seen => seen.Left.ShouldBe(["User and password of Sunshine", "Playnite in Sunshine"]),
-            seen => seen.Rows.ShouldBe(2, "what makes Playnite nicer"),
+            seen => seen.Rows.ShouldBe(0, "what makes Playnite nicer is in pairs"),
             seen => seen.Buttons.ShouldBe(["[Open the Health screen]"]));
 
         Sta.Run(() =>
@@ -336,6 +336,67 @@ public sealed class AssistantWindowTests : IDisposable
             return true;
         });
         _environment.Calls.ShouldBe(["OpenLink https://localhost:47990/"]);
+    });
+
+    // E22d: what only the person can choose in Playnite, each with the way there.
+    [Fact]
+    public async Task The_conclusion_leads_to_what_makes_Playnite_complete() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        await GoToTheEndAsync(assistant, "end");
+
+        (string[] tips, string? problem) = Sta.Run(() =>
+        {
+            var body = (StackPanel)Open(host, assistant).FindName("Body");
+            var pairs = body.Children.OfType<Grid>().SelectMany(pair => pair.Children.OfType<Border>()).ToArray();
+            ClickOn(pairs[2]);
+            ClickOn(body);
+            _environment.LinkFails = true;
+            ClickOn(pairs[2]);
+            return (pairs.Select(pair => TextsOf(pair)[0]).ToArray(), TextsOf(pairs[2])[1]);
+        });
+
+        tips.ShouldBe(["Connect your libraries", "Download covers and pictures", "Solaris theme (optional)", "Recommended extensions"]);
+        _environment.Calls.Take(2).ShouldBe(
+        [
+            "OpenLink playnite://playnite/installaddon/Solaris_b6e50d04-24ae-4ecd-bd3a-080367930992",
+            "OpenLink https://github.com/joaovpaes/GameStreamingHelper/blob/main/docs/guia-playnite.md",
+        ]);
+        problem.ShouldBe("Playnite did not open. Open it once from the Start menu and try again.");
+    });
+
+    // E22d: the first setup of Playnite is up to the person, and the conclusion follows when they come back.
+    [Fact]
+    public async Task The_conclusion_opens_Playnite_and_follows_what_the_person_did() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        await GoToTheEndAsync(assistant, "end");
+        _found = [.. _found, new HealthItem(HealthSubject.Playnite, HealthLevel.Attention, HealthFinding.PlayniteNotSetUp, HealthFix.OpenPlaynite)];
+        await assistant.LookAgainAsync(CancellationToken.None);
+        See(host, assistant).ShouldSatisfyAllConditions(
+            seen => seen.Title.ShouldBe("Almost there"), seen => seen.Left.ShouldBe(["Playnite"]));
+
+        _fixAnswer = HealthAnswer.PlayniteOpened;
+        string answer = Sta.Run(() =>
+        {
+            var left = ((StackPanel)Open(host, assistant).FindName("LeftList")).Children.OfType<Border>().Single();
+            string before = TextsOf(left)[1];
+
+            // Clicked from inside the dispatcher, like a real click: what comes after the wait goes back to this thread.
+            Dispatcher.CurrentDispatcher.Invoke(() => ClickOn(left));
+            var limit = DateTime.UtcNow.AddSeconds(30);
+            while (TextsOf(left)[1] == before && DateTime.UtcNow < limit)
+            {
+                Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                Thread.Sleep(10);
+            }
+
+            return TextsOf(left)[1];
+        });
+        answer.ShouldStartWith("Playnite is open.");
+        _fixed.ShouldBe([HealthFix.OpenPlaynite]);
+
+        _found = [.. _found.SkipLast(1)];
+        await assistant.LookAgainAsync(CancellationToken.None);
+        See(host, assistant).Title.ShouldBe("Everything is ready to stream");
     });
 
     [Fact]
@@ -663,6 +724,17 @@ public sealed class AssistantWindowTests : IDisposable
 
     private static string TextOf(FrameworkElement content, string name) => ((TextBlock)content.FindName(name)).Text;
 
+    private Task<HealthAnswer> FixAsync(HealthItem item)
+    {
+        _fixed.Add(item.Fix);
+        return Task.FromResult(_fixAnswer);
+    }
+
+    /// <summary>The one button of a row, or the one that is by itself in the body.</summary>
+    private static void ClickOn(FrameworkElement place) =>
+        (place is Border { Child: DockPanel row } ? row.Children : ((StackPanel)place).Children).OfType<Button>().Single()
+            .RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
     private void PressIn(AppHost host, SetupAssistant assistant, string button) => Sta.Run(() =>
     {
         Press(Open(host, assistant), button);
@@ -681,14 +753,10 @@ public sealed class AssistantWindowTests : IDisposable
             host.Assistant.ShouldBeNull();
             host.UseSunshine(_sunshine, Programs, () => true, () => _streamOn);
             using var health = new HealthService(
-                _ => Task.FromResult(_found), (_, _) => Task.FromResult(HealthAnswer.None), () => _streamOn, TimeProvider.System, new NullDiagnosticLog());
+                _ => Task.FromResult(_found), (item, _) => FixAsync(item), () => _streamOn, TimeProvider.System, new NullDiagnosticLog());
             host.UseHealth(health);
             host.UseAssistant(
-                (item, _) =>
-                {
-                    _fixed.Add(item.Fix);
-                    return Task.FromResult(_fixAnswer);
-                },
+                (item, _) => FixAsync(item),
                 _startup,
                 () => _screen,
                 () => [],

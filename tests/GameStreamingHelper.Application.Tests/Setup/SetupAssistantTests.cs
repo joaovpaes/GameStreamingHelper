@@ -287,6 +287,26 @@ public sealed class SetupAssistantTests : IDisposable
         _assistant.State.ShouldBe(new SetupState());
     }
 
+    // E22d: the person may do what was left and come back.
+    [Fact]
+    public async Task A_conclusao_acompanha_o_PC_e_so_muda_quando_ha_o_que_mudar()
+    {
+        await _assistant.LookAgainAsync(Token);
+        _assistant.State.ShouldBe(new SetupState(), "only the conclusion looks again");
+        await GoToCheckAsync();
+        _found = new HealthItem(HealthSubject.Playnite, HealthLevel.Attention, HealthFinding.PlayniteNotSetUp, HealthFix.OpenPlaynite);
+        await _assistant.FinishAsync(Token);
+        _assistant.State.Left.ShouldBe([_found]);
+        var before = _assistant.State;
+
+        await _assistant.LookAgainAsync(Token);
+        _assistant.State.ShouldBeSameAs(before);
+
+        _found = _found with { Level = HealthLevel.Ok, Finding = HealthFinding.PlayniteReady, Fix = HealthFix.None };
+        await _assistant.LookAgainAsync(Token);
+        _assistant.State.Left.ShouldBeEmpty();
+    }
+
     // The PC of who already uses the app.
     [Fact]
     public async Task Sem_nada_para_aplicar_vai_direto_para_a_verificacao()
