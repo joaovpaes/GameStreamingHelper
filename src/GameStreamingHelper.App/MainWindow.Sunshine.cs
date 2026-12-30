@@ -56,7 +56,7 @@ public partial class MainWindow
 
         SunshineChanges.Visibility = Shown(changes);
         SunshineChanges.IsEnabled = SunshineCoversPlace.IsEnabled = !busy;
-        SunshineCoversPlace.Content = _covers ??= new CoverPicker(this, sunshine, task => _host.Fire(task, "ui", "TakeCover"), OnCover);
+        SunshineCoversPlace.Content = _covers ??= new CoverPicker(this, sunshine, task => _host.Fire(task, "ui", "TakeCover"), OnCover) { Margin = this.Space("Space.Top.6") };
         _covers.Draw(state.Apps ?? [], _sunshineParts);
         changes |= state.CountOf(_sunshineParts) > 0;
         SunshineCallout.Visibility = Shown(changes);

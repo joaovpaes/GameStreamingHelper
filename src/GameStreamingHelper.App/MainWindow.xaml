@@ -1224,7 +1224,7 @@
                     </DockPanel>
                     <TextBlock x:Name="SunshineNoteText" Margin="{StaticResource Space.Top.3}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
                     <StackPanel x:Name="SunshineChanges" Margin="{StaticResource Space.Top.6}" />
-                    <ContentControl x:Name="SunshineCoversPlace" Focusable="False" Margin="{StaticResource Space.Top.6}" />
+                    <ContentControl x:Name="SunshineCoversPlace" Focusable="False" />
                     <ContentControl x:Name="SunshineCallout" Style="{StaticResource Callout.Info}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource SunshineSetup.Callout.Title}" />
