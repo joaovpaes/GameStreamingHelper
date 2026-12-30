@@ -23,4 +23,5 @@ o Resgate já no Moonlight. O tablet mostra o roteiro: transmita por outro apare
 - **Pelo menu do Playnite**, na transmissão: `playnite#6201`, 13 de 13 módulos desfeitos, `Pc: Done (Restored)`; **Fechar** voltou ao Playnite, que continuou aberto.
 - **Desfazer** e, 20 s depois, **Aplicar** de novo: `Sunshine: Undone (code 0)`, `Sunshine: Applied (code 0)`.
 - O item do menu fica dentro de **Extensões**. O roteiro dizia que ele ficava direto no menu, e o João não o achou.
+- **Capas no Moonlight** (celular, `main` 542547a9): escolhidas no cartão do Sunshine e vistas no Moonlight, `Sunshine: Applied (code 0)`.
 - Falta provar no PC: o app travado de verdade (só a CI o provou).
