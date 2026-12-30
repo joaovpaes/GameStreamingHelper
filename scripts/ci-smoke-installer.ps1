@@ -119,7 +119,13 @@ try {
     Assert-That ($said.Count -eq 1) 'the log says so'
     Assert-That ($null -eq (Get-StartEntry)) 'the app does not start with Windows any more'
     # The whole folder: the uninstaller comes back for it some 3 s later, and would take Update.exe from an app installed meanwhile.
-    Wait-Until { -not (Test-Path $installed) } 'the app is gone, with its folder'
+    try { Wait-Until { -not (Test-Path $installed) } 'the app is gone, with its folder' }
+    catch {
+        # The uninstaller tries only once: say what was in its way (CI-INSTALADOR-PASTA).
+        Get-ChildItem $installed -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "left: $($_.FullName)" }
+        Get-Process | Where-Object { $_.Path -like "$installed\*" } | ForEach-Object { Write-Host "running from it: $($_.Name) ($($_.Id))" }
+        throw
+    }
     Assert-That (-not (Test-Path $programsKey) -and -not (Test-Path $shortcut)) 'so are its entry in Windows and its shortcut'
     Assert-That (Test-Settings) 'the settings stayed'
     foreach ($helper in $helpers) { Assert-That (Test-Path (Join-Path $fixed $helper)) "$helper stayed in the fixed folder" }
