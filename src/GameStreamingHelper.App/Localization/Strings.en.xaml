@@ -1090,9 +1090,11 @@
     <sys:String x:Key="Health.Do.See">See changes</sys:String>
     <sys:String x:Key="Health.Do.Allow">Allow</sys:String>
     <sys:String x:Key="Health.Do.OpenPage">Open the page</sys:String>
+    <sys:String x:Key="Health.Do.OpenPlaynite">Open Playnite</sys:String>
     <sys:String x:Key="Health.Do.OpenUpdate">Open Windows Update</sys:String>
     <sys:String x:Key="Health.Answer.NotAllowed">Nothing changed, because Windows did not get the permission. Try again and choose "Yes" in the prompt.</sys:String>
     <sys:String x:Key="Health.Answer.PlayniteOpen">Playnite is open, maybe only in the tray, near the clock. Right-click its icon, choose Exit and try again. Nothing changed.</sys:String>
+    <sys:String x:Key="Health.Answer.PlayniteOpened">Playnite is open. When you are done there, come back to this screen: the app checks again.</sys:String>
     <sys:String x:Key="Health.Answer.RtssDidNotOpen">RTSS did not open. Open it from the Start menu.</sys:String>
     <sys:String x:Key="Health.Answer.StreamOn">A stream is on, and nothing changes during it. Try again when it ends.</sys:String>
     <sys:String x:Key="Health.Answer.Failed">It did not work. Try again; if it happens again, create the diagnostic package on the Log screen.</sys:String>
@@ -1135,11 +1137,15 @@
     <sys:String x:Key="Health.Finding.ControllerUnknown">It could not be checked.</sys:String>
     <sys:String x:Key="Health.Finding.AppsReady">There is an application that opens Playnite.</sys:String>
     <sys:String x:Key="Health.Finding.AppsMissing">No application of Sunshine opens Playnite. Create one on Sunshine's page; the app's guide shows how.</sys:String>
+    <sys:String x:Key="Health.Finding.AppsToMake">No Sunshine application opens Playnite. The app can make one for you.</sys:String>
+    <sys:String x:Key="Health.Finding.AppsWithoutGate">Sunshine opens Playnite directly. If it is already open on the PC, closing it does not end the stream. The app can correct that.</sys:String>
     <sys:String x:Key="Health.Finding.AppsUnknown">It could not be checked.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteReady">Version {0}, installed.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteReady.Plain">Installed.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteMissing">It is not on the PC. It is where you choose the game with the controller.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteOld">You have version {0}. The project has already checked a newer one.</sys:String>
+    <sys:String x:Key="Health.Finding.PlayniteNotSetUp">Its first setup is missing. Before it, the full screen of Playnite does not open in the stream. Open Playnite and follow its steps.</sys:String>
+    <sys:String x:Key="Health.Finding.PlayniteIgnoresController">The full screen of Playnite has the controller turned off. Open Playnite and turn on "Game controller support", in Settings › Input.</sys:String>
     <sys:String x:Key="Health.Finding.ExtensionReady">Installed. It tells the app when a game opens or closes.</sys:String>
     <sys:String x:Key="Health.Finding.ExtensionMissing">Without it, the app does not know when a game opens or closes. Close Playnite before installing.</sys:String>
     <sys:String x:Key="Health.Finding.ExtensionOld">The app brings a newer version. Close Playnite, also in the tray, before updating.</sys:String>

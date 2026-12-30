@@ -86,11 +86,23 @@ public enum HealthFinding
 
     AppsReady,
     AppsMissing,
+
+    /// <summary>No application of Sunshine opens Playnite, and the app can make one.</summary>
+    AppsToMake,
+
+    /// <summary>One opens Playnite without the gate: with Playnite already open, closing it does not end the stream (ADR 0062).</summary>
+    AppsWithoutGate,
     AppsUnknown,
 
     PlayniteReady,
     PlayniteMissing,
     PlayniteOld,
+
+    /// <summary>Its first setup was not finished, and until then its full screen does not open.</summary>
+    PlayniteNotSetUp,
+
+    /// <summary>Its full screen was told to ignore the controller.</summary>
+    PlayniteIgnoresController,
 
     ExtensionReady,
     ExtensionMissing,
@@ -146,6 +158,9 @@ public enum HealthFix
     /// <summary>Points the app at the log Sunshine writes.</summary>
     UseSunshineLog,
     OpenSunshinePage,
+
+    /// <summary>What is left is up to the person, inside Playnite.</summary>
+    OpenPlaynite,
     InstallExtension,
     StartRtss,
     AllowRtss,

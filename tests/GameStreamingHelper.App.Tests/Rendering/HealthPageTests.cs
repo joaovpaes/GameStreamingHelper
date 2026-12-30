@@ -44,7 +44,7 @@ public sealed class HealthPageTests : IDisposable
 
     private static readonly HealthItem _rtssClosed = new(HealthSubject.Rtss, HealthLevel.Attention, HealthFinding.RtssClosed, HealthFix.StartRtss);
 
-    private static readonly string[] _labels = ["Install", "Update", "Fix", "See", "Allow", "OpenPage", "OpenUpdate"];
+    private static readonly string[] _labels = ["Install", "Update", "Fix", "See", "Allow", "OpenPage", "OpenPlaynite", "OpenUpdate"];
 
     private static readonly Size _tallWindow = new(1240, 1500);
 

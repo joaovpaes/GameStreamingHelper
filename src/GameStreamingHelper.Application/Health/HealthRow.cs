@@ -40,6 +40,7 @@ public sealed record HealthRow(HealthFix Fix, string? Do, bool CanClick, string?
         HealthFix.InstallProgram => item.Detail is null ? "Install" : "Update",
         HealthFix.SetUpSunshine => "See",
         HealthFix.OpenSunshinePage => "OpenPage",
+        HealthFix.OpenPlaynite => "OpenPlaynite",
         HealthFix.OpenWindowsUpdate => "OpenUpdate",
         HealthFix.InstallExtension => item.Finding == HealthFinding.ExtensionOld ? "Update" : "Install",
         HealthFix.AllowAdministrator when item.Level != HealthLevel.Attention => "Allow",

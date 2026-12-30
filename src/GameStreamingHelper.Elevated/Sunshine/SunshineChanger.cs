@@ -30,6 +30,9 @@ internal sealed class SunshineChanger(
 {
     private const string NewFileSuffix = ".gsh-new";
 
+    /// <summary>What changes the list of applications.</summary>
+    private const SunshineParts InTheList = SunshineParts.Commands | SunshineParts.App;
+
     // Program Files: both folders are in it.
     private readonly string _root = Path.GetDirectoryName(protectedFolder)!;
     private readonly string _recordFolder = Path.Combine(protectedFolder, SunshineSetupContract.RecordFolder);
@@ -37,6 +40,9 @@ internal sealed class SunshineChanger(
 
     /// <summary>How many times the change starts again when a new Sunshine writes its first files meanwhile.</summary>
     private const int TriesOnNew = 3;
+
+    /// <summary>How long a new Sunshine has to write its list of applications, which it does as soon as it opens.</summary>
+    internal int NewListMs { get; init; } = 10_000;
 
     /// <summary>Makes the changes that are missing.</summary>
     /// <param name="fingerprint">Of the files the person saw.</param>
@@ -50,6 +56,12 @@ internal sealed class SunshineChanger(
         if (!service.Start())
         {
             return SunshineSetupExitCode.NotRunning;
+        }
+
+        // Without the list, the application would be left out, and nobody would know.
+        if ((parts & InTheList) != SunshineParts.None)
+        {
+            _ = SpinWait.SpinUntil(() => File.Exists(Path.Combine(config, SunshineSetupContract.AppsFile)), NewListMs);
         }
 
         var result = SunshineSetupExitCode.Changed;
@@ -80,7 +92,7 @@ internal sealed class SunshineChanger(
             return SunshineSetupExitCode.Changed;
         }
 
-        if ((parts & (SunshineParts.Commands | SunshineParts.App)) != SunshineParts.None && !SunshineSetup.CanRunFrom(programs))
+        if ((parts & InTheList) != SunshineParts.None && !SunshineSetup.CanRunFrom(programs))
         {
             return SunshineSetupExitCode.ProgramMissing;
         }

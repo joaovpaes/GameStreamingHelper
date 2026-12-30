@@ -32,6 +32,8 @@ public sealed record HealthFacts
 
     public bool HasOldViGEmBusUpdater { get; init; }
 
+    public PlayniteOwnFacts? PlayniteNow { get; init; }
+
     public PlayniteExtensionState? Extension { get; init; }
 
     /// <summary>Some profile limits the frames: only then does the app need RTSS.</summary>
@@ -54,6 +56,11 @@ public sealed record HealthFacts
 /// <param name="CanFind">The app knows of another place, where Sunshine writes one now.</param>
 /// <param name="Level">Whether it says enough.</param>
 public sealed record SunshineLogFacts(bool IsSet, bool IsThere, bool CanFind, LogLevelVerdict Level);
+
+/// <summary>What Playnite wrote down about itself. Null: it could not be read.</summary>
+/// <param name="IsSetUp">Its first setup was finished.</param>
+/// <param name="TakesController">Its full screen obeys the controller.</param>
+public sealed record PlayniteOwnFacts(bool? IsSetUp, bool? TakesController);
 
 /// <summary>RTSS right now.</summary>
 /// <param name="CanStart">The app can open it.</param>

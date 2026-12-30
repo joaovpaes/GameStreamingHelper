@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 15**
+**Em aberto: 16**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -20,5 +20,6 @@ cada ID; a história inteira está no log.
 | D-CI-GRUPO-DA-TRANSMISSAO | 2026-12-27 | 2026-12-27 | 1 | Teste A_program_that_ended_is_not_in_the_group_even_while_someone_holds_it falhou 2 vezes na CI da main (#644 e #645): o Windows ainda listava no grupo o programa que tinha acabado. Suspeita de corri… | runs 52173804255 e 52175136012 |
 | D-E2E-WIFI-PISCA | 2026-12-27 | 2026-12-27 | 2 | Menor, só do roteiro do tablet; corrigido nele, falta ver no aparelho. Às vezes o Wi-Fi do tablet some quando a tela da transmissão abre: 1 s, sem efeito; uma vez passou de 5 s, o Moonlight desistiu… | caso 16 de e2e-20261227-110826 (falhou) e de e2e-20261227-124905 (passou); test_tablet_moonlight.Wi… |
 | D-PLAYNITE-SURDO-DESBLOQUEIO | 2026-12-27 | 2026-12-27 | 3 | Raro, do Playnite e não do app. Um A no instante em que o Playnite mostra a janela de progresso do fim da atualização da biblioteca (menos de 0,1 s) o deixa sem foco: ele ignora o controle até ser fe… | caso 13 de e2e-20261227-110826, playnite.log 11:18:08.867 a 11:18:09.952; caso 02-JR2 de e2e-202612… |
+| CI-INSTALADOR-PASTA | 2026-12-29 | 2026-12-29 | 1 | No PR #692, que nao mexe no instalador, o desinstalador terminou bem (codigo 0), mas a pasta do app nao sumiu em 40 s. O Velopack espera 3 s e tenta apagar a pasta uma vez so; se algo segura um arqui… | run 52658652466 |
 | CI-RTSS-SERVIDOR-FORA | 2026-12-29 | 2026-12-29 | 1 | O unico servidor de onde o RTSS e baixado (ftp.nluug.nl, o mesmo do winget) saiu do ar em 2026-12-29: o trabalho components falhou 2 vezes no PR #684, que nao mexe nisso. So o RTSS falhou; Sunshine,… | run 52618992026 |
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-29 | 2026-12-29 | 1 | Menor, so da conferencia no PC. Voltou 1 vez, agora nos testes da Infrastructure: 501 de 501, mas um nome sumiu (WindowsElevatedCloseSetupTests.Remover_sem_o_auxiliar_falha_sem_pedir_UAC). Sozinho el… | conferencia local do ramo feat/e40-new-device, 2026-12-29 |

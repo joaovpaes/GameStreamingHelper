@@ -68,7 +68,8 @@ public sealed class SetupRunnerTests
         _forThePerson.Runs.ShouldHaveSingleItem().ShouldBe([ComponentId.Playnite]);
         var asked = _together.Asked.ShouldHaveSingleItem();
         asked.Programs.ShouldBe([ComponentId.Sunshine, ComponentId.ViGEmBus, ComponentId.Rtss]);
-        asked.ShouldSatisfyAllConditions(one => one.IsNew.ShouldBeTrue(), one => one.Parts.ShouldBe(SunshineParts.Controller | SunshineParts.Log));
+        asked.ShouldSatisfyAllConditions(one => one.IsNew.ShouldBeTrue(), one => one.Parts.ShouldBe(SunshineParts.App | SunshineParts.Controller | SunshineParts.Log));
+        _sunshine.Files!.Apps!.ShouldContain("--playnite");
         _did.ShouldBe(["InstallExtension", "UseSunshineLog", "start with Windows"]);
         _setup.State!.ShouldSatisfyAllConditions(state => state.Answer.ShouldBe(SunshineAnswer.Applied), state => state.CanUndo.ShouldBeTrue());
     }
@@ -182,6 +183,29 @@ public sealed class SetupRunnerTests
         Told().ShouldContain("Install.Playnite Failed Component.Row.NotInstalled");
         Told().ShouldContain("Install.Extension Skipped Assistant.Skipped");
         _did.ShouldBe(["UseSunshineLog", "start with Windows"]);
+        _together.Asked.ShouldHaveSingleItem().Parts.ShouldBe(SunshineParts.Controller | SunshineParts.Log, "nothing to open");
+        _sunshine.Files!.Apps!.ShouldNotContain("Playnite");
+    }
+
+    // E22: the same with nothing else to install, when the change in Sunshine has a prompt of its own.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task O_aplicativo_do_Playnite_so_e_criado_com_o_Playnite_no_PC(bool installs)
+    {
+        AllHere();
+        _installed.Remove(ComponentId.Playnite);
+        _sunshine.HasPlaynite = false;
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, """{"apps":[]}""");
+        if (!installs)
+        {
+            _downloads.Wrong.Add(ComponentId.Playnite);
+        }
+
+        await RunAsync();
+
+        Told()[1].ShouldBe(installs ? "Sunshine Done SunshineSetup.Answer.Applied" : "Sunshine Skipped Assistant.Skipped");
+        _sunshine.Asked.ShouldBe(installs ? ["apply App"] : []);
     }
 
     // Told to use a driver that is not there, Sunshine creates no controller at all.
@@ -361,7 +385,7 @@ public sealed class SetupRunnerTests
     {
         _components.Look();
         bool IsMissing(ComponentId id) => _components.All.Single(state => state.Id == id).Standing == ComponentStanding.Missing;
-        (var sunshine, var seen) = _setup.Foresee(IsMissing(ComponentId.Sunshine), IsMissing(ComponentId.ViGEmBus));
+        (var sunshine, var seen) = _setup.Foresee(IsMissing(ComponentId.Sunshine), IsMissing(ComponentId.ViGEmBus), IsMissing(ComponentId.Playnite));
         return (SetupPlan.For(_components.All, _found, sunshine, _startsWithWindows).Of(choice ?? new SetupChoice()), seen);
     }
 

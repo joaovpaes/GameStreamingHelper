@@ -38,7 +38,7 @@ public sealed class PcSetupTrialTests
         service.Look();
         ComponentId[] wanted = [ComponentId.Sunshine, ComponentId.ViGEmBus];
 
-        together.TakeAlong(seen: null, SunshineParts.All, controllerWaits: true);
+        together.TakeAlong(seen: null, () => SunshineParts.All, controllerWaits: true);
         await service.InstallAsync(wanted, token);
 
         together.TakeAnswer().Result.ShouldNotBeNull().Outcome.ShouldBe(SunshineSetupOutcome.Done);

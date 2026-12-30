@@ -499,6 +499,41 @@ public sealed class SunshineChangerTests : IDisposable
         ReadApps().ShouldNotContain("Trigger");
     }
 
+    // E22: it writes the list by itself, and the application only goes in a list that is there.
+    [Fact]
+    public async Task O_recem_instalado_tem_tempo_para_escrever_a_lista_de_aplicativos()
+    {
+        string list = Path.Combine(_config, "apps.json");
+        File.Delete(list);
+        var written = Task.CompletedTask;
+        _service.OnStart = () =>
+        {
+            _service.OnStart = null;
+            written = Task.Run(() =>
+            {
+                Thread.Sleep(300);
+                File.WriteAllText(list + ".new", """{"apps":[{"name":"Desktop"}]}""");
+                File.Move(list + ".new", list);
+            });
+        };
+
+        Changer().ApplyToNew(SunshineParts.App).ShouldBe((int)SunshineSetupExitCode.Done);
+
+        await written;
+        ReadApps().ShouldContain("--playnite");
+    }
+
+    [Fact]
+    public void A_lista_que_nao_aparece_nao_prende_o_resto()
+    {
+        File.Delete(Path.Combine(_config, "apps.json"));
+
+        Changer().ApplyToNew(SunshineParts.App | SunshineParts.Log).ShouldBe((int)SunshineSetupExitCode.Done);
+
+        ReadConf().ShouldContain("min_log_level = 1");
+        File.Exists(Path.Combine(_config, "apps.json")).ShouldBeFalse();
+    }
+
     [Fact]
     public void Sem_a_pasta_do_Sunshine_nada_e_feito()
     {
@@ -572,7 +607,7 @@ public sealed class SunshineChangerTests : IDisposable
         SunshineSetupMode.Run(["set-up-sunshine", "S-1-5-21-1", "ABC", "screen"]).ShouldBe((int)ElevatedCloseSetupExitCode.NotElevated);
     }
 
-    private SunshineChanger Changer() => new(_config, _programs, _protected, _ => true, _service);
+    private SunshineChanger Changer() => new(_config, _programs, _protected, _ => true, _service) { NewListMs = 2_000 };
 
     private SunshineSetupExitCode Apply(SunshineParts parts = SunshineParts.Screen | SunshineParts.Commands) => (SunshineSetupExitCode)Changer().Apply(Fingerprint(), parts);
 

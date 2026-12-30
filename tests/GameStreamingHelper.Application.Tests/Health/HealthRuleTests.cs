@@ -24,6 +24,7 @@ public sealed class HealthRuleTests
         SunshineSetup = Setup(),
         Log = new SunshineLogFacts(IsSet: true, IsThere: true, CanFind: true, LogLevelVerdict.Sufficient),
         Encoder = "amdvce",
+        PlayniteNow = new PlayniteOwnFacts(IsSetUp: true, TakesController: true),
         Extension = PlayniteExtensionState.Installed,
         UsesFpsLimit = true,
         RtssNow = new RtssFacts(IsRunning: true, CanStart: false, CanWrite: true),
@@ -165,12 +166,47 @@ public sealed class HealthRuleTests
     {
         Apps(Setup() with { OpensPlaynite = false, Standing = SunshineStanding.ToChange }).ShouldBe((HealthFinding.AppsMissing, HealthFix.OpenSunshinePage));
         Apps(Setup() with { OpensPlaynite = false, Note = SunshineNote.AppsElsewhere }).ShouldBe((HealthFinding.AppsUnknown, HealthFix.None));
+        Apps(Setup() with { OpensPlaynite = false, Note = SunshineNote.ProgramsNotThere })
+            .ShouldBe((HealthFinding.AppsUnknown, HealthFix.None), "the line above says that the app is still getting ready");
+
+        // E22: what the app can do by itself.
+        var made = new SunshineChange(SunshineChangeKind.Application, "Playnite", null, "gate");
+        Apps(Setup(made) with { OpensPlaynite = false }).ShouldBe((HealthFinding.AppsToMake, HealthFix.SetUpSunshine));
+        var direct = new SunshineChange(SunshineChangeKind.Command, "Games", @"C:\Playnite\Playnite.FullscreenApp.exe", "gate");
+        Apps(Setup(direct)).ShouldBe((HealthFinding.AppsWithoutGate, HealthFix.SetUpSunshine));
+        Of(_allRight with { SunshineSetup = Setup(direct) }, HealthSubject.SunshineSettings).Level.ShouldBe(HealthLevel.Ok, "said only once");
 
         static (HealthFinding, HealthFix) Apps(SunshineSetupState state)
         {
             var item = Of(_allRight with { SunshineSetup = state }, HealthSubject.SunshineApps);
             return (item.Finding, item.Fix);
         }
+    }
+
+    [Fact]
+    public void Sem_o_Playnite_so_a_linha_dele_diz_que_falta_abri_lo()
+    {
+        var items = HealthRule.Evaluate(_allRight with { Playnite = null, SunshineSetup = Setup() with { OpensPlaynite = false, Note = SunshineNote.NoPlaynite } });
+
+        items.Select(item => item.Subject).ShouldNotContain(HealthSubject.SunshineApps);
+        Of(items, HealthSubject.Playnite).Finding.ShouldBe(HealthFinding.PlayniteMissing);
+    }
+
+    // E22. What could not be read is not a problem.
+    [Theory]
+    [InlineData(false, null, HealthFinding.PlayniteNotSetUp)]
+    [InlineData(false, false, HealthFinding.PlayniteNotSetUp)]
+    [InlineData(true, false, HealthFinding.PlayniteIgnoresController)]
+    [InlineData(null, false, HealthFinding.PlayniteIgnoresController)]
+    [InlineData(null, null, null)]
+    [InlineData(true, null, null)]
+    public void O_que_falta_dentro_do_Playnite_e_com_a_pessoa(bool? isSetUp, bool? takesController, HealthFinding? finding)
+    {
+        var facts = _allRight with { PlayniteNow = new PlayniteOwnFacts(isSetUp, takesController) };
+
+        Of(facts, HealthSubject.Playnite).ShouldBe(finding is { } found
+            ? new HealthItem(HealthSubject.Playnite, HealthLevel.Attention, found, HealthFix.OpenPlaynite)
+            : new HealthItem(HealthSubject.Playnite, HealthLevel.Ok, HealthFinding.PlayniteReady, Detail: ApprovedComponents.Playnite.Version));
     }
 
     [Theory]
