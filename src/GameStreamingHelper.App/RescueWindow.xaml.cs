@@ -28,6 +28,9 @@ public partial class RescueWindow : Window
     private const double DesignHeight = 697;
     private const int WmDisplayChange = 0x007E;
 
+    /// <summary>Of the title of a window, in the question: it fits in two lines, with the rest of the question.</summary>
+    private const int LongestName = 60;
+
     private static readonly TimeSpan _spinLoop = TimeSpan.FromSeconds(1);
 
     private readonly RescueScreen _screen;
@@ -41,7 +44,7 @@ public partial class RescueWindow : Window
     }
 
     /// <summary>Asked with the mouse, a finger or the keyboard.</summary>
-    internal event Action<RescueAction>? Chosen;
+    internal event Action<RescueChoice>? Chosen;
 
     /// <summary>Covers the primary screen, whatever its size and shape.</summary>
     internal void Fit()
@@ -71,16 +74,26 @@ public partial class RescueWindow : Window
             Lines.Children.Add(Row(line));
         }
 
+        bool isAsking = _screen.Asked is not null || _screen.IsChoosing;
+        Question.Visibility = isAsking ? Visibility.Visible : Visibility.Collapsed;
+        Question.Text = _screen.Asked is { } asked ? Filled("Rescue.Question.Close", Short(asked.Window.Title)) : this.Words("Rescue.Question.Which");
+
         Actions.Children.Clear();
-        foreach (var action in _screen.Actions)
+        foreach (var choice in _screen.Choices)
         {
-            Actions.Children.Add(ButtonOf(action));
+            Actions.Children.Add(ButtonOf(choice));
+        }
+
+        News.Children.Clear();
+        if (!isAsking && _screen.News is { } news)
+        {
+            News.Children.Add(Row(news));
         }
 
         Foot.Visibility = _screen.IsWorking ? Visibility.Collapsed : Visibility.Visible;
         ControllerGlyphs.Show(ChooseKey, [GamepadButtons.A], _ => this.Words("Button.A"), compact: true);
         ControllerGlyphs.Show(LeaveKey, [GamepadButtons.B], _ => this.Words("Button.B"), compact: true);
-        LeaveText.Text = this.Words(KeyOf(RescueAction.Leave));
+        LeaveText.Text = this.Words(KeyOf(isAsking ? RescueAction.Back : RescueAction.Leave));
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
@@ -103,21 +116,20 @@ public partial class RescueWindow : Window
     }
 
     /// <summary>One press, of the keyboard or of the controller.</summary>
-    internal void Press(NavInput input)
+    internal void Press(NavInput input) => Answer(_screen.Press(input));
+
+    /// <param name="chosen">What was asked of the app; null when only the screen changed.</param>
+    private void Answer(RescueChoice? chosen)
     {
-        if (_screen.Press(input) is { } chosen)
+        Render();
+        if (chosen is not null)
         {
             Chosen?.Invoke(chosen);
-        }
-        else
-        {
-            Render();
         }
     }
 
     private DockPanel Row(RescueLine line)
     {
-        var tile = RowParts.Tile(this, "Icon.Check");
         (string? icon, string brush, string style) = line.Status switch
         {
             RescueStatus.Done when line.Notices is { Count: > 0 } => ("Icon.Warning", "Brush.Warn", "Tile.Row.Warn"),
@@ -126,9 +138,39 @@ public partial class RescueWindow : Window
             RescueStatus.Failed => ("Icon.Warning", "Brush.Warn", "Tile.Row.Warn"),
             _ => (null, "Brush.TextMute", "Tile.Neutral"),
         };
+        var row = Row(icon, brush, style, line.Status == RescueStatus.Working, TitleOf(line), NoteOf(line), out var title);
+        if (line.Status is RescueStatus.Waiting or RescueStatus.Skipped)
+        {
+            title.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextDim");
+        }
+
+        return row;
+    }
+
+    private DockPanel Row(RescueNews news)
+    {
+        string key = "Rescue.News." + news.Kind;
+        (string? icon, string brush, string style) = news.IsBusy ? (null, string.Empty, "Tile.Neutral")
+            : news.IsGood ? ("Icon.Check", "Brush.AccentText", "Tile.Row.Ok")
+            : ("Icon.Warning", "Brush.Warn", "Tile.Row.Warn");
+        var row = Row(icon, brush, style, news.IsBusy, Filled(key, news.Program), this.Words(key + ".Note"), out var title);
+        OneLine(title);
+        return row;
+    }
+
+    /// <param name="icon">Null for a tile with the ring of the work or, when there is none, with nothing.</param>
+    /// <param name="brush">The color of the icon.</param>
+    /// <param name="style">The style of the tile.</param>
+    /// <param name="isBusy">Whether the ring of the work is there.</param>
+    /// <param name="text">What happened.</param>
+    /// <param name="noteText">The line below.</param>
+    /// <param name="title">The block of <paramref name="text"/>.</param>
+    private DockPanel Row(string? icon, string brush, string style, bool isBusy, string text, string noteText, out TextBlock title)
+    {
+        var tile = RowParts.Tile(this, "Icon.Check");
         if (icon is null)
         {
-            tile.Child = line.Status == RescueStatus.Working ? Spinner() : null;
+            tile.Child = isBusy ? Spinner() : null;
             tile.SetResourceReference(StyleProperty, style);
         }
         else
@@ -136,19 +178,24 @@ public partial class RescueWindow : Window
             HealthLook.Show(tile, icon, brush, style);
         }
 
-        var title = RowParts.Text("Text.RescueLine");
-        title.Text = TitleOf(line);
-        var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = this.Space("Space.Left.4"), Children = { title } };
+        title = RowParts.Text("Text.RescueLine");
+        title.Text = text;
         var note = RowParts.Text("Text.RescueNote");
-        note.Text = NoteOf(line);
-        texts.Children.Add(note);
-        if (line.Status is RescueStatus.Waiting or RescueStatus.Skipped)
-        {
-            title.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextDim");
-        }
-
+        note.Text = noteText;
+        var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = this.Space("Space.Left.4"), Children = { title, note } };
         return new DockPanel { Margin = this.Space("Space.Bottom.4"), Children = { tile, texts } };
     }
+
+    /// <summary>For what has the title of a window in it, which is as long as whoever made the program wants.</summary>
+    private static void OneLine(TextBlock block)
+    {
+        block.TextWrapping = TextWrapping.NoWrap;
+        block.TextTrimming = TextTrimming.CharacterEllipsis;
+    }
+
+    private static string Short(string name) => name.Length <= LongestName ? name : name[..(LongestName - 1)].TrimEnd() + "…";
+
+    private string Filled(string key, object? value) => string.Format(CultureInfo.CurrentCulture, this.Words(key), value);
 
     private string TitleOf(RescueLine line) => line.IsOver && line.Note is not null
         ? Found("Rescue.Line", line)
@@ -179,27 +226,54 @@ public partial class RescueWindow : Window
         return TryFindResource(key + line.Note) as string ?? this.Words(key + "Error");
     }
 
-    private Button ButtonOf(RescueAction action)
+    private Button ButtonOf(RescueChoice choice)
     {
-        bool isSelected = action == _screen.Selected;
-        var tile = RowParts.Tile(this, action switch { RescueAction.OpenPlaynite => "Icon.Library", _ => _screen.IsStreamWaiting ? "Icon.Tv" : "Icon.Power" });
-        tile.SetResourceReference(StyleProperty, isSelected ? "Tile.Selected" : "Tile.Neutral");
-        RowParts.IconOf(tile).SetResourceReference(Shape.FillProperty, isSelected ? "Brush.OnAccent" : "Brush.TextDim");
+        bool isSelected = choice == _screen.Selected;
+        bool isDanger = choice.Action == RescueAction.CloseProgram;
+        var tile = RowParts.Tile(this, IconOf(choice.Action));
+        tile.SetResourceReference(StyleProperty, isDanger ? "Tile.Row.Danger" : isSelected ? "Tile.Selected" : "Tile.Neutral");
+        RowParts.IconOf(tile).SetResourceReference(Shape.FillProperty, isDanger ? "Brush.Danger" : isSelected ? "Brush.OnAccent" : "Brush.TextDim");
 
-        string key = KeyOf(action);
-        var texts = new StackPanel
+        string key = KeyOf(choice.Action);
+        var title = RowParts.Text("Text.RescueAction");
+        title.Text = this.Words(key);
+        var note = RowParts.Text("Text.RescueNote");
+        note.Text = NoteOf(choice, key);
+        if (choice.Action == RescueAction.ChooseProgram)
         {
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = this.Space("Space.Left.4"),
-            Children = { RowParts.Text("Text.RescueAction", key), RowParts.Text("Text.RescueNote", key + ".Note") },
-        };
+            title.Text = choice.Program!.Window.Title;
+            OneLine(title);
+        }
+        else if (choice.Action == RescueAction.ClosePrograms)
+        {
+            OneLine(note);
+        }
+
+        var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = this.Space("Space.Left.4"), Children = { title, note } };
         var button = new Button { Content = new DockPanel { Children = { tile, texts } }, Focusable = false };
         button.SetResourceReference(StyleProperty, "Button.Rescue");
         Selector.SetIsSelected(button, isSelected);
-        AutomationProperties.SetName(button, this.Words(key));
-        button.Click += (_, _) => Chosen?.Invoke(action);
+        AutomationProperties.SetName(button, title.Text);
+        button.Click += (_, _) => Answer(_screen.Choose(choice));
         return button;
     }
+
+    private string IconOf(RescueAction action) => action switch
+    {
+        RescueAction.OpenPlaynite => "Icon.Library",
+        RescueAction.ClosePrograms or RescueAction.CloseProgram => "Icon.Power",
+        RescueAction.Report => "Icon.Log",
+        RescueAction.Back => "Icon.Back",
+        RescueAction.Leave when _screen.IsStreamWaiting => "Icon.Tv",
+        _ => "Icon.Windows",
+    };
+
+    private string NoteOf(RescueChoice choice, string key) => choice.Action switch
+    {
+        RescueAction.ClosePrograms => _screen.Programs is [var only] ? only.Window.Title : Filled(key + ".Note", _screen.Programs.Count),
+        RescueAction.ChooseProgram => this.Words("Rescue.Why." + choice.Program!.Reason),
+        _ => this.Words(key + ".Note"),
+    };
 
     private string KeyOf(RescueAction action) =>
         "Rescue.Action." + (action == RescueAction.Leave && !_screen.IsStreamWaiting ? "Close" : action.ToString());

@@ -66,6 +66,7 @@ public sealed class WindowsDesktopWindowList : IDesktopWindowList
             found.Add(new DesktopWindow(current.Value, title, identity, elevated, PInvoke.IsIconic(current))
             {
                 InWindowsFolder = IsInFolder(path, _windowsFolder),
+                NotResponding = PInvoke.IsHungAppWindow(current),
             });
         }
 

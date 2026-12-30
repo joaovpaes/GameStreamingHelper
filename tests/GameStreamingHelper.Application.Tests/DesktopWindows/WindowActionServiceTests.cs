@@ -364,7 +364,7 @@ public class WindowActionServiceTests
         Should.Throw<ArgumentNullException>(() => new WindowActionService(_desktop, null!, _env, _settings, reader));
         Should.Throw<ArgumentNullException>(() => new WindowActionService(_desktop, _env, null!, _settings, reader));
         Should.Throw<ArgumentNullException>(() => new WindowActionService(_desktop, _env, _env, null!, reader));
-        Should.Throw<ArgumentNullException>(() => new WindowActionService(_desktop, _env, _env, _settings, null!));
+        Should.Throw<ArgumentNullException>(() => new WindowActionService(_desktop, _env, _env, _settings, (SessionStatusReader)null!));
         await Should.ThrowAsync<ArgumentNullException>(() => _service.CloseAsync(null!, Token));
         await Should.ThrowAsync<ArgumentNullException>(() => _service.EndAsync(null!, Token));
 

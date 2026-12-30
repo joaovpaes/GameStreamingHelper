@@ -257,7 +257,9 @@ Conferido no código do Sunshine v2026.914 (`process.cpp`) e no do app.
 **Divisão (um PR por parte):**
 - **E13a:** o motor: assumir o lugar do app, soltar, devolver e reabrir, ainda sem tela.
 - **E13b:** a tela, pelo controle. Tela cheia, com o que foi feito à esquerda e o que fazer agora à direita (opção A, escolha do autor em 2026-12-30).
-- **E13c:** fechar o que travou e gerar o relatório.
+- **E13c:** fechar o que travou e gerar o relatório. Aparecem o jogo que estava congelado, o que não responde e o que a transmissão abriu,
+  com as regras da tela Janelas do overlay (ADR 0021); a pessoa escolhe pelo nome e confirma. O que responde recebe um pedido e 5 s; o que
+  não responde é encerrado. O Playnite só entra travado e pelo Moonlight, e encerra sozinho, sem o que ele abriu.
 - **E13d:** o porteiro com `--rescue`.
 - **E13e:** o aplicativo Resgate no Sunshine (cartão, assistente, Saúde), o interruptor e o menu do Playnite.
 

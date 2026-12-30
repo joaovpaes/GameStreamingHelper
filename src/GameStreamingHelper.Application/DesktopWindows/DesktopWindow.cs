@@ -14,6 +14,9 @@ public sealed record DesktopWindow(nint Handle, string Title, ProcessIdentity? P
 {
     /// <summary>Whether the program's file is in the Windows folder; null when its path could not be read.</summary>
     public bool? InWindowsFolder { get; init; }
+
+    /// <summary>Windows gave up waiting for it to answer. A game this app froze looks the same.</summary>
+    public bool NotResponding { get; init; }
 }
 
 /// <summary>Lists the windows the way Alt+Tab would, kept behind an interface so every rule of

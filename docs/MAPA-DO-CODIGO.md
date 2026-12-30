@@ -74,6 +74,8 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 - Entrada: `RescueAsync`, no `App/App.xaml.cs`; `--no-screen` faz tudo e fecha sozinho (só a CI usa)
 - A tela: `A/Rescue/RescueScreen.cs` (o que mostra e o que cada botão faz), `App/RescueWindow.xaml` (o desenho) e `App/Services/RescueHost.cs`
   (controle, janela e a escolha). Resposta nova de um passo pede os textos `Rescue.Line.*` e `Rescue.Note.*` nos dois idiomas
+- Fechar o que travou: `A/Rescue/StuckPrograms.cs` (quem aparece na lista e como fecha, com as regras da tela Janelas do overlay) e
+  `RescueMemory.cs` (o começo da transmissão e o jogo congelado, lidos antes de o PC voltar). O relatório e a montagem: `App/Services/RescueTools.cs`
 - Pelo Moonlight: o porteiro com `--rescue` (`A/Rescue/RescueGate.cs`) o abre fora do grupo da transmissão (`I/Rescue/WindowsRescueProgram.cs`);
   `I/Startup/AppProgramNote.cs` diz ao porteiro onde está o app (`app-path.txt`, na pasta de dados)
 

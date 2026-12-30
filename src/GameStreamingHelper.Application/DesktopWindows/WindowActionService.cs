@@ -57,7 +57,7 @@ public sealed class WindowActionService
     private readonly IGameWindowController _windows;
     private readonly IProcessController _processes;
     private readonly ICurrentSettingsProvider _settings;
-    private readonly SessionStatusReader _session;
+    private readonly Func<CancellationToken, Task<DateTimeOffset?>> _streamStart;
     private readonly IElevatedGameCloser _elevated;
     private readonly IDiagnosticLog _log;
 
@@ -69,18 +69,31 @@ public sealed class WindowActionService
         SessionStatusReader session,
         IElevatedGameCloser? elevated = null,
         IDiagnosticLog? log = null)
+        : this(list, windows, processes, settings, StreamStartOf(session), elevated, log)
+    {
+    }
+
+    /// <param name="streamStart">When the stream on now began, read before each action; null when there is none.</param>
+    public WindowActionService(
+        IDesktopWindowList list,
+        IGameWindowController windows,
+        IProcessController processes,
+        ICurrentSettingsProvider settings,
+        Func<CancellationToken, Task<DateTimeOffset?>> streamStart,
+        IElevatedGameCloser? elevated = null,
+        IDiagnosticLog? log = null)
     {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(windows);
         ArgumentNullException.ThrowIfNull(processes);
         ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(streamStart);
 
         _list = list;
         _windows = windows;
         _processes = processes;
         _settings = settings;
-        _session = session;
+        _streamStart = streamStart;
         _elevated = elevated ?? NoElevatedGameCloser.Instance;
         _log = log ?? NullDiagnosticLog.Instance;
     }
@@ -89,11 +102,17 @@ public sealed class WindowActionService
     public IReadOnlyList<DesktopWindow> List() => _list.List();
 
     /// <summary>The rules in effect now: the settings in use and, during a stream, when it began.</summary>
-    public async Task<WindowRules> ReadRulesAsync(CancellationToken cancellationToken)
+    public async Task<WindowRules> ReadRulesAsync(CancellationToken cancellationToken) =>
+        new(_settings.Current, await _streamStart(cancellationToken).ConfigureAwait(false));
+
+    private static Func<CancellationToken, Task<DateTimeOffset?>> StreamStartOf(SessionStatusReader session)
     {
-        SessionStatus status = await _session.ReadAsync(cancellationToken).ConfigureAwait(false);
-        DateTimeOffset? since = status.Kind == SessionStatusKind.Active ? status.Since : null;
-        return new WindowRules(_settings.Current, since);
+        ArgumentNullException.ThrowIfNull(session);
+        return async cancellationToken =>
+        {
+            SessionStatus status = await session.ReadAsync(cancellationToken).ConfigureAwait(false);
+            return status.Kind == SessionStatusKind.Active ? status.Since : null;
+        };
     }
 
     /// <summary>X: asks the window to close, like clicking its X.</summary>

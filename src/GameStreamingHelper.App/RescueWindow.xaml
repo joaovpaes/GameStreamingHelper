@@ -43,8 +43,13 @@
                 <StackPanel x:Name="Lines" Margin="{StaticResource Space.Top.6}" />
             </StackPanel>
 
-            <!-- What to do now. -->
-            <StackPanel x:Name="Actions" Grid.Column="2" Margin="{StaticResource Space.Top.6}" />
+            <!-- What to do now, and how the last choice went. -->
+            <StackPanel Grid.Column="2" Margin="{StaticResource Space.Top.6}">
+                <TextBlock x:Name="Question" Margin="{StaticResource Space.Bottom.4}" Style="{StaticResource Text.RescueAction}"
+                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                <StackPanel x:Name="Actions" />
+                <StackPanel x:Name="News" Margin="{StaticResource Space.Top.4}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
         </Grid>
 
         <StackPanel x:Name="Foot" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{StaticResource Pad.RescueFoot}">

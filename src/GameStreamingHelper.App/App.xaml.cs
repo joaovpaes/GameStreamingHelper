@@ -441,9 +441,17 @@ public partial class App : System.Windows.Application
             WindowsRescueWork.InTheTray(Environment.ProcessPath!));
         try
         {
+            // Now: putting the PC back deletes both records.
+            var memory = await RescueTools.ReadMemoryAsync(closing.Token);
             bool isRight = await new RescueRunner(work, TimeProvider.System, _log).RunAsync(
                 line => Post("rescue", "show a line", () => screen?.Show(line)), closing.Token);
-            var choice = screen is null ? RescueAction.Leave : await screen.Choice.WaitAsync(closing.Token);
+            var choice = RescueAction.Leave;
+            if (screen is not null)
+            {
+                screen.Offer(await RescueTools.ProgramsAsync(memory, isStreamWaiting: gate is not null, _log), RescueTools.WriteReportAsync);
+                choice = await screen.Choice.WaitAsync(closing.Token);
+                await screen.FinishAsync();
+            }
 
             // Before the gate goes on: Playnite's stream begins with the profile, which the app applies.
             work.OpenAppIfLeftClosed();
