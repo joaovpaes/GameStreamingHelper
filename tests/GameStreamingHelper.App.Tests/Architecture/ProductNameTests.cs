@@ -9,6 +9,7 @@ using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Infrastructure.Audio;
 using GameStreamingHelper.Infrastructure.Launcher;
 using GameStreamingHelper.Infrastructure.Session;
+using GameStreamingHelper.Infrastructure.Startup;
 using GameStreamingHelper.Protocol;
 using Shouldly;
 using Xunit;
@@ -59,6 +60,7 @@ public sealed partial class ProductNameTests
     public void The_scripts_of_the_CI_agree_on_the_name()
     {
         Read("scripts", "ci-smoke-launchwait.ps1").ShouldContain($"'{LaunchWaitRelease.DefaultName}.LeaveLast'");
+        Read("scripts", "make-installer.ps1").ShouldContain($"$packId = '{AppProgramNote.InstallFolderName}'");
         Read("scripts", "ci-smoke-launchwait.ps1").ShouldContain($"'{LaunchWaitRelease.DefaultName}.PlayniteClosed'");
         foreach (string script in new[] { "ci-smoke-published.ps1", "ci-smoke-restore.ps1", "ci-smoke-fixed-folder.ps1", "ci-smoke-installer.ps1" })
         {

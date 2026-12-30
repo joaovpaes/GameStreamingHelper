@@ -461,6 +461,18 @@ jobs:
           --runtime win-x64
           -v q -bl:binlogs/launchwait.binlog 2>&1 | tee -a ci.log
 
+      - name: The rescue mode opened by the published gate survives the end of the stream (ADR 0027)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path src/GameStreamingHelper.App/bin/Release -Recurse -Filter GameStreamingHelper.exe |
+            Select-Object -First 1
+          $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe |
+            Select-Object -First 1
+          $gate = Get-ChildItem -Path src/GameStreamingHelper.LaunchWait/bin/Release -Recurse -Filter GameStreamingHelper.LaunchWait.exe |
+            Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
+          if (-not $exe -or -not $game -or -not $gate) { throw 'The app, FakeGame.exe or the published gate was not found.' }
+          ./scripts/ci-smoke-restore.ps1 -AppExe $exe.FullName -GameExe $game.FullName -GateExe $gate.FullName
+
       - name: The published gate waits for its program and always exits 0 (ADR 0062)
         shell: pwsh
         run: |
