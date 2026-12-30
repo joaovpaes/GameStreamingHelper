@@ -135,7 +135,9 @@ public static class HealthRule
                 HealthSubject.SunshineApps,
                 facts.SunshineSetup!.OpensPlaynite ? HealthFinding.AppsWithoutGate : HealthFinding.AppsToMake,
                 HealthFix.SetUpSunshine)
-        : facts.SunshineSetup!.OpensPlaynite ? Ok(HealthSubject.SunshineApps, HealthFinding.AppsReady)
+        : facts.SunshineSetup!.OpensPlaynite && Has(facts, SunshineParts.Rescue)
+            ? new(HealthSubject.SunshineApps, HealthLevel.Info, HealthFinding.AppsWithoutRescue, HealthFix.SetUpSunshine)
+        : facts.SunshineSetup.OpensPlaynite ? Ok(HealthSubject.SunshineApps, HealthFinding.AppsReady)
         : facts.Playnite is null ? null
         : facts.SunshineSetup.Note is SunshineNote.FolderName or SunshineNote.AppsElsewhere or SunshineNote.ProgramsNotThere
             ? Unknown(HealthSubject.SunshineApps, HealthFinding.AppsUnknown)

@@ -32,7 +32,8 @@ internal sealed partial class AppHost
     }
 
     internal void UseSunshine(ISunshineConfiguration sunshine, string programsFolder, Func<bool> programsThere, Func<bool> streamOn) =>
-        Sunshine = new SunshineSetupService(sunshine, programsFolder, programsThere, streamOn, _diagnosticLog);
+        Sunshine = new SunshineSetupService(
+            sunshine, programsFolder, programsThere, streamOn, _diagnosticLog, () => new FeatureFlags(Settings).IsEnabled(FeatureCatalog.RescueKey));
 
     /// <summary>Reads the files of Sunshine again, away from the thread of the screen; only with the switch on.</summary>
     internal void LookAtSunshine()

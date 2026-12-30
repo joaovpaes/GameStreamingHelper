@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 using GameStreamingHelper.Elevated.Sunshine;
 using GameStreamingHelper.Protocol;
 using Shouldly;
@@ -521,6 +522,38 @@ public sealed class SunshineChangerTests : IDisposable
 
         await written;
         ReadApps().ShouldContain("--playnite");
+    }
+
+    // E13e: a fixed name and a fixed command, and never as administrator.
+    [Fact]
+    public void O_aplicativo_do_resgate_entra_sem_administrador_e_sai_ao_desfazer()
+    {
+        Apply(SunshineParts.Rescue).ShouldBe(SunshineSetupExitCode.Done);
+
+        using (var list = JsonDocument.Parse(ReadApps()))
+        {
+            var app = list.RootElement.GetProperty("apps").EnumerateArray().Last();
+            app.GetProperty("name").GetString().ShouldBe(SunshineSetup.RescueApp);
+            app.GetProperty("cmd").GetString().ShouldBe($"\"{Path.Combine(_programs, "GameStreamingHelper.LaunchWait.exe")}\" --rescue");
+            app.TryGetProperty("elevated", out _).ShouldBeFalse();
+            app.GetProperty("prep-cmd").EnumerateArray().ShouldHaveSingleItem().GetProperty("elevated").GetBoolean().ShouldBeFalse();
+        }
+
+        Undo().ShouldBe(SunshineSetupExitCode.Done);
+        ReadApps().ShouldBe(Apps);
+    }
+
+    [Theory]
+    [InlineData("GameStreamingHelper.LaunchWait.exe")]
+    [InlineData("GameStreamingHelper.Trigger.exe")]
+    public void Sem_os_programas_o_aplicativo_do_resgate_nao_entra(string program)
+    {
+        File.Delete(Path.Combine(_programs, program));
+
+        Apply(SunshineParts.Rescue).ShouldBe(SunshineSetupExitCode.ProgramMissing);
+
+        ReadApps().ShouldBe(Apps);
+        _service.Calls.ShouldBeEmpty();
     }
 
     [Fact]

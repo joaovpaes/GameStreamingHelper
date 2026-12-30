@@ -388,6 +388,21 @@ em `C:\Program Files\GameStreamingHelper\sunshine` até você desfazer. Clique e
 
 Nada é mudado durante a transmissão. Se o Sunshine não voltar a abrir com a mudança, o app devolve os arquivos sozinho e avisa.
 
+## Travou e você está longe do PC: modo resgate (em teste, opcional)
+
+O modo resgate é um segundo aplicativo na lista do Moonlight, para quando o jogo, o Playnite ou este app trava. Ele devolve o PC ao normal mesmo com o app travado.
+
+1. Na tela **Geral** do app, em **Recursos em teste**, marque **Ajustar o Sunshine para este app** e **Modo resgate pelo Moonlight**. Deu certo se o cartão
+   **Configuração do Sunshine** mostra **Pôr o modo resgate no Moonlight**.
+2. Clique em **Aplicar** e escolha **Sim** no aviso do Windows. Deu certo se o Moonlight mostra **Resgate (Rescue)** ao lado do Playnite.
+3. Travou? No Moonlight, **encerre** a transmissão que está aberta e abra **Resgate (Rescue)**. Uma tela mostra cada passo; no fim, use o controle para
+   abrir o Playnite, fechar o que travou, gerar um relatório ou sair.
+
+**O que ele faz:** solta o jogo pausado, devolve a tela, o HDR, o som e o limite de quadros ao que eram, e abre o app de novo. Ele não fecha o seu jogo nem o Playnite
+sem você pedir. **O que ele não faz:** não reinicia o PC e não conserta um Sunshine parado; sem o Sunshine, o Moonlight não conecta.
+
+**Para tirar:** clique em **Desfazer** no cartão **Configuração do Sunshine** antes de desligar a opção. O Desfazer tira tudo o que o app pôs no Sunshine.
+
 ## Resolução maior que a do monitor (Super Resolução)
 
 O app só **pede ao Windows** a resolução do perfil. Se o seu monitor é 2560x1440 e o perfil pede 3840x2160, o

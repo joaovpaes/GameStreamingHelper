@@ -92,6 +92,9 @@ public enum HealthFinding
 
     /// <summary>One opens Playnite without the gate: with Playnite already open, closing it does not end the stream (ADR 0062).</summary>
     AppsWithoutGate,
+
+    /// <summary>Playnite opens, and the application of the rescue mode is not there yet (E13). It works without it.</summary>
+    AppsWithoutRescue,
     AppsUnknown,
 
     PlayniteReady,

@@ -112,6 +112,23 @@ public sealed class SunshineCardTests : IDisposable
             ["TV: command that opens the application", @"C:\Playnite\Playnite.FullscreenApp.exe", $"\"{Programs}\\GameStreamingHelper.LaunchWait.exe\" \"C:\\Playnite\\Playnite.FullscreenApp.exe\""]);
     });
 
+    // E13e: with the switch of the rescue mode on, and never as something that is lacking.
+    [Fact]
+    public async Task The_rescue_mode_is_offered_with_its_switch_on() => await WithHostAsync(switchOn: true, rescueOn: true, check: async host =>
+    {
+        await LookAsync(host);
+        await host.Sunshine!.ApplyAsync(SunshineParts.All & ~SunshineParts.Rescue, CancellationToken.None);
+
+        var card = Card(host);
+        card.Parts.ShouldBe(["Put the rescue mode in Moonlight"]);
+        card.Lines.ShouldBe(
+        [
+            ["Resgate (Rescue): new application", "(none)", $"\"{Programs}\\GameStreamingHelper.LaunchWait.exe\" --rescue"],
+            ["Resgate (Rescue): commands at the start and at the end", "(none)", $"\"{Programs}\\GameStreamingHelper.Trigger.exe\" end"],
+        ]);
+        host.Sunshine!.State!.Standing.ShouldBe(SunshineStanding.Suggestion);
+    });
+
     [Fact]
     public async Task An_AMD_card_gets_a_recommendation_of_its_own() => await WithHostAsync(switchOn: true, async host =>
     {
@@ -245,11 +262,13 @@ public sealed class SunshineCardTests : IDisposable
     [InlineData("no-driver", "Light")]
     [InlineData("amd", "Dark")]
     [InlineData("amd", "Light")]
+    [InlineData("rescue", "Dark")]
+    [InlineData("rescue", "Light")]
     [InlineData("ready", "Dark")]
     [InlineData("ready", "Light")]
     [InlineData("waiting", "Dark")]
     [InlineData("waiting", "Light")]
-    public async Task The_Sunshine_card_matches_its_reference_picture(string state, string theme) => await WithHostAsync(switchOn: true, async host =>
+    public async Task The_Sunshine_card_matches_its_reference_picture(string state, string theme) => await WithHostAsync(switchOn: true, rescueOn: state == "rescue", check: async host =>
     {
         if (state == "moved")
         {
@@ -278,6 +297,11 @@ public sealed class SunshineCardTests : IDisposable
         else if (state == "amd")
         {
             await host.Sunshine!.ApplyAsync(SunshineParts.Screen | SunshineParts.Commands, CancellationToken.None);
+        }
+
+        else if (state == "rescue")
+        {
+            await host.Sunshine!.ApplyAsync(SunshineParts.All & ~SunshineParts.Rescue, CancellationToken.None);
         }
 
         string? problem = Sta.Run(() => ReferencePictures.Compare($"general-sunshine-{state}-{theme.ToLowerInvariant()}-100", Draw(host, theme)));
@@ -348,10 +372,11 @@ public sealed class SunshineCardTests : IDisposable
 
     private static bool IsShown(FrameworkElement content, string name) => ((UIElement)content.FindName(name)).Visibility == Visibility.Visible;
 
-    private async Task WithHostAsync(bool switchOn, Func<AppHost, Task> check)
+    private async Task WithHostAsync(bool switchOn, Func<AppHost, Task> check, bool rescueOn = false)
     {
         var settings = AppSettings.CreateDefault();
-        var host = await AppHost.StartOfflineAsync(settings with { Features = settings.Features.With(FeatureCatalog.SunshineSetupKey, switchOn) }, _folder);
+        var features = settings.Features.With(FeatureCatalog.SunshineSetupKey, switchOn).With(FeatureCatalog.RescueKey, rescueOn);
+        var host = await AppHost.StartOfflineAsync(settings with { Features = features }, _folder);
         try
         {
             host.UseSunshine(_sunshine, Programs, () => _programsThere, () => false);

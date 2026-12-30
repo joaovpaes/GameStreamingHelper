@@ -57,7 +57,8 @@ public static partial class SunshineSetup
     public static SunshineParts PartOf(SunshineChange change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        return change.Kind == SunshineChangeKind.Application || change.IsOfNewApp || PutsPlayniteThroughTheGate(change) ? SunshineParts.App
+        return IsOfTheRescue(change) ? SunshineParts.Rescue
+            : change.Kind == SunshineChangeKind.Application || change.IsOfNewApp || PutsPlayniteThroughTheGate(change) ? SunshineParts.App
             : change.Kind != SunshineChangeKind.Option ? SunshineParts.Commands
             : _video.Any(option => option.Name == change.Name) ? SunshineParts.Video
             : _controller.Any(option => option.Name == change.Name) ? SunshineParts.Controller
@@ -96,6 +97,11 @@ public static partial class SunshineSetup
             {
                 return null;
             }
+        }
+
+        if (parts.HasFlag(SunshineParts.Rescue) && CanRunFrom(folder) && apps is not null && !OpenRescue(ref apps, folder, changes))
+        {
+            return null;
         }
 
         if (parts.HasFlag(SunshineParts.Controller))
@@ -171,12 +177,13 @@ public static partial class SunshineSetup
         return new SunshinePlan(conf, apps, undone);
     }
 
-    /// <summary>Some application of Sunshine tells the app when a stream begins and ends.</summary>
+    /// <summary>Some application of Sunshine tells the app when a stream begins and ends. The one of the rescue mode does not count: it is not
+    /// for playing.</summary>
     /// <param name="conf">The text of <c>sunshine.conf</c>.</param>
     /// <param name="apps">The text of <c>apps.json</c>; null when there is none.</param>
     public static bool CallsTheTrigger(string conf, string? apps) =>
         HasTheTrigger(PreparationsOfAll(conf)?.List)
-        || (apps is not null && (AppsOf(Bytes(apps))?.Items.Any(app => HasTheTrigger(app["prep-cmd"])) ?? false));
+        || (apps is not null && (AppsOf(Bytes(apps))?.Items.Any(app => !OpensRescue(app) && HasTheTrigger(app["prep-cmd"])) ?? false));
 
     /// <summary>A command of the plan runs a program that is not there: Sunshine would open no stream (P3).</summary>
     /// <param name="plan">The changes to make.</param>

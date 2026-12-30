@@ -12,8 +12,14 @@ namespace GameStreamingHelper.Application.Sunshine;
 /// <param name="programsThere">Whether both are there.</param>
 /// <param name="streamOn">Whether there is a stream, or something of one: a session to undo, the gate running.</param>
 /// <param name="log">The log.</param>
+/// <param name="offersRescue">Whether the application that opens the rescue mode is made too (E13); null is never.</param>
 public sealed class SunshineSetupService(
-    ISunshineConfiguration sunshine, string programsFolder, Func<bool> programsThere, Func<bool> streamOn, IDiagnosticLog log)
+    ISunshineConfiguration sunshine,
+    string programsFolder,
+    Func<bool> programsThere,
+    Func<bool> streamOn,
+    IDiagnosticLog log,
+    Func<bool>? offersRescue = null)
 {
     private const string Area = "programs";
 
@@ -22,7 +28,10 @@ public sealed class SunshineSetupService(
     private const int Changing = 2;
 
     /// <summary>What Sunshine can only be told with the Trigger and the gate in their folder.</summary>
-    private const SunshineParts WithPrograms = SunshineParts.Commands | SunshineParts.App;
+    private const SunshineParts WithPrograms = SunshineParts.Commands | SunshineParts.App | SunshineParts.Rescue;
+
+    /// <summary>Without these, the app works all the same.</summary>
+    private const SunshineParts Optional = SunshineParts.Video | SunshineParts.Rescue;
 
     /// <summary>With these, an application that opens Playnite would not be seen, or could not be made.</summary>
     private static readonly SunshineNote[] _cannotSay = [SunshineNote.FolderName, SunshineNote.ProgramsNotThere, SunshineNote.AppsElsewhere];
@@ -230,7 +239,8 @@ public sealed class SunshineSetupService(
         var parts = SunshineParts.All
             & ~(look.UsesAmd ? SunshineParts.None : SunshineParts.Video)
             & ~(look.HasViGEmBus ? SunshineParts.None : SunshineParts.Controller)
-            & ~(look.HasPlaynite ? SunshineParts.None : SunshineParts.App);
+            & ~(look.HasPlaynite ? SunshineParts.None : SunshineParts.App)
+            & ~(offersRescue?.Invoke() == true ? SunshineParts.None : SunshineParts.Rescue);
         if (look.Files is not { } files || SunshineSetup.Plan(files.Conf, files.Apps, programsFolder, parts) is not { } plan)
         {
             return new Seen(null, new SunshineSetupState(SunshineStanding.NotUnderstood, [], Answer: answer));
@@ -273,7 +283,7 @@ public sealed class SunshineSetupService(
     }
 
     private static SunshineStanding StandingOf(SunshineSetupState state, SunshineNote note) =>
-        state.Of(~SunshineParts.Video).Count > 0 ? SunshineStanding.ToChange
+        state.Of(~Optional).Count > 0 ? SunshineStanding.ToChange
         : !state.OpensPlaynite && !_cannotSay.Contains(note) ? SunshineStanding.NoPlaynite
         : state.Changes.Count > 0 ? SunshineStanding.Suggestion
         : SunshineStanding.Ready;
