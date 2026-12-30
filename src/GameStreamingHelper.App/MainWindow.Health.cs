@@ -113,7 +113,8 @@ public partial class MainWindow
 
         ShowHealthCallout(state, title);
         HealthSentence.Text = Text(state.IsWaiting ? "Health.Waiting" : state.Items is null ? "Health.Checking" : "Health.AllRight");
-        HealthSentence.Visibility = Shown(state.IsWaiting || attention == 0);
+        HealthNews.Visibility = Shown(state.IsWaiting || attention == 0);
+        HealthRing.Visibility = Shown(state is { IsWaiting: false, Items: null });
         HealthPanel.Visibility = Shown(state.Items is not null);
         ShowHealthLines(state);
     }

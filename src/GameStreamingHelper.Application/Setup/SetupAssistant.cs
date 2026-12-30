@@ -115,6 +115,15 @@ public sealed record SetupState(
     /// <summary>What still needs the person, in the conclusion.</summary>
     public IReadOnlyList<HealthItem> Left => [.. (Items ?? []).Where(item => item.Level == HealthLevel.Attention)];
 
+    /// <summary>The application of the rescue mode as Moonlight shows it, once Sunshine has it; null while it does not.</summary>
+    public string? RescueName =>
+        Plan?.Sunshine.Apps?.FirstOrDefault(app => app.Part == SunshineParts.Rescue) is { } app
+        && (!app.IsNew || ((Choice ?? new SetupChoice()).Parts.HasFlag(SunshineParts.Rescue) && IsSunshineDone))
+            ? app.Name
+            : null;
+
+    private bool IsSunshineDone => Lines?.Any(line => line is { Task: SetupLine.Sunshine, Status: SetupLineStatus.Done }) == true;
+
     /// <summary>Installed just now, so nobody created its user and password yet.</summary>
     public bool IsSunshineNew => Lines?.Any(line => line is { Task: "Install.Sunshine", Status: SetupLineStatus.Done }) == true;
 }

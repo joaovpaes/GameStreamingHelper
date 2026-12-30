@@ -86,11 +86,13 @@ public sealed class HealthPageTests : IDisposable
     public async Task Everything_right_says_so_and_leaves_no_number_on_the_menu() => await WithHostAsync(switchOn: true, async host =>
     {
         See(host).Sentence.ShouldBe("Checking the PC…");
+        IsLooking(host).ShouldBeTrue();
         await host.Health!.CheckAsync(CancellationToken.None);
 
         var page = See(host);
 
         page.Sentence.ShouldBe("Nothing needs attention.");
+        IsLooking(host).ShouldBeFalse();
         page.Badge.ShouldBeNull();
         page.Callout.ShouldBeNull();
         page.Lines.Length.ShouldBe(12);
@@ -387,8 +389,14 @@ public sealed class HealthPageTests : IDisposable
             IsShown(content, "HealthCallout")
                 ? $"{TextOf(content, "HealthCalloutTitle")} | {TextOf(content, "HealthCalloutText")} | {Describe((Button)content.FindName("HealthCalloutButton"))}"
                 : null,
-            IsShown(content, "HealthSentence") ? TextOf(content, "HealthSentence") : null,
+            IsShown(content, "HealthNews") ? TextOf(content, "HealthSentence") : null,
             [.. Rows(content).Select(Describe)]);
+    });
+
+    private bool IsLooking(AppHost host) => Sta.Run(() =>
+    {
+        var content = PageLayout.Open(host, _environment, "Health");
+        return IsShown(content, "HealthNews") && IsShown(content, "HealthRing");
     });
 
     private static string Describe(DockPanel row)

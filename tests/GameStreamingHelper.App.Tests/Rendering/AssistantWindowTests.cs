@@ -88,6 +88,7 @@ public sealed class AssistantWindowTests : IDisposable
         See(host, assistant).ShouldSatisfyAllConditions(
             seen => seen.Chip.ShouldBe("Step 1 of 5"),
             seen => seen.Lead.ShouldStartWith("Looking for"),
+            seen => seen.IsLooking.ShouldBeTrue(),
             seen => seen.Rows.ShouldBe(0),
             seen => seen.Buttons.ShouldBe(["[Check again]", "(Continue)"]));
 
@@ -95,6 +96,7 @@ public sealed class AssistantWindowTests : IDisposable
 
         See(host, assistant).ShouldSatisfyAllConditions(
             seen => seen.Lead.ShouldStartWith("This is what the app found"),
+            seen => seen.IsLooking.ShouldBeFalse(),
             seen => seen.Foot.ShouldBe("Read only: nothing was changed."),
             seen => seen.Rows.ShouldBe(_cleanPc.Length),
             seen => seen.HasBar.ShouldBeFalse(),
@@ -139,6 +141,7 @@ public sealed class AssistantWindowTests : IDisposable
 
         var seen = See(host, assistant);
         seen.Lead.ShouldStartWith("There is a stream right now");
+        seen.IsLooking.ShouldBeFalse("it waits: nothing is being looked for");
         seen.Buttons.ShouldBe(["[Check again]", "(Continue)"]);
     });
 
@@ -427,6 +430,43 @@ public sealed class AssistantWindowTests : IDisposable
         });
         _environment.Calls.ShouldBe(["OpenLink https://localhost:47990/"]);
     });
+
+    // E20 (page 25 of the prototype): the way out is only told where Moonlight has it, and what to look for is in bold.
+    [Theory]
+    [InlineData(false, "On your device, open Moonlight, choose this PC and then Playnite.", "Playnite")]
+    [InlineData(
+        true,
+        "On your device, open Moonlight, choose this PC and then Playnite. If something gets stuck, choose Resgate (Rescue).",
+        "Playnite, Resgate (Rescue)")]
+    public async Task The_conclusion_tells_of_the_rescue_mode_when_it_is_there(bool isThere, string expected, string strong) =>
+        await WithAssistantAsync(withCovers: true, check: async (host, assistant) =>
+        {
+            if (isThere)
+            {
+                _sunshine.Files = _sunshine.Files! with
+                {
+                    Apps = SunshineSetup.Plan(string.Empty, """{"apps":[]}""", Programs, SunshineParts.App | SunshineParts.Rescue)!.Apps,
+                };
+            }
+
+            await GoToTheEndAsync(assistant, "end");
+
+            (string lead, string bold, string tuning) = Sta.Run(() =>
+            {
+                var content = Open(host, assistant);
+                var inlines = ((TextBlock)content.FindName("BodyLead")).Inlines;
+                return (
+                    string.Concat(inlines.Select(WordsOf)),
+                    string.Join(", ", inlines.OfType<System.Windows.Documents.Bold>().Select(WordsOf)),
+                    TextOf(content, "GuideText"));
+            });
+
+            lead.ShouldBe(expected);
+            bold.ShouldBe(strong);
+            tuning.Split('\n').Select(line => line[..2]).ShouldBe(["1.", "2.", "3."]);
+        });
+
+    private static string WordsOf(System.Windows.Documents.Inline part) => new System.Windows.Documents.TextRange(part.ContentStart, part.ContentEnd).Text;
 
     // E22d: what only the person can choose in Playnite, each with the way there.
     [Fact]
@@ -744,7 +784,8 @@ public sealed class AssistantWindowTests : IDisposable
             ((UIElement)content.FindName("Track")).Visibility == Visibility.Visible,
             Trial(content),
             [.. ((StackPanel)content.FindName("LeftList")).Children.OfType<Border>().Select(row => TextsOf(row)[0])],
-            assistant.State.Lines is null || assistant.State.Step != SetupStep.Apply ? [] : [.. ((StackPanel)content.FindName("Body")).Children.OfType<Border>().Select(LineOf)]);
+            assistant.State.Lines is null || assistant.State.Step != SetupStep.Apply ? [] : [.. ((StackPanel)content.FindName("Body")).Children.OfType<Border>().Select(LineOf)],
+            ((UIElement)content.FindName("LookingRing")).Visibility == Visibility.Visible);
     });
 
     /// <summary>The notice of ADR 0052, as the step shows it; where it is shown, its button is pressed too.</summary>
@@ -864,5 +905,5 @@ public sealed class AssistantWindowTests : IDisposable
     }
 
     private sealed record Seen(
-        string Chip, string Title, string Lead, string Foot, int Rows, string[] Buttons, bool AsksForAdministrator, bool HasBar, string? Trial, string[] Left, string[] Lines);
+        string Chip, string Title, string Lead, string Foot, int Rows, string[] Buttons, bool AsksForAdministrator, bool HasBar, string? Trial, string[] Left, string[] Lines, bool IsLooking);
 }

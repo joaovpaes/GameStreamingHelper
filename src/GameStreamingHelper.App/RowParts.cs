@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using GameStreamingHelper.Protocol;
@@ -31,6 +32,30 @@ internal static class RowParts
         var block = new TextBlock { TextWrapping = TextWrapping.Wrap };
         block.SetResourceReference(FrameworkElement.StyleProperty, style);
         return block;
+    }
+
+    /// <summary>A text with what is between asterisks in bold. The same text is not written again: a screen reader would repeat it.</summary>
+    public static void Write(this TextBlock block, string text)
+    {
+        if (text.Equals(block.Tag))
+        {
+            return;
+        }
+
+        block.Tag = text;
+        string[] parts = text.Split('*');
+        if (parts.Length == 1)
+        {
+            block.Text = text;
+            return;
+        }
+
+        block.Inlines.Clear();
+        for (int i = 0; i < parts.Length; i++)
+        {
+            var run = new Run(parts[i]);
+            block.Inlines.Add(i % 2 == 0 ? run : new Bold(run));
+        }
     }
 
     /// <param name="owner">Where it goes.</param>

@@ -6,12 +6,10 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using GameStreamingHelper.Application.Controller;
 using GameStreamingHelper.Application.Rescue;
 using GameStreamingHelper.Domain.Gamepad;
-using GameStreamingHelper.Infrastructure.Display;
 using Button = System.Windows.Controls.Button;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 
@@ -30,8 +28,6 @@ public partial class RescueWindow : Window
 
     /// <summary>Of the title of a window, in the question: it fits in two lines, with the rest of the question.</summary>
     private const int LongestName = 60;
-
-    private static readonly TimeSpan _spinLoop = TimeSpan.FromSeconds(1);
 
     private readonly RescueScreen _screen;
 
@@ -278,22 +274,11 @@ public partial class RescueWindow : Window
     private string KeyOf(RescueAction action) =>
         "Rescue.Action." + (action == RescueAction.Leave && !_screen.IsStreamWaiting ? "Close" : action.ToString());
 
-    /// <summary>Still when Windows asks for fewer animations.</summary>
-    private static Ellipse Spinner()
+    private static LoadingRing Spinner()
     {
-        var turn = new RotateTransform();
-        var ring = new Ellipse { StrokeDashArray = [18, 6], RenderTransform = turn, RenderTransformOrigin = new System.Windows.Point(0.5, 0.5) };
-        ring.SetResourceReference(Shape.StrokeProperty, "Brush.Accent");
-        ring.SetResourceReference(Shape.StrokeThicknessProperty, "Line.Width");
+        var ring = new LoadingRing();
         ring.SetResourceReference(WidthProperty, "Size.CurtainMark");
         ring.SetResourceReference(HeightProperty, "Size.CurtainMark");
-        if (SystemParameters.ClientAreaAnimation)
-        {
-            var loop = new DoubleAnimation(0, 360, _spinLoop) { RepeatBehavior = RepeatBehavior.Forever };
-            Timeline.SetDesiredFrameRate(loop, Math.Max(60, WindowsScreenResolutions.RefreshRate()));
-            turn.BeginAnimation(RotateTransform.AngleProperty, loop);
-        }
-
         return ring;
     }
 
