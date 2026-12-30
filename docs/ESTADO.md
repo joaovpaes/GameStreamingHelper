@@ -2,9 +2,10 @@
 Última atualização: 2026-12-30 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E26c** (ADR 0023)
+- **Próximo: E7**
+- **E26 pronta** (ADR 0023), desligada; falta o teste do João
 - **E20 pronta**: visual **aprovado**
-- **Cortina que piscava ao fechar o overlay: corrigida** (ADR 0034); falta ver no uso
+- **Cortina que piscava ao fechar o overlay: corrigida** (#703); falta ver no uso
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado** em 2026-12-30
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok
@@ -15,7 +16,7 @@
   Fechar após 2 testes completos sem a parada rara
 - **Tela que caía ao fechar o jogo: corrigida (PR #656) e provada pelo João** no notebook. Piscadas com o jogo aberto não
   serão tratadas (decisão dele, ADR 0010). As correções saem na próxima versão
-- **`v0.2.0` publicada em 2026-12-28**, do mesmo commit da `rc.2` (`main` a0a121aa). NB1 decidido: ouvir 5 pessoas (opção A)
+- **`v0.2.0` publicada em 2026-12-28**. NB1 decidido: ouvir 5 pessoas (opção A)
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
   `overlay.desktopMode` (0070)

@@ -303,6 +303,8 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
   editor de perfil antes de Salvar, E18)
 - Aviso "Aguardando conexão com o Controle…" (I33, `controller#2108`): `A/Controller/ControllerWaitNotice.cs`, desenho em
   `App/CloseGameAlertWindow.ControllerWait.cs`, ligado por `App/Services/ControllerWaitHost.cs`
+- Cartão "Aparelho novo" (E26, `devices#8004`): `A/Devices/NewDeviceNotice.cs`, desenho em `App/CloseGameAlertWindow.NewDevice.cs`,
+  ligado por `App/Services/NewDeviceCardHost.cs`
 - Atalhos de teclado: `A/Shortcuts/ShortcutsEditor.cs`, `D/Keyboard/KeyCatalog.cs`, `I/Overlay/WindowsKeyboardSender.cs`
 - Controle virtual do Sunshine (CT1, ADR 0042: ViGEmBus, `gamepad_driver = vigembus`, `gamepad = x360`; só detecta): `D/Gamepad/VirtualGamepadRule.cs`,
   `A/Monitoring/VirtualGamepadCheck.cs` (a cada 30 s; aviso na bandeja e no Painel; linha no `relatorio-sessao.md` e no pacote)
