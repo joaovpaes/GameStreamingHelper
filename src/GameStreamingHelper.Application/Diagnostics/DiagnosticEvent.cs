@@ -366,6 +366,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent DevicesWriteFailed { get; } = new(8003, "devices-write-failed");
 
+    /// <summary>A profile was offered to a device without one, and what the person said (E26).</summary>
+    public static DiagnosticEvent ProfileOffer { get; } = new(8004, "profile-offer");
+
     public static DiagnosticEvent WindowCloseAsked { get; } = new(8101, "window-close-asked");
 
     public static DiagnosticEvent WindowGone { get; } = new(8102, "window-gone");
@@ -581,6 +584,7 @@ public static class DiagnosticEvents
         DevicesReadFailed,
         DevicesInvalid,
         DevicesWriteFailed,
+        ProfileOffer,
         WindowCloseAsked,
         WindowGone,
         WindowCloseNotDelivered,

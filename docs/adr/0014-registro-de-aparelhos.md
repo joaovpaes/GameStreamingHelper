@@ -39,3 +39,10 @@ A tela Dispositivos do protótipo mostra, sob o nome, a resolução e o HDR da �
 guardar também `lastWidth`, `lastHeight` e `lastHdr`: o que o **aparelho pediu** ao Sunshine, não o que o perfil
 aplicou. São opcionais (arquivo antigo continua válido, sem mudar o `schemaVersion`) e a linha mostra só o que veio.
 Nenhum deles é dado sensível. Som (5.1/estéreo) fica fora (ideia I17).
+
+## Adendo (2026-12-30, aceito pelo autor): a proposta de perfil (E26)
+
+O `devices.json` passa a guardar também `profileOffers` (em quantas transmissões o app propôs um perfil e ninguém
+respondeu) e `profileDeclined` (a pessoa disse não). São opcionais, sem mudar o `schemaVersion`: arquivo antigo continua
+válido. Nenhum é dado sensível. "Esquecer aparelho" apaga os dois. A regra está no ADR 0023, adendo E26. A gravação segue
+fora do caminho da transmissão: se falhar, só o log fica sabendo.

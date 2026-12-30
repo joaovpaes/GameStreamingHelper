@@ -112,6 +112,35 @@ risco de mudar os outros aparelhos sem querer.
 
 **Fora daqui:** a proposta automática na primeira conexão (E26, 0.3).
 
+## Adendo E26 (2026-12-30, aceito pelo autor): propor o perfil ao aparelho novo
+
+**Problema.** Criar o perfil do aparelho já dá pelo overlay (I42), mas só quem procura a última linha da aba Perfis
+descobre. O plano pedia "o overlay propõe o perfil na primeira conexão", sem dizer como, e o protótipo não tem essa tela.
+
+**Decisão.** O autor escolheu o aviso discreto, entre três formas (abaixo).
+
+1. **Para quem:** o aparelho que disse o nome e não tem perfil próprio (`DeviceProfileRule.CanCreate`), novo ou já
+   conhecido.
+2. **O cartão:** com a cortina fora, um controle ligado e nenhum jogo rodando, um cartão no canto diz por 10 s que o
+   aparelho é novo e qual combo abre o overlay. É o cartão que já existe (aviso do controle): sem foco e sem botão.
+   Aparece uma vez por transmissão.
+3. **A pergunta:** ao abrir o overlay, a pergunta "Criar o perfil?" da I42 já está na tela, com o mesmo perfil e as
+   mesmas garantias. Só abre se a pessoa ainda não apertou nada, e ignora os botões no primeiro meio segundo: um toque
+   dado para outra coisa não vale como resposta.
+4. **As respostas:** A cria. B não cria, e o app não propõe mais para aquele aparelho; a linha da aba Perfis continua lá.
+   Sem resposta, propõe de novo, no máximo em 3 transmissões.
+5. **A memória** fica no `devices.json` (adendo do ADR 0014). Sem registro do aparelho não há proposta: a resposta não
+   teria onde ficar, e o app perguntaria sempre. "Esquecer aparelho" recomeça a conta.
+6. **Interruptor:** `overlay.offerProfile`, desligado na primeira preview. Desligado, nada aparece.
+
+**Formas descartadas:** o overlay abrir sozinho (toma o controle da pessoa e arrisca a transmissão, P1); só a pergunta,
+sem o cartão (quem não abre o overlay nunca fica sabendo).
+
+**Riscos:** o cartão pode passar despercebido; por isso as 3 vezes. A pergunta pode atrasar quem abriu o overlay para
+outra coisa: custa um toque, uma vez.
+
+**PRs:** E26a, a regra e a memória; E26b, a pergunta e o interruptor; E26c, o cartão.
+
 ## Alternativas consideradas
 
 - **Criar perfil novo pelo overlay:** mais perguntas com o controle (nome, regras de aparelho). O autor preferiu só o

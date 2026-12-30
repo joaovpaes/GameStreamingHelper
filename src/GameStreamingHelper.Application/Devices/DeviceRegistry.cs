@@ -7,7 +7,7 @@ namespace GameStreamingHelper.Application.Devices;
 
 /// <summary>
 /// The devices that have connected, kept in <c>devices.json</c> next to settings.json
-/// (docs/adr/0014). It exists for the Devices screen only: nothing in the stream path
+/// (docs/adr/0014). It exists for the Devices screen and for the offer of a profile (E26): nothing in the stream path
 /// depends on it, so every failure here is written to the log and swallowed. A broken or
 /// unreadable file simply starts an empty list.
 /// </summary>
@@ -94,12 +94,23 @@ public sealed class DeviceRegistry : IDisposable
 
     /// <summary>Removes one device from the list. It only deletes the record: profiles are
     /// not touched, and the device is listed again on its next connection.</summary>
-    public async Task ForgetAsync(string name, CancellationToken cancellationToken)
+    public Task ForgetAsync(string name, CancellationToken cancellationToken) =>
+        ChangeAsync(devices => KnownDevices.Forget(devices, name), cancellationToken);
+
+    /// <summary>One more stream where a profile was offered to this device (E26).</summary>
+    public Task CountProfileOfferAsync(string name, CancellationToken cancellationToken) =>
+        ChangeAsync(devices => KnownDevices.CountProfileOffer(devices, name), cancellationToken);
+
+    /// <summary>No profile for this device, and no more offers (E26).</summary>
+    public Task DeclineProfileAsync(string name, CancellationToken cancellationToken) =>
+        ChangeAsync(devices => KnownDevices.DeclineProfile(devices, name), cancellationToken);
+
+    private async Task ChangeAsync(Func<IReadOnlyList<KnownDevice>, IReadOnlyList<KnownDevice>> change, CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            await SaveAsync(KnownDevices.Forget(_devices, name), cancellationToken).ConfigureAwait(false);
+            await SaveAsync(change(_devices), cancellationToken).ConfigureAwait(false);
         }
         finally
         {

@@ -528,7 +528,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 - `D/Settings/AppSettings.cs`, `D/Settings/SettingsSchema.cs`, `D/Settings/SettingsMigrator.cs` (uma migração por arquivo: `D/Settings/Add*Migration.cs`),
   `D/Settings/SettingsValidator.cs`
 - `D/Settings/SettingsJsonMerge.cs`: preserva campos desconhecidos ao salvar; `D/Settings/ProfileCurtainSettings.cs`: cartão da cortina do perfil
-- `A/Settings/SettingsService.cs`, `I/Settings/FileSettingsFileStore.cs`; aparelhos conhecidos: `A/Devices/DeviceRegistry.cs`, `D/Devices/KnownDevices.cs`
+- `A/Settings/SettingsService.cs`, `I/Settings/FileSettingsFileStore.cs`; aparelhos conhecidos: `A/Devices/DeviceRegistry.cs`, `D/Devices/KnownDevices.cs`; propor o perfil ao aparelho novo (E26): `A/Devices/NewDeviceOffer.cs`, regra em `D/Devices/ProfileOffer.cs`
 - Interruptores (PC3): `D/Settings/FeatureSettings.cs`, `D/Features/FeatureCatalog.cs`, `A/Features/FeatureFlags.cs`, `App/MainWindow.Features.cs` (grupo da tela Geral)
 
 **Testes:** `D.T/Settings/`, `A.T/Settings/`, `D.T/Devices/`, `A.T/Devices/`

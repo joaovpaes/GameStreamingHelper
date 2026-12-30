@@ -471,3 +471,4 @@
 2026-12-30 | - | E22 | feito | #694 | - | feat(setup): Lead from the conclusion to a complete Playnite (E22d) | 266 | 1 | nao
 2026-12-30 | - | E13 | feito | #700 | - | feat(rescue): Open the rescue mode from Playnite's menu (E13f) | 176 | 0 | nao
 2026-12-30 | - | E13 | testado no PC | #700 | - | Joao, 2026-12-30, pelo celular (main 11877a3f): Resgate aberto pelo Moonlight e pelo menu do Playnite, Abrir o Playnite, Fechar, Aplicar e Desfazer no Sunshine; 13 de 13 modulos devolvidos, 0 ERROR. O caso do app travado de verdade so foi provado na CI | 176 | 0 | nao
+2026-12-30 | - | E20 | feito | #707 | - | test(ui): Draw the new screens at 150% and while they look (E20d) | 6 | 0 | nao
