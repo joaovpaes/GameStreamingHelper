@@ -22,7 +22,8 @@ public sealed class WindowsRescueProgramTests : IDisposable
         // It does not know these words, and says so with an exit code.
         using var rescue = New(Copy("choice.exe", "app with a space.exe"));
 
-        rescue.Open().ShouldBe(RescueOpening.Opened);
+        // The runner of the CI keeps these tests in a group that lets nothing out, and there the gate opens it inside.
+        rescue.Open().ShouldBeOneOf(RescueOpening.Opened, RescueOpening.OpenedInTheStream);
 
         (await rescue.WaitAsync(Token)).ShouldBe(255);
     }

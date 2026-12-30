@@ -110,10 +110,10 @@ function Start-GateInStream([string]$Arguments) {
 [DllImport("kernel32.dll")] public static extern bool TerminateJobObject(IntPtr job, uint exitCode);
 '@
     $job = [RescueSmoke.Job]::CreateJobObjectW([IntPtr]::Zero, [IntPtr]::Zero)
-    # JOBOBJECT_BASIC_LIMIT_INFORMATION with JOB_OBJECT_LIMIT_BREAKAWAY_OK, as in Sunshine's misc.cpp.
-    $limits = [byte[]]::new(64)
+    # JOBOBJECT_EXTENDED_LIMIT_INFORMATION with JOB_OBJECT_LIMIT_BREAKAWAY_OK, as in Sunshine's misc.cpp.
+    $limits = [byte[]]::new(144)
     [BitConverter]::GetBytes([uint32]0x800).CopyTo($limits, 16)
-    Assert-That ([RescueSmoke.Job]::SetInformationJobObject($job, 2, $limits, $limits.Length)) 'the group lets a program out'
+    Assert-That ([RescueSmoke.Job]::SetInformationJobObject($job, 9, $limits, $limits.Length)) 'the group lets a program out'
     # It waits 2 s, to be in the group before it opens the gate.
     $opener = Join-Path ([IO.Path]::GetTempPath()) 'rescue-stream.cmd'
     Set-Content $opener "@ping -n 3 127.0.0.1 >nul`r`n@`"$GateExe`" $Arguments`r`n@ping -n 120 127.0.0.1 >nul" -Encoding ascii
