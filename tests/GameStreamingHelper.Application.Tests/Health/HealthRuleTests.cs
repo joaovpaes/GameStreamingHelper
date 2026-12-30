@@ -176,6 +176,12 @@ public sealed class HealthRuleTests
         Apps(Setup(direct)).ShouldBe((HealthFinding.AppsWithoutGate, HealthFix.SetUpSunshine));
         Of(_allRight with { SunshineSetup = Setup(direct) }, HealthSubject.SunshineSettings).Level.ShouldBe(HealthLevel.Ok, "said only once");
 
+        // E13: a stream does not need it.
+        var rescue = new SunshineChange(SunshineChangeKind.Application, SunshineSetup.RescueApp, null, "gate");
+        Apps(Setup(rescue)).ShouldBe((HealthFinding.AppsWithoutRescue, HealthFix.SetUpSunshine));
+        Of(_allRight with { SunshineSetup = Setup(rescue) }, HealthSubject.SunshineApps).Level.ShouldBe(HealthLevel.Info);
+        Apps(Setup(rescue, made) with { OpensPlaynite = false }).ShouldBe((HealthFinding.AppsToMake, HealthFix.SetUpSunshine), "what matters most");
+
         static (HealthFinding, HealthFix) Apps(SunshineSetupState state)
         {
             var item = Of(_allRight with { SunshineSetup = state }, HealthSubject.SunshineApps);

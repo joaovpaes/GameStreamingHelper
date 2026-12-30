@@ -373,6 +373,8 @@ um pedido só, confere os serviços, a limpeza, o arquivo que falta e o RTSS abe
    programa nenhum; quem confere se a placa é AMD é o app). O E5a acrescentou `controller` e `log`: três valores fixos, do mesmo tipo; quem confere se o ViGEmBus está
    no PC é o app. O E22b acrescentou `app`: criar o aplicativo `Playnite`, sempre com o mesmo comando, ou pôr o porteiro na frente de um que já abre o Playnite. O
    comando não tem caminho do Playnite: o porteiro o procura quando a transmissão começa, sem administrador (ADR 0062, adendo 16).
+   O E13e acrescentou `rescue`: criar o aplicativo `Resgate (Rescue)`, sempre com o mesmo nome e o mesmo comando (o porteiro da pasta fixa com `--rescue`), sem
+   administrador. O nome é um só para os dois idiomas: o auxiliar calcula a mudança sozinho e não sabe qual a pessoa usa.
 2. **Só muda o que a pessoa viu:** a impressão (SHA-256 dos dois arquivos) tem de bater com o que está no PC. Bate de novo com o Sunshine já parado.
 3. **Só o Sunshine instalado em `Program Files`:** a pasta vem do serviço `SunshineService`, no registro, onde só administradores gravam. Em outra pasta, link no caminho ou
    arquivo que não se entende: recusa.

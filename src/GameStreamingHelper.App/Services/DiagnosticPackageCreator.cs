@@ -7,6 +7,7 @@ using GameStreamingHelper.Application.Overlay;
 using GameStreamingHelper.Application.Settings;
 using GameStreamingHelper.Application.Sunshine;
 using GameStreamingHelper.Domain.Diagnostics;
+using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Programs;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Infrastructure.Components;
@@ -81,7 +82,8 @@ internal static class DiagnosticPackageCreator
             fixedPrograms.FixedFolder,
             () => FixedProgramRule.Files.All(fixedPrograms.IsThere),
             () => false,
-            NullDiagnosticLog.Instance);
+            NullDiagnosticLog.Instance,
+            () => settings?.Features.IsEnabled(FeatureCatalog.RescueKey) == true);
         var trigger = new MissingTriggerWatch(new TriggerFiles(), new CurrentSettingsHolder(settings ?? AppSettings.CreateDefault()), AppContext.BaseDirectory);
         return new HealthReader(
             new WindowsInstalledComponents(() => settings?.Playnite.Folder),

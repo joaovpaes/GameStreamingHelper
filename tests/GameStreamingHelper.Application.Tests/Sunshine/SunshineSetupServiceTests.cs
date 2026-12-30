@@ -19,6 +19,7 @@ public sealed class SunshineSetupServiceTests
     private readonly UpdateLog _log = new();
     private bool _programsThere = true;
     private bool _streamOn;
+    private bool _offersRescue;
 
     [Fact]
     public void Olhar_mostra_o_que_mudaria_e_nao_pede_nada()
@@ -432,7 +433,34 @@ public sealed class SunshineSetupServiceTests
             .Changes.Any(change => change is { Kind: SunshineChangeKind.Application, Name: "Playnite" });
     }
 
-    private SunshineSetupService NewService() => new(_sunshine, Programs, () => _programsThere, () => _streamOn, _log);
+    // E13e: only with the switch on, and never as something that is lacking.
+    [Fact]
+    public async Task O_aplicativo_do_resgate_so_e_oferecido_com_o_interruptor_ligado()
+    {
+        var service = Looked();
+        service.State!.Of(SunshineParts.Rescue).ShouldBeEmpty();
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+        service.State.Standing.ShouldBe(SunshineStanding.Ready);
+
+        _offersRescue = true;
+        service.Look();
+        service.State.Standing.ShouldBe(SunshineStanding.Suggestion);
+        service.State.Changes.ShouldAllBe(change => change.Name == SunshineSetup.RescueApp);
+
+        _programsThere = false;
+        service.Look();
+        service.State.Changes.ShouldBeEmpty("it would open a program that is not there");
+        _programsThere = true;
+        service.Look();
+
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+        service.State.Standing.ShouldBe(SunshineStanding.Ready);
+        service.State.CanUndo.ShouldBeTrue();
+        _sunshine.Files!.Apps!.ShouldContain(SunshineSetup.RescueApp);
+    }
+
+    private SunshineSetupService NewService() =>
+        new(_sunshine, Programs, () => _programsThere, () => _streamOn, _log, () => _offersRescue);
 
     private SunshineSetupService Looked()
     {

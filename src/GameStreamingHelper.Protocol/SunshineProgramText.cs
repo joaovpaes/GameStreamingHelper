@@ -36,7 +36,14 @@ internal static partial class SunshineProgramText
     public static string TriggerCommand(string folder, string verb) => $"\"{PathOf(folder, Trigger)}\" {verb}";
 
     /// <summary>Whether an application with this command opens Playnite in full screen, by the gate or not.</summary>
-    public static bool OpensPlaynite(string? command) => command is not null && (Runs(command, Gate) || Playnite().IsMatch(command));
+    public static bool OpensPlaynite(string? command) =>
+        command is not null && ((Runs(command, Gate) && !OpensRescue(command)) || Playnite().IsMatch(command));
+
+    /// <summary>Whether an application with this command opens the rescue mode, by the gate of any folder.</summary>
+    public static bool OpensRescue(string? command) =>
+        command is not null
+        && OurProgram().Matches(command).Any(match =>
+            IsProgram(match, Gate) && command[(match.Index + match.Length)..].Trim().Equals(SunshineSetupContract.OpenRescue, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The same command run by the gate of <paramref name="folder"/>; null when it is not the full-screen Playnite, with its full path
     /// and nothing before it.</summary>
@@ -51,6 +58,9 @@ internal static partial class SunshineProgramText
 
     /// <summary>The command of an application that opens the Playnite the gate finds.</summary>
     public static string PlayniteCommand(string folder) => $"\"{PathOf(folder, Gate)}\" {SunshineSetupContract.OpenPlaynite}";
+
+    /// <summary>The command of the application that opens the rescue mode.</summary>
+    public static string RescueCommand(string folder) => $"\"{PathOf(folder, Gate)}\" {SunshineSetupContract.OpenRescue}";
 
     /// <summary>One of the commands runs the Trigger or the gate from a full path, and it is not there.</summary>
     public static bool AnyGone(IEnumerable<string?> commands, Func<string, bool> isGone) =>

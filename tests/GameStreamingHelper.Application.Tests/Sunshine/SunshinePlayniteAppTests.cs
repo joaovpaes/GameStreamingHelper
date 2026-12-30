@@ -66,7 +66,7 @@ public sealed class SunshinePlayniteAppTests
         SunshineSetup.Plan(string.Empty, null, Folder, SunshineParts.App)!.Changes.ShouldBeEmpty();
         SunshineSetup.Plan(string.Empty, InFile("[]"), @"C:\Users\a$b\bin", SunshineParts.App)!.Changes.ShouldBeEmpty();
         SunshineSetup.Plan(string.Empty, "{", Folder, SunshineParts.App).ShouldBeNull();
-        SunshineSetup.Plan(string.Empty, InFile("[]"), Folder, SunshineParts.All & ~SunshineParts.App)!.Apps.ShouldBe(InFile("[]"));
+        SunshineSetup.Plan(string.Empty, InFile("[]"), Folder, SunshineParts.All & ~(SunshineParts.App | SunshineParts.Rescue))!.Apps.ShouldBe(InFile("[]"));
     }
 
     [Theory]

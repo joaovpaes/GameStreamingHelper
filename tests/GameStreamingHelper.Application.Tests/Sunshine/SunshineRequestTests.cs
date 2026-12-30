@@ -21,7 +21,7 @@ public sealed class SunshineRequestTests
     [InlineData(SunshineParts.Controller, "controller")]
     [InlineData(SunshineParts.Log, "log")]
     [InlineData(SunshineParts.App, "app")]
-    [InlineData(SunshineParts.All, "screen app commands controller log video")]
+    [InlineData(SunshineParts.All, "screen app commands rescue controller log video")]
     public void O_pedido_so_leva_a_conta_a_impressao_dos_arquivos_e_nomes(SunshineParts parts, string expected)
     {
         string arguments = SunshineRequest.Apply(Sid, _files, parts);

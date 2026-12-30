@@ -261,7 +261,9 @@ Conferido no código do Sunshine v2026.914 (`process.cpp`) e no do app.
   com as regras da tela Janelas do overlay (ADR 0021); a pessoa escolhe pelo nome e confirma. O que responde recebe um pedido e 5 s; o que
   não responde é encerrado. O Playnite só entra travado e pelo Moonlight, e encerra sozinho, sem o que ele abriu.
 - **E13d:** o porteiro com `--rescue`.
-- **E13e:** o aplicativo Resgate no Sunshine (cartão, assistente, Saúde), o interruptor e o menu do Playnite.
+- **E13e:** o aplicativo Resgate no Sunshine (cartão, assistente, Saúde) e o interruptor. O aplicativo se chama **"Resgate (Rescue)"** nos dois idiomas (ADR 0017,
+  seção 12). É uma sugestão, nunca um defeito: sem ele, o cartão continua dizendo que está tudo certo para transmitir, e a tela Saúde só informa.
+- **E13f:** o menu "Restaurar o PC" do Playnite abre o resgate.
 
 ## Alternativas consideradas
 

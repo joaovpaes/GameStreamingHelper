@@ -309,6 +309,8 @@
     <sys:String x:Key="SunshineSetup.Part.App.Hint">O Playnite aparece na lista do Moonlight e abre em tela cheia. Quando você o fecha, a transmissão termina, mesmo que ele já estivesse aberto no PC.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Commands">Avisar este app quando a transmissão começa e termina</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Commands.Hint">É assim que o perfil do aparelho é aplicado e que o PC volta ao normal no fim. O Sunshine abre os programas de uma pasta fixa, que nenhuma atualização apaga.</sys:String>
+    <sys:String x:Key="SunshineSetup.Part.Rescue">Pôr o modo resgate no Moonlight</sys:String>
+    <sys:String x:Key="SunshineSetup.Part.Rescue.Hint">Aparece "Resgate (Rescue)" na lista do Moonlight. Se o PC travar numa transmissão, abra-o: ele devolve o PC ao normal e mostra o que você pode fazer, pelo controle.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Controller">Criar o controle que o overlay entende</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Controller.Hint">O Sunshine passa a criar sempre um controle de Xbox 360, pelo ViGEmBus. É o único que o overlay lê durante o jogo.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Log">Anotar no registro do Sunshine o que o app precisa ler</sys:String>
@@ -1139,6 +1141,7 @@
     <sys:String x:Key="Health.Finding.AppsMissing">Nenhum aplicativo do Sunshine abre o Playnite. Crie um na página do Sunshine; o guia do app mostra como.</sys:String>
     <sys:String x:Key="Health.Finding.AppsToMake">Nenhum aplicativo do Sunshine abre o Playnite. O app pode criar um para você.</sys:String>
     <sys:String x:Key="Health.Finding.AppsWithoutGate">O Sunshine abre o Playnite direto. Se ele já estiver aberto no PC, fechá-lo não encerra a transmissão. O app pode corrigir isso.</sys:String>
+    <sys:String x:Key="Health.Finding.AppsWithoutRescue">Há um aplicativo que abre o Playnite. Falta o do modo resgate: o app pode criar.</sys:String>
     <sys:String x:Key="Health.Finding.AppsUnknown">Não deu para conferir.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteReady">Versão {0}, instalada.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteReady.Plain">Instalado.</sys:String>
@@ -1178,6 +1181,8 @@
     <sys:String x:Key="Health.Finding.WindowsUnknown">Não deu para conferir.</sys:String>
     <sys:String x:Key="Feature.SetupAssistant.Name">Conferir se o PC está pronto para transmitir</sys:String>
     <sys:String x:Key="Feature.SetupAssistant.Hint">Mostra a tela Saúde no menu: o que está certo, o que falta, um botão para corrigir e o assistente, que resolve tudo de uma vez. O app confere ao abrir e depois de cada transmissão, nunca durante ela. Nada muda sem você clicar. Também liga os cartões Programas e Configuração do Sunshine, aqui na tela Geral.</sys:String>
+    <sys:String x:Key="Feature.Rescue.Name">Modo resgate pelo Moonlight</sys:String>
+    <sys:String x:Key="Feature.Rescue.Hint">Para quando o jogo, o Playnite ou este app trava e você está longe do PC. O cartão Configuração do Sunshine passa a oferecer o aplicativo "Resgate (Rescue)", que você abre pelo Moonlight. Ele devolve o PC ao normal, mesmo com o app travado, e mostra uma tela para abrir o Playnite, fechar o que travou ou gerar um relatório. Precisa da opção "Ajustar o Sunshine para este app" ligada. Nada muda no Sunshine até você clicar em Aplicar. Antes de desligar, clique em Desfazer.</sys:String>
     <!-- The assistant that sets the PC up (E5). -->
     <sys:String x:Key="Assistant.Title">Vamos deixar tudo pronto</sys:String>
     <sys:String x:Key="Assistant.Subtitle">Nada é alterado sem você ver antes</sys:String>

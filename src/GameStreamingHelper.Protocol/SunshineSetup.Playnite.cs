@@ -47,7 +47,7 @@ public static partial class SunshineSetup
             string start = SunshineProgramText.TriggerCommand(folder, "start");
             string end = SunshineProgramText.TriggerCommand(folder, "end");
             string app = $"{{\"name\": {JsonSpan.Quote(PlayniteApp)}, \"cmd\": {JsonSpan.Quote(command)}, \"prep-cmd\": [{Preparation(start, end)}]}}";
-            edits.Add(list.Items is [.., var last] ? (last.End, last.End, ", " + app) : (list.Start, list.End, $"[{app}]"));
+            edits.Add(Added(list, app));
             changes.Add(new SunshineChange(SunshineChangeKind.Application, PlayniteApp, null, command));
             changes.Add(new SunshineChange(SunshineChangeKind.Preparation, PlayniteApp, null, start, null, end, IsOfNewApp: true));
         }

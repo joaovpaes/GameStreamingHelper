@@ -72,7 +72,7 @@ where a vulnerability matters most:
   `set-up-sunshine` and `undo-sunshine`, receives fixed names and a fingerprint of the two files the user saw, never a path, a value or a
   command. It finds Sunshine by its Windows service, only inside Program Files, works out the change by itself, and writes only that:
   Sunshine's screen options off, the commands of the Trigger and of the gate, never as administrator, one application named Playnite that opens
-  the gate, when there is none, and a few options with fixed values
+  the gate, when there is none, one with a fixed name that opens the rescue mode by the same gate, and a few options with fixed values
   (video of an AMD card, virtual controller, level of the log). The list used to undo is in a folder
   only administrators can write in. The scheduled task above cannot reach these modes. Anything that makes it write something else, elsewhere,
   or a command that runs as administrator, is in scope, also when undoing: a Trigger that once ran as administrator does not go back to it.

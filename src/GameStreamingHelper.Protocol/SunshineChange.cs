@@ -25,7 +25,10 @@ public enum SunshineParts
     /// the PC.</summary>
     App = 32,
 
-    All = Screen | Commands | Video | Controller | Log | App,
+    /// <summary>The application that opens the rescue mode (E13). Only asked for with its switch on.</summary>
+    Rescue = 64,
+
+    All = Screen | Commands | Video | Controller | Log | App | Rescue,
 }
 
 /// <summary>What is changed.</summary>

@@ -84,6 +84,11 @@ public partial class MainWindow
         {
             LookAtSunshine();
         }
+        else if (key == FeatureCatalog.RescueKey)
+        {
+            LookAtSunshine();
+            LookAtHealth();
+        }
         else if (key == FeatureCatalog.SetupAssistantKey)
         {
             FillGroup(FeatureGroup.Testing, FeaturesPanel, FeaturesList);

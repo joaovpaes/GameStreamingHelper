@@ -309,6 +309,8 @@
     <sys:String x:Key="SunshineSetup.Part.App.Hint">Playnite shows up in Moonlight's list and opens in full screen. When you close it, the stream ends, even if it was already open on the PC.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Commands">Tell this app when the stream begins and ends</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Commands.Hint">This is how the device profile is applied and how the PC goes back to normal at the end. Sunshine opens the programs from a fixed folder that no update deletes.</sys:String>
+    <sys:String x:Key="SunshineSetup.Part.Rescue">Put the rescue mode in Moonlight</sys:String>
+    <sys:String x:Key="SunshineSetup.Part.Rescue.Hint">"Resgate (Rescue)" shows up in Moonlight's list. If the PC gets stuck in a stream, open it: it puts the PC back to normal and shows what you can do, with the controller.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Controller">Create the controller the overlay understands</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Controller.Hint">Sunshine always creates an Xbox 360 controller, through ViGEmBus. It is the only one the overlay reads during the game.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Log">Write in Sunshine's log what this app needs to read</sys:String>
@@ -1139,6 +1141,7 @@
     <sys:String x:Key="Health.Finding.AppsMissing">No application of Sunshine opens Playnite. Create one on Sunshine's page; the app's guide shows how.</sys:String>
     <sys:String x:Key="Health.Finding.AppsToMake">No Sunshine application opens Playnite. The app can make one for you.</sys:String>
     <sys:String x:Key="Health.Finding.AppsWithoutGate">Sunshine opens Playnite directly. If it is already open on the PC, closing it does not end the stream. The app can correct that.</sys:String>
+    <sys:String x:Key="Health.Finding.AppsWithoutRescue">There is an application that opens Playnite. The one of the rescue mode is missing: the app can make it.</sys:String>
     <sys:String x:Key="Health.Finding.AppsUnknown">It could not be checked.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteReady">Version {0}, installed.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteReady.Plain">Installed.</sys:String>
@@ -1178,6 +1181,8 @@
     <sys:String x:Key="Health.Finding.WindowsUnknown">It could not be checked.</sys:String>
     <sys:String x:Key="Feature.SetupAssistant.Name">Check whether the PC is ready to stream</sys:String>
     <sys:String x:Key="Feature.SetupAssistant.Hint">Shows the Health screen on the menu: what is right, what is missing, a button to fix it and the assistant, which does it all at once. The app checks when it opens and after each stream, never during one. Nothing changes unless you click. It also turns on the Programs and Sunshine settings cards, here on the General screen.</sys:String>
+    <sys:String x:Key="Feature.Rescue.Name">Rescue mode from Moonlight</sys:String>
+    <sys:String x:Key="Feature.Rescue.Hint">For when the game, Playnite or this app gets stuck and you are away from the PC. The Sunshine settings card then offers the application "Resgate (Rescue)", which you open from Moonlight. It puts the PC back to normal, even with the app stuck, and shows a screen to open Playnite, close what got stuck or make a report. It needs the option "Set up Sunshine for this app" on. Nothing changes in Sunshine until you click Apply. Before you turn it off, click Undo.</sys:String>
     <!-- The assistant that sets the PC up (E5). -->
     <sys:String x:Key="Assistant.Title">Let's get everything ready</sys:String>
     <sys:String x:Key="Assistant.Subtitle">Nothing changes before you see it</sys:String>
