@@ -13,6 +13,7 @@ using GameStreamingHelper.Application.Settings;
 using GameStreamingHelper.Application.Updates;
 using GameStreamingHelper.Domain;
 using GameStreamingHelper.Domain.Gamepad;
+using GameStreamingHelper.Infrastructure.Controller;
 using GameStreamingHelper.Infrastructure.Diagnostics;
 using GameStreamingHelper.Infrastructure.Rescue;
 using GameStreamingHelper.Infrastructure.Settings;
@@ -104,7 +105,7 @@ public partial class App : System.Windows.Application
         if (RescueRequest.IsRequested(e.Args))
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            Shutdown(await RescueAsync());
+            Shutdown(await RescueAsync(e.Args));
             return;
         }
 
@@ -418,9 +419,16 @@ public partial class App : System.Windows.Application
     }
 
     /// <summary><c>--rescue</c>: puts the PC back in the place of the app that is open, stuck or not, and opens it again.</summary>
-    private async Task<int> RescueAsync()
+    private async Task<int> RescueAsync(string[] args)
     {
+        int? gate = RescueRequest.GateOf(args);
         using var closing = new CancellationTokenSource();
+        using var screen = RescueRequest.HasScreen(args) ? await OpenRescueScreenAsync(isStreamWaiting: gate is not null) : null;
+        if (screen is not null && gate is { } id)
+        {
+            LeaveWithTheStreamAsync(id, screen, closing.Token).Observe(_log, "rescue", "wait for the end of the stream");
+        }
+
         using var otherRescue = WindowsAppCopies.ListenToLeave(() => SafeFire.Run(closing.Cancel, _log, "app", "leave for another rescue"));
         using var work = new WindowsRescueWork(
             new AppTakeover(new WindowsAppCopies(), _log),
@@ -433,15 +441,46 @@ public partial class App : System.Windows.Application
             WindowsRescueWork.InTheTray(Environment.ProcessPath!));
         try
         {
-            bool isRight = await new RescueRunner(work, TimeProvider.System, _log).RunAsync(_ => { }, closing.Token);
+            bool isRight = await new RescueRunner(work, TimeProvider.System, _log).RunAsync(
+                line => Post("rescue", "show a line", () => screen?.Show(line)), closing.Token);
+            var choice = screen is null ? RescueAction.Leave : await screen.Choice.WaitAsync(closing.Token);
+
+            // Before the gate goes on: Playnite's stream begins with the profile, which the app applies.
             work.OpenAppIfLeftClosed();
-            return isRight ? 0 : RescueRequest.ExitFailed;
+            return choice == RescueAction.OpenPlaynite ? RescueRequest.ExitOpenPlaynite : isRight ? 0 : RescueRequest.ExitFailed;
         }
         catch (OperationCanceledException)
         {
             // The other one does it all again, and opens the app.
             return RescueRequest.ExitFailed;
         }
+    }
+
+    /// <summary>In the person's language and theme. Null when it cannot be opened: the PC goes back all the same.</summary>
+    private async Task<RescueHost?> OpenRescueScreenAsync(bool isStreamWaiting)
+    {
+        try
+        {
+            var settings = await DiagnosticPackageCreator.ReadSettingsAsync(CancellationToken.None);
+            new ThemeManager(new DictionarySlot(Resources)).Apply(settings?.Theme);
+            new LocalizationManager(new DictionarySlot(Resources)).Apply(settings?.Language);
+            var screen = new RescueHost(isStreamWaiting, new XInputGamepadReader(), _log);
+            screen.Open();
+            return screen;
+        }
+        catch (Exception ex)
+        {
+            // Of any kind: the screen only tells what is done.
+            _log.Write(DiagnosticLevel.Warning, "rescue", DiagnosticEvents.RescueFailed, "the screen did not open: " + ex.GetType().Name);
+            return null;
+        }
+    }
+
+    /// <summary>The gate ends with the stream: from then on there is no one to look at the screen or to choose.</summary>
+    private static async Task LeaveWithTheStreamAsync(int gate, RescueHost screen, CancellationToken cancellationToken)
+    {
+        await ProcessEnd.WaitAsync(gate, cancellationToken);
+        screen.Leave();
     }
 
     /// <summary>The app of the old name is open (ADR 0071): the person has to close it, so they hear about it. Nothing was read or

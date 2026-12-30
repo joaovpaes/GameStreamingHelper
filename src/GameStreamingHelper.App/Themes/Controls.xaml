@@ -844,6 +844,61 @@
         </Setter>
     </Style>
 
+    <!-- The rescue mode (E13): what was done, and the choices, read from the sofa. Its window scales them to the screen, as the curtain. -->
+    <Style x:Key="Text.RescueLine" TargetType="TextBlock" BasedOn="{StaticResource Text.Strong}">
+        <Setter Property="FontSize" Value="{StaticResource FontSize.TV.Body}" />
+    </Style>
+
+    <Style x:Key="Text.RescueAction" TargetType="TextBlock" BasedOn="{StaticResource Text.Strong}">
+        <Setter Property="FontSize" Value="{StaticResource FontSize.TV.Item}" />
+    </Style>
+
+    <Style x:Key="Text.RescueNote" TargetType="TextBlock" BasedOn="{StaticResource Text.Dim}">
+        <Setter Property="FontSize" Value="{StaticResource FontSize.Subtitle}" />
+    </Style>
+
+    <Style x:Key="Text.RescueHint" TargetType="TextBlock" BasedOn="{StaticResource Text.Strong}">
+        <Setter Property="FontSize" Value="{StaticResource FontSize.Subtitle}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextDim}" />
+    </Style>
+
+    <Style x:Key="Tile.Selected" TargetType="Border" BasedOn="{StaticResource Tile.Row}">
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+
+    <!-- One choice. The controller moves over them, so the focus is drawn on the selected one, not on the one with the keyboard. -->
+    <Style x:Key="Button.Rescue" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="{StaticResource Space.Bottom.2}" />
+        <Setter Property="Padding" Value="{StaticResource Pad.RowBoxed}" />
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Frame" Background="{DynamicResource Brush.Surface}" CornerRadius="{StaticResource Radius.Large}"
+                            BorderBrush="{DynamicResource Brush.Surface}" BorderThickness="{StaticResource Focus.Thickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Brush.SurfaceRaised}" />
+                        </Trigger>
+                        <Trigger Property="Selector.IsSelected" Value="True">
+                            <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Brush.SurfaceRaised}" />
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
+                            <Setter Property="RenderTransform">
+                                <Setter.Value>
+                                    <ScaleTransform ScaleX="{StaticResource Focus.Scale}" ScaleY="{StaticResource Focus.Scale}" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="Text.Caption" TargetType="TextBlock" BasedOn="{StaticResource Text.Dim}">
         <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
     </Style>

@@ -71,11 +71,13 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 - `A/Rescue/AppTakeover.cs`: pedir ao app aberto que saia e só encerrar o que não sai; `I/Startup/WindowsAppCopies.cs` acha as cópias e dá o aviso
   (`I/Startup/NamedNotice.cs`, o mesmo do porteiro)
 - `I/Rescue/WindowsRescueWork.cs`: assumir o lugar, abrir o RTSS e abrir o app; devolver o PC é o `PutPcBackAsync`, no `App/Services/AppHost.cs`
-- Entrada: `RescueAsync`, no `App/App.xaml.cs`
+- Entrada: `RescueAsync`, no `App/App.xaml.cs`; `--no-screen` faz tudo e fecha sozinho (só a CI usa)
+- A tela: `A/Rescue/RescueScreen.cs` (o que mostra e o que cada botão faz), `App/RescueWindow.xaml` (o desenho) e `App/Services/RescueHost.cs`
+  (controle, janela e a escolha). Resposta nova de um passo pede os textos `Rescue.Line.*` e `Rescue.Note.*` nos dois idiomas
 - Pelo Moonlight: o porteiro com `--rescue` (`A/Rescue/RescueGate.cs`) o abre fora do grupo da transmissão (`I/Rescue/WindowsRescueProgram.cs`);
   `I/Startup/AppProgramNote.cs` diz ao porteiro onde está o app (`app-path.txt`, na pasta de dados)
 
-**Testes:** `A.T/Rescue/`, `I.T/Rescue/`, `scripts/ci-smoke-restore.ps1` (cenário 4: o app travado no meio da transmissão; cenário 5, com
+**Testes:** `A.T/Rescue/`, `I.T/Rescue/`, `App.T/Rendering/RescueWindowTests.cs`, `scripts/ci-smoke-restore.ps1` (cenário 4: o app travado no meio da transmissão; cenário 5, com
   `-GateExe`: a transmissão que cai no meio do resgate)
 **Antes de mexer:** ADR 0027 (decisão do E13), ADRs 0045 e 0016
 **Armadilhas:** teste nunca usa os nomes verdadeiros do app: encerraria o app da pessoa; nunca encerrar a árvore do app (levaria o Playnite e as lojas)

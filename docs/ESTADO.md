@@ -2,7 +2,7 @@
 Última atualização: 2026-12-30 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E13b** (a tela do modo resgate; ADR 0027). Prontos o motor (E13a, `--rescue`) e a entrada pelo Moonlight (E13d, o porteiro)
+- **Próximo: E13c** (modo resgate, ADR 0027: fechar o que travou e o relatório). Prontos o motor (E13a), a tela (E13b) e o porteiro (E13d)
 - **E22 pronto:** o app cria o aplicativo Playnite no Sunshine e a tela Saúde diz o que falta no Playnite
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok; o **Aplicar** só rodou na CI

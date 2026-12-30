@@ -101,8 +101,8 @@ internal static class DiagnosticPackageCreator
             NullDiagnosticLog.Instance);
     }
 
-    /// <summary>settings.json; null when unreadable.</summary>
-    private static async Task<AppSettings?> ReadSettingsAsync(CancellationToken cancellationToken)
+    /// <summary>settings.json, for what runs without the app; null when unreadable.</summary>
+    internal static async Task<AppSettings?> ReadSettingsAsync(CancellationToken cancellationToken)
     {
         try
         {

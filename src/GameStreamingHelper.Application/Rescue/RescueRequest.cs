@@ -1,3 +1,4 @@
+using System.Globalization;
 using GameStreamingHelper.Protocol;
 
 namespace GameStreamingHelper.Application.Rescue;
@@ -17,5 +18,26 @@ public static class RescueRequest
     /// <summary>Followed by the number of the process of the gate: with it gone, there is no one left to look at the screen.</summary>
     public const string GateFlag = "--gate";
 
+    /// <summary>Puts the PC back and closes, for the tests on the CI: no one is there to choose.</summary>
+    public const string NoScreenFlag = "--no-screen";
+
     public static bool IsRequested(IEnumerable<string> args) => args.Contains(Flag, StringComparer.OrdinalIgnoreCase);
+
+    public static bool HasScreen(IEnumerable<string> args) => !args.Contains(NoScreenFlag, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The number of the process of the gate that opened it; null when it was not the gate.</summary>
+    public static int? GateOf(IReadOnlyList<string> args)
+    {
+        for (int i = 0; i + 1 < args.Count; i++)
+        {
+            if (args[i].Equals(GateFlag, StringComparison.OrdinalIgnoreCase)
+                && int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out int id)
+                && id > 0)
+            {
+                return id;
+            }
+        }
+
+        return null;
+    }
 }

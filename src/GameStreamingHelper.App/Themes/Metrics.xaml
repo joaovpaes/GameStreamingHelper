@@ -157,6 +157,7 @@
     <Thickness x:Key="Pad.CurtainBrand">64,40,0,0</Thickness>
     <Thickness x:Key="Space.Left.10">40,0,0,0</Thickness>
     <Thickness x:Key="Space.Bottom.3">0,0,0,12</Thickness>
+    <Thickness x:Key="Space.Bottom.4">0,0,0,16</Thickness>
     <sys:Double x:Key="Curtain.GlowRadiusX">1.2</sys:Double>
     <sys:Double x:Key="Curtain.GlowRadiusY">0.9</sys:Double>
     <sys:Double x:Key="Size.CurtainBody">920</sys:Double>
@@ -194,4 +195,9 @@
     <sys:Double x:Key="Size.EndMark">64</sys:Double>
     <sys:Double x:Key="Size.EndMarkIcon">32</sys:Double>
     <Thickness x:Key="Line.Step">2</Thickness>
+    <!-- The rescue mode (E13), on the same 1240 x 697 screen as the curtain. -->
+    <Thickness x:Key="Pad.Rescue">64,104,64,0</Thickness>
+    <Thickness x:Key="Pad.RescueFoot">64,0,0,40</Thickness>
+    <GridLength x:Key="Size.RescueGap">64</GridLength>
+    <GridLength x:Key="Size.RescueActions">452</GridLength>
 </ResourceDictionary>

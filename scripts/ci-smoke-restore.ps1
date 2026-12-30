@@ -88,9 +88,9 @@ function Suspend-All($Process) {
     if ([RescueSmoke.Native]::NtSuspendProcess($Process.Handle) -ne 0) { throw 'could not suspend the app' }
 }
 
-# Runs the rescue mode to its end and returns the app it left open.
+# Runs the rescue mode to its end, with no screen, and returns the app it left open.
 function Invoke-Rescue([int]$OldId) {
-    $rescue = Start-Process $AppExe -ArgumentList '--rescue' -PassThru
+    $rescue = Start-Process $AppExe -ArgumentList '--rescue', '--no-screen' -PassThru
     $null = $rescue.Handle
     Assert-That ($rescue.WaitForExit(90000)) 'rescue: it ended by itself'
     Assert-That ($rescue.ExitCode -eq 0) "rescue: nothing failed ($($rescue.ExitCode))"
@@ -120,6 +120,11 @@ function Start-GateInStream([string]$Arguments) {
     $cmd = Start-Process cmd.exe -ArgumentList "/c `"$opener`"" -PassThru -WindowStyle Hidden
     Assert-That ([RescueSmoke.Job]::AssignProcessToJobObject($job, $cmd.Handle)) 'the group of the stream is ready'
     $job, $cmd
+}
+
+# The process that shows the screen of the rescue mode, by its title in both languages.
+function Get-RescueScreen {
+    Get-Process GameStreamingHelper -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match 'Rescue mode|Modo resgate' } | Select-Object -First 1
 }
 
 function Stop-Leftovers {
@@ -153,6 +158,7 @@ try {
         $before = Get-LogLength
         $job, $cmd = Start-GateInStream '--rescue'
         Assert-That (Wait-Until { @(Get-NewLog $before | Where-Object { $_ -match 'the rescue mode is open \(Opened\)' }).Count -eq 1 } 20) 'gate: the rescue mode was born outside the stream'
+        Assert-That (Wait-Until { $null -ne (Get-RescueScreen) } 20) 'gate: the screen of the rescue mode is there'
         Assert-That ([RescueSmoke.Job]::TerminateJobObject($job, 0)) 'gate: the stream ended'
         Assert-That (Wait-Until { $null -eq (Get-Process GameStreamingHelper.LaunchWait -ErrorAction SilentlyContinue) } 10) 'gate: it went away with the stream'
         Assert-That ($null -ne (Get-Process -Id $app.Id -ErrorAction SilentlyContinue)) 'gate: the stuck app was still open then'
@@ -162,10 +168,14 @@ try {
         Assert-That (-not (Test-Path $snapshot)) 'gate: the session was undone (no snapshot left)'
         Assert-That (Wait-Until { @(Get-Process GameStreamingHelper).Count -eq 1 } 20) 'gate: only the new app stays open'
 
-        # And with nothing in the way: the stream lasts as long as the rescue mode.
+        # And with nothing in the way: the stream lasts until the person leaves the screen.
+        $before = Get-LogLength
         $gate = Start-Process $GateExe -ArgumentList '--rescue' -PassThru
         $null = $gate.Handle
-        Assert-That ($gate.WaitForExit(60000) -and $gate.ExitCode -eq 0) 'gate: it leaves with the rescue mode, and exits 0'
+        Assert-That (Wait-Until { @(Get-NewLog $before | Where-Object { $_ -match 'App: Done \(Open\)' }).Count -eq 1 } 60) 'gate: the PC is back'
+        Assert-That (-not $gate.WaitForExit(2000)) 'gate: it waits for the person'
+        Assert-That ((Get-RescueScreen).CloseMainWindow()) 'gate: the screen was closed'
+        Assert-That ($gate.WaitForExit(20000) -and $gate.ExitCode -eq 0) 'gate: it leaves with the rescue mode, and exits 0'
         Assert-That (Test-Path '\\.\pipe\GameStreamingHelper.v1') 'gate: the app is open again'
         return
     }
