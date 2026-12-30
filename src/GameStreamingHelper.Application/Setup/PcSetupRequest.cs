@@ -37,7 +37,7 @@ public static class PcSetupRequest
                 sid,
                 seen?.Fingerprint ?? PcSetupContract.NewSunshine,
                 .. components.Select(component => ComponentSetupContract.NameOf(component.Id)),
-                .. SunshineSetupContract.EachPart.Where(part => parts.HasFlag(part)).Select(SunshineSetupContract.NameOf),
+                .. SunshineSetupContract.NamesOf(parts),
             ]);
     }
 

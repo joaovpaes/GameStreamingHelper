@@ -543,6 +543,23 @@ public sealed class SunshineChangerTests : IDisposable
         ReadApps().ShouldBe(Apps);
     }
 
+    // E13g: which file it is comes from the name of the cover and from the folder this side finds by itself.
+    [Fact]
+    public void A_capa_escolhida_aponta_para_a_pasta_dos_programas_e_sai_ao_desfazer()
+    {
+        Apply(SunshineParts.PlayniteScreen).ShouldBe(SunshineSetupExitCode.Done);
+
+        using (var list = JsonDocument.Parse(ReadApps()))
+        {
+            list.RootElement.GetProperty("apps").EnumerateArray()
+                .Where(app => app.TryGetProperty("image-path", out var picture) && picture.GetString() == Path.Combine(_programs, "covers", "playnitescreen.png"))
+                .ShouldHaveSingleItem();
+        }
+
+        Undo().ShouldBe(SunshineSetupExitCode.Done);
+        ReadApps().ShouldBe(Apps);
+    }
+
     [Theory]
     [InlineData("GameStreamingHelper.LaunchWait.exe")]
     [InlineData("GameStreamingHelper.Trigger.exe")]

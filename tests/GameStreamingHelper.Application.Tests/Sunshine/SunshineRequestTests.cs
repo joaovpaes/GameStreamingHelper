@@ -22,6 +22,7 @@ public sealed class SunshineRequestTests
     [InlineData(SunshineParts.Log, "log")]
     [InlineData(SunshineParts.App, "app")]
     [InlineData(SunshineParts.All, "screen app commands rescue controller log video")]
+    [InlineData(SunshineParts.App | SunshineParts.RescueGreen | SunshineParts.PlayniteOwnOther, "app playniteownother rescuegreen")]
     public void O_pedido_so_leva_a_conta_a_impressao_dos_arquivos_e_nomes(SunshineParts parts, string expected)
     {
         string arguments = SunshineRequest.Apply(Sid, _files, parts);
@@ -32,7 +33,7 @@ public sealed class SunshineRequestTests
 
     [Fact]
     public void Toda_parte_que_existe_pode_ser_pedida() =>
-        SunshineSetupContract.EachPart.ShouldBe(Enum.GetValues<SunshineParts>().Where(part => part is not (SunshineParts.None or SunshineParts.All)), ignoreOrder: true);
+        SunshineSetupContract.EachPart.Concat(SunshineCovers.Each).ShouldBe(Enum.GetValues<SunshineParts>().Where(part => part is not (SunshineParts.None or SunshineParts.All)), ignoreOrder: true);
 
     [Fact]
     public void O_pedido_de_desfazer_so_leva_a_conta_e_a_impressao()
@@ -52,6 +53,9 @@ public sealed class SunshineRequestTests
     [InlineData(Sid, "ABC", "all")]
     [InlineData(Sid, "ABC", "none")]
     [InlineData(Sid, "ABC", "screen", "screen")]
+    [InlineData(Sid, "ABC", "rescuebrand", "rescuegreen")]
+    [InlineData(Sid, "ABC", "playnitebrand", "playniteown")]
+    [InlineData(Sid, "ABC", "rescueown")]
     [InlineData(Sid, "ABC", "screen", "commands", "gamepad")]
     [InlineData(Sid, "ABC", "screen", @"C:\Users\Public\evil.exe")]
     public void Qualquer_outra_coisa_e_recusada(params string[] arguments) => SunshineSetupContract.ReadApply(arguments).ShouldBeNull();

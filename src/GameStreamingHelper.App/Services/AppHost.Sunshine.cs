@@ -13,7 +13,12 @@ internal sealed partial class AppHost
 
     internal void PrepareSunshine()
     {
-        UseSunshine(new WindowsSunshineConfiguration(), FixedPrograms.FixedFolder, () => FixedPrograms.AreThere, () => IsStreamOn(_store));
+        UseSunshine(
+            new WindowsSunshineConfiguration(),
+            FixedPrograms.FixedFolder,
+            () => FixedPrograms.AreThere,
+            () => IsStreamOn(_store),
+            new SunshineCoverFiles(FixedPrograms.FixedFolder));
 
         // The commands can only be shown once there is something for them to run.
         FixedPrograms.Arrived += LookAtSunshine;
@@ -31,9 +36,16 @@ internal sealed partial class AppHost
         }
     }
 
-    internal void UseSunshine(ISunshineConfiguration sunshine, string programsFolder, Func<bool> programsThere, Func<bool> streamOn) =>
+    internal void UseSunshine(
+        ISunshineConfiguration sunshine, string programsFolder, Func<bool> programsThere, Func<bool> streamOn, ISunshineCovers? covers = null) =>
         Sunshine = new SunshineSetupService(
-            sunshine, programsFolder, programsThere, streamOn, _diagnosticLog, () => new FeatureFlags(Settings).IsEnabled(FeatureCatalog.RescueKey));
+            sunshine,
+            programsFolder,
+            programsThere,
+            streamOn,
+            _diagnosticLog,
+            () => new FeatureFlags(Settings).IsEnabled(FeatureCatalog.RescueKey),
+            covers);
 
     /// <summary>Reads the files of Sunshine again, away from the thread of the screen; only with the switch on.</summary>
     internal void LookAtSunshine()

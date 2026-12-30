@@ -265,6 +265,21 @@ Conferido no código do Sunshine v2026.914 (`process.cpp`) e no do app.
   seção 12). É uma sugestão, nunca um defeito: sem ele, o cartão continua dizendo que está tudo certo para transmitir, e a tela Saúde só informa.
 - **E13f:** o menu "Restaurar o PC" do Playnite abre o resgate, com `--from-playnite`: os módulos do Playnite e das lojas não são desfeitos, como numa desconexão.
 
+## Decisão do E13g (2026-12-30, desenhos e escolha aprovados pelo autor): as capas no Moonlight
+
+Sem uma imagem própria, o Moonlight mostra a mesma capa padrão do Sunshine em tudo o que o app cria. Conferido no código do Sunshine: a opção é `image-path`, em
+PNG de 600 x 800, e a capa nova aparece no Moonlight depois que o Sunshine reinicia, o que o Aplicar já faz.
+
+1. **Três desenhos para cada aplicativo,** Playnite e Resgate: **Marca** (o padrão), **Verde** e **Tela do app**. A pessoa escolhe. Saem de `tools/gerar_capas.py`.
+2. **O aplicativo que o app cria** já nasce com uma capa. **O que já existe** só muda se a pessoa escolher: a imagem dela nunca é trocada sozinha.
+3. **Minha imagem,** só no Playnite: mantém a que a pessoa já usa, ou uma que ela escolher. A arte dela fica só no PC dela.
+4. **Pela mudança do Sunshine de sempre:** antes e depois, um aviso do Windows, Desfazer (ADR 0017, seção 12). Os arquivos ficam em `covers`, na pasta fixa (ADR 0028).
+   O app os grava sem administrador; se não conseguir, o Sunshine mostra a capa padrão, e o resto funciona.
+
+**Divisão (um PR por parte):**
+- **E13g:** as capas, a regra e o auxiliar. Só o aplicativo novo muda: nasce com a capa Marca.
+- **E13h:** a escolha na tela, com Minha imagem.
+
 ## Alternativas consideradas
 
 - **Pedir ao app aberto que faça o resgate (E13):** mais simples, mas não serve quando ele está travado, que é o caso principal. Ter os dois caminhos daria dois

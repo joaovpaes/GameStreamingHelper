@@ -18,7 +18,7 @@ public static partial class SunshineSetup
 
     /// <summary>Puts the gate before every Playnite Sunshine opens by itself, and makes the application when there is none.</summary>
     /// <returns>False when the list was not understood.</returns>
-    private static bool OpenPlaynite(string conf, ref string apps, string folder, List<SunshineChange> changes)
+    private static bool OpenPlaynite(string conf, ref string apps, string folder, SunshineParts parts, List<SunshineChange> changes)
     {
         byte[] json = Bytes(apps);
         if (AppsOf(json) is not { } list)
@@ -46,7 +46,8 @@ public static partial class SunshineSetup
             string command = SunshineProgramText.PlayniteCommand(folder);
             string start = SunshineProgramText.TriggerCommand(folder, "start");
             string end = SunshineProgramText.TriggerCommand(folder, "end");
-            string app = $"{{\"name\": {JsonSpan.Quote(PlayniteApp)}, \"cmd\": {JsonSpan.Quote(command)}, \"prep-cmd\": [{Preparation(start, end)}]}}";
+            string app = $"{{\"name\": {JsonSpan.Quote(PlayniteApp)}, \"cmd\": {JsonSpan.Quote(command)}, "
+                + $"{PictureOfNew(folder, SunshineCovers.OfPlaynite, parts)}, \"prep-cmd\": [{Preparation(start, end)}]}}";
             edits.Add(Added(list, app));
             changes.Add(new SunshineChange(SunshineChangeKind.Application, PlayniteApp, null, command));
             changes.Add(new SunshineChange(SunshineChangeKind.Preparation, PlayniteApp, null, start, null, end, IsOfNewApp: true));

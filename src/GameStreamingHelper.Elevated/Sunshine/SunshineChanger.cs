@@ -31,7 +31,7 @@ internal sealed class SunshineChanger(
     private const string NewFileSuffix = ".gsh-new";
 
     /// <summary>What changes the list of applications.</summary>
-    private const SunshineParts InTheList = SunshineParts.Commands | SunshineParts.App | SunshineParts.Rescue;
+    private const SunshineParts InTheList = SunshineParts.Commands | SunshineParts.App | SunshineParts.Rescue | SunshineCovers.All;
 
     // Program Files: both folders are in it.
     private readonly string _root = Path.GetDirectoryName(protectedFolder)!;

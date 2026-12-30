@@ -15,7 +15,7 @@ public sealed class SunshineRescueAppTests
     private const string New =
         """{"name": "Resgate (Rescue)", "cmd": "\"C:\\Users\\José\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.LaunchWait.exe\" --rescue",""" + " "
         + """
-        "exclude-global-prep-cmd": true, "prep-cmd": [{"do": "", "elevated": false, "undo": "\"C:\\Users\\José\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.Trigger.exe\" end"}]}
+        "exclude-global-prep-cmd": true, "image-path": "C:\\Users\\José\\AppData\\Local\\GameStreamingHelper\\bin\\covers\\rescuebrand.png", "prep-cmd": [{"do": "", "elevated": false, "undo": "\"C:\\Users\\José\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.Trigger.exe\" end"}]}
         """;
 
     [Theory]
@@ -78,7 +78,7 @@ public sealed class SunshineRescueAppTests
     [Fact]
     public void Its_commands_follow_the_folder_of_the_programs()
     {
-        string old = Plan(InFile("[]")).Apps!.Replace(@"\\bin\\", @"\\old\\", StringComparison.Ordinal);
+        string old = Plan(InFile("[]")).Apps!.Replace(@"\\bin\\GameStreamingHelper", @"\\old\\GameStreamingHelper", StringComparison.Ordinal);
 
         SunshineSetup.Plan(string.Empty, old, Folder, SunshineParts.Commands)!.Apps.ShouldBe(Plan(InFile("[]")).Apps);
     }

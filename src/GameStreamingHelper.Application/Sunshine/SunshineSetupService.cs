@@ -13,13 +13,15 @@ namespace GameStreamingHelper.Application.Sunshine;
 /// <param name="streamOn">Whether there is a stream, or something of one: a session to undo, the gate running.</param>
 /// <param name="log">The log.</param>
 /// <param name="offersRescue">Whether the application that opens the rescue mode is made too (E13); null is never.</param>
+/// <param name="covers">The pictures of the applications it makes; null in the tests that do not need them.</param>
 public sealed class SunshineSetupService(
     ISunshineConfiguration sunshine,
     string programsFolder,
     Func<bool> programsThere,
     Func<bool> streamOn,
     IDiagnosticLog log,
-    Func<bool>? offersRescue = null)
+    Func<bool>? offersRescue = null,
+    ISunshineCovers? covers = null)
 {
     private const string Area = "programs";
 
@@ -41,6 +43,7 @@ public sealed class SunshineSetupService(
 
     private volatile Seen? _seen;
     private int _doing = Free;
+    private int _coversTried;
 
     /// <summary>Raised on any thread, after <see cref="State"/> or <see cref="IsBusy"/> changed.</summary>
     public event Action? Changed;
@@ -64,6 +67,7 @@ public sealed class SunshineSetupService(
 
         try
         {
+            PutCovers();
             _seen = Read(null);
         }
         finally
@@ -79,6 +83,7 @@ public sealed class SunshineSetupService(
     /// <returns>Also the files it was worked out from; null when there is no Sunshine yet, or when nothing would change.</returns>
     public (SunshineSetupState State, SunshineFiles? Seen) Foresee(bool withSunshine, bool withViGEmBus, bool withPlaynite)
     {
+        PutCovers();
         var look = sunshine.Look();
         bool isNew = withSunshine && !look.IsInstalled;
         if (isNew)
@@ -146,6 +151,24 @@ public sealed class SunshineSetupService(
     /// <summary>Takes back what the app changed and is still as it was left.</summary>
     public Task UndoAsync(CancellationToken cancellationToken) => RunAsync(
         seen => seen.State.CanUndo, seen => sunshine.UndoAsync(seen.Files!, cancellationToken), SunshineAnswer.Undone, cancellationToken);
+
+    /// <summary>Before anything can point to them. Once: without a picture, Sunshine sends its own and everything else works.</summary>
+    private void PutCovers()
+    {
+        if (covers is null || Interlocked.Exchange(ref _coversTried, 1) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            covers.Put();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.SunshineSetupFailed, "the pictures for Moonlight were not written: " + ex.GetType().Name);
+        }
+    }
 
     private async Task RunAsync(
         Func<Seen, bool> hasSomething, Func<Seen, Task<SunshineSetupResult>> ask, SunshineAnswer done, CancellationToken cancellationToken)

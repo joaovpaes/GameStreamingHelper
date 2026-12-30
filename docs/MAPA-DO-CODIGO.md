@@ -154,12 +154,14 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
 - `P/SunshineSetup.cs`: a menor mudança em `sunshine.conf` e `apps.json`, e como desfazê-la; a mesma regra para o app e para o auxiliar de administrador.
   Só trabalha com textos; não lê nem grava arquivo
 - `P/SunshineChange.cs`: uma mudança, com antes e depois; `P/SunshineOptions.cs`: o `sunshine.conf` lido como o Sunshine lê;
-  `P/SunshineSetup.Rescue.cs`: o aplicativo do modo resgate (E13e, interruptor `app.rescue`); `P/SunshineSetup.Playnite.cs`: o aplicativo que abre o Playnite, criado ou posto atrás do porteiro (E22b); `P/SunshineProgramText.cs`: Trigger e porteiro dentro de um comando; `P/JsonSpan.cs`: onde cada valor está escrito no JSON
+  `P/SunshineSetup.Rescue.cs`: o aplicativo do modo resgate (E13e, interruptor `app.rescue`); `P/SunshineSetup.Playnite.cs`: o aplicativo que abre o Playnite, criado ou posto atrás do porteiro (E22b); `P/SunshineSetup.Covers.cs` e `P/SunshineCovers.cs`: a capa de cada um no Moonlight (E13g);
+  `P/SunshineProgramText.cs`: Trigger e porteiro dentro de um comando; `P/JsonSpan.cs`: onde cada valor está escrito no JSON
 - `El/Sunshine/SunshineChanger.cs`: grava e desfaz como administrador, só pelo aviso do Windows; `El/Sunshine/WindowsSunshineService.cs`: para e liga o Sunshine;
   `P/SunshineSetupContract.cs`: o combinado entre os dois lados
 - `D/Monitoring/SunshineEncoderRule.cs`: se o Sunshine usa a placa AMD, pelo log dele; só então o ajuste de vídeo é recomendado (S-VALOR-AMD);
   o do controle só aparece com o ViGEmBus no PC (E5a)
 - `A/Sunshine/ISunshineConfiguration.cs`, `A/Sunshine/SunshineRequest.cs` e `I/Sunshine/WindowsSunshineConfiguration.cs`: o lado do app
+- `A/Sunshine/ISunshineCovers.cs` e `I/Sunshine/SunshineCoverFiles.cs`: põe as capas (`I/Sunshine/Covers/`, de `tools/gerar_capas.py`) na pasta que o Sunshine lê
 - `A/Sunshine/SunshineSetupService.cs` e `SunshineSetupState.cs`: o que o cartão mostra e pede; `App/MainWindow.Sunshine.cs` e `App/Services/AppHost.Sunshine.cs`: o cartão
   da tela Geral (`app.sunshineSetup`, desligado de fábrica)
 
@@ -592,7 +594,7 @@ oscila)
 
 ### Processo e CI
 
-- `tools/checar_docs.py` (ESTADO, CLAUDE, regras e este mapa), `tools/fechar_pr.py` (status, diário, problemas e ideias), `tools/gerar_indices.py`, `tools/gerar_icones.py` (ícones, de `docs/marca/`),
+- `tools/checar_docs.py` (ESTADO, CLAUDE, regras e este mapa), `tools/fechar_pr.py` (status, diário, problemas e ideias), `tools/gerar_indices.py`, `tools/gerar_icones.py` (ícones, de `docs/marca/`), `tools/gerar_capas.py` (capas do Moonlight),
   `tools/verificar_rapido.ps1` (antes do push)
 - `.github/workflows/ci.yml` e os passos em `scripts/`: `scripts/ci-test.sh` (roda os testes e nomeia o que travou), `scripts/ci-smoke-*.ps1` (programas publicados),
   `scripts/check-coverage.ps1`

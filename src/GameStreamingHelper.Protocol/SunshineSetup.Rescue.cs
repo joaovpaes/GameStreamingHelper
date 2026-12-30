@@ -13,7 +13,7 @@ public static partial class SunshineSetup
     /// <summary>Makes the application when there is none. It tells the app nothing as it opens, since the app may be the one that is stuck; as
     /// it ends, it does, for the profile applied when the person goes on to Playnite.</summary>
     /// <returns>False when the list was not understood.</returns>
-    private static bool OpenRescue(ref string apps, string folder, List<SunshineChange> changes)
+    private static bool OpenRescue(ref string apps, string folder, SunshineParts parts, List<SunshineChange> changes)
     {
         byte[] json = Bytes(apps);
         if (AppsOf(json) is not { } list)
@@ -31,7 +31,7 @@ public static partial class SunshineSetup
 
         // Without the commands of all applications: one of them may be the Trigger.
         string app = $"{{\"name\": {JsonSpan.Quote(RescueApp)}, \"cmd\": {JsonSpan.Quote(command)}, \"exclude-global-prep-cmd\": true, "
-            + $"\"prep-cmd\": [{Preparation(string.Empty, end)}]}}";
+            + $"{PictureOfNew(folder, SunshineCovers.OfRescue, parts)}, \"prep-cmd\": [{Preparation(string.Empty, end)}]}}";
         apps = JsonSpan.Change(json, [Added(list, app)]);
         changes.Add(new SunshineChange(SunshineChangeKind.Application, RescueApp, null, command));
         changes.Add(new SunshineChange(SunshineChangeKind.Preparation, RescueApp, null, string.Empty, null, end, IsOfNewApp: true));

@@ -42,11 +42,15 @@ public sealed class SunshineTrialTests
         var before = sunshine.Look();
         before.ShouldBe(new SunshineLook(IsInstalled: true, new SunshineFiles(Conf, Apps), CanUndo: false, UsesAmd: false, HasViGEmBus: true, HasPlaynite: true), "the step before installs ViGEmBus too");
         (await sunshine.ApplyAsync(before.Files! with { Conf = "other" }, SunshineParts.All, token)).Outcome.ShouldBe(SunshineSetupOutcome.Changed);
-        (await sunshine.ApplyAsync(before.Files!, SunshineParts.All, token)).ShouldBe(new SunshineSetupResult(SunshineSetupOutcome.Done, 0));
+        new SunshineCoverFiles(programs).Put();
+        const SunshineParts asked = SunshineParts.All | SunshineParts.PlayniteGreen;
+        (await sunshine.ApplyAsync(before.Files!, asked, token)).ShouldBe(new SunshineSetupResult(SunshineSetupOutcome.Done, 0));
 
         var after = sunshine.Look();
         after.CanUndo.ShouldBeTrue();
-        SunshineSetup.Plan(after.Files!.Conf, after.Files.Apps, programs, SunshineParts.All)!.Changes.ShouldBeEmpty("everything asked for is there");
+        SunshineSetup.Plan(after.Files!.Conf, after.Files.Apps, programs, asked)!.Changes.ShouldBeEmpty("everything asked for is there");
+        after.Files.Apps!.ShouldContain(@"\\covers\\playnitegreen.png");
+        after.Files.Apps!.ShouldContain(@"\\covers\\rescuebrand.png");
         after.Files.Apps!.ShouldContain("GameStreamingHelper.LaunchWait.exe");
         // Its own words: it read the file, and it read this value.
         (await SaysAsync(config, "config: 'dd_configuration_option' = disabled", token)).ShouldBeTrue();

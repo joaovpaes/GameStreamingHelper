@@ -45,15 +45,18 @@ public static class SunshineSetupContract
     /// <summary>Neither file of Sunshine comes near this size.</summary>
     public const int MaxFileBytes = 4 * 1024 * 1024;
 
-    /// <summary>Every part, in the order they are asked for and shown.</summary>
+    /// <summary>Every part, in the order they are asked for and shown. The pictures are in <see cref="SunshineCovers.Each"/>.</summary>
     public static IReadOnlyList<SunshineParts> EachPart { get; } =
         [SunshineParts.Screen, SunshineParts.App, SunshineParts.Commands, SunshineParts.Rescue, SunshineParts.Controller, SunshineParts.Log, SunshineParts.Video];
 
     /// <summary>The name of a part in the arguments.</summary>
     public static string NameOf(SunshineParts part) => part.ToString().ToLowerInvariant();
 
+    /// <summary>The names of these, as they go in the arguments.</summary>
+    public static IEnumerable<string> NamesOf(SunshineParts parts) => EachPart.Concat(SunshineCovers.Each).Where(part => parts.HasFlag(part)).Select(NameOf);
+
     /// <summary>The arguments after the verb of <see cref="ApplyVerb"/>: null unless they are a SID, a fingerprint and one or more known parts,
-    /// none of them twice.</summary>
+    /// none of them twice, and no two pictures for one application.</summary>
     public static (string Sid, string Fingerprint, SunshineParts Parts)? ReadApply(IReadOnlyList<string> arguments)
     {
         ArgumentNullException.ThrowIfNull(arguments);
@@ -66,7 +69,7 @@ public static class SunshineSetupContract
         foreach (string name in arguments.Skip(2))
         {
             // None, which is not in the list, when nothing has this name.
-            var part = EachPart.FirstOrDefault(one => NameOf(one) == name);
+            var part = EachPart.Concat(SunshineCovers.Each).FirstOrDefault(one => NameOf(one) == name);
             if (part == SunshineParts.None || parts.HasFlag(part))
             {
                 return null;
@@ -75,7 +78,7 @@ public static class SunshineSetupContract
             parts |= part;
         }
 
-        return (arguments[0], arguments[1], parts);
+        return SunshineCovers.IsClear(parts) ? (arguments[0], arguments[1], parts) : null;
     }
 
     /// <summary>The same for <see cref="UndoVerb"/>: exactly a SID and a fingerprint.</summary>

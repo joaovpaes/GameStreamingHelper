@@ -28,6 +28,20 @@ public enum SunshineParts
     /// <summary>The application that opens the rescue mode (E13). Only asked for with its switch on.</summary>
     Rescue = 64,
 
+    /// <summary>From here on, the picture Moonlight shows for an application, at most one for each (E13g): <see cref="SunshineCovers"/>.</summary>
+    PlayniteBrand = 128,
+    PlayniteGreen = 256,
+    PlayniteScreen = 512,
+
+    /// <summary>A picture of the person. There are two places for it: only one with another path is new to Sunshine, and so to Moonlight.</summary>
+    PlayniteOwn = 1024,
+    PlayniteOwnOther = 2048,
+
+    RescueBrand = 4096,
+    RescueGreen = 8192,
+    RescueScreen = 16384,
+
+    /// <summary>Everything the app may need or recommend. No picture is: only the person knows which one.</summary>
     All = Screen | Commands | Video | Controller | Log | App | Rescue,
 }
 
@@ -45,6 +59,9 @@ public enum SunshineChangeKind
 
     /// <summary>An application that was not there. After is its command.</summary>
     Application,
+
+    /// <summary>The picture of an application that was there.</summary>
+    Cover,
 }
 
 /// <summary>One change in the configuration of Sunshine: enough to show it to the person, and to undo it later.</summary>

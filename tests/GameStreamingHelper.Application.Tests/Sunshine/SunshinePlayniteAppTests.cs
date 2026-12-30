@@ -16,6 +16,7 @@ public sealed class SunshinePlayniteAppTests
     /// <summary>What is written for the new one, as text of a JSON file.</summary>
     private const string New =
         """{"name": "Playnite", "cmd": "\"C:\\Users\\José\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.LaunchWait.exe\" --playnite", """
+        + """ "image-path": "C:\\Users\\José\\AppData\\Local\\GameStreamingHelper\\bin\\covers\\playnitebrand.png", """
         + """ "prep-cmd": [{"do": "\"C:\\Users\\José\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.Trigger.exe\" start", "elevated": false, """
         + """ "undo": "\"C:\\Users\\José\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.Trigger.exe\" end"}]}""";
 
@@ -154,7 +155,7 @@ public sealed class SunshinePlayniteAppTests
         var plan = Plan(InFile("[" + Desktop + "]"));
         string now = plan.Apps!.Replace(
             "\"name\": \"Playnite\"",
-            "\"auto-detach\": true, \"detached\": [], \"elevated\": false, \"exclude-global-prep-cmd\": false, \"image-path\": \"\", \"name\": \"Playnite\"",
+            "\"auto-detach\": true, \"detached\": [], \"elevated\": false, \"exclude-global-prep-cmd\": false, \"name\": \"Playnite\"",
             StringComparison.Ordinal);
 
         SunshineSetup.Undo(string.Empty, now, plan.Changes, _ => false)!.Apps.ShouldBe(InFile("[" + Desktop + "]"));
