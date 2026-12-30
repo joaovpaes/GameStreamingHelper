@@ -83,6 +83,12 @@ public sealed partial class OverlayModel
     /// <summary>The "Create the profile?" question on screen (I42): what is about to be made. Null when it is not.</summary>
     public DeviceProfilePlan? NewProfile { get; private set; }
 
+    /// <summary>That question came up by itself, for a new device (E26): B then is a no for good.</summary>
+    public bool NewProfileOffered { get; private set; }
+
+    /// <summary>A button was pressed since the overlay opened.</summary>
+    private bool _touched;
+
     /// <summary>The Shortcuts screen; null until <see cref="ConfigureShortcuts"/>.</summary>
     public ShortcutsModel? Shortcuts { get; private set; }
 
@@ -179,6 +185,7 @@ public sealed partial class OverlayModel
     public OverlayRequest Handle(NavInput input)
     {
         PendingShortcut = null;
+        _touched = true;
         if (IsBusy)
         {
             return OverlayRequest.None;
@@ -196,12 +203,17 @@ public sealed partial class OverlayModel
 
         if (NewProfile is not null)
         {
-            if (input is NavInput.Confirm or NavInput.Back)
+            if (input is not (NavInput.Confirm or NavInput.Back))
             {
-                NewProfile = null;
+                return OverlayRequest.None;
             }
 
-            return input == NavInput.Confirm ? OverlayRequest.CreateProfile : OverlayRequest.None;
+            bool offered = NewProfileOffered;
+            NewProfile = null;
+            NewProfileOffered = false;
+            return input == NavInput.Confirm ? OverlayRequest.CreateProfile
+                : offered ? OverlayRequest.DeclineNewProfile
+                : OverlayRequest.None;
         }
 
         if (Screen == OverlayScreen.Shortcuts && Shortcuts is { } shortcuts)

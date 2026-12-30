@@ -91,6 +91,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         Live = live;
         _playniteGame = playniteGame;
         Devices = devices;
+        NewDevice = new NewDeviceOffer(devices, settings, () => new FeatureFlags(settings).IsEnabled(FeatureCatalog.OfferProfileKey), diagnosticLog);
+        NewDevice.Follow(handler);
         Pause = pause;
         _gameWindows = gameWindows;
         FixedPrograms = fixedPrograms;
@@ -116,6 +118,9 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
 
     /// <summary>The devices that have connected, for the Devices screen.</summary>
     public DeviceRegistry Devices { get; }
+
+    /// <summary>The offer of a profile to the device of the stream (E26), for the overlay.</summary>
+    public NewDeviceOffer NewDevice { get; }
 
     public SessionStatusReader Status { get; }
 
@@ -432,7 +437,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         problems.AddRange(trialRestore.Problems);
         progress?.PutBack(SessionRestoreResult.Together(restore, trialRestore));
 
-        // Only for the Devices screen; a missing or broken devices.json just starts a new list.
+        // For the Devices screen and the offer of a profile (E26); a missing or broken devices.json just starts a new list.
         var devices = new DeviceRegistry(new FileSettingsFileStore(), paths.Devices, TimeProvider.System, diagnosticLog);
         await devices.LoadAsync(cancellationToken).ConfigureAwait(false);
 

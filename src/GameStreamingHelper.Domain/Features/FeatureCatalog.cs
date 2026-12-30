@@ -101,6 +101,10 @@ public static class FeatureCatalog
     /// docs/adr/0027-instalacao-completa-e-smart-wizard.md).</summary>
     public const string RescueKey = "app.rescue";
 
+    /// <summary>A device with no profile of its own is offered one (E26, addendum E26 of
+    /// docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
+    public const string OfferProfileKey = "overlay.offerProfile";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -121,6 +125,7 @@ public static class FeatureCatalog
         new FeatureDefinition(SunshineSetupKey, "Feature.SunshineSetup", Group: FeatureGroup.Testing),
         new FeatureDefinition(SetupAssistantKey, "Feature.SetupAssistant", Group: FeatureGroup.Testing),
         new FeatureDefinition(RescueKey, "Feature.Rescue", Group: FeatureGroup.Testing),
+        new FeatureDefinition(OfferProfileKey, "Feature.OfferProfile", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switch that, on, keeps this one on whatever its own value is; null for none.</summary>

@@ -2,6 +2,7 @@ using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Controller;
 using GameStreamingHelper.Application.DesktopMode;
 using GameStreamingHelper.Application.DesktopWindows;
+using GameStreamingHelper.Application.Devices;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Overlay;
 using GameStreamingHelper.Application.Pause;
@@ -46,6 +47,9 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
     }
 
     public FakeGameEnvironment Env { get; }
+
+    /// <summary>The offer of a profile to a new device (E26); null = none.</summary>
+    public NewDeviceOffer? NewDevice { get; set; }
 
     /// <summary>With no log: the lines of a test are the ones of the overlay.</summary>
     public LiveSessionOwner Live { get; } = new(NullDiagnosticLog.Instance);

@@ -47,9 +47,10 @@ internal static class OverlayLayout
         return window;
     }
 
-    public static BitmapSource Draw(OverlayWindow window, int dpi)
+    public static BitmapSource Draw(OverlayWindow window, int dpi) => Draw(window.PanelBorder, dpi);
+
+    public static BitmapSource Draw(FrameworkElement panel, int dpi)
     {
-        var panel = window.PanelBorder;
         double scale = dpi / 96.0;
         var bitmap = new RenderTargetBitmap((int)(panel.ActualWidth * scale), (int)(panel.ActualHeight * scale), dpi, dpi, PixelFormats.Pbgra32);
         var visual = new DrawingVisual();

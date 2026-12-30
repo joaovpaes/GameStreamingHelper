@@ -22,8 +22,20 @@ public partial class OverlayWindow
             return false;
         }
 
+        // Offered by the app to a new device (E26), B is a no for good: the text and the button say so.
+        bool offered = model.NewProfileOffered;
+        string key = offered ? "Overlay.NewDevice." : "Overlay.NewProfile.";
+        string text = plan.BaseName is { } kept ? Fill(key + "TextWithBase", kept) : Text(key + "Text");
+
         var display = plan.Save.Profile.Display;
         var body = new StackPanel { Margin = Mar(0, 8, 0, 0) };
+        if (offered)
+        {
+            // Nobody asked for this question: why it is there comes before the values, and wraps like the one of the desktop mode.
+            body.SetResourceReference(WidthProperty, "Size.Modal");
+            body.Children.Add(Block(text, FS.Body, _dim, margin: Mar(0, 0, 0, 16)));
+        }
+
         body.Children.Add(ValueLine("Overlay.Adjust.Resolution", ValueText(display.Resolution, ResolutionText)));
         body.Children.Add(ValueLine("Overlay.Adjust.Hdr", ValueText(display.Hdr, value => HdrText(value))));
         body.Children.Add(ValueLine("Overlay.Adjust.Fps", ValueText(display.FpsLimit, value => FpsText(value))));
@@ -36,11 +48,11 @@ public partial class OverlayWindow
             "Icon.Add",
             Br("Brush.InfoTint"),
             _info,
-            Fill("Overlay.NewProfile.Title", plan.Save.Profile.Name),
-            plan.BaseName is { } kept ? Fill("Overlay.NewProfile.TextWithBase", kept) : Text("Overlay.NewProfile.Text"),
+            Fill(key + "Title", plan.Save.Profile.Name),
+            offered ? null : text,
             body,
             Text("Overlay.NewProfile.Confirm"),
-            Text("Overlay.Confirm.Cancel"));
+            Text(offered ? "Overlay.NewDevice.Decline" : "Overlay.Confirm.Cancel"));
         return true;
     }
 

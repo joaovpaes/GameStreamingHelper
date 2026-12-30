@@ -34,6 +34,9 @@ public enum OverlayRequest
     /// <summary>Make the profile of <see cref="OverlayModel.NewProfile"/> (confirmed on screen, I42).</summary>
     CreateProfile,
 
+    /// <summary>B on that question when it came up by itself: no profile for this device, and it is not offered again (E26).</summary>
+    DeclineNewProfile,
+
     /// <summary>Ask <see cref="OverlayModel.PendingWindow"/> to close (confirmed on screen).</summary>
     CloseWindow,
 

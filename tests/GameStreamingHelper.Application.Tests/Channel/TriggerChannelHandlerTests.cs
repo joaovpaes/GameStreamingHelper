@@ -3,6 +3,7 @@ using GameStreamingHelper.Application.Devices;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Session;
+using GameStreamingHelper.Application.Settings;
 using GameStreamingHelper.Application.Tests.Launcher;
 using GameStreamingHelper.Application.Tests.Session;
 using GameStreamingHelper.Application.Tests.Settings;
@@ -49,6 +50,23 @@ public class TriggerChannelHandlerTests
         var sent = StartRequest().Client.ShouldNotBeNull();
         devices.Devices[0].LastWidth.ShouldBe(sent.Width);
         devices.Devices[0].LastHdr.ShouldBe(sent.Hdr);
+    }
+
+    // E26: the offer is decided with the device already in the list, or a device that connects for the first time gets none.
+    [Fact]
+    public async Task SessionStart_de_um_aparelho_novo_ja_traz_a_proposta_de_perfil()
+    {
+        var test = new OrchestratorTest();
+        var profile = TestProfiles.FollowClient() with { Match = new ClientMatchRule() };
+        var settings = Settings(defaultProfileId: profile.Id, profile);
+        using var devices = new DeviceRegistry(new FakeSettingsFileStore(), "devices.json");
+        using var handler = new TriggerChannelHandler(test.Orchestrator, new FakeCurrentSettingsProvider(settings), devices: devices);
+        var offer = new NewDeviceOffer(devices, new CurrentSettingsHolder(settings), () => true, NullDiagnosticLog.Instance);
+        offer.Follow(handler);
+
+        await handler.HandleAsync(StartRequest(), TestContext.Current.CancellationToken);
+
+        offer.Device.ShouldBe("Sala");
     }
 
     [Fact]
