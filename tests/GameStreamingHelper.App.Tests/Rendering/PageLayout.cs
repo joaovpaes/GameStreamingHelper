@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Domain.Monitoring;
@@ -35,5 +37,19 @@ internal static class PageLayout
         content.Arrange(new Rect(WindowSize));
         content.UpdateLayout();
         return content;
+    }
+
+    /// <summary>What was laid out, as it is drawn on a screen of this scale (96 is 100%).</summary>
+    /// <param name="content">What was laid out.</param>
+    /// <param name="dpi">The scale of the screen.</param>
+    /// <param name="screen">The size of the screen, for a window that fits itself to it; null is the size of the content.</param>
+    public static RenderTargetBitmap Picture(FrameworkElement content, int dpi = 96, Size? screen = null)
+    {
+        double scale = dpi / 96.0;
+        var size = screen ?? new Size(content.ActualWidth, content.ActualHeight);
+        var picture = new RenderTargetBitmap((int)(size.Width * scale), (int)(size.Height * scale), dpi, dpi, PixelFormats.Pbgra32);
+        picture.Render(content);
+        picture.Freeze();
+        return picture;
     }
 }

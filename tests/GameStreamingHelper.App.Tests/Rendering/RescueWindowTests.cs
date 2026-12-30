@@ -36,6 +36,19 @@ public sealed class RescueWindowTests
         return data;
     }
 
+    // E20: also at 150%, where the thin lines and the texts are drawn with other pixels.
+    [Theory]
+    [InlineData("Programs", "Dark")]
+    [InlineData("Programs", "Light")]
+    [InlineData("Question", "Dark")]
+    [InlineData("Question", "Light")]
+    public void At_150_percent_it_matches_its_reference_picture(string scene, string theme)
+    {
+        string? problem = Sta.Run(() => ReferencePictures.Compare($"rescue-{scene.ToLowerInvariant()}-{theme.ToLowerInvariant()}-150", Draw(scene, theme, 144)));
+
+        (problem ?? string.Empty).ShouldBeEmpty();
+    }
+
     /// <summary>Everything a line can say, by what each part of the work answers.</summary>
     public static TheoryData<RescueTask, string> Notes()
     {
@@ -339,16 +352,13 @@ public sealed class RescueWindowTests
         }
     }
 
-    private static RenderTargetBitmap Draw(string scene, string theme)
+    private static RenderTargetBitmap Draw(string scene, string theme, int dpi = 96)
     {
         Sta.UseTheme(theme);
         Sta.UseTexts(longer: false);
         var window = new RescueWindow(SceneOf(scene));
         Arrange(window, _screen);
-        var bitmap = new RenderTargetBitmap((int)_screen.Width, (int)_screen.Height, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render((Visual)window.Content);
-        bitmap.Freeze();
-        return bitmap;
+        return PageLayout.Picture((FrameworkElement)window.Content, dpi, _screen);
     }
 
     private static void Arrange(RescueWindow window, Size size)

@@ -608,22 +608,23 @@ public sealed class AssistantWindowTests : IDisposable
     [InlineData(SetupStep.Detect, "Light")]
     [InlineData(SetupStep.Components, "Dark")]
     [InlineData(SetupStep.Components, "Light")]
+    [InlineData(SetupStep.Components, "Dark", 144)]
+    [InlineData(SetupStep.Components, "Light", 144)]
     [InlineData(SetupStep.Propose, "Dark")]
     [InlineData(SetupStep.Propose, "Light")]
+    [InlineData(SetupStep.Propose, "Dark", 144)]
+    [InlineData(SetupStep.Propose, "Light", 144)]
     [InlineData(SetupStep.Apply, "Dark")]
     [InlineData(SetupStep.Apply, "Light")]
-    public async Task Each_step_matches_its_reference_picture(SetupStep step, string theme) => await WithAssistantAsync(async (host, assistant) =>
+    public async Task Each_step_matches_its_reference_picture(SetupStep step, string theme, int dpi = 96) => await WithAssistantAsync(async (host, assistant) =>
     {
         _downloads.Wrong.Add(ComponentId.Rtss); // so the last step has a line of each kind
         await GoToAsync(assistant, step);
 
         string? problem = Sta.Run(() =>
         {
-            var content = Open(host, assistant, theme);
-            var picture = new RenderTargetBitmap((int)_tallWindow.Width, (int)_tallWindow.Height, 96, 96, PixelFormats.Pbgra32);
-            picture.Render(content);
-            picture.Freeze();
-            return ReferencePictures.Compare($"assistant-{step.ToString().ToLowerInvariant()}-{theme.ToLowerInvariant()}-100", picture);
+            var picture = PageLayout.Picture(Open(host, assistant, theme), dpi);
+            return ReferencePictures.Compare($"assistant-{step.ToString().ToLowerInvariant()}-{theme.ToLowerInvariant()}-{dpi * 100 / 96}", picture);
         });
 
         (problem ?? string.Empty).ShouldBeEmpty();
@@ -634,21 +635,34 @@ public sealed class AssistantWindowTests : IDisposable
     [InlineData("check", "Light")]
     [InlineData("end", "Dark")]
     [InlineData("end", "Light")]
+    [InlineData("end", "Dark", 144)]
+    [InlineData("end", "Light", 144)]
     [InlineData("end-left", "Dark")]
     [InlineData("end-left", "Light")]
-    public async Task The_end_matches_its_reference_picture(string what, string theme) => await WithAssistantAsync(async (host, assistant) =>
+    public async Task The_end_matches_its_reference_picture(string what, string theme, int dpi = 96) => await WithAssistantAsync(async (host, assistant) =>
     {
         await GoToTheEndAsync(assistant, what);
 
         string? problem = Sta.Run(() =>
         {
-            var picture = new RenderTargetBitmap((int)_window.Width, (int)_window.Height, 96, 96, PixelFormats.Pbgra32);
-            picture.Render(Open(host, assistant, theme, _window));
-            picture.Freeze();
-            return ReferencePictures.Compare($"assistant-{what}-{theme.ToLowerInvariant()}-100", picture);
+            var picture = PageLayout.Picture(Open(host, assistant, theme, _window), dpi);
+            return ReferencePictures.Compare($"assistant-{what}-{theme.ToLowerInvariant()}-{dpi * 100 / 96}", picture);
         });
 
         (problem ?? string.Empty).ShouldBeEmpty();
+    });
+
+    // E20: while the PC is read.
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public async Task While_it_looks_it_matches_its_reference_picture(string theme) => await WithAssistantAsync((host, assistant) =>
+    {
+        string? problem = Sta.Run(() =>
+            ReferencePictures.Compare($"assistant-looking-{theme.ToLowerInvariant()}-100", PageLayout.Picture(Open(host, assistant, theme, _window))));
+
+        (problem ?? string.Empty).ShouldBeEmpty();
+        return Task.CompletedTask;
     });
 
     [Theory]

@@ -2,8 +2,6 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.Diagnostics;
@@ -298,15 +296,22 @@ public sealed class HealthPageTests : IDisposable
     [Theory]
     [InlineData("attention", "Dark")]
     [InlineData("attention", "Light")]
+    [InlineData("attention", "Dark", 144)]
+    [InlineData("attention", "Light", 144)]
     [InlineData("ready", "Dark")]
     [InlineData("ready", "Light")]
-    public async Task The_page_matches_its_reference_picture(string state, string theme) => await WithHostAsync(switchOn: true, async host =>
+    [InlineData("looking", "Dark")]
+    [InlineData("looking", "Light")]
+    public async Task The_page_matches_its_reference_picture(string state, string theme, int dpi = 96) => await WithHostAsync(switchOn: true, async host =>
     {
         _found = state == "ready" ? _ready : With(
             _rtssClosed,
             new HealthItem(HealthSubject.Controller, HealthLevel.Attention, HealthFinding.ControllerOld, HealthFix.InstallProgram, ComponentId.ViGEmBus, "1.21.442"),
             new HealthItem(HealthSubject.Extension, HealthLevel.Unknown, HealthFinding.ExtensionUnknown));
-        await host.Health!.CheckAsync(CancellationToken.None);
+        if (state != "looking")
+        {
+            await host.Health!.CheckAsync(CancellationToken.None);
+        }
 
         string? problem = Sta.Run(() =>
         {
@@ -314,10 +319,7 @@ public sealed class HealthPageTests : IDisposable
             content.Measure(_tallWindow);
             content.Arrange(new Rect(_tallWindow));
             content.UpdateLayout();
-            var picture = new RenderTargetBitmap((int)_tallWindow.Width, (int)_tallWindow.Height, 96, 96, PixelFormats.Pbgra32);
-            picture.Render(content);
-            picture.Freeze();
-            return ReferencePictures.Compare($"main-health-{state}-{theme.ToLowerInvariant()}-100", picture);
+            return ReferencePictures.Compare($"main-health-{state}-{theme.ToLowerInvariant()}-{dpi * 100 / 96}", PageLayout.Picture(content, dpi));
         });
 
         (problem ?? string.Empty).ShouldBeEmpty();
