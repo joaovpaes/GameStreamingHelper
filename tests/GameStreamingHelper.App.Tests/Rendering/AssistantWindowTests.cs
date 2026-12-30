@@ -161,6 +161,51 @@ public sealed class AssistantWindowTests : IDisposable
         See(host, assistant).Buttons.ShouldBe(["[Back]", "[Continue]"]);
     });
 
+    // E20 (page 19 of the prototype): the license, where it comes from and what will be done; what is there is in green.
+    [Fact]
+    public async Task Each_program_says_where_it_comes_from_and_what_will_be_done() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        _installed[ComponentId.Rtss] = new InstalledComponent(ApprovedComponents.Rtss.Version);
+        await GoToAsync(assistant, SetupStep.Components);
+
+        (string[] chips, bool[] green, string[] groups) = Sta.Run(() =>
+        {
+            var content = Open(host, assistant);
+            var body = (StackPanel)content.FindName("Body");
+            var rows = body.Children.OfType<Border>().Select(box => (DockPanel)box.Child).ToArray();
+            var ready = (Brush)content.FindResource("Brush.AccentText");
+            return (
+                rows.Select(row => string.Join(" | ", TextsUnder(row.Children.OfType<StackPanel>().First()))).ToArray(),
+                rows.Select(row => RowParts.IconOf(row.Children.OfType<Border>().Single()).Fill == ready).ToArray(),
+                body.Children.OfType<TextBlock>().Select(group => $"{group.Text} ({System.Windows.Automation.AutomationProperties.GetName(group)})").ToArray());
+        });
+
+        chips.ShouldBe(["MIT | GitHub | Install", "GPL-3.0 | GitHub | Install", "BSD-3 | GitHub | Install", "MIT | in this app | Install", "Freeware | Guru3D | Installed"]);
+        green.ShouldBe([false, false, false, false, true]);
+        groups.ShouldBe(["REQUIRED (Required)", "RECOMMENDED (Recommended)"], "a screen reader says the words, not the letters");
+    });
+
+    // E20 (page 22): the switch, the texts under it and the name of the change start at the same place.
+    [Fact]
+    public async Task The_switch_of_a_change_lines_up_with_its_texts() => await WithAssistantAsync(async (host, assistant) =>
+    {
+        await GoToAsync(assistant, SetupStep.Propose);
+
+        double[] apart = Sta.Run(() =>
+        {
+            var content = Open(host, assistant);
+            return Toggles(content).Select(toggle =>
+            {
+                var hint = ((StackPanel)VisualTreeHelper.GetParent(toggle)).Children.OfType<TextBlock>().First();
+                var track = (FrameworkElement)toggle.Template.FindName("Track", toggle);
+                return Math.Abs(track.TranslatePoint(default, content).X - hint.TranslatePoint(default, content).X);
+            }).ToArray();
+        });
+
+        apart.ShouldNotBeEmpty();
+        apart.ShouldAllBe(gap => gap < 0.5);
+    });
+
     [Fact]
     public async Task The_proposal_counts_what_is_left_chosen() => await WithAssistantAsync(async (host, assistant) =>
     {
@@ -745,6 +790,10 @@ public sealed class AssistantWindowTests : IDisposable
 
     private static IEnumerable<Button> Buttons(FrameworkElement content) =>
         ((StackPanel)content.FindName("Body")).Children.OfType<Border>().SelectMany(row => ((DockPanel)row.Child).Children.OfType<Button>());
+
+    private static IEnumerable<string> TextsUnder(DependencyObject root) =>
+        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(root)).Select(i => VisualTreeHelper.GetChild(root, i))
+            .SelectMany(child => child is TextBlock text ? [text.Text] : TextsUnder(child));
 
     private static List<CheckBox> Toggles(DependencyObject root)
     {

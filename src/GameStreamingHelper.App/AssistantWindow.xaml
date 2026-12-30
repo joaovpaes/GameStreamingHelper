@@ -104,7 +104,8 @@
                     </DockPanel>
                 </Border>
                 <StackPanel x:Name="Body" Margin="{StaticResource Space.Top.6}" />
-                <ContentControl x:Name="AdministratorCallout" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Callout.Info}">
+                <ContentControl x:Name="AdministratorCallout" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Callout.Info}"
+                                Tag="{StaticResource Icon.Shield}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Assistant.Administrator.Title}" />
                         <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource Assistant.Administrator.Text}" />

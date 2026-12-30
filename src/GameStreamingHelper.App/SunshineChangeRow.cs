@@ -20,6 +20,7 @@ internal static class SunshineChangeRow
         FrameworkElement owner, SunshineParts part, IReadOnlyList<SunshineChange> changes, bool isChosen, Action<SunshineParts, bool> choose)
     {
         var choice = new CheckBox { Tag = part, IsChecked = isChosen };
+        AsTitle(choice);
         choice.SetResourceReference(ContentControl.ContentProperty, "SunshineSetup.Part." + part);
         choice.Checked += (_, _) => choose(part, true);
         choice.Unchecked += (_, _) => choose(part, false);
@@ -37,15 +38,28 @@ internal static class SunshineChangeRow
         return row;
     }
 
-    /// <summary>What it is, how it was, how it will be.</summary>
-    public static Grid Line(FrameworkElement owner, string name, TextBlock before, TextBlock after)
+    /// <summary>The switch is the title of its row.</summary>
+    public static void AsTitle(CheckBox choice)
     {
-        var title = RowParts.Text("Text.Caption");
-        title.Text = name;
-        var arrow = new TextBlock { Text = "›", Margin = owner.Space("Space.Inline") };
-        arrow.SetResourceReference(FrameworkElement.StyleProperty, "Text.Caption");
+        choice.FontWeight = FontWeights.SemiBold;
+        choice.SetResourceReference(FrameworkElement.MarginProperty, "Space.Toggle.Title");
+    }
 
-        var line = new Grid { Margin = owner.Space("Space.Top.3") };
+    /// <summary>What it is, how it was, how it will be.</summary>
+    /// <param name="owner">Where it goes.</param>
+    /// <param name="name">What it is.</param>
+    /// <param name="before">How it was.</param>
+    /// <param name="after">How it will be.</param>
+    /// <param name="isAlone">There is no switch above it: its name is the title of the row.</param>
+    public static Grid Line(FrameworkElement owner, string name, TextBlock before, TextBlock after, bool isAlone = false)
+    {
+        var title = RowParts.Text(isAlone ? "Text.Strong" : "Text.Caption");
+        title.Text = name;
+        var arrow = RowParts.Icon(owner, "Icon.Next", "Brush.TextDim", "Size.NextIcon");
+        arrow.Margin = owner.Space("Space.Inline");
+        title.VerticalAlignment = before.VerticalAlignment = arrow.VerticalAlignment = after.VerticalAlignment = VerticalAlignment.Center;
+
+        var line = new Grid { Margin = isAlone ? default : owner.Space("Space.Top.3") };
         UIElement[] parts = [title, before, arrow, after];
         for (int column = 0; column < parts.Length; column++)
         {

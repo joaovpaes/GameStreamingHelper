@@ -388,6 +388,7 @@ public partial class AssistantWindow : Window
                 IsEnabled = !piece.IsLocked,
                 Visibility = piece.Work == SetupPieceWork.None ? Visibility.Hidden : Visibility.Visible,
                 VerticalAlignment = VerticalAlignment.Center,
+                Margin = this.Space("Space.Toggle.Row"),
             };
             toggle.SetResourceReference(AutomationProperties.NameProperty, NameOf(piece));
             toggle.Checked += (_, _) => _assistant.Choose(now => now with { Pieces = now.Pieces | piece.Id });
@@ -397,9 +398,11 @@ public partial class AssistantWindow : Window
             var chips = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(chips, Dock.Right);
             chips.Children.Add(RowParts.Chip(this, piece.Program is { } program ? "Component.License." + program.Id : "Assistant.Extension.License", accent: false));
-            if (piece.Work != SetupPieceWork.None || piece.IsThere)
+            chips.Children.Add(RowParts.Chip(this, piece.Program is { } from ? "Component.Origin." + from.Id : "Assistant.Extension.Origin", accent: false));
+            bool isReady = piece is { Work: SetupPieceWork.None, IsThere: true };
+            if (isReady || piece.Work != SetupPieceWork.None)
             {
-                chips.Children.Add(RowParts.Chip(this, "Assistant.Work." + piece.Work, accent: true));
+                chips.Children.Add(RowParts.Chip(this, "Assistant.Work." + piece.Work, accent: true, isReady ? "Icon.Check" : "Icon.Download"));
             }
 
             var texts = Texts(
@@ -412,7 +415,13 @@ public partial class AssistantWindow : Window
                 texts.Children.Add(more);
             }
 
-            var tile = RowParts.Tile(this, piece.Program is null ? "Icon.Wand" : RowParts.IconOf(piece.Program.Id));
+            string icon = piece.Program is null ? "Icon.Wand" : RowParts.IconOf(piece.Program.Id);
+            var tile = RowParts.Tile(this, icon);
+            if (isReady)
+            {
+                HealthLook.Show(tile, icon, "Brush.AccentText", "Tile.Row.Ok");
+            }
+
             tile.Margin = this.Space("Space.Left.4");
             AddBoxed(new DockPanel { Children = { toggle, tile, chips, texts } });
         }
@@ -438,13 +447,12 @@ public partial class AssistantWindow : Window
             AddGroup("Component.Title");
             foreach (var piece in pieces)
             {
-                var line = SunshineChangeRow.Line(
+                AddBoxed(SunshineChangeRow.Line(
                     this,
                     this.Words(NameOf(piece)),
                     Before(piece.Program?.Version ?? this.Words("Assistant." + (piece.IsThere ? "OldVersion" : "NotInstalled"))),
-                    After(piece.Program is { } program ? ApprovedComponents.Of(program.Id).Version : this.Words("Assistant.Installed")));
-                line.Margin = default; // alone in its box, unlike under a switch
-                AddBoxed(line);
+                    After(piece.Program is { } program ? ApprovedComponents.Of(program.Id).Version : this.Words("Assistant.Installed")),
+                    isAlone: true));
             }
         }
 
@@ -506,6 +514,7 @@ public partial class AssistantWindow : Window
         string text = "Assistant.Setting." + setting;
         var toggle = new CheckBox { IsChecked = isChosen };
         toggle.SetResourceReference(ContentControl.ContentProperty, text);
+        SunshineChangeRow.AsTitle(toggle);
         toggle.Checked += (_, _) => _assistant.Choose(now => now with { Settings = now.Settings | setting });
         toggle.Unchecked += (_, _) => _assistant.Choose(now => now with { Settings = now.Settings & ~setting });
         AddBoxed(new StackPanel
@@ -525,7 +534,7 @@ public partial class AssistantWindow : Window
 
     private void AddGroup(string text)
     {
-        var title = RowParts.Text("Text.Label", text);
+        var title = RowParts.Group(this, text);
         title.Margin = Body.Children.Count == 0 ? this.Space("Space.Bottom.2") : this.Space("Space.Group");
         Body.Children.Add(title);
     }

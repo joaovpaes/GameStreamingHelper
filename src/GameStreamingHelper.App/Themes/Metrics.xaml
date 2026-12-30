@@ -81,6 +81,8 @@
     <Thickness x:Key="Space.LogRow">0,2</Thickness>
     <sys:Double x:Key="Size.Chip">28</sys:Double>
     <sys:Double x:Key="Size.Dot">8</sys:Double>
+    <sys:Double x:Key="Size.ChipIcon">14</sys:Double>
+    <Thickness x:Key="Space.ChipIcon">0,0,6,0</Thickness>
     <sys:Double x:Key="Size.CalloutIcon">24</sys:Double>
     <Thickness x:Key="Space.Field">16,0</Thickness>
     <Thickness x:Key="Focus.Thickness">3</Thickness>
@@ -101,6 +103,9 @@
     <sys:Double x:Key="Size.ToggleKnob">18</sys:Double>
     <Thickness x:Key="Toggle.KnobOff">3,0,0,0</Thickness>
     <Thickness x:Key="Toggle.KnobOn">0,0,3,0</Thickness>
+    <!-- A switch as the title of its row: the room of its focus outline goes out, so the switch lines up with the texts under it. -->
+    <Thickness x:Key="Space.Toggle.Row">-3,0,0,0</Thickness>
+    <Thickness x:Key="Space.Toggle.Title">-3,-8,0,-4</Thickness>
     <sys:Double x:Key="Size.FieldMode">220</sys:Double>
     <sys:Double x:Key="Size.FieldValue">140</sys:Double>
     <sys:Double x:Key="Size.TextArea">88</sys:Double>
@@ -111,6 +116,7 @@
     <GridLength x:Key="Size.Sidebar">264</GridLength>
     <sys:Double x:Key="Size.Icon">24</sys:Double>
     <sys:Double x:Key="Size.NavIcon">20</sys:Double>
+    <sys:Double x:Key="Size.NextIcon">16</sys:Double>
     <sys:Double x:Key="Size.Mark">36</sys:Double>
     <sys:Double x:Key="Size.BrandLine">24</sys:Double>
     <sys:Double x:Key="Brand.WaveThickness">16.2</sys:Double>
