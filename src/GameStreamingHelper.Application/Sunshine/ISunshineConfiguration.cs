@@ -50,7 +50,9 @@ public sealed record SunshineSetupResult(SunshineSetupOutcome Outcome, int? Code
 /// <param name="CanUndo">The app changed something before.</param>
 /// <param name="UsesAmd">Sunshine says it uses the video encoder of an AMD card.</param>
 /// <param name="HasViGEmBus">The driver Sunshine creates the controller with is on the PC.</param>
-public sealed record SunshineLook(bool IsInstalled, SunshineFiles? Files, bool CanUndo, bool UsesAmd = false, bool HasViGEmBus = false);
+/// <param name="HasPlaynite">The gate would find a Playnite to open.</param>
+public sealed record SunshineLook(
+    bool IsInstalled, SunshineFiles? Files, bool CanUndo, bool UsesAmd = false, bool HasViGEmBus = false, bool HasPlaynite = false);
 
 /// <summary>The configuration of Sunshine on this PC. Reading needs no administrator; changing asks for it once (P4).</summary>
 public interface ISunshineConfiguration

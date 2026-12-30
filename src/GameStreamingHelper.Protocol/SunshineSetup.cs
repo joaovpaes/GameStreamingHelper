@@ -5,12 +5,12 @@ namespace GameStreamingHelper.Protocol;
 
 /// <summary>
 /// The least that has to change in Sunshine for the app to work, worked out from its two files (docs/adr/0027-instalacao-completa-e-smart-wizard.md,
-/// decisions of E52 and E5): its screen options off, the commands of the Trigger and of the gate running from the folder that no update
-/// touches, the controller the overlay reads, and the log the app reads. Bitrate, network and everything else stay as the person left them;
-/// the encoder too, except for what an AMD card lacks. The app uses it to show the difference and the auxiliary to make it, so what the person
-/// saw is what is done. It only works out texts: it reads and writes no file.
+/// decisions of E52, E5 and E22): its screen options off, the commands of the Trigger and of the gate running from the folder that no update
+/// touches, an application that opens Playnite, the controller the overlay reads, and the log the app reads. Bitrate, network and everything
+/// else stay as the person left them; the encoder too, except for what an AMD card lacks. The app uses it to show the difference and the
+/// auxiliary to make it, so what the person saw is what is done. It only works out texts: it reads and writes no file.
 /// </summary>
-public static class SunshineSetup
+public static partial class SunshineSetup
 {
     /// <summary>With it off, Sunshine ignores all its other options that change the screen.</summary>
     public const string ScreenOption = "dd_configuration_option";
@@ -57,7 +57,8 @@ public static class SunshineSetup
     public static SunshineParts PartOf(SunshineChange change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        return change.Kind != SunshineChangeKind.Option ? SunshineParts.Commands
+        return change.Kind == SunshineChangeKind.Application || change.IsOfNewApp || PutsPlayniteThroughTheGate(change) ? SunshineParts.App
+            : change.Kind != SunshineChangeKind.Option ? SunshineParts.Commands
             : _video.Any(option => option.Name == change.Name) ? SunshineParts.Video
             : _controller.Any(option => option.Name == change.Name) ? SunshineParts.Controller
             : change.Name == LogLevelOption ? SunshineParts.Log
@@ -81,6 +82,11 @@ public static class SunshineSetup
             && _screenOn.Contains(screen, StringComparer.Ordinal))
         {
             SetOption(ref conf, ScreenOption, ScreenOff, changes);
+        }
+
+        if (parts.HasFlag(SunshineParts.App) && CanRunFrom(folder) && apps is not null && !OpenPlaynite(conf, ref apps, folder, changes))
+        {
+            return null;
         }
 
         if (parts.HasFlag(SunshineParts.Commands) && CanRunFrom(folder))
@@ -149,7 +155,10 @@ public static class SunshineSetup
                 { Kind: SunshineChangeKind.Option } => UndoOption(ref conf, change),
                 _ when SunshineProgramText.AnyGone([change.Before, change.UndoBefore], isGone) => false,
                 { WasElevated: true } when change.Before == change.After && change.UndoBefore == change.UndoAfter => false,
+                // The gate opens the stream without it; Sunshine by itself does not.
+                { Kind: SunshineChangeKind.Command } when SunshineProgramText.PathOfPlaynite(change.Before) is { } playnite && isGone(playnite) => false,
                 { Kind: SunshineChangeKind.Command } => UndoCommand(ref apps, change),
+                { Kind: SunshineChangeKind.Application } => UndoApplication(ref apps, change),
                 { Name: null } => UndoPreparationOfAll(ref conf, change),
                 _ => UndoPreparation(ref apps, change),
             };
@@ -287,9 +296,7 @@ public static class SunshineSetup
         }
 
         bool hasIt = HasTheTrigger(preparations) || (allAppsHaveIt && !IsOn(app["exclude-global-prep-cmd"]));
-        bool opensPlaynite = SunshineProgramText.OpensPlaynite(app["cmd"]?.AsString)
-            || (app["detached"]?.Items.Any(one => SunshineProgramText.OpensPlaynite(one.AsString)) ?? false);
-        if (opensPlaynite && !hasIt)
+        if (OpensPlaynite(app) && !hasIt)
         {
             Add(app, preparations, name, folder, edits, changes);
         }
@@ -300,7 +307,7 @@ public static class SunshineSetup
     {
         string start = SunshineProgramText.TriggerCommand(folder, "start");
         string end = SunshineProgramText.TriggerCommand(folder, "end");
-        string entry = $"{{\"do\": {JsonSpan.Quote(start)}, \"elevated\": false, \"undo\": {JsonSpan.Quote(end)}}}";
+        string entry = Preparation(start, end);
         edits.Add(preparations switch
         {
             null => (app.Start + 1, app.Start + 1, $"\"prep-cmd\": [{entry}], "), // the application has a name, so something comes after it

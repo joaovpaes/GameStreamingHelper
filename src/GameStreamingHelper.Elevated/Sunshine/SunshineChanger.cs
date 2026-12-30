@@ -80,7 +80,7 @@ internal sealed class SunshineChanger(
             return SunshineSetupExitCode.Changed;
         }
 
-        if (parts.HasFlag(SunshineParts.Commands) && !SunshineSetup.CanRunFrom(programs))
+        if ((parts & (SunshineParts.Commands | SunshineParts.App)) != SunshineParts.None && !SunshineSetup.CanRunFrom(programs))
         {
             return SunshineSetupExitCode.ProgramMissing;
         }

@@ -21,7 +21,7 @@ public sealed class SetupAssistantTests : IDisposable
 {
     private readonly FakeInstalled _installed = [];
     private readonly FakeDownloads _downloads = new();
-    private readonly FakeSunshine _sunshine = new(@"C:\Data\bin");
+    private readonly FakeSunshine _sunshine = new(@"C:\Data\bin") { HasPlaynite = false };
     private readonly TimerClock _time = new(new DateTimeOffset(2026, 12, 29, 12, 0, 0, TimeSpan.Zero));
     private readonly UpdateLog _log = new();
     private readonly HealthService _health;

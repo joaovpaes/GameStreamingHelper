@@ -163,8 +163,8 @@ public sealed class HealthRuleTests
     [Fact]
     public void Playnite_no_Sunshine()
     {
-        Apps(Setup() with { HasPlaynite = false, Standing = SunshineStanding.ToChange }).ShouldBe((HealthFinding.AppsMissing, HealthFix.OpenSunshinePage));
-        Apps(Setup() with { HasPlaynite = false, Note = SunshineNote.AppsElsewhere }).ShouldBe((HealthFinding.AppsUnknown, HealthFix.None));
+        Apps(Setup() with { OpensPlaynite = false, Standing = SunshineStanding.ToChange }).ShouldBe((HealthFinding.AppsMissing, HealthFix.OpenSunshinePage));
+        Apps(Setup() with { OpensPlaynite = false, Note = SunshineNote.AppsElsewhere }).ShouldBe((HealthFinding.AppsUnknown, HealthFix.None));
 
         static (HealthFinding, HealthFix) Apps(SunshineSetupState state)
         {
@@ -269,7 +269,7 @@ public sealed class HealthRuleTests
     private static InstalledComponent Installed(ComponentId id) => new(ApprovedComponents.Of(id).Version);
 
     private static SunshineSetupState Setup(params SunshineChange[] changes) =>
-        new(changes.Length == 0 ? SunshineStanding.Ready : SunshineStanding.ToChange, changes, HasPlaynite: true);
+        new(changes.Length == 0 ? SunshineStanding.Ready : SunshineStanding.ToChange, changes, OpensPlaynite: true);
 
     private static SunshineChange Option(string name) => new(SunshineChangeKind.Option, name, null, "x");
 

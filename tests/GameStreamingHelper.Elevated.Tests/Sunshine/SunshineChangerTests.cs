@@ -262,6 +262,38 @@ public sealed class SunshineChangerTests : IDisposable
         Directory.Exists(_protected).ShouldBeFalse();
     }
 
+    // E22b: the application is worked out here, and never comes from who called.
+    [Fact]
+    public void Cria_o_aplicativo_do_Playnite_e_desfazer_o_tira()
+    {
+        const string apps = """{"env": {}, "apps": [{"name": "Desktop"}]}""";
+        WriteConfig(Conf, apps);
+
+        Apply(SunshineParts.App).ShouldBe(SunshineSetupExitCode.Done);
+
+        ReadConf().ShouldBe(Conf);
+        ReadApps().ShouldContain("GameStreamingHelper.LaunchWait.exe\\\" --playnite");
+        ReadApps().ShouldContain("GameStreamingHelper.Trigger.exe\\\" start");
+        Undo().ShouldBe(SunshineSetupExitCode.Done);
+        ReadApps().ShouldBe(apps);
+        Directory.Exists(_protected).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("Trigger")]
+    [InlineData("LaunchWait")]
+    public void Sem_um_dos_programas_o_aplicativo_nao_e_criado(string program)
+    {
+        const string apps = """{"env": {}, "apps": []}""";
+        WriteConfig(Conf, apps);
+        File.Delete(Path.Combine(_programs, $"GameStreamingHelper.{program}.exe"));
+
+        Apply(SunshineParts.App).ShouldBe(SunshineSetupExitCode.ProgramMissing);
+
+        ReadApps().ShouldBe(apps);
+        _service.Calls.ShouldBeEmpty();
+    }
+
     [Theory]
     [InlineData("bin")]
     [InlineData(@"\\casa\perfil\bin")]
@@ -270,6 +302,7 @@ public sealed class SunshineChangerTests : IDisposable
     {
         var changer = new SunshineChanger(_config, programs, _protected, _ => true, _service);
 
+        ((SunshineSetupExitCode)changer.Apply(Fingerprint(), SunshineParts.App)).ShouldBe(SunshineSetupExitCode.ProgramMissing);
         ((SunshineSetupExitCode)changer.Apply(Fingerprint(), SunshineParts.All)).ShouldBe(SunshineSetupExitCode.ProgramMissing);
 
         ReadConf().ShouldBe(Conf);

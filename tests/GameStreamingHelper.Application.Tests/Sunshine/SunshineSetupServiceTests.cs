@@ -13,6 +13,7 @@ public sealed class SunshineSetupServiceTests
     private const string Programs = @"C:\Data\bin";
     private const string ScreenOn = FakeSunshine.RestIsReady + "dd_configuration_option = ensure_active\n";
     private const string WithPlaynite = """{"apps":[{"name":"Playnite","cmd":"Playnite.FullscreenApp.exe"}]}""";
+    private const string OnlyDesktop = """{"apps":[{"name":"Desktop","cmd":""}]}""";
 
     private readonly FakeSunshine _sunshine = new(Programs) { Files = new SunshineFiles(ScreenOn, WithPlaynite) };
     private readonly UpdateLog _log = new();
@@ -306,12 +307,49 @@ public sealed class SunshineSetupServiceTests
             state => state.Note.ShouldBe(SunshineNote.AppsElsewhere), state => state.Standing.ShouldBe(SunshineStanding.Ready));
     }
 
+    [Fact]
+    public async Task Sem_um_aplicativo_que_abre_o_Playnite_o_app_cria_um()
+    {
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, OnlyDesktop);
+        var service = Looked();
+        service.State!.ShouldSatisfyAllConditions(
+            state => state.Standing.ShouldBe(SunshineStanding.ToChange),
+            state => state.Note.ShouldBe(SunshineNote.None),
+            state => state.OpensPlaynite.ShouldBeFalse("not yet"),
+            state => state.Of(SunshineParts.App).Count.ShouldBe(2),
+            state => state.Of(SunshineParts.Commands).ShouldBeEmpty("they come with it"));
+
+        await service.ApplyAsync(SunshineParts.All, CancellationToken.None);
+
+        _sunshine.Asked.ShouldBe(["apply App"]);
+        service.State!.Standing.ShouldBe(SunshineStanding.Ready);
+        service.State.OpensPlaynite.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Aplicativo_novo_tambem_espera_os_programas_na_pasta_fixa()
+    {
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, OnlyDesktop);
+        _programsThere = false;
+
+        Looked().State!.ShouldSatisfyAllConditions(
+            state => state.Note.ShouldBe(SunshineNote.ProgramsNotThere), state => state.Changes.ShouldBeEmpty());
+    }
+
     // "All set" would be wrong: without it no device profile is ever applied.
     [Fact]
-    public void Sem_um_aplicativo_que_abre_o_Playnite_diz_que_falta()
+    public void Quando_o_app_nao_pode_criar_o_aplicativo_diz_o_que_falta()
     {
-        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, """{"apps":[{"name":"Desktop","cmd":""}]}""");
-        Looked().State!.Standing.ShouldBe(SunshineStanding.NoPlaynite);
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, OnlyDesktop);
+        _sunshine.HasPlaynite = false;
+        _sunshine.HasViGEmBus = false;
+        Looked().State!.ShouldSatisfyAllConditions(
+            state => state.Standing.ShouldBe(SunshineStanding.NoPlaynite), state => state.Note.ShouldBe(SunshineNote.NoPlaynite));
+
+        _sunshine.HasPlaynite = true;
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, """{"apps":[{"name":"Playnite","cmd":"outro.exe"}]}""");
+        Looked().State!.ShouldSatisfyAllConditions(
+            state => state.Standing.ShouldBe(SunshineStanding.NoPlaynite), state => state.Note.ShouldBe(SunshineNote.NameTaken));
 
         _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, null);
         Looked().State!.Standing.ShouldBe(SunshineStanding.NoPlaynite);

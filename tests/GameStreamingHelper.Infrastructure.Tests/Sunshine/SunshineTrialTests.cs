@@ -25,25 +25,27 @@ public sealed class SunshineTrialTests
         string? auxiliary = Environment.GetEnvironmentVariable("GSH_COMPONENT_AUXILIARY");
         Assert.SkipUnless(Environment.GetEnvironmentVariable("GSH_COMPONENT_TRIAL") == "1" && auxiliary is not null, "Muda o Sunshine de verdade; só roda na máquina de teste.");
         var token = TestContext.Current.CancellationToken;
-        var sunshine = new WindowsSunshineConfiguration(auxiliary);
+        var sunshine = new WindowsSunshineConfiguration(auxiliary, hasPlaynite: () => true);
         sunshine.Look().IsInstalled.ShouldBeTrue("the step before installs it");
         string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         string config = Path.Combine(programFiles, "Sunshine", "config");
         string programs = Directory.CreateDirectory(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameStreamingHelper", "bin")).FullName;
         await File.WriteAllTextAsync(Path.Combine(programs, "GameStreamingHelper.Trigger.exe"), "x", token);
+        await File.WriteAllTextAsync(Path.Combine(programs, "GameStreamingHelper.LaunchWait.exe"), "x", token);
         await File.WriteAllTextAsync(Path.Combine(config, "sunshine.conf"), Conf, token);
         await File.WriteAllTextAsync(Path.Combine(config, "apps.json"), Apps, token);
         string permissions = Run("icacls.exe", $"\"{config}\\apps.json\"");
 
         var before = sunshine.Look();
-        before.ShouldBe(new SunshineLook(IsInstalled: true, new SunshineFiles(Conf, Apps), CanUndo: false, UsesAmd: false, HasViGEmBus: true), "the step before installs ViGEmBus too");
+        before.ShouldBe(new SunshineLook(IsInstalled: true, new SunshineFiles(Conf, Apps), CanUndo: false, UsesAmd: false, HasViGEmBus: true, HasPlaynite: true), "the step before installs ViGEmBus too");
         (await sunshine.ApplyAsync(before.Files! with { Conf = "other" }, SunshineParts.All, token)).Outcome.ShouldBe(SunshineSetupOutcome.Changed);
         (await sunshine.ApplyAsync(before.Files!, SunshineParts.All, token)).ShouldBe(new SunshineSetupResult(SunshineSetupOutcome.Done, 0));
 
         var after = sunshine.Look();
         after.CanUndo.ShouldBeTrue();
         SunshineSetup.Plan(after.Files!.Conf, after.Files.Apps, programs, SunshineParts.All)!.Changes.ShouldBeEmpty("everything asked for is there");
+        after.Files.Apps!.ShouldContain("GameStreamingHelper.LaunchWait.exe");
         // Its own words: it read the file, and it read this value.
         (await SaysAsync(config, "config: 'dd_configuration_option' = disabled", token)).ShouldBeTrue();
         (await SaysAsync(config, "config: 'amd_max_au_size' = 6400000", token)).ShouldBeTrue();

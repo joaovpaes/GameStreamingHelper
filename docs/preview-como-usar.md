@@ -255,12 +255,15 @@ cheia aberto. Assim, fechar o Playnite encerra a transmissão, mesmo que ele já
 Ele é opcional, mas é por ele que o app sabe que a transmissão é a do Playnite. **Sem o porteiro, estes recursos não
 funcionam:** esconder o mouse, a barra de tarefas e a área de trabalho, **Encerrar sessão** e **Modo desktop**.
 
+O app faz a troca por você: veja "Deixar o app ajustar o Sunshine". À mão:
+
 1. No Sunshine (página web, **Applications**, o app do Playnite, **Edit**), no campo **Command**, troque o caminho do
    Playnite por (as duas partes entre aspas):
 
    `"C:\caminho\da\pasta\GameStreamingHelper.LaunchWait.exe" "C:\Users\SEU_USUARIO\AppData\Local\Playnite\Playnite.FullscreenApp.exe"`
 
    Argumentos que você já usava no Playnite vão depois do segundo caminho. Não mude a **Working Directory**.
+   No lugar do caminho do Playnite, você também pode escrever `--playnite`: o porteiro o encontra sozinho, mesmo que ele mude de pasta.
 2. Confira em **Command Preparations** que **Do** termina em `GameStreamingHelper.Trigger.exe" start` e **Undo** em
    `GameStreamingHelper.Trigger.exe" end`, sem aspas depois de `start` e de `end`.
 3. Salve.
@@ -361,17 +364,21 @@ antigo e não atualiza um Playnite portátil. Nesses dois casos, a linha explica
 
 O app mostra o que falta mudar no Sunshine para os dois trabalharem juntos, com o valor de antes e o de depois, e faz a mudança quando você clica.
 
-1. Na página do Sunshine, em **Applications**, tenha um aplicativo que abre o Playnite em tela cheia.
-2. Na tela **Geral** do app, em **Recursos em teste**, marque **Ajustar o Sunshine para este app**. Deu certo se aparece o cartão **Configuração do
+1. Na tela **Geral** do app, em **Recursos em teste**, marque **Ajustar o Sunshine para este app**. Deu certo se aparece o cartão **Configuração do
    Sunshine**, em **Mais opções**.
-3. Leia o que muda e desligue o que você não quiser. Clique em **Aplicar** e escolha **Sim** no aviso do Windows. O Sunshine fecha e abre de novo. Deu
+2. Leia o que muda e desligue o que você não quiser. Clique em **Aplicar** e escolha **Sim** no aviso do Windows. O Sunshine fecha e abre de novo. Deu
    certo se o cartão diz **Tudo certo**.
+3. No aparelho, abra o Moonlight e escolha **Playnite**. Deu certo se ele abre em tela cheia.
 
-**O que ele muda, e só isso:** o Sunshine deixa de mexer na tela, porque quem faz isso é o perfil do aparelho; e o aplicativo do Playnite passa a avisar o app quando
+**O que ele muda, e só isso:** o Sunshine deixa de mexer na tela, porque quem faz isso é o perfil do aparelho. Se nenhum aplicativo do Sunshine abre o Playnite em tela
+cheia, o app cria um, chamado **Playnite**. Se já existe, ele passa a abrir pelo porteiro (veja "Fechar o Playnite encerra a transmissão") e a avisar o app quando
 a transmissão começa e termina. Se você já tinha esses comandos em outra pasta, eles passam para a pasta fixa. O controle criado pelo Sunshine passa a ser sempre o de Xbox
 360, pelo ViGEmBus, que é o que o overlay lê; sem o ViGEmBus no PC, o cartão avisa. O registro do Sunshine passa a anotar mais detalhes, porque é nele que o app vê quando
 o aparelho sai e volta. Com uma placa AMD, o cartão também recomenda um ajuste de vídeo (veja "Ajuste do Sunshine por marca da placa de vídeo"), só com o que você ainda
 não escolheu.
+
+O Playnite precisa estar no PC. Se o seu é portátil, informe a pasta dele antes, na tela **Geral**, em **Extensão do Playnite**. Se o Sunshine já tem um aplicativo chamado
+Playnite que abre outra coisa, o cartão pede para você mudar o nome dele.
 
 **Para voltar atrás:** clique em **Desfazer** no mesmo cartão. O que você mudou no Sunshine depois continua como está. Uma cópia dos arquivos de antes fica
 em `C:\Program Files\GameStreamingHelper\sunshine` até você desfazer. Clique em **Desfazer** antes de desligar esta opção.

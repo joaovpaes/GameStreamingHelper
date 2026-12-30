@@ -21,6 +21,12 @@ public sealed class SunshineSetupService(
     private const int Looking = 1;
     private const int Changing = 2;
 
+    /// <summary>What Sunshine can only be told with the Trigger and the gate in their folder.</summary>
+    private const SunshineParts WithPrograms = SunshineParts.Commands | SunshineParts.App;
+
+    /// <summary>With these, an application that opens Playnite would not be seen, or could not be made.</summary>
+    private static readonly SunshineNote[] _cannotSay = [SunshineNote.FolderName, SunshineNote.ProgramsNotThere, SunshineNote.AppsElsewhere];
+
     /// <summary>A Sunshine nobody set up: no option of its own, and no application that opens Playnite.</summary>
     private static readonly SunshineFiles _new = new(string.Empty, null);
 
@@ -222,34 +228,52 @@ public sealed class SunshineSetupService(
 
         var parts = SunshineParts.All
             & ~(look.UsesAmd ? SunshineParts.None : SunshineParts.Video)
-            & ~(look.HasViGEmBus ? SunshineParts.None : SunshineParts.Controller);
+            & ~(look.HasViGEmBus ? SunshineParts.None : SunshineParts.Controller)
+            & ~(look.HasPlaynite ? SunshineParts.None : SunshineParts.App);
         if (look.Files is not { } files || SunshineSetup.Plan(files.Conf, files.Apps, programsFolder, parts) is not { } plan)
         {
             return new Seen(null, new SunshineSetupState(SunshineStanding.NotUnderstood, [], Answer: answer));
         }
 
         var state = new SunshineSetupState(SunshineStanding.ToChange, plan.Changes, CanUndo: look.CanUndo, Answer: answer);
-        state = state with { HasPlaynite = state.Of(SunshineParts.Commands).Count > 0 || SunshineSetup.CallsTheTrigger(files.Conf, files.Apps) };
-        var note = NoteOf(files, state, look.HasViGEmBus);
+        state = state with { OpensPlaynite = state.Of(SunshineParts.Commands).Count > 0 || SunshineSetup.CallsTheTrigger(files.Conf, files.Apps) };
+        var note = NoteOf(files, state, look);
         if (note == SunshineNote.ProgramsNotThere)
         {
-            state = state with { Changes = state.Of(~SunshineParts.Commands) };
+            state = state with { Changes = state.Of(~WithPrograms) };
         }
 
         return new Seen(files, state with { Note = note, Standing = StandingOf(state, note) });
     }
 
-    private SunshineNote NoteOf(SunshineFiles files, SunshineSetupState state, bool hasViGEmBus) =>
+    private SunshineNote NoteOf(SunshineFiles files, SunshineSetupState state, SunshineLook look)
+    {
         // The Trigger and the gate only matter when a command would change.
-        !SunshineSetup.CanRunFrom(programsFolder) ? SunshineNote.FolderName
-        : state.Of(SunshineParts.Commands).Count > 0 && !programsThere() ? SunshineNote.ProgramsNotThere
-        : SunshineSetup.KeepsAppsElsewhere(files.Conf) ? SunshineNote.AppsElsewhere
-        : !hasViGEmBus ? SunshineNote.NoViGEmBus
-        : SunshineNote.None;
+        if (!SunshineSetup.CanRunFrom(programsFolder))
+        {
+            return SunshineNote.FolderName;
+        }
+
+        if (state.Of(WithPrograms).Count > 0 && !programsThere())
+        {
+            return SunshineNote.ProgramsNotThere;
+        }
+
+        if (SunshineSetup.KeepsAppsElsewhere(files.Conf))
+        {
+            return SunshineNote.AppsElsewhere;
+        }
+
+        bool lacksPlaynite = !state.OpensPlaynite && state.Of(SunshineParts.App).Count == 0;
+        return lacksPlaynite && !look.HasPlaynite ? SunshineNote.NoPlaynite
+            : lacksPlaynite && SunshineSetup.HasPlayniteName(files.Apps) ? SunshineNote.NameTaken
+            : !look.HasViGEmBus ? SunshineNote.NoViGEmBus
+            : SunshineNote.None;
+    }
 
     private static SunshineStanding StandingOf(SunshineSetupState state, SunshineNote note) =>
         state.Of(~SunshineParts.Video).Count > 0 ? SunshineStanding.ToChange
-        : note is SunshineNote.None or SunshineNote.NoViGEmBus && !state.HasPlaynite ? SunshineStanding.NoPlaynite
+        : !state.OpensPlaynite && !_cannotSay.Contains(note) ? SunshineStanding.NoPlaynite
         : state.Changes.Count > 0 ? SunshineStanding.Suggestion
         : SunshineStanding.Ready;
 

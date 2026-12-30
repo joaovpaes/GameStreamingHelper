@@ -19,7 +19,7 @@ internal static partial class SunshineProgramText
         var match = OurProgram().Match(text);
         return match is { Success: true, Index: 0 }
             && IsProgram(match, Trigger)
-            && !RunsSomethingBefore(match)
+            && !RunsSomethingBefore(match.Value)
             && text[match.Length..].Trim() is "start" or "end";
     }
 
@@ -29,7 +29,7 @@ internal static partial class SunshineProgramText
         {
             string program = PathOf(folder, IsProgram(match, Trigger) ? Trigger : Gate);
             string written = match.Value.Trim('"').Replace('/', '\\');
-            return RunsSomethingBefore(match) || string.Equals(written, program, StringComparison.OrdinalIgnoreCase) ? match.Value : $"\"{program}\"";
+            return RunsSomethingBefore(match.Value) || string.Equals(written, program, StringComparison.OrdinalIgnoreCase) ? match.Value : $"\"{program}\"";
         });
 
     /// <summary>The Do or the Undo of a new preparation.</summary>
@@ -37,6 +37,20 @@ internal static partial class SunshineProgramText
 
     /// <summary>Whether an application with this command opens Playnite in full screen, by the gate or not.</summary>
     public static bool OpensPlaynite(string? command) => command is not null && (Runs(command, Gate) || Playnite().IsMatch(command));
+
+    /// <summary>The same command run by the gate of <paramref name="folder"/>; null when it is not the full-screen Playnite, with its full path
+    /// and nothing before it.</summary>
+    public static string? ByTheGate(string command, string folder) =>
+        PathOfPlaynite(command) is { } path ? $"\"{PathOf(folder, Gate)}\" \"{path}\"{PlayniteItself().Match(command).Groups["rest"].Value}" : null;
+
+    /// <summary>The Playnite a command opens by itself; null for any other command.</summary>
+    public static string? PathOfPlaynite(string? command) =>
+        PlayniteItself().Match(command ?? string.Empty) is { Success: true } match && !RunsSomethingBefore(match.Groups["path"].Value)
+            ? match.Groups["path"].Value
+            : null;
+
+    /// <summary>The command of an application that opens the Playnite the gate finds.</summary>
+    public static string PlayniteCommand(string folder) => $"\"{PathOf(folder, Gate)}\" {SunshineSetupContract.OpenPlaynite}";
 
     /// <summary>One of the commands runs the Trigger or the gate from a full path, and it is not there.</summary>
     public static bool AnyGone(IEnumerable<string?> commands, Func<string, bool> isGone) =>
@@ -52,7 +66,7 @@ internal static partial class SunshineProgramText
         string.Equals(match.Groups["program"].Value, program, StringComparison.OrdinalIgnoreCase);
 
     // "C:\tools\wait.exe ..\x\GameStreamingHelper.Trigger.exe": without quotes it could be read as one path, and changing it would lose the first program.
-    private static bool RunsSomethingBefore(Match match) => AnotherProgram().IsMatch(match.Value);
+    private static bool RunsSomethingBefore(string path) => AnotherProgram().IsMatch(path);
 
     // Its folder, full or relative, and the quotes around it when it has them. No colon after the drive's own, so the match starts at the
     // drive letter closest to the name.
@@ -71,4 +85,12 @@ internal static partial class SunshineProgramText
         @"(?<![\w.])Playnite\.(?:FullscreenApp\.exe(?![\w.])|DesktopApp\.exe\b.*--startfullscreen\b)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Playnite();
+
+    // From the drive to the name, and no variable of Sunshine in it.
+    private const string PlaynitePath = @"(?<path>[A-Za-z]:[\\/](?:[^""<>|?*:$]*[\\/])?Playnite\.FullscreenApp\.exe)";
+
+    [GeneratedRegex(
+        "^\\s*(?:\"" + PlaynitePath + "\"|" + PlaynitePath + ")(?<rest>|\\s.*)$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline)]
+    private static partial Regex PlayniteItself();
 }

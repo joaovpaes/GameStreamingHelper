@@ -130,7 +130,7 @@ public static class HealthRule
 
     private static HealthItem Apps(HealthFacts facts) =>
         !IsRead(facts.SunshineSetup) ? Unknown(HealthSubject.SunshineApps, HealthFinding.AppsUnknown)
-        : facts.SunshineSetup!.HasPlaynite ? Ok(HealthSubject.SunshineApps, HealthFinding.AppsReady)
+        : facts.SunshineSetup!.OpensPlaynite ? Ok(HealthSubject.SunshineApps, HealthFinding.AppsReady)
         : facts.SunshineSetup.Note is SunshineNote.FolderName or SunshineNote.AppsElsewhere
             ? Unknown(HealthSubject.SunshineApps, HealthFinding.AppsUnknown)
         : Attention(HealthSubject.SunshineApps, HealthFinding.AppsMissing, HealthFix.OpenSunshinePage);

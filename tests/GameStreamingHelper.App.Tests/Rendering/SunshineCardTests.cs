@@ -25,8 +25,9 @@ public sealed class SunshineCardTests : IDisposable
 
     // A folder with the same name on every PC: it is in the pictures.
     private const string Programs = @"C:\Users\Ana\AppData\Local\GameStreamingHelper\bin";
-    private const string WithPlaynite = """{"apps":[{"name":"Playnite","cmd":"C:\\Playnite\\Playnite.FullscreenApp.exe"}]}""";
-    private const string WithTheTrigger = """{"apps":[{"name":"Playnite","cmd":"C:\\Playnite\\Playnite.FullscreenApp.exe","prep-cmd":[{"do":"C:\\Users\\Ana\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.Trigger.exe start","undo":""}]}]}""";
+    private const string OnlyDesktop = """{"apps":[{"name":"Desktop"}]}""";
+    private const string WithPlaynite = """{"apps":[{"name":"Playnite","cmd":"C:\\Users\\Ana\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.LaunchWait.exe --playnite"}]}""";
+    private const string WithTheTrigger = """{"apps":[{"name":"Playnite","cmd":"C:\\Users\\Ana\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.LaunchWait.exe --playnite","prep-cmd":[{"do":"C:\\Users\\Ana\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.Trigger.exe start","undo":""}]}]}""";
     private const string FromAnOldFolder = """{"apps":[{"name":"Playnite","cmd":"\"D:\\Apps\\SunshineHelper.LaunchWait.exe\" C:\\Playnite\\Playnite.FullscreenApp.exe","prep-cmd":[{"do":"\"D:\\Apps\\SunshineHelper.Trigger.exe\" start","undo":"\"D:\\Apps\\SunshineHelper.Trigger.exe\" end","elevated":true}]}]}""";
 
     private static readonly Size _tallWindow = new(1240, 2600);
@@ -87,6 +88,28 @@ public sealed class SunshineCardTests : IDisposable
         await LookAsync(host);
 
         Card(host).Lines.ShouldHaveSingleItem()[0].ShouldBe("All applications: commands at the start and at the end");
+    });
+
+    [Fact]
+    public async Task Without_an_application_for_Playnite_the_app_makes_one() => await WithHostAsync(switchOn: true, async host =>
+    {
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, OnlyDesktop);
+        await LookAsync(host);
+
+        var card = Card(host);
+        card.Parts.ShouldBe(["Open Playnite from Moonlight"]);
+        card.Lines.ShouldBe(
+        [
+            ["Playnite: new application", "(none)", $"\"{Programs}\\GameStreamingHelper.LaunchWait.exe\" --playnite"],
+            ["Playnite: commands at the start and at the end", "(none)", $"\"{Programs}\\GameStreamingHelper.Trigger.exe\" start\r\n\"{Programs}\\GameStreamingHelper.Trigger.exe\" end"],
+        ]);
+        card.Apply.ShouldBe("Apply 2 changes");
+
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, """{"apps":[{"name":"TV","cmd":"C:\\Playnite\\Playnite.FullscreenApp.exe","prep-cmd":[{"do":"C:\\Users\\Ana\\AppData\\Local\\GameStreamingHelper\\bin\\GameStreamingHelper.Trigger.exe start","undo":""}]}]}""");
+        host.Sunshine!.Look();
+
+        Card(host).Lines.ShouldHaveSingleItem().ShouldBe(
+            ["TV: command that opens the application", @"C:\Playnite\Playnite.FullscreenApp.exe", $"\"{Programs}\\GameStreamingHelper.LaunchWait.exe\" \"C:\\Playnite\\Playnite.FullscreenApp.exe\""]);
     });
 
     [Fact]
@@ -210,6 +233,10 @@ public sealed class SunshineCardTests : IDisposable
     [Theory]
     [InlineData("first", "Dark")]
     [InlineData("first", "Light")]
+    [InlineData("new-app", "Dark")]
+    [InlineData("new-app", "Light")]
+    [InlineData("no-playnite", "Dark")]
+    [InlineData("no-playnite", "Light")]
     [InlineData("moved", "Dark")]
     [InlineData("moved", "Light")]
     [InlineData("controller", "Dark")]
@@ -229,12 +256,18 @@ public sealed class SunshineCardTests : IDisposable
             _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady + "dd_configuration_option = disabled\n", FromAnOldFolder);
         }
 
+        else if (state is "new-app" or "no-playnite")
+        {
+            _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, OnlyDesktop);
+        }
+
         else if (state is "controller" or "no-driver")
         {
             _sunshine.Files = new SunshineFiles("dd_configuration_option = disabled\nmin_log_level = 2\n", WithTheTrigger);
         }
 
         _sunshine.HasViGEmBus = state != "no-driver";
+        _sunshine.HasPlaynite = state != "no-playnite";
         _sunshine.UsesAmd = state == "amd";
         _programsThere = state != "waiting";
         await LookAsync(host);

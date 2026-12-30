@@ -55,6 +55,7 @@ function Wait-LogLine([int]$Mark, [string]$Text, [int]$Seconds = 40) {
     return $false
 }
 
+function Test-LastStartInItsFolder { @(Get-Content (Join-Path $fullscreenFolder 'started.log'))[-1].EndsWith(" $fullscreenFolder", [StringComparison]::OrdinalIgnoreCase) }
 function Get-StartCount { $file = Join-Path $fullscreenFolder 'started.log'; if (Test-Path $file) { @(Get-Content $file).Count } else { 0 } }
 
 function Wait-Until([scriptblock]$Condition, [int]$Seconds = 30) {
@@ -66,7 +67,12 @@ function Wait-Until([scriptblock]$Condition, [int]$Seconds = 30) {
 # Only the pretend programs of this run (never a real Playnite on a machine that is not disposable).
 function Stop-Ours { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($work, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force }
 
-function Start-Gate([string]$Program = "`"$fullscreen`"") { $p = Start-Process $GateExe -ArgumentList $Program -PassThru; $null = $p.Handle; $p }
+# In its own folder, as Sunshine does for an application with no folder of its own.
+function Start-Gate([string]$Program = "`"$fullscreen`"") {
+    $p = Start-Process $GateExe -ArgumentList $Program -WorkingDirectory (Split-Path $GateExe) -PassThru
+    $null = $p.Handle
+    $p
+}
 
 # Closes the pretend Playnite(s) the way the real one is closed, until the gate is over.
 function Stop-AllUntilGateEnds($Gate, [string]$Exe) {
@@ -161,7 +167,7 @@ try {
     Assert-That ($first.WaitForExit(10000)) 'the first Playnite is gone'
     # The second start is written a moment after the first one is gone: wait for it instead of counting at once.
     Assert-That (Wait-Until { (Get-StartCount) -eq 2 } 10) 'Playnite was started a second time'
-    Assert-That ((Get-Content (Join-Path $fullscreenFolder 'started.log'))[1].EndsWith(" $fullscreenFolder")) 'in its own folder, not in the one of the gate'
+    Assert-That (Test-LastStartInItsFolder) 'in its own folder, not in the one of the gate'
     Assert-That (-not $gate.HasExited) 'the gate keeps waiting while Playnite is open'
     Stop-AllUntilGateEnds $gate $fullscreen
     Assert-That ($gate.ExitCode -eq 0) 'closing Playnite ends the gate, which exits 0 (the stream would end)'

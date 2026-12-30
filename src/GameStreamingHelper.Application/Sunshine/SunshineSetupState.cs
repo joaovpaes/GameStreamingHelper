@@ -38,6 +38,12 @@ public enum SunshineNote
     /// <summary>Sunshine keeps its applications in another file.</summary>
     AppsElsewhere,
 
+    /// <summary>No application of Sunshine opens Playnite, and there is no Playnite on the PC to make one for.</summary>
+    NoPlaynite,
+
+    /// <summary>No application of Sunshine opens Playnite, and another one has its name.</summary>
+    NameTaken,
+
     /// <summary>The driver of the controller is not on the PC: Sunshine told to use it would create no controller at all.</summary>
     NoViGEmBus,
 }
@@ -66,14 +72,14 @@ public enum SunshineAnswer
 /// <param name="Note">Why something is left out; only the first reason, in the order of <see cref="SunshineNote"/>.</param>
 /// <param name="CanUndo">The app changed something before, and it can be taken back.</param>
 /// <param name="Answer">How the last request ended; null after a new look.</param>
-/// <param name="HasPlaynite">Some application of Sunshine opens Playnite in full screen, or already calls the Trigger.</param>
+/// <param name="OpensPlaynite">Some application of Sunshine opens Playnite in full screen, or already calls the Trigger.</param>
 public sealed record SunshineSetupState(
     SunshineStanding Standing,
     IReadOnlyList<SunshineChange> Changes,
     SunshineNote Note = SunshineNote.None,
     bool CanUndo = false,
     SunshineAnswer? Answer = null,
-    bool HasPlaynite = false)
+    bool OpensPlaynite = false)
 {
     /// <summary>The changes of one part, or of several.</summary>
     public IReadOnlyList<SunshineChange> Of(SunshineParts parts) => [.. Changes.Where(change => parts.HasFlag(SunshineSetup.PartOf(change)))];
