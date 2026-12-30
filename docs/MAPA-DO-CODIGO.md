@@ -72,8 +72,11 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
   (`I/Startup/NamedNotice.cs`, o mesmo do porteiro)
 - `I/Rescue/WindowsRescueWork.cs`: assumir o lugar, abrir o RTSS e abrir o app; devolver o PC é o `PutPcBackAsync`, no `App/Services/AppHost.cs`
 - Entrada: `RescueAsync`, no `App/App.xaml.cs`
+- Pelo Moonlight: o porteiro com `--rescue` (`A/Rescue/RescueGate.cs`) o abre fora do grupo da transmissão (`I/Rescue/WindowsRescueProgram.cs`);
+  `I/Startup/AppProgramNote.cs` diz ao porteiro onde está o app (`app-path.txt`, na pasta de dados)
 
-**Testes:** `A.T/Rescue/`, `I.T/Rescue/`, `scripts/ci-smoke-restore.ps1` (cenário 4: o app travado no meio da transmissão)
+**Testes:** `A.T/Rescue/`, `I.T/Rescue/`, `scripts/ci-smoke-restore.ps1` (cenário 4: o app travado no meio da transmissão; cenário 5, com
+  `-GateExe`: a transmissão que cai no meio do resgate)
 **Antes de mexer:** ADR 0027 (decisão do E13), ADRs 0045 e 0016
 **Armadilhas:** teste nunca usa os nomes verdadeiros do app: encerraria o app da pessoa; nunca encerrar a árvore do app (levaria o Playnite e as lojas)
 
@@ -444,6 +447,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 - `LW/Program.cs`, `A/Launcher/LaunchWaitService.cs`, `D/Launcher/LaunchWaitRule.cs`, `I/Launcher/WindowsLaunchWaitTarget.cs`; `A/Launcher/LauncherModule.cs`: o Playnite
   como peça do snapshot
 - Achar o Playnite sozinho, com `--playnite` (adendo 16): `I/Launcher/WindowsPlayniteLocator.cs`
+- Abrir o modo resgate, com `--rescue`: seção "Modo resgate"
 - Reabrir o Playnite já aberto (F-7): `D/Launcher/PlayniteRestartRule.cs`, `I/Launcher/WindowsPlayniteRestartProbe.cs`
 - Reabrir o modo janela no fim (módulo `playnite-desktop`): `D/Launcher/PlayniteReopenRule.cs`, `A/Playnite/PlayniteDesktopModule.cs`,
   `I/Launcher/WindowsPlayniteDesktop.cs`. A espera pela tela cheia que ainda fecha (adendo 15): `A/Playnite/PlayniteDesktopReturn.cs`

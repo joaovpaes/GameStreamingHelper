@@ -53,6 +53,18 @@ function Invoke-Program([string]$Path, [string[]]$Arguments, [string]$What) {
     Assert-That ($run.ExitCode -eq 0) "$What (exit code $($run.ExitCode))"
 }
 
+# The installer says why it failed only in its own log (CI-INSTALADOR-POR-CIMA).
+function Invoke-Installer([string]$Path, [string]$What) {
+    $log = Join-Path ([System.IO.Path]::GetTempPath()) "gsh-setup-$([guid]::NewGuid().ToString('N')).log"
+    try { Invoke-Program $Path @('--silent', '--log', "`"$log`"") $What }
+    catch {
+        Get-Content $log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "setup: $_" }
+        Get-Process | Where-Object { $_.Path -like "$installed\*" } | ForEach-Object { Write-Host "running from it: $($_.Name) ($($_.Id))" }
+        throw
+    }
+    finally { Remove-Item $log -ErrorAction SilentlyContinue }
+}
+
 function Get-StartEntry { (Get-ItemProperty $runKey -ErrorAction SilentlyContinue).GameStreamingHelper }
 
 function Test-Settings { (Test-Path $settings) -and ((Get-Content $settings -Raw | ConvertFrom-Json).theme -eq 'dark') }
@@ -82,7 +94,7 @@ try {
     Remove-Item $fixed -Recurse -Force -ErrorAction SilentlyContinue
     if (-not (Test-Path $runKey)) { New-Item $runKey -Force | Out-Null }
     Set-ItemProperty $runKey -Name GameStreamingHelper -Value '"C:\Zip\GameStreamingHelper.exe" --minimized'
-    Invoke-Program $SetupExe '--silent' 'the installer ran'
+    Invoke-Installer $SetupExe 'the installer ran'
     Assert-That (Test-Path $app) 'the app is in its own folder'
     Assert-That (Test-Settings) 'the settings of the person are still there'
     Assert-That (Test-Path $shortcut) 'the Start menu has the shortcut'
@@ -97,7 +109,7 @@ try {
     Assert-That ((Get-StartEntry) -eq "`"$app`" --minimized") 'the start with Windows opens the installed copy'
 
     # --- 3. The next version over it, with the app open -------------------------------------------
-    Invoke-Program $NextSetupExe '--silent' 'the installer of the next version ran'
+    Invoke-Installer $NextSetupExe 'the installer of the next version ran'
     Assert-That ($open.WaitForExit(10000)) 'the old version was closed'
     Assert-That ((Get-ItemProperty $programsKey).DisplayVersion -eq $NextVersion) "Windows lists version $NextVersion"
     Assert-That (Test-Settings) 'the settings are still there after it'

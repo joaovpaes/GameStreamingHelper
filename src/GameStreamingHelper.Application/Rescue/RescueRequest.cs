@@ -11,5 +11,11 @@ public static class RescueRequest
     /// <summary>Something could not be done; the lines of the log say what.</summary>
     public const int ExitFailed = 1;
 
+    /// <summary>The person asked for Playnite, and whoever opened the rescue mode opens it.</summary>
+    public const int ExitOpenPlaynite = 10;
+
+    /// <summary>Followed by the number of the process of the gate: with it gone, there is no one left to look at the screen.</summary>
+    public const string GateFlag = "--gate";
+
     public static bool IsRequested(IEnumerable<string> args) => args.Contains(Flag, StringComparer.OrdinalIgnoreCase);
 }

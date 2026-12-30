@@ -11,11 +11,14 @@
 #   4. Rescue mode (E13, ADR 0027): the app stops answering (all of its threads suspended) with a stream on and the
 #      game frozen. "--rescue" ends it, lets the game go, undoes the session and opens the app again; a second
 #      "--rescue", now with a healthy app, makes that one leave by itself.
+#   5. The same from Moonlight, only with -GateExe (the published gate) and alone: the gate opens the rescue mode outside
+#      the group of the stream, as Sunshine's, so ending the stream in the middle does not cut it short.
 # The stream asks for nothing (a profile that leaves the screen alone): the runner's display is never touched.
 # It writes under %LOCALAPPDATA%\GameStreamingHelper: only run it on a disposable machine (the CI runner).
 param(
     [string]$AppExe,
     [string]$GameExe,
+    [string]$GateExe,
     [switch]$Force
 )
 
@@ -98,6 +101,27 @@ function Invoke-Rescue([int]$OldId) {
     $open[0]
 }
 
+# Opens the gate inside a group that allows what Sunshine's allows. Returns the group and the first program in it.
+function Start-GateInStream([string]$Arguments) {
+    Add-Type -Namespace RescueSmoke -Name Job -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern IntPtr CreateJobObjectW(IntPtr attributes, IntPtr name);
+[DllImport("kernel32.dll")] public static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+[DllImport("kernel32.dll")] public static extern bool SetInformationJobObject(IntPtr job, int kind, byte[] information, int length);
+[DllImport("kernel32.dll")] public static extern bool TerminateJobObject(IntPtr job, uint exitCode);
+'@
+    $job = [RescueSmoke.Job]::CreateJobObjectW([IntPtr]::Zero, [IntPtr]::Zero)
+    # JOBOBJECT_EXTENDED_LIMIT_INFORMATION with JOB_OBJECT_LIMIT_BREAKAWAY_OK, as in Sunshine's misc.cpp.
+    $limits = [byte[]]::new(144)
+    [BitConverter]::GetBytes([uint32]0x800).CopyTo($limits, 16)
+    Assert-That ([RescueSmoke.Job]::SetInformationJobObject($job, 9, $limits, $limits.Length)) 'the group lets a program out'
+    # It waits 2 s, to be in the group before it opens the gate.
+    $opener = Join-Path ([IO.Path]::GetTempPath()) 'rescue-stream.cmd'
+    Set-Content $opener "@ping -n 3 127.0.0.1 >nul`r`n@`"$GateExe`" $Arguments`r`n@ping -n 120 127.0.0.1 >nul" -Encoding ascii
+    $cmd = Start-Process cmd.exe -ArgumentList "/c `"$opener`"" -PassThru -WindowStyle Hidden
+    Assert-That ([RescueSmoke.Job]::AssignProcessToJobObject($job, $cmd.Handle)) 'the group of the stream is ready'
+    $job, $cmd
+}
+
 function Stop-Leftovers {
     Get-Process GameStreamingHelper, $gameName -ErrorAction SilentlyContinue | Stop-Process -Force
     Remove-Item $snapshot, $paused -ErrorAction SilentlyContinue
@@ -121,6 +145,31 @@ Set-ItemProperty $werKey -Name Disabled -Value 1 -Type DWord
 
 Stop-Leftovers
 try {
+    if ($GateExe) {
+        # --- 5. Rescue mode through the gate: the stream ends in the middle of it ------------------------------
+        $app = Start-FrozenStream 'hold'
+        $game = Get-Game
+        Suspend-All $app
+        $before = Get-LogLength
+        $job, $cmd = Start-GateInStream '--rescue'
+        Assert-That (Wait-Until { @(Get-NewLog $before | Where-Object { $_ -match 'the rescue mode is open \(Opened\)' }).Count -eq 1 } 20) 'gate: the rescue mode was born outside the stream'
+        Assert-That ([RescueSmoke.Job]::TerminateJobObject($job, 0)) 'gate: the stream ended'
+        Assert-That (Wait-Until { $null -eq (Get-Process GameStreamingHelper.LaunchWait -ErrorAction SilentlyContinue) } 10) 'gate: it went away with the stream'
+        Assert-That ($null -ne (Get-Process -Id $app.Id -ErrorAction SilentlyContinue)) 'gate: the stuck app was still open then'
+        Assert-That (Wait-Until { Test-Path '\\.\pipe\GameStreamingHelper.v1' } 60) 'gate: the rescue mode went on to the end'
+        Assert-That ($null -eq (Get-Process -Id $app.Id -ErrorAction SilentlyContinue)) 'gate: the stuck app is gone'
+        Assert-That (Test-Running $game) 'gate: the game runs again'
+        Assert-That (-not (Test-Path $snapshot)) 'gate: the session was undone (no snapshot left)'
+        Assert-That (Wait-Until { @(Get-Process GameStreamingHelper).Count -eq 1 } 20) 'gate: only the new app stays open'
+
+        # And with nothing in the way: the stream lasts as long as the rescue mode.
+        $gate = Start-Process $GateExe -ArgumentList '--rescue' -PassThru
+        $null = $gate.Handle
+        Assert-That ($gate.WaitForExit(60000) -and $gate.ExitCode -eq 0) 'gate: it leaves with the rescue mode, and exits 0'
+        Assert-That (Test-Path '\\.\pipe\GameStreamingHelper.v1') 'gate: the app is open again'
+        return
+    }
+
     # --- 1. Killed in the middle of a stream (pr-9b-bandeja-2 passo 2; i2-pausa-admin-1 passo 3) ----------
     $before = Get-LogLength
     $app = Start-FrozenStream 'hold'
@@ -217,7 +266,7 @@ try {
 }
 catch {
     if (Test-Path $appLog) {
-        Get-Content $appLog -Tail 40 | Where-Object { $_ -match 'restore|pause|crash|uitest|rescue|resume' } | ForEach-Object { Write-Host $_ }
+        Get-Content $appLog -Tail 40 | Where-Object { $_ -match 'restore|pause|crash|uitest|rescue|resume|launchWait' } | ForEach-Object { Write-Host $_ }
     }
     throw
 }

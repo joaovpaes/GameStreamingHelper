@@ -330,6 +330,9 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // For the rescue mode, which has to find this copy even when it is stuck.
+        AppProgramNote.ForThisPerson().Write(exePath);
+
         try
         {
             var startup = new WindowsStartupRegistration();
