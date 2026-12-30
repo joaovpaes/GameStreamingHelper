@@ -45,7 +45,7 @@ public sealed class WindowsRescueWorkTests : IDisposable
         (await _work.OpenAppAsync(Token)).ShouldBeTrue();
         using var free = InstanceLock.TryTake(_lock, out _);
         free.ShouldNotBeNull();
-        Process.GetProcessesByName(_app.Name).Length.ShouldBe(1);
+        _app.AreOpen(1).ShouldBeTrue();
     }
 
     // Someone who holds the name and is not one of the copies: nothing on the PC may change.
@@ -65,8 +65,7 @@ public sealed class WindowsRescueWorkTests : IDisposable
         _work.OpenAppIfLeftClosed();
         _work.OpenAppIfLeftClosed();
 
-        SpinWait.SpinUntil(() => Process.GetProcessesByName(_app.Name).Length > 0, TimeSpan.FromSeconds(10)).ShouldBeTrue();
-        Process.GetProcessesByName(_app.Name).Length.ShouldBe(1);
+        _app.AreOpen(1).ShouldBeTrue();
     }
 
     [Fact]

@@ -50,6 +50,14 @@ public sealed class WindowsAppCopies(IReadOnlyCollection<string>? names = null, 
     private static bool IsInSession(ProcessIdentity copy, int session)
     {
         using var live = WindowsProcessController.FindLive(copy);
-        return live?.SessionId == session;
+        try
+        {
+            return live?.SessionId == session;
+        }
+        catch (InvalidOperationException)
+        {
+            // It ended just now.
+            return false;
+        }
     }
 }

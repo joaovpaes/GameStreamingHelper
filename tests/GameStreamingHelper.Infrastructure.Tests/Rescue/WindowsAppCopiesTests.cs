@@ -24,7 +24,7 @@ public sealed class WindowsAppCopiesTests : IDisposable
         _copies.AskToLeave(copy).ShouldBeTrue();
 
         (await _copies.WaitForExitAsync(copy, TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).ShouldBeTrue();
-        _copies.Others().ShouldBeEmpty();
+        _app.AreOpen(0).ShouldBeTrue();
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class WindowsAppCopiesTests : IDisposable
         _copies.AskToLeave(copy).ShouldBeFalse();
         (await _copies.EndAsync(copy, TestContext.Current.CancellationToken)).ShouldBeTrue();
 
-        _copies.Others().ShouldBeEmpty();
+        _app.AreOpen(0).ShouldBeTrue();
     }
 
     // Of two rescues opened together, only the last one stays.
