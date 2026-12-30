@@ -36,7 +36,7 @@
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- `General.Playnite.Hint` e `Feature.Rescue.Hint`: o item fica em **Extensões**
+- `General.Playnite.Hint` e `Feature.Rescue.Hint`: fica em Extensões
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-28.md` tem o texto inteiro até esta data (não ler na rotina)
