@@ -74,6 +74,31 @@ public static class KnownDevices
         return [.. current.Where(d => !string.Equals(d.Name, Clean(name), StringComparison.OrdinalIgnoreCase))];
     }
 
+    /// <summary>One more stream where a profile was offered to this device (E26).</summary>
+    public static IReadOnlyList<KnownDevice> CountProfileOffer(IReadOnlyList<KnownDevice> current, string? name) =>
+        Change(current, name, device => device with { ProfileOffers = device.ProfileOffers + 1 });
+
+    /// <summary>No profile for this device, and no more offers (E26).</summary>
+    public static IReadOnlyList<KnownDevice> DeclineProfile(IReadOnlyList<KnownDevice> current, string? name) =>
+        Change(current, name, device => device with { ProfileDeclined = true });
+
+    /// <summary>The record of this device; null when it never connected.</summary>
+    public static KnownDevice? Find(IReadOnlyList<KnownDevice> current, string? name)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+
+        string clean = Clean(name);
+        return current.FirstOrDefault(device => string.Equals(device.Name, clean, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static IReadOnlyList<KnownDevice> Change(IReadOnlyList<KnownDevice> current, string? name, Func<KnownDevice, KnownDevice> change)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+
+        string clean = Clean(name);
+        return [.. current.Select(device => string.Equals(device.Name, clean, StringComparison.OrdinalIgnoreCase) ? change(device) : device)];
+    }
+
     /// <summary>Drops blank names and repeats (keeping the most recent one), puts the most
     /// recently seen first and applies <see cref="MaxDevices"/>. Used on what was read from
     /// disk too, since the file may have been edited by hand.</summary>

@@ -25,6 +25,12 @@ public sealed record KnownDevice
 
     public bool? LastHdr { get; init; }
 
+    /// <summary>In how many streams a profile of its own was offered and nobody answered (E26).</summary>
+    public int ProfileOffers { get; init; }
+
+    /// <summary>The person said no to a profile of its own: never offered again (E26).</summary>
+    public bool ProfileDeclined { get; init; }
+
     /// <summary>The line under the name on the Devices screen: <paramref name="when"/>, then the
     /// resolution and HDR or SDR, each only when it is known.</summary>
     public string Details(string when)

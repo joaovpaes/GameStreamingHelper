@@ -2,11 +2,10 @@
 Última atualização: 2026-12-30 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E26**
-- **E20 pronta**: telas como o protótipo; visual **aprovado**
+- **Próximo: E26b** (ADR 0023)
+- **E20 pronta**: visual **aprovado**
 - **Cortina que piscava ao fechar o overlay: corrigida** (ADR 0034); falta ver no uso
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado** em 2026-12-30
-- **E22 pronto:** aplicativo Playnite criado no Sunshine
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok
 - **Instalar e atualizar (E4, T8, E21, E52):** cartões na tela Geral, cada um com interruptor desligado de fábrica: `app.updates`,
@@ -22,7 +21,7 @@
   `overlay.desktopMode` (0070)
 - **O app publicado são dois arquivos** (`GameStreamingHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: a `main` 542547a9 (PR #702), com o Resgate ligado, em `C:\Projetos\GameStreamingHelper-App`, dados em
+- App de uso do João: a `main` 542547a9 (PR #702; atualizar só na próxima correção, João, 2026-12-30), com o Resgate ligado, em `C:\Projetos\GameStreamingHelper-App`, dados em
   `%LOCALAPPDATA%\GameStreamingHelper`, extensão 1.7.0; para voltar: `C:\Projetos\Histórico\app-antes-das-capas-2026-12-30`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
