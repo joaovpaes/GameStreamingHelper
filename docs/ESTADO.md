@@ -2,7 +2,7 @@
 Última atualização: 2026-12-30 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E20** (telas novas iguais ao protótipo), em PRs seguidos na mesma sessão
+- **Próximo: E20** (E20a a E20d, visual **aprovado** pelo João), em PRs seguidos
 - **Cortina que piscava ao fechar o overlay: corrigida** (ADR 0034); falta ver no uso
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado** em 2026-12-30
 - **E22 pronto:** aplicativo Playnite criado no Sunshine
