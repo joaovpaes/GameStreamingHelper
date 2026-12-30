@@ -42,6 +42,7 @@
     <Compile Include="..\GameStreamingHelper.Application.Tests\Session\ListDiagnosticLog.cs" Link="Shared\ListDiagnosticLog.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\Session\TestProfiles.cs" Link="Shared\TestProfiles.cs" />
     <Compile Include="..\GameStreamingHelper.Application.Tests\Settings\FakeTimeProvider.cs" Link="Shared\FakeTimeProvider.cs" />
+    <Compile Include="..\GameStreamingHelper.Application.Tests\Settings\FakeSettingsFileStore.cs" Link="Shared\FakeSettingsFileStore.cs" />
   </ItemGroup>
 
 </Project>

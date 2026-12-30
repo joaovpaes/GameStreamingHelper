@@ -27,6 +27,7 @@ internal sealed class OverlayStatusWatch
     private readonly OverlayFreeze _freeze;
     private readonly OverlaySessionChanges _changes;
     private readonly OverlayFeatureRows _features;
+    private readonly OverlayNewDevice _newDevice;
     private readonly Action _close;
     private bool _checkingStatus;
     private TimeSpan _nextStatusCheck;
@@ -43,6 +44,7 @@ internal sealed class OverlayStatusWatch
     /// <param name="freeze">The pause of the game.</param>
     /// <param name="changes">Told which session this is.</param>
     /// <param name="features">The rows read together with the session.</param>
+    /// <param name="newDevice">Told which device the stream goes to, for the offer of a profile.</param>
     /// <param name="close">Closes the overlay: the stream is over.</param>
     public OverlayStatusWatch(
         IOverlayServices host,
@@ -53,6 +55,7 @@ internal sealed class OverlayStatusWatch
         OverlayFreeze freeze,
         OverlaySessionChanges changes,
         OverlayFeatureRows features,
+        OverlayNewDevice newDevice,
         Action close)
     {
         _host = host;
@@ -63,6 +66,7 @@ internal sealed class OverlayStatusWatch
         _freeze = freeze;
         _changes = changes;
         _features = features;
+        _newDevice = newDevice;
         _close = close;
     }
 
@@ -175,6 +179,7 @@ internal sealed class OverlayStatusWatch
             new ProfilesModel(settings.Profiles, client, active.ProfileId, deviceProfile),
             new AdjustModel(active, settings.Profiles, client, _desktop.ScreenResolutions()));
         _screen.Model.ConfigureNewProfile(settings.DefaultProfileId);
+        _newDevice.Offer(client);
     }
 
     /// <summary>The 10-minute limit of the pause, checked once a second while the overlay is open.</summary>

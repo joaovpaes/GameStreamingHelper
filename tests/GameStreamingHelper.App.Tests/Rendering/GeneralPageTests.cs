@@ -122,7 +122,7 @@ public sealed class GeneralPageTests : IDisposable
             seen.Preferences.Length.ShouldBe(4);
             seen.Stores.ShouldBe(["transitions.silentLaunchers"]);
             seen.Debug.ShouldBe(["diagnostics.markProblem", "diagnostics.eventIds"]);
-            seen.Testing.ShouldBe(["programs.fixedFolder", "app.updates", "app.components", "app.sunshineSetup", "app.setupAssistant", "app.rescue"]);
+            seen.Testing.ShouldBe(["programs.fixedFolder", "app.updates", "app.components", "app.sunshineSetup", "app.setupAssistant", "app.rescue", "overlay.offerProfile"]);
             seen.PreferencesShown.ShouldBe(Visibility.Visible);
             seen.DebugShown.ShouldBe(Visibility.Visible);
             seen.TestingShown.ShouldBe(Visibility.Visible);

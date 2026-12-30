@@ -61,6 +61,7 @@ public sealed partial class OverlayModel
         Restored = true;
         Confirming = false;
         NewProfile = null;
+        NewProfileOffered = false;
         Adjust?.SetAvailable(AdjustField.RtssOsd, false);
         Adjust?.SetAvailable(AdjustField.Mouse, false);
         if (Screen is not (OverlayScreen.Shortcuts or OverlayScreen.Windows or OverlayScreen.Problem))

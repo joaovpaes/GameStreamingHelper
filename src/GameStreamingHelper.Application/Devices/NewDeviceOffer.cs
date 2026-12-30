@@ -1,3 +1,4 @@
+using GameStreamingHelper.Application.Channel;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Settings;
 using GameStreamingHelper.Domain.Devices;
@@ -38,6 +39,13 @@ public sealed class NewDeviceOffer
         _offer is { } offer && _isOn() && ClientProfileSelector.FindByClientName(_settings.Current.Profiles, offer.Device) is null
             ? offer
             : null;
+
+    /// <summary>Hears of every stream that starts through <paramref name="channel"/>, which notes the device first.</summary>
+    public void Follow(TriggerChannelHandler channel)
+    {
+        ArgumentNullException.ThrowIfNull(channel);
+        channel.SessionApplying += (device, _, _) => StreamStarting(device);
+    }
 
     /// <summary>A stream starts, with its device already in the list.</summary>
     public void StreamStarting(string? clientName) =>

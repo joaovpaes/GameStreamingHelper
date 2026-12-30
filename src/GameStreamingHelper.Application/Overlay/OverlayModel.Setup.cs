@@ -72,6 +72,20 @@ public sealed partial class OverlayModel
         Adjust?.OfferNewProfile(defaultProfileId);
     }
 
+    /// <summary>Puts the question "Create the profile?" up by itself, for a new device (E26). Never over somebody who already
+    /// pressed something. Called after <see cref="Configure"/>; false when there is no question to put up.</summary>
+    public bool OfferNewProfile()
+    {
+        if (_touched || HasQuestionOpen || Restored)
+        {
+            return false;
+        }
+
+        AskNewProfile();
+        NewProfileOffered = NewProfile is not null;
+        return NewProfileOffered;
+    }
+
     /// <summary>Gives the Shortcuts screen its list, which makes it available. Unlike Profiles
     /// and Adjust it does not depend on the session, so it works after a restore too.</summary>
     public void ConfigureShortcuts(ShortcutsModel? shortcuts)

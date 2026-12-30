@@ -37,6 +37,7 @@ public sealed class OverlaySession
     private readonly OverlayOpening _opening;
     private readonly OverlaySessionChanges _changes;
     private readonly OverlayProfileSaving _profiles;
+    private readonly OverlayNewDevice _newDevice;
     private readonly OverlayFeatureRows _features;
     private readonly OverlayStatusWatch _watch;
     private readonly OverlayWindowsTab _windows;
@@ -70,7 +71,8 @@ public sealed class OverlaySession
         _changes = new OverlaySessionChanges(host, desktop, _fireLog, _screen, _focus);
         _profiles = new OverlayProfileSaving(host, _screen, _changes);
         _features = new OverlayFeatureRows(host, clock, _screen);
-        _watch = new OverlayStatusWatch(host, desktop, clock, _fireLog, _screen, _freeze, _changes, _features, Close);
+        _newDevice = new OverlayNewDevice(host, _fireLog, _screen);
+        _watch = new OverlayStatusWatch(host, desktop, clock, _fireLog, _screen, _freeze, _changes, _features, _newDevice, Close);
         _leaving = new OverlayLeaving(host, clock, _fireLog, _screen, _input, _focus, CloseAsync, CloseBeforeTheGameAsync);
         _windows = new OverlayWindowsTab(host, desktop, clock, _fireLog, _screen, _input, _freeze, _focus, _leaving, CloseAsync);
         _control = new OverlayControlTab(host, _actions, _screen, _input);
@@ -108,6 +110,7 @@ public sealed class OverlaySession
         _focus.Begin(_host.Settings.Current.Controller.Overlay.TakeFocus);
         _screen.Begin();
         _changes.Begin();
+        _newDevice.Begin();
         _features.Begin();
         _watch.Begin();
 
@@ -272,6 +275,11 @@ public sealed class OverlaySession
             return;
         }
 
+        if (_newDevice.TooSoonToAnswer(now))
+        {
+            _input.Rearm(held);
+        }
+
         bool changed = false;
         if (_screen.Model.ControlSuspendsCombos)
         {
@@ -339,6 +347,9 @@ public sealed class OverlaySession
                 break;
             case OverlayRequest.CreateProfile:
                 _actions.Start(_profiles.CreateAsync, "create profile", "Overlay.NewProfile.Failed");
+                break;
+            case OverlayRequest.DeclineNewProfile:
+                _newDevice.Decline();
                 break;
             case OverlayRequest.ToggleRtssOsd:
                 _actions.Start(_features.ToggleRtssOsdAsync, "toggle RTSS statistics", "Overlay.RtssOsd.Failed");

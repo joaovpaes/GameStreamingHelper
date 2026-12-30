@@ -788,6 +788,11 @@
     <sys:String x:Key="Overlay.NewProfile.Exists">This device already has a profile. Nothing was created.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.BaseGone">Not created: the profile in use no longer exists. Pick another one in the list and try again.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.Failed">Could not create the profile: {0} The other profiles stay as they were.</sys:String>
+    <sys:String x:Key="Overlay.NewDevice.Title">Create a profile for {0}?</sys:String>
+    <sys:String x:Key="Overlay.NewDevice.Text">This device has no profile of its own yet. If you say no, the app will not ask again. You can still create one later, on the Profiles tab.</sys:String>
+    <sys:String x:Key="Overlay.NewDevice.TextWithBase">This device has no profile of its own yet. Profile {0} does not change. If you say no, the app will not ask again. You can still create one later, on the Profiles tab.</sys:String>
+    <sys:String x:Key="Overlay.NewDevice.Decline">Do not create</sys:String>
+    <sys:String x:Key="Overlay.NewDevice.Declined">No profile was created, and everything stays as it was. To create one later, go to the Profiles tab.</sys:String>
     <sys:String x:Key="Overlay.Item.Control">Controller</sys:String>
     <sys:String x:Key="Overlay.Item.Control.Description">Combos to open the overlay and close the game</sys:String>
     <sys:String x:Key="Overlay.Item.Package">Generate report</sys:String>
@@ -1200,6 +1205,8 @@
     <sys:String x:Key="Feature.SetupAssistant.Hint">Shows the Health screen on the menu: what is right, what is missing, a button to fix it and the assistant, which does it all at once. The app checks when it opens and after each stream, never during one. Nothing changes unless you click. It also turns on the Programs and Sunshine settings cards, here on the General screen.</sys:String>
     <sys:String x:Key="Feature.Rescue.Name">Rescue mode from Moonlight</sys:String>
     <sys:String x:Key="Feature.Rescue.Hint">For when the game, Playnite or this app gets stuck and you are away from the PC. The Sunshine settings card then offers the application "Resgate (Rescue)", which you open from Moonlight. It puts the PC back to normal, even with the app stuck, and shows a screen to open Playnite, close what got stuck or make a report. The item "Restore the PC", in Playnite's menu (in full screen, under Extensions), opens the same screen. In Moonlight, it needs the option "Set up Sunshine for this app" on. Nothing changes in Sunshine until you click Apply. Before you turn it off, click Undo.</sys:String>
+    <sys:String x:Key="Feature.OfferProfile.Name">Offer a profile to a new device</sys:String>
+    <sys:String x:Key="Feature.OfferProfile.Hint">When a device with no profile of its own streams, the overlay opens with the question "Create a profile?". If you say no, the app does not ask again for that device. With no answer, it offers in up to 3 streams.</sys:String>
     <!-- The assistant that sets the PC up (E5). -->
     <sys:String x:Key="Assistant.Title">Let's get everything ready</sys:String>
     <sys:String x:Key="Assistant.Subtitle">Nothing changes before you see it</sys:String>

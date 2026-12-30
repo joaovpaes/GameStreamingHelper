@@ -2,6 +2,7 @@ using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Controller;
 using GameStreamingHelper.Application.DesktopMode;
 using GameStreamingHelper.Application.DesktopWindows;
+using GameStreamingHelper.Application.Devices;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Pause;
 using GameStreamingHelper.Application.Playnite;
@@ -68,6 +69,9 @@ public interface IOverlayServices
 
     /// <summary>Hides Windows again; nothing outside the desktop mode. <paramref name="why"/> goes to the log.</summary>
     Task LeaveDesktopModeAsync(string why, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    /// <summary>The offer of a profile to the device of the stream (E26); null when the host makes none.</summary>
+    NewDeviceOffer? NewDevice => null;
 
     /// <summary>What did not work at the start of the stream (PV10), handed over once; empty when nothing to tell.</summary>
     IReadOnlyList<UserNotice> TakeStartNotices() => [];

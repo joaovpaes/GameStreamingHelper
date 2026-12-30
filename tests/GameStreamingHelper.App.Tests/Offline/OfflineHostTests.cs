@@ -1,6 +1,8 @@
 using GameStreamingHelper.App.Services;
+using GameStreamingHelper.Application.Overlay;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Tests.Session;
+using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Settings;
 using Shouldly;
 using Xunit;
@@ -61,6 +63,20 @@ public sealed class OfflineHostTests : IDisposable
         AppHost.SettingsPath.ShouldEndWith(Path.Combine("GameStreamingHelper", "settings.json"));
         await using var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
         host.SettingsFile.ShouldNotBe(AppHost.SettingsPath);
+    }
+
+    // E26: the overlay asks the host for the offer, and the switch of the General screen decides at once.
+    [Fact]
+    public async Task A_new_device_is_offered_a_profile_only_with_the_switch_on()
+    {
+        await using var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        await host.Devices.RecordConnectionAsync("Fire TV", "TV", default, TestContext.Current.CancellationToken);
+        host.NewDevice.StreamStarting("Fire TV");
+        host.NewDevice.Device.ShouldBeNull();
+
+        await host.UpdateSettingsAsync(s => s with { Features = s.Features.With(FeatureCatalog.OfferProfileKey, true) }, TestContext.Current.CancellationToken);
+
+        ((IOverlayServices)host).NewDevice!.Device.ShouldBe("Fire TV");
     }
 
     [Fact]

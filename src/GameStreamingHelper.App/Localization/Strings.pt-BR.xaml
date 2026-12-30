@@ -788,6 +788,11 @@
     <sys:String x:Key="Overlay.NewProfile.Exists">Este aparelho já tem um perfil. Nada foi criado.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.BaseGone">Não criou: o perfil em uso não existe mais. Escolha outro na lista e tente de novo.</sys:String>
     <sys:String x:Key="Overlay.NewProfile.Failed">Não criou o perfil: {0} Os outros perfis continuam como eram.</sys:String>
+    <sys:String x:Key="Overlay.NewDevice.Title">Criar um perfil para {0}?</sys:String>
+    <sys:String x:Key="Overlay.NewDevice.Text">Este aparelho ainda não tem um perfil só dele. Se você não criar, o app não pergunta de novo. Dá para criar depois, na aba Perfis.</sys:String>
+    <sys:String x:Key="Overlay.NewDevice.TextWithBase">Este aparelho ainda não tem um perfil só dele. O perfil {0} não muda. Se você não criar, o app não pergunta de novo. Dá para criar depois, na aba Perfis.</sys:String>
+    <sys:String x:Key="Overlay.NewDevice.Decline">Não criar</sys:String>
+    <sys:String x:Key="Overlay.NewDevice.Declined">Nenhum perfil foi criado, e tudo continua como estava. Para criar depois, vá à aba Perfis.</sys:String>
     <sys:String x:Key="Overlay.Item.Control">Controle</sys:String>
     <sys:String x:Key="Overlay.Item.Control.Description">Combos de abrir o overlay e de fechar o jogo</sys:String>
     <sys:String x:Key="Overlay.Item.Package">Gerar relatório</sys:String>
@@ -1200,6 +1205,8 @@
     <sys:String x:Key="Feature.SetupAssistant.Hint">Mostra a tela Saúde no menu: o que está certo, o que falta, um botão para corrigir e o assistente, que resolve tudo de uma vez. O app confere ao abrir e depois de cada transmissão, nunca durante ela. Nada muda sem você clicar. Também liga os cartões Programas e Configuração do Sunshine, aqui na tela Geral.</sys:String>
     <sys:String x:Key="Feature.Rescue.Name">Modo resgate pelo Moonlight</sys:String>
     <sys:String x:Key="Feature.Rescue.Hint">Para quando o jogo, o Playnite ou este app trava e você está longe do PC. O cartão Configuração do Sunshine passa a oferecer o aplicativo "Resgate (Rescue)", que você abre pelo Moonlight. Ele devolve o PC ao normal, mesmo com o app travado, e mostra uma tela para abrir o Playnite, fechar o que travou ou gerar um relatório. O item "Restaurar o PC", no menu do Playnite (em tela cheia, dentro de Extensões), abre a mesma tela. No Moonlight, precisa da opção "Ajustar o Sunshine para este app" ligada. Nada muda no Sunshine até você clicar em Aplicar. Antes de desligar, clique em Desfazer.</sys:String>
+    <sys:String x:Key="Feature.OfferProfile.Name">Propor um perfil ao aparelho novo</sys:String>
+    <sys:String x:Key="Feature.OfferProfile.Hint">Quando um aparelho sem perfil próprio transmite, o overlay já abre com a pergunta "Criar um perfil?". Se você disser não, o app não pergunta de novo para aquele aparelho. Sem resposta, ele propõe em até 3 transmissões.</sys:String>
     <!-- The assistant that sets the PC up (E5). -->
     <sys:String x:Key="Assistant.Title">Vamos deixar tudo pronto</sys:String>
     <sys:String x:Key="Assistant.Subtitle">Nada é alterado sem você ver antes</sys:String>
