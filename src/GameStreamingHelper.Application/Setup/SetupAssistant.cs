@@ -175,7 +175,10 @@ public sealed class SetupAssistant(
             var programs = await LookAtProgramsAsync(cancellationToken).ConfigureAwait(false);
 
             // What is missing will be here by the time Sunshine is changed.
-            (var expected, _seen) = sunshine.Foresee(withSunshine: IsMissing(programs, ComponentId.Sunshine), withViGEmBus: IsMissing(programs, ComponentId.ViGEmBus));
+            (var expected, _seen) = sunshine.Foresee(
+                withSunshine: IsMissing(programs, ComponentId.Sunshine),
+                withViGEmBus: IsMissing(programs, ComponentId.ViGEmBus),
+                withPlaynite: IsMissing(programs, ComponentId.Playnite));
             var plan = SetupPlan.For(programs, items, expected, startsWithWindows());
             var size = trial.Choose();
             Publish(state => state with { Items = items, Plan = plan, IsWaiting = false, TrialSize = size });

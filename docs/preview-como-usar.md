@@ -304,8 +304,8 @@ A tela **Saúde** diz, item por item, o que está certo e o que falta para trans
 1. Na tela **Geral**, em **Recursos em teste**, marque **Conferir se o PC está pronto para transmitir**. Deu certo se aparece **Saúde** no menu, entre
    **Atalhos** e **Geral**. Os cartões **Programas** e **Configuração do Sunshine** ligam junto, porque os botões levam a eles.
 2. Abra **Saúde**. Um número amarelo no menu diz quantos itens precisam de atenção. Um item azul é só informação: nada está errado.
-3. Clique no botão do item. **Corrigir**, **Instalar** e **Atualizar** resolvem ali mesmo; **Ver mudanças** abre o cartão do Sunshine, com o antes e o depois.
-   Deu certo se o item passa a mostrar **Ok**.
+3. Clique no botão do item. **Corrigir**, **Instalar** e **Atualizar** resolvem ali mesmo; **Ver mudanças** abre o cartão do Sunshine, com o antes e o depois;
+   **Abrir o Playnite** leva ao que só você pode escolher lá dentro: a configuração inicial ou o controle da tela cheia. Deu certo se o item passa a mostrar **Ok**.
 
 O app confere ao abrir, quando você abre a tela, depois de cada conserto e 10 segundos depois de cada transmissão. Durante a transmissão, nada é conferido nem
 mudado. "Não deu para conferir" não é um problema: só diz que o Windows não respondeu.
@@ -316,6 +316,7 @@ O assistente junta num lugar só o que a tela Saúde conserta item por item. Nad
 
 1. Marque a mesma opção da seção anterior, abra **Saúde** e clique em **Rodar o assistente**. Deu certo se abre a janela **Vamos deixar tudo pronto**.
 2. Siga os passos **Detectar**, **Componentes** e **Propor**. Eles mostram o que foi achado, o que falta e o que mudaria no Sunshine, com o valor de hoje e o novo.
+   Se nenhum aplicativo do Sunshine abre o Playnite, o assistente propõe criar um: é ele que aparece no Moonlight.
 3. Clique em **Aplicar** e responda **Sim** ao Windows. Ele pergunta uma vez só. Deu certo se cada linha termina com **Pronto**.
 
 4. Em **Verificar**, clique em **Testar**: a tela principal muda para 1280 × 720 por 10 segundos e volta sozinha, como numa transmissão. Deu certo se você viu a
@@ -327,7 +328,8 @@ O assistente também abre sozinho uma vez, na primeira vez que a janela do app a
 **Desfazer**, na linha do Sunshine, devolve a configuração de antes. Os programas instalados ficam; para tirar um deles, use os Aplicativos instalados do Windows.
 Se uma parte não funcionar, a linha diz o motivo. Clique em **Voltar** e aplique de novo: o app só repete o que falta.
 
-Se o assistente instalou o Sunshine agora, falta criar o usuário e a senha na página dele. Se você já usa o Playnite portátil, informe a pasta dele na tela
+Se o assistente instalou o Sunshine agora, falta criar o usuário e a senha na página dele. Se instalou o Playnite, abra-o uma vez e siga a configuração inicial: antes
+dela, a tela cheia não abre na transmissão. Se você já usa o Playnite portátil, informe a pasta dele na tela
 **Geral** antes de começar; sem isso, o app instala outro.
 
 ## HDR na transmissão

@@ -84,7 +84,7 @@ public sealed class SetupRunner(
         components.Changed += Follow;
         try
         {
-            together.TakeAlong(run.Seen, run.Work.Parts, controllerWaits: run.Programs.Contains(ComponentId.ViGEmBus));
+            together.TakeAlong(run.Seen, () => WithPlaynite(run), controllerWaits: run.Programs.Contains(ComponentId.ViGEmBus));
             await components.InstallAsync(run.Programs, cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -110,7 +110,7 @@ public sealed class SetupRunner(
     private async Task SetUpSunshineAsync(Run run, CancellationToken cancellationToken)
     {
         (bool wentAlong, var result) = together.TakeAnswer();
-        var parts = IsAskedAndMissing(run, ComponentId.ViGEmBus) ? run.Work.Parts & ~SunshineParts.Controller : run.Work.Parts;
+        var parts = WithPlaynite(run) & ~(IsAskedAndMissing(run, ComponentId.ViGEmBus) ? SunshineParts.Controller : SunshineParts.None);
         SunshineAnswer answer;
         if (result is not null)
         {
@@ -178,6 +178,10 @@ public sealed class SetupRunner(
         startWithWindows();
         return Task.FromResult(HealthAnswer.None);
     }
+
+    /// <summary>What was chosen, without the application that would open a Playnite that did not install.</summary>
+    private SunshineParts WithPlaynite(Run run) =>
+        IsAskedAndMissing(run, ComponentId.Playnite) ? run.Work.Parts & ~SunshineParts.App : run.Work.Parts;
 
     private bool IsAskedAndMissing(Run run, ComponentId id) =>
         run.Programs.Contains(id) && components.All.First(state => state.Id == id).Standing == Domain.Components.ComponentStanding.Missing;

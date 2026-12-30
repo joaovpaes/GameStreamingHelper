@@ -128,15 +128,25 @@ public static class HealthRule
             : Ok(HealthSubject.Controller, HealthFinding.ControllerReady);
     }
 
-    private static HealthItem Apps(HealthFacts facts) =>
+    private static HealthItem? Apps(HealthFacts facts) =>
         !IsRead(facts.SunshineSetup) ? Unknown(HealthSubject.SunshineApps, HealthFinding.AppsUnknown)
+        : Has(facts, SunshineParts.App)
+            ? Attention(
+                HealthSubject.SunshineApps,
+                facts.SunshineSetup!.OpensPlaynite ? HealthFinding.AppsWithoutGate : HealthFinding.AppsToMake,
+                HealthFix.SetUpSunshine)
         : facts.SunshineSetup!.OpensPlaynite ? Ok(HealthSubject.SunshineApps, HealthFinding.AppsReady)
-        : facts.SunshineSetup.Note is SunshineNote.FolderName or SunshineNote.AppsElsewhere
+        : facts.Playnite is null ? null
+        : facts.SunshineSetup.Note is SunshineNote.FolderName or SunshineNote.AppsElsewhere or SunshineNote.ProgramsNotThere
             ? Unknown(HealthSubject.SunshineApps, HealthFinding.AppsUnknown)
         : Attention(HealthSubject.SunshineApps, HealthFinding.AppsMissing, HealthFix.OpenSunshinePage);
 
     private static HealthItem Playnite(HealthFacts facts) =>
         facts.Playnite is not { } here ? Missing(HealthSubject.Playnite, HealthFinding.PlayniteMissing, ComponentId.Playnite)
+        : facts.PlayniteNow is { IsSetUp: false }
+            ? Attention(HealthSubject.Playnite, HealthFinding.PlayniteNotSetUp, HealthFix.OpenPlaynite)
+        : facts.PlayniteNow is { TakesController: false }
+            ? Attention(HealthSubject.Playnite, HealthFinding.PlayniteIgnoresController, HealthFix.OpenPlaynite)
         : StandingOf(here, ComponentId.Playnite) == ComponentStanding.Old
             ? new(HealthSubject.Playnite, HealthLevel.Info, HealthFinding.PlayniteOld, HealthFix.InstallProgram, ComponentId.Playnite, here.Version)
         : new(HealthSubject.Playnite, HealthLevel.Ok, HealthFinding.PlayniteReady, Detail: here.Version);

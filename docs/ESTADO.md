@@ -2,7 +2,8 @@
 Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E22c** (o mesmo no assistente e na tela Saúde; ADR 0027, decisão do E22). Prontos: o porteiro acha o Playnite (E22a) e o cartão do Sunshine cria o aplicativo (E22b)
+- **Próximo: E22d** (a conclusão do assistente, com o guia do Playnite; ADR 0027, decisão do E22). Prontos: o porteiro acha o Playnite (E22a); o cartão do Sunshine e o
+  assistente criam o aplicativo (E22b, E22c); a tela Saúde diz o que falta no Playnite
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok; o **Aplicar** só rodou na CI
 - **Instalar e atualizar (E4, T8, E21, E52):** cartões na tela Geral, cada um com interruptor desligado de fábrica: `app.updates`,

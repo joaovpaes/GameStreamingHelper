@@ -27,8 +27,8 @@ public sealed class SunshineSetupService(
     /// <summary>With these, an application that opens Playnite would not be seen, or could not be made.</summary>
     private static readonly SunshineNote[] _cannotSay = [SunshineNote.FolderName, SunshineNote.ProgramsNotThere, SunshineNote.AppsElsewhere];
 
-    /// <summary>A Sunshine nobody set up: no option of its own, and no application that opens Playnite.</summary>
-    private static readonly SunshineFiles _new = new(string.Empty, null);
+    /// <summary>A Sunshine nobody set up: no option of its own, and no application that opens Playnite. It brings others, which do not change.</summary>
+    private static readonly SunshineFiles _new = new(string.Empty, """{"apps":[]}""");
 
     private volatile Seen? _seen;
     private int _doing = Free;
@@ -66,8 +66,9 @@ public sealed class SunshineSetupService(
     /// <summary>What would change once these are on the PC. The card does not show it. Not on the thread of the screen.</summary>
     /// <param name="withSunshine">As in a Sunshine that was just installed, when there is none.</param>
     /// <param name="withViGEmBus">As if the driver of the controller were here.</param>
+    /// <param name="withPlaynite">As if Playnite were here.</param>
     /// <returns>Also the files it was worked out from; null when there is no Sunshine yet, or when nothing would change.</returns>
-    public (SunshineSetupState State, SunshineFiles? Seen) Foresee(bool withSunshine, bool withViGEmBus)
+    public (SunshineSetupState State, SunshineFiles? Seen) Foresee(bool withSunshine, bool withViGEmBus, bool withPlaynite)
     {
         var look = sunshine.Look();
         bool isNew = withSunshine && !look.IsInstalled;
@@ -76,7 +77,7 @@ public sealed class SunshineSetupService(
             look = look with { IsInstalled = true, Files = _new };
         }
 
-        var seen = Read(look with { HasViGEmBus = look.HasViGEmBus || withViGEmBus }, null);
+        var seen = Read(look with { HasViGEmBus = look.HasViGEmBus || withViGEmBus, HasPlaynite = look.HasPlaynite || withPlaynite }, null);
         return (seen.State, isNew ? null : seen.Files);
     }
 

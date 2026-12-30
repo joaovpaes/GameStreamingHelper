@@ -20,6 +20,9 @@ public interface IHealthProbe
     RtssFacts Rtss();
 
     /// <param name="folder">Where Playnite keeps its data; null for the usual place.</param>
+    PlayniteOwnFacts Playnite(string? folder);
+
+    /// <param name="folder">Where Playnite keeps its data; null for the usual place.</param>
     PlayniteExtensionState Extension(string? folder);
 
     Task<ElevatedCloseSetupState> AdministratorAsync(CancellationToken cancellationToken);

@@ -161,6 +161,8 @@ public sealed class HealthReaderTests
 
         public RtssFacts Rtss() => Answer(RtssNow);
 
+        public PlayniteOwnFacts Playnite(string? folder) => Answer(new PlayniteOwnFacts(IsSetUp: true, TakesController: null));
+
         public PlayniteExtensionState Extension(string? folder) => Answer(PlayniteExtensionState.Installed);
 
         public Task<ElevatedCloseSetupState> AdministratorAsync(CancellationToken cancellationToken)

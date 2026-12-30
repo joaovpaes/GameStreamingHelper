@@ -45,6 +45,7 @@ public sealed class HealthReader(
             Log = Try("the log of Sunshine", () => LookAtLog(current?.SunshineLogPath, place)),
             Encoder = Try("the encoder", () => place is null ? null : SunshineEncoderRule.EncoderOf(probe.SampleLog(place))),
             HasOldViGEmBusUpdater = Try("the updater of ViGEmBus", probe.HasOldViGEmBusUpdater),
+            PlayniteNow = Try("the settings of Playnite", () => probe.Playnite(current?.Playnite.Folder)),
             Extension = Try("the extension", () => (Playnite.PlayniteExtensionState?)probe.Extension(current?.Playnite.Folder)),
             UsesFpsLimit = current?.Profiles.Any(profile => profile.Display.FpsLimit.Mode != ProfileValueMode.Leave) ?? false,
             RtssNow = Try("RTSS now", probe.Rtss),

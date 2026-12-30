@@ -11,7 +11,7 @@ namespace GameStreamingHelper.Application.Health;
 /// piece that already did it elsewhere. What only leads somewhere (a page, the "Sunshine settings" card) is up to the screen.
 /// </summary>
 /// <param name="probe">Where Sunshine writes its log.</param>
-/// <param name="actions">Windows and RTSS.</param>
+/// <param name="actions">Windows, RTSS and Playnite.</param>
 /// <param name="components">Installs the programs.</param>
 /// <param name="extension">Installs the extension of Playnite.</param>
 /// <param name="appData">Where the data folder of Playnite is looked for when none was given.</param>
@@ -33,6 +33,8 @@ public sealed class HealthFixes(
         {
             HealthFix.InstallProgram => InstallProgramAsync(item, cancellationToken),
             HealthFix.UseSunshineLog => UseSunshineLogAsync(cancellationToken),
+            // The setting of the controller is only in the full screen, and the first setup only outside it.
+            HealthFix.OpenPlaynite => Task.FromResult(actions.OpenPlaynite(fullScreen: item.Finding == HealthFinding.PlayniteIgnoresController)),
             HealthFix.InstallExtension => InstallExtensionAsync(cancellationToken),
             HealthFix.StartRtss => actions.StartRtssAsync(cancellationToken),
             HealthFix.AllowRtss => actions.AllowRtssAsync(cancellationToken),

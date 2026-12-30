@@ -165,9 +165,9 @@ public sealed class AssistantWindowTests : IDisposable
     {
         await GoToAsync(assistant, SetupStep.Propose);
 
-        // 5 pieces, 3 options of Sunshine, the log and the start with Windows.
+        // 5 pieces, the application of Playnite with its commands and 3 options in Sunshine, the log and the start with Windows.
         See(host, assistant).ShouldSatisfyAllConditions(
-            seen => seen.Buttons.ShouldBe(["[Back]", "[Apply 10 changes]"]),
+            seen => seen.Buttons.ShouldBe(["[Back]", "[Apply 12 changes]"]),
             seen => seen.AsksForAdministrator.ShouldBeTrue());
 
         Sta.Run(() =>

@@ -21,14 +21,15 @@ public sealed class TogetherInstaller(IComponentInstaller alone, IPcSetup both) 
 
     /// <summary>For the next installation.</summary>
     /// <param name="seen">The files of Sunshine the person saw; null when there was none.</param>
-    /// <param name="parts">What the person chose.</param>
+    /// <param name="parts">What the person chose, asked only when the installer runs: Playnite comes before it, and may have failed.</param>
     /// <param name="controllerWaits">The driver of the controller is one of the programs: if it does not get as far as the installer, Sunshine is not
     /// told to use it. It would create no controller at all.</param>
-    public void TakeAlong(SunshineFiles? seen, SunshineParts parts, bool controllerWaits)
+    public void TakeAlong(SunshineFiles? seen, Func<SunshineParts> parts, bool controllerWaits)
     {
+        ArgumentNullException.ThrowIfNull(parts);
         lock (_gate)
         {
-            _asked = parts == SunshineParts.None ? null : new Change(seen, parts, controllerWaits);
+            _asked = new Change(seen, parts, controllerWaits);
             (_wentAlong, _answer) = (false, null);
         }
     }
@@ -56,12 +57,11 @@ public sealed class TogetherInstaller(IComponentInstaller alone, IPcSetup both) 
             _wentAlong |= change is not null;
         }
 
-        var parts = change switch
+        var parts = change?.Parts() ?? SunshineParts.None;
+        if (change is { ControllerWaits: true } && !Has(ComponentId.ViGEmBus))
         {
-            null => SunshineParts.None,
-            { ControllerWaits: true } when !Has(ComponentId.ViGEmBus) => change.Parts & ~SunshineParts.Controller,
-            _ => change.Parts,
-        };
+            parts &= ~SunshineParts.Controller;
+        }
 
         // Without the Sunshine of this run there is nothing nobody saw.
         if (change is null || parts == SunshineParts.None || (change.Seen is null && !Has(ComponentId.Sunshine)))
@@ -80,5 +80,5 @@ public sealed class TogetherInstaller(IComponentInstaller alone, IPcSetup both) 
         bool Has(ComponentId id) => components.Any(component => component.Id == id);
     }
 
-    private sealed record Change(SunshineFiles? Seen, SunshineParts Parts, bool ControllerWaits);
+    private sealed record Change(SunshineFiles? Seen, Func<SunshineParts> Parts, bool ControllerWaits);
 }

@@ -19,6 +19,7 @@ public sealed class HealthRowTests
     [InlineData(HealthFix.InstallExtension, HealthFinding.ExtensionOld, HealthLevel.Attention, null, "Update")]
     [InlineData(HealthFix.SetUpSunshine, HealthFinding.LogShort, HealthLevel.Attention, null, "See")]
     [InlineData(HealthFix.OpenSunshinePage, HealthFinding.AppsMissing, HealthLevel.Attention, null, "OpenPage")]
+    [InlineData(HealthFix.OpenPlaynite, HealthFinding.PlayniteNotSetUp, HealthLevel.Attention, null, "OpenPlaynite")]
     [InlineData(HealthFix.OpenWindowsUpdate, HealthFinding.WindowsOld, HealthLevel.Attention, null, "OpenUpdate")]
     [InlineData(HealthFix.AllowAdministrator, HealthFinding.AdministratorOptional, HealthLevel.Info, null, "Allow")]
     [InlineData(HealthFix.AllowAdministrator, HealthFinding.AdministratorBroken, HealthLevel.Attention, null, "Fix")]

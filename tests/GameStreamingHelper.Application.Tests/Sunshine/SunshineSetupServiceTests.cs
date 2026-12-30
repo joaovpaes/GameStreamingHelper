@@ -363,7 +363,7 @@ public sealed class SunshineSetupServiceTests
     public async Task O_assistente_aplica_os_arquivos_que_ele_mostrou()
     {
         var service = NewService();
-        (var state, var seen) = service.Foresee(withSunshine: false, withViGEmBus: false);
+        (var state, var seen) = service.Foresee(withSunshine: false, withViGEmBus: false, withPlaynite: false);
         state.Changes.Count.ShouldBe(2);
         seen.ShouldBe(_sunshine.Files);
 
@@ -409,9 +409,27 @@ public sealed class SunshineSetupServiceTests
     {
         _sunshine.IsInstalled = false;
 
-        NewService().Foresee(withSunshine: true, withViGEmBus: true).Seen.ShouldBeNull();
-        NewService().Foresee(withSunshine: false, withViGEmBus: true).ShouldSatisfyAllConditions(
+        NewService().Foresee(withSunshine: true, withViGEmBus: true, withPlaynite: true).Seen.ShouldBeNull();
+        NewService().Foresee(withSunshine: false, withViGEmBus: true, withPlaynite: true).ShouldSatisfyAllConditions(
             now => now.Seen.ShouldBeNull(), now => now.State.Standing.ShouldBe(SunshineStanding.Missing));
+    }
+
+    // E22: the application that opens Playnite is only foreseen with a Playnite to open, here or on its way.
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    public void O_aplicativo_do_Playnite_conta_com_o_que_vai_ser_instalado(bool isHere, bool isComing, bool expected)
+    {
+        _sunshine.HasPlaynite = isHere;
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady, OnlyDesktop);
+        Foreseen(isNew: false).ShouldBe(expected);
+
+        _sunshine.IsInstalled = false;
+        Foreseen(isNew: true).ShouldBe(expected);
+
+        bool Foreseen(bool isNew) => NewService().Foresee(withSunshine: isNew, withViGEmBus: true, withPlaynite: isComing).State
+            .Changes.Any(change => change is { Kind: SunshineChangeKind.Application, Name: "Playnite" });
     }
 
     private SunshineSetupService NewService() => new(_sunshine, Programs, () => _programsThere, () => _streamOn, _log);

@@ -11,6 +11,9 @@ public enum HealthAnswer
 
     /// <summary>Playnite holds the files of its extension.</summary>
     PlayniteOpen,
+
+    /// <summary>Playnite is on the screen, and the rest is up to the person.</summary>
+    PlayniteOpened,
     RtssDidNotOpen,
 
     /// <summary>Nothing changes during a stream.</summary>
@@ -18,9 +21,12 @@ public enum HealthAnswer
     Failed,
 }
 
-/// <summary>What the Health screen can do about Windows and RTSS. Only when the person asks.</summary>
+/// <summary>What the Health screen can do about Windows, RTSS and Playnite. Only when the person asks.</summary>
 public interface IHealthActions
 {
+    /// <param name="fullScreen">The one for the controller, and not the one for the mouse.</param>
+    HealthAnswer OpenPlaynite(bool fullScreen);
+
     /// <summary>Opens RTSS without administrator and waits for it to be there.</summary>
     Task<HealthAnswer> StartRtssAsync(CancellationToken cancellationToken);
 

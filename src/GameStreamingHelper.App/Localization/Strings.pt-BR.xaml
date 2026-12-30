@@ -1090,9 +1090,11 @@
     <sys:String x:Key="Health.Do.See">Ver mudanças</sys:String>
     <sys:String x:Key="Health.Do.Allow">Permitir</sys:String>
     <sys:String x:Key="Health.Do.OpenPage">Abrir a página</sys:String>
+    <sys:String x:Key="Health.Do.OpenPlaynite">Abrir o Playnite</sys:String>
     <sys:String x:Key="Health.Do.OpenUpdate">Abrir o Windows Update</sys:String>
     <sys:String x:Key="Health.Answer.NotAllowed">Nada mudou, porque o Windows não recebeu a permissão. Tente de novo e escolha "Sim" no aviso.</sys:String>
     <sys:String x:Key="Health.Answer.PlayniteOpen">O Playnite está aberto, talvez só na bandeja, perto do relógio. Clique com o botão direito no ícone dele, escolha Sair e tente de novo. Nada mudou.</sys:String>
+    <sys:String x:Key="Health.Answer.PlayniteOpened">O Playnite abriu. Quando terminar lá, volte a esta tela: o app confere de novo.</sys:String>
     <sys:String x:Key="Health.Answer.RtssDidNotOpen">O RTSS não abriu. Abra-o pelo menu Iniciar.</sys:String>
     <sys:String x:Key="Health.Answer.StreamOn">Há uma transmissão agora, e nada muda durante ela. Tente de novo quando ela acabar.</sys:String>
     <sys:String x:Key="Health.Answer.Failed">Não deu certo. Tente de novo; se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
@@ -1135,11 +1137,15 @@
     <sys:String x:Key="Health.Finding.ControllerUnknown">Não deu para conferir.</sys:String>
     <sys:String x:Key="Health.Finding.AppsReady">Há um aplicativo que abre o Playnite.</sys:String>
     <sys:String x:Key="Health.Finding.AppsMissing">Nenhum aplicativo do Sunshine abre o Playnite. Crie um na página do Sunshine; o guia do app mostra como.</sys:String>
+    <sys:String x:Key="Health.Finding.AppsToMake">Nenhum aplicativo do Sunshine abre o Playnite. O app pode criar um para você.</sys:String>
+    <sys:String x:Key="Health.Finding.AppsWithoutGate">O Sunshine abre o Playnite direto. Se ele já estiver aberto no PC, fechá-lo não encerra a transmissão. O app pode corrigir isso.</sys:String>
     <sys:String x:Key="Health.Finding.AppsUnknown">Não deu para conferir.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteReady">Versão {0}, instalada.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteReady.Plain">Instalado.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteMissing">Não está no PC. É nele que você escolhe o jogo pelo controle.</sys:String>
     <sys:String x:Key="Health.Finding.PlayniteOld">Você tem a versão {0}. O projeto já conferiu uma mais nova.</sys:String>
+    <sys:String x:Key="Health.Finding.PlayniteNotSetUp">Falta a configuração inicial. Antes dela, a tela cheia do Playnite não abre na transmissão. Abra o Playnite e siga os passos dele.</sys:String>
+    <sys:String x:Key="Health.Finding.PlayniteIgnoresController">A tela cheia do Playnite está com o controle desligado. Abra o Playnite e ligue "Suporte para controles de jogo", em Configurações › Entrada.</sys:String>
     <sys:String x:Key="Health.Finding.ExtensionReady">Instalada. Ela conta ao app quando um jogo abre ou fecha.</sys:String>
     <sys:String x:Key="Health.Finding.ExtensionMissing">Sem ela, o app não sabe quando um jogo abre ou fecha. Feche o Playnite antes de instalar.</sys:String>
     <sys:String x:Key="Health.Finding.ExtensionOld">O app traz uma versão mais nova. Feche o Playnite, também na bandeja, antes de atualizar.</sys:String>

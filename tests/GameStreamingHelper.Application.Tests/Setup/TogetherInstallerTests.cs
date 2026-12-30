@@ -36,7 +36,7 @@ public sealed class TogetherInstallerTests
     [Fact]
     public async Task A_mudanca_vai_junto_uma_vez_so()
     {
-        _installer.TakeAlong(_files, SunshineParts.Screen, controllerWaits: false);
+        _installer.TakeAlong(_files, () => SunshineParts.Screen, controllerWaits: false);
 
         (await InstallAsync(ComponentId.ViGEmBus)).Single().Outcome.ShouldBe(ComponentInstallOutcome.RestartNeeded);
         await InstallAsync(ComponentId.Rtss);
@@ -51,7 +51,7 @@ public sealed class TogetherInstallerTests
     [Fact]
     public async Task O_Sunshine_novo_que_nao_vai_ser_instalado_nao_e_configurado()
     {
-        _installer.TakeAlong(null, SunshineParts.Screen, controllerWaits: false);
+        _installer.TakeAlong(null, () => SunshineParts.Screen, controllerWaits: false);
 
         await InstallAsync(ComponentId.Rtss);
 
@@ -65,7 +65,7 @@ public sealed class TogetherInstallerTests
     [InlineData(ComponentId.Rtss, false, SunshineParts.Controller | SunshineParts.Log)]
     public async Task O_controle_so_vai_junto_com_o_ViGEmBus_que_ele_espera(ComponentId installed, bool waits, SunshineParts expected)
     {
-        _installer.TakeAlong(_files, SunshineParts.Controller | SunshineParts.Log, waits);
+        _installer.TakeAlong(_files, () => SunshineParts.Controller | SunshineParts.Log, waits);
 
         await InstallAsync(installed);
 
@@ -75,7 +75,7 @@ public sealed class TogetherInstallerTests
     [Fact]
     public async Task O_Sunshine_novo_e_configurado_no_mesmo_pedido()
     {
-        _installer.TakeAlong(null, SunshineParts.All, controllerWaits: false);
+        _installer.TakeAlong(null, () => SunshineParts.All, controllerWaits: false);
 
         await InstallAsync(ComponentId.Sunshine);
 
@@ -85,18 +85,31 @@ public sealed class TogetherInstallerTests
     [Fact]
     public async Task Nenhum_ajuste_escolhido_e_so_o_instalador()
     {
-        _installer.TakeAlong(_files, SunshineParts.None, controllerWaits: false);
+        _installer.TakeAlong(_files, () => SunshineParts.None, controllerWaits: false);
 
         await InstallAsync(ComponentId.Sunshine);
 
         _alone.Runs.Count.ShouldBe(1);
     }
 
+    /// <summary>E22: Playnite installs before, and only then is it known whether Sunshine can open it.</summary>
+    [Fact]
+    public async Task O_que_vai_junto_so_e_decidido_na_hora_de_instalar()
+    {
+        var parts = SunshineParts.None;
+        _installer.TakeAlong(_files, () => parts, controllerWaits: false);
+        parts = SunshineParts.App;
+
+        await InstallAsync(ComponentId.Sunshine);
+
+        _both.Asked.ShouldBe([(ComponentId.Sunshine, _files, SunshineParts.App)]);
+    }
+
     /// <summary>Nothing got as far as an installer: what was asked for does not wait for another day.</summary>
     [Fact]
     public async Task Ver_a_resposta_desiste_do_que_nao_foi()
     {
-        _installer.TakeAlong(_files, SunshineParts.Screen, controllerWaits: false);
+        _installer.TakeAlong(_files, () => SunshineParts.Screen, controllerWaits: false);
         _installer.TakeAnswer().ShouldBe((false, null));
 
         await InstallAsync(ComponentId.Sunshine);

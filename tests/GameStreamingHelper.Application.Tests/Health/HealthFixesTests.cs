@@ -126,6 +126,20 @@ public sealed class HealthFixesTests
         _windows.Asked.ShouldBe([fix]);
     }
 
+    // E22: each setting is in only one of the two programs of Playnite.
+    [Theory]
+    [InlineData(HealthFinding.PlayniteNotSetUp, false)]
+    [InlineData(HealthFinding.PlayniteIgnoresController, true)]
+    public async Task Abre_o_Playnite_onde_a_pessoa_resolve(HealthFinding finding, bool fullScreen)
+    {
+        _windows.Answer = HealthAnswer.PlayniteOpened;
+
+        (await _fixes.RunAsync(new HealthItem(HealthSubject.Playnite, HealthLevel.Attention, finding, HealthFix.OpenPlaynite), TestContext.Current.CancellationToken))
+            .ShouldBe(HealthAnswer.PlayniteOpened);
+
+        _windows.InFullScreen.ShouldBe(fullScreen);
+    }
+
     [Theory]
     [InlineData(HealthFix.None)]
     [InlineData(HealthFix.SetUpSunshine)]
@@ -155,6 +169,15 @@ public sealed class HealthFixesTests
 
         public bool IsLogThere { get; set; } = true;
 
+        /// <summary>How Playnite was opened; null when it was not.</summary>
+        public bool? InFullScreen { get; private set; }
+
+        public HealthAnswer OpenPlaynite(bool fullScreen)
+        {
+            InFullScreen = fullScreen;
+            return Answer;
+        }
+
         public Task<HealthAnswer> StartRtssAsync(CancellationToken cancellationToken) => Ask(HealthFix.StartRtss);
 
         public Task<HealthAnswer> AllowRtssAsync(CancellationToken cancellationToken) => Ask(HealthFix.AllowRtss);
@@ -170,6 +193,8 @@ public sealed class HealthFixesTests
         public bool HasOldViGEmBusUpdater() => throw new NotSupportedException();
 
         public RtssFacts Rtss() => throw new NotSupportedException();
+
+        public PlayniteOwnFacts Playnite(string? folder) => throw new NotSupportedException();
 
         public PlayniteExtensionState Extension(string? folder) => throw new NotSupportedException();
 

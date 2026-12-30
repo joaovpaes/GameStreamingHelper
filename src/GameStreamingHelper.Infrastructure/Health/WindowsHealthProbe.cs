@@ -21,6 +21,7 @@ public sealed class WindowsHealthProbe(WindowsSunshineConfiguration? sunshine = 
 
     private readonly WindowsSunshineConfiguration _sunshine = sunshine ?? new WindowsSunshineConfiguration();
     private readonly string _programFiles = programFiles ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+    private readonly string _appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
     private readonly WindowsElevatedCloseSetup _administrator = new();
     private readonly PlayniteExtensionService _extension = PlayniteExtensionFiles.Service();
 
@@ -49,8 +50,10 @@ public sealed class WindowsHealthProbe(WindowsSunshineConfiguration? sunshine = 
             });
     }
 
+    public PlayniteOwnFacts Playnite(string? folder) => PlayniteOwnSettings.Read(folder, _appData);
+
     public PlayniteExtensionState Extension(string? folder) =>
-        _extension.GetState(folder ?? _extension.SuggestFolder(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)));
+        _extension.GetState(folder ?? _extension.SuggestFolder(_appData));
 
     public Task<ElevatedCloseSetupState> AdministratorAsync(CancellationToken cancellationToken) => _administrator.GetStateAsync(cancellationToken);
 

@@ -88,7 +88,18 @@ public sealed class SetupAssistantTests : IDisposable
         await _assistant.LookAsync(Token);
 
         _assistant.State.Plan!.Sunshine.Changes.Select(change => (change.Name, change.Before, change.After))
-            .ShouldBe([("gamepad", null, "x360"), ("gamepad_driver", null, "vigembus"), ("min_log_level", null, "1")]);
+            .ShouldBe(
+            [
+                ("Playnite", null, """
+                    "C:\Data\bin\GameStreamingHelper.LaunchWait.exe" --playnite
+                    """),
+                ("Playnite", null, """
+                    "C:\Data\bin\GameStreamingHelper.Trigger.exe" start
+                    """),
+                ("gamepad", null, "x360"),
+                ("gamepad_driver", null, "vigembus"),
+                ("min_log_level", null, "1"),
+            ]);
     }
 
     // The app does not install a driver over one it cannot read, so it does not count on it either.
