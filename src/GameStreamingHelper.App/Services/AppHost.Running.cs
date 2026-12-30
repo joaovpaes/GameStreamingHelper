@@ -1,10 +1,14 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Controller;
 using GameStreamingHelper.Application.Diagnostics;
+using GameStreamingHelper.Application.Features;
 using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Monitoring;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Application.Programs;
+using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Monitoring;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
@@ -13,6 +17,7 @@ using GameStreamingHelper.Infrastructure.CloseGame;
 using GameStreamingHelper.Infrastructure.Launcher;
 using GameStreamingHelper.Infrastructure.Monitoring;
 using GameStreamingHelper.Infrastructure.Playnite;
+using GameStreamingHelper.Infrastructure.Rescue;
 using GameStreamingHelper.Protocol;
 
 namespace GameStreamingHelper.App.Services;
@@ -99,10 +104,31 @@ internal sealed partial class AppHost
             TimeProvider.System,
             _diagnosticLog,
             async ct => (await RestoreNowAsync(ct).ConfigureAwait(false)).Ok,
-            result => PlayniteRescued?.Invoke(result));
+            result => PlayniteRescued?.Invoke(result),
+            OpenRescueFromPlaynite);
         void Run() => Fire(service.HandleAsync(CancellationToken.None), "playnite", "menu restore");
         _rescueWatch = request.Watch(Run);
         Run();
+    }
+
+    /// <summary>E13f: the rescue mode asks this app to leave, puts the PC back and opens the app again.</summary>
+    private bool OpenRescueFromPlaynite()
+    {
+        if (!new FeatureFlags(Settings).IsEnabled(FeatureCatalog.RescueKey) || Environment.ProcessPath is not { } app)
+        {
+            return false;
+        }
+
+        try
+        {
+            using var opened = Process.Start(WindowsRescueWork.FromPlaynite(app));
+            return true;
+        }
+        catch (Win32Exception ex)
+        {
+            _diagnosticLog.Write(DiagnosticLevel.Warning, "playnite", DiagnosticEvents.RescueFailed, $"the rescue mode did not open: error {ex.NativeErrorCode}");
+            return false;
+        }
     }
 
     /// <summary>Reads the controllers during a session and runs the action behind each combo

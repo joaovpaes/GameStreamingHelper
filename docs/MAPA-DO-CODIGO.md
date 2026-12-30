@@ -71,7 +71,7 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 - `A/Rescue/AppTakeover.cs`: pedir ao app aberto que saia e só encerrar o que não sai; `I/Startup/WindowsAppCopies.cs` acha as cópias e dá o aviso
   (`I/Startup/NamedNotice.cs`, o mesmo do porteiro)
 - `I/Rescue/WindowsRescueWork.cs`: assumir o lugar, abrir o RTSS e abrir o app; devolver o PC é o `PutPcBackAsync`, no `App/Services/AppHost.cs`
-- Entrada: `RescueAsync`, no `App/App.xaml.cs`; `--no-screen` faz tudo e fecha sozinho (só a CI usa)
+- Entrada: `RescueAsync`, no `App/App.xaml.cs`; `--no-screen` faz tudo e fecha sozinho (só a CI usa); `--from-playnite` deixa o Playnite aberto (E13f)
 - A tela: `A/Rescue/RescueScreen.cs` (o que mostra e o que cada botão faz), `App/RescueWindow.xaml` (o desenho) e `App/Services/RescueHost.cs`
   (controle, janela e a escolha). Resposta nova de um passo pede os textos `Rescue.Line.*` e `Rescue.Note.*` nos dois idiomas
 - Fechar o que travou: `A/Rescue/StuckPrograms.cs` (quem aparece na lista e como fecha, com as regras da tela Janelas do overlay) e
@@ -80,7 +80,7 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
   `I/Startup/AppProgramNote.cs` diz ao porteiro onde está o app (`app-path.txt`, na pasta de dados)
 
 **Testes:** `A.T/Rescue/`, `I.T/Rescue/`, `App.T/Rendering/RescueWindowTests.cs`, `scripts/ci-smoke-restore.ps1` (cenário 4: o app travado no meio da transmissão; cenário 5, com
-  `-GateExe`: a transmissão que cai no meio do resgate)
+  `-GateExe`: a transmissão que cai no meio do resgate; cenário 6: o menu do Playnite)
 **Antes de mexer:** ADR 0027 (decisão do E13), ADRs 0045 e 0016
 **Armadilhas:** teste nunca usa os nomes verdadeiros do app: encerraria o app da pessoa; nunca encerrar a árvore do app (levaria o Playnite e as lojas)
 
@@ -435,7 +435,8 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 - Playnite atrás do jogo não ouve o controle; na frente, ouve (D-PLAYNITE-CONTROLE-SAIDA, D-JOGO-ABRE-SOZINHO): `A/Playnite/PlayniteInputModule.cs` (módulo
   `playnite-input`), `I/Playnite/WindowsPlayniteActivation.cs`. Com o overlay (D-OVERLAY-PLAYNITE-ENTRADA): `A/Playnite/PlayniteOverlayQuiet.cs`,
   `I/Playnite/WindowsPlayniteWindowFinder.cs`
-- Menu "Restaurar o PC" do Playnite (E12d): `A/Playnite/PlayniteRescueService.cs`, `I/Playnite/FilePlayniteRescueRequest.cs`, ligados no `AppHost.StartPlayniteRescue`
+- Menu "Restaurar o PC" do Playnite (E12d): `A/Playnite/PlayniteRescueService.cs`, `I/Playnite/FilePlayniteRescueRequest.cs`, ligados no `AppHost.StartPlayniteRescue`; com `app.rescue`,
+  abre o modo resgate (E13f)
 - Instalar a extensão: `A/Playnite/PlayniteExtensionService.cs`, `I/Playnite/FilePlayniteFiles.cs` (renomeia a pasta antiga antes)
 
 **Testes:** `A.T/Playnite/`, `I.T/Playnite/`, `D.T/Settings/PlayniteSettingsTests.cs`, `App.T/Architecture/OnePlayniteGameReaderTests.cs`,

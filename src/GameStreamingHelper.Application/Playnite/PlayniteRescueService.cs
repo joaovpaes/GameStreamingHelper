@@ -17,6 +17,9 @@ public enum PlayniteRescueResult
 
     /// <summary>The restore ran and did not finish.</summary>
     Failed,
+
+    /// <summary>The rescue mode opened, and tells the rest on its own screen (E13f).</summary>
+    RescueOpened,
 }
 
 /// <summary>The request file <c>playnite-rescue.json</c> the Playnite extension drops when the person picks "Restore the
@@ -33,8 +36,8 @@ public interface IPlayniteRescueRequest
 
 /// <summary>
 /// Playnite's menu item "Restore the PC" (E12d, docs/adr/0035-extensao-do-playnite-em-csharp.md, addendum E12d). The
-/// extension only drops a file; this runs the app's own "Restore now" (the screen, HDR, FPS cap and Playnite options go back
-/// through the snapshot, P2), so the extension gets no new power. Nothing happens with the app closed: a request that
+/// extension only drops a file; this opens the rescue mode or, without it, runs the app's own "Restore now" (the screen, HDR,
+/// FPS cap and Playnite options go back through the snapshot, P2), so the extension gets no new power. Nothing happens with the app closed: a request that
 /// waited for it is dropped, never run late (P4).
 /// </summary>
 public sealed class PlayniteRescueService
@@ -50,19 +53,28 @@ public sealed class PlayniteRescueService
     private readonly IDiagnosticLog _log;
     private readonly Func<CancellationToken, Task<bool>> _restore;
     private readonly Action<PlayniteRescueResult> _report;
+    private readonly Func<bool> _openRescue;
 
+    /// <param name="request">Where the request comes from.</param>
+    /// <param name="time">The clock.</param>
+    /// <param name="log">The log.</param>
+    /// <param name="restore">The app's own "Restore now".</param>
+    /// <param name="report">Told of the end, for the tray.</param>
+    /// <param name="openRescue">Opens the rescue mode; false when it is turned off or did not open.</param>
     public PlayniteRescueService(
         IPlayniteRescueRequest request,
         TimeProvider time,
         IDiagnosticLog log,
         Func<CancellationToken, Task<bool>> restore,
-        Action<PlayniteRescueResult> report)
+        Action<PlayniteRescueResult> report,
+        Func<bool> openRescue)
     {
         _request = request;
         _time = time;
         _log = log;
         _restore = restore;
         _report = report;
+        _openRescue = openRescue;
     }
 
     public async Task<PlayniteRescueResult> HandleAsync(CancellationToken cancellationToken)
@@ -85,6 +97,11 @@ public sealed class PlayniteRescueService
         }
 
         _log.Write(DiagnosticLevel.Info, "playnite", DiagnosticEvents.PlayniteRescueRequested, "Restore asked from Playnite's menu.");
+        if (_openRescue())
+        {
+            return PlayniteRescueResult.RescueOpened;
+        }
+
         bool ok = await _restore(cancellationToken).ConfigureAwait(false);
         PlayniteRescueResult result = ok ? PlayniteRescueResult.Restored : PlayniteRescueResult.Failed;
         _report(result);

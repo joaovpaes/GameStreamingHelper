@@ -66,9 +66,7 @@ public sealed partial class TriggerChannelHandler
         // Sunshine ends the stream on its own if the app it launched is gone.
         bool disconnect = string.Equals(request.Reason, SessionEndReason.Disconnect, StringComparison.Ordinal);
         _ = TakeStartNotices();
-        HashSet<string> modulesToLeave = disconnect
-            ? new HashSet<string>(StringComparer.Ordinal) { LauncherModule.ModuleId, SilentLaunchersModule.ModuleId }
-            : new HashSet<string>(StringComparer.Ordinal);
+        IReadOnlySet<string> modulesToLeave = disconnect ? LauncherModule.WithItsStores : new HashSet<string>(StringComparer.Ordinal);
 
         // Only a plain disconnect can be resumed.
         StreamOrigin? origin = disconnect

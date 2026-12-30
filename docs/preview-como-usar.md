@@ -399,7 +399,7 @@ O modo resgate é um segundo aplicativo na lista do Moonlight, para quando o jog
    abrir o Playnite, fechar o que travou, gerar um relatório ou sair.
 
 **O que ele faz:** solta o jogo pausado, devolve a tela, o HDR, o som e o limite de quadros ao que eram, e abre o app de novo. Ele não fecha o seu jogo nem o Playnite
-sem você pedir. **O que ele não faz:** não reinicia o PC e não conserta um Sunshine parado; sem o Sunshine, o Moonlight não conecta.
+sem você pedir. O item **Restaurar o PC**, no menu do Playnite, abre a mesma tela. **O que ele não faz:** não reinicia o PC e não conserta um Sunshine parado; sem o Sunshine, o Moonlight não conecta.
 
 **Para tirar:** clique em **Desfazer** no cartão **Configuração do Sunshine** antes de desligar a opção. O Desfazer tira tudo o que o app pôs no Sunshine.
 
@@ -488,7 +488,7 @@ O que ela faz:
 - durante a transmissão, ajusta opções do Playnite para ele continuar na tela quando um jogo abre ou fecha, e as devolve no fim;
 - durante a transmissão, segura por um instante (até 0,15 s) os cliques dos analógicos, para o combo do overlay não abrir os
   filtros do Playnite;
-- acrescenta ao menu do Playnite o item **Game Streaming Helper: Restaurar o PC**, que devolve a tela, o HDR e o limite de FPS.
+- acrescenta ao menu do Playnite o item **Game Streaming Helper: Restaurar o PC**, que devolve a tela, o HDR e o limite de FPS. Com o modo resgate ligado, ele abre a tela do resgate.
 
 Ela troca arquivos pequenos com o app em `%LOCALAPPDATA%\GameStreamingHelper`, não usa a rede e só roda dentro do Playnite. O app só
 escreve na pasta `Extensions\GameStreamingHelper.PlayniteBridge`, e nunca em uma pasta de mesmo nome que não seja a dele.

@@ -436,7 +436,7 @@ public partial class App : System.Windows.Application
             async (progress, cancellationToken) =>
             {
                 await BringOldDataAsync().ConfigureAwait(false);
-                await AppHost.PutPcBackAsync(_log, cancellationToken, progress).ConfigureAwait(false);
+                await AppHost.PutPcBackAsync(_log, cancellationToken, progress, RescueRequest.IsFromPlaynite(args)).ConfigureAwait(false);
             },
             WindowsRescueWork.InTheTray(Environment.ProcessPath!));
         try

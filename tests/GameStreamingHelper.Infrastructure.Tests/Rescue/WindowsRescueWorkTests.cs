@@ -86,6 +86,19 @@ public sealed class WindowsRescueWorkTests : IDisposable
         start.WorkingDirectory.ShouldNotBe(Path.GetDirectoryName(_app.Path));
     }
 
+    [Fact]
+    public void The_menu_of_Playnite_opens_the_rescue_that_keeps_it_open()
+    {
+        var start = WindowsRescueWork.FromPlaynite(_app.Path);
+
+        string[] arguments = start.Arguments.Split(' ');
+        RescueRequest.IsRequested(arguments).ShouldBeTrue();
+        RescueRequest.IsFromPlaynite(arguments).ShouldBeTrue();
+        RescueRequest.GateOf(arguments).ShouldBeNull();
+        RescueRequest.HasScreen(arguments).ShouldBeTrue();
+        start.WorkingDirectory.ShouldNotBe(Path.GetDirectoryName(_app.Path));
+    }
+
     [Theory]
     [InlineData(true, RescueRtss.Open)]
     [InlineData(false, RescueRtss.NotInstalled)]

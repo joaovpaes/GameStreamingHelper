@@ -23,6 +23,11 @@ public sealed class RescueRequestTests
     [InlineData(null, "--rescue", "--gate", "soon")]
     public void The_gate_says_which_process_it_is(int? expected, params string[] args) => RescueRequest.GateOf(args).ShouldBe(expected);
 
+    [Theory]
+    [InlineData(true, "--rescue", "--from-playnite")]
+    [InlineData(false, "--rescue", "--gate", "4242")]
+    public void Only_the_menu_of_Playnite_keeps_it_open(bool expected, params string[] args) => RescueRequest.IsFromPlaynite(args).ShouldBe(expected);
+
     [Fact]
     public void It_has_a_screen_unless_told_otherwise()
     {

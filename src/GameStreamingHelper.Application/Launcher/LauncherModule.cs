@@ -29,6 +29,9 @@ public sealed class LauncherModule : IEnvironmentModule
 {
     public const string ModuleId = "launcher";
 
+    /// <summary>What a session leaves as it is when the person is still in Playnite: with it, the stores that its games run through.</summary>
+    public static IReadOnlySet<string> WithItsStores { get; } = new HashSet<string>(StringComparer.Ordinal) { ModuleId, SilentLaunchersModule.ModuleId };
+
     private const int CurrentPayloadVersion = 1;
 
     /// <summary>Slack for clocks: a start time read from Windows and "now" read here can

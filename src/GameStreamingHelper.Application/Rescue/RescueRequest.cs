@@ -18,12 +18,17 @@ public static class RescueRequest
     /// <summary>Followed by the number of the process of the gate: with it gone, there is no one left to look at the screen.</summary>
     public const string GateFlag = "--gate";
 
+    /// <summary>Asked from Playnite's menu: the person is in it, so it stays open.</summary>
+    public const string FromPlayniteFlag = "--from-playnite";
+
     /// <summary>Puts the PC back and closes, for the tests on the CI: no one is there to choose.</summary>
     public const string NoScreenFlag = "--no-screen";
 
     public static bool IsRequested(IEnumerable<string> args) => args.Contains(Flag, StringComparer.OrdinalIgnoreCase);
 
     public static bool HasScreen(IEnumerable<string> args) => !args.Contains(NoScreenFlag, StringComparer.OrdinalIgnoreCase);
+
+    public static bool IsFromPlaynite(IEnumerable<string> args) => args.Contains(FromPlayniteFlag, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The number of the process of the gate that opened it; null when it was not the gate.</summary>
     public static int? GateOf(IReadOnlyList<string> args)

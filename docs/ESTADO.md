@@ -2,7 +2,8 @@
 Última atualização: 2026-12-30 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E13f** (modo resgate, ADR 0027: o menu do Playnite abre o resgate). Prontos: E13a a E13e; `app.rescue` desligado de fábrica
+- **Próximo: E20** (ROADMAP)
+- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight e pelo menu do Playnite; `app.rescue` desligado de fábrica. Falta o João testar
 - **E22 pronto:** o app cria o aplicativo Playnite no Sunshine e a tela Saúde diz o que falta no Playnite
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok; o **Aplicar** só rodou na CI
