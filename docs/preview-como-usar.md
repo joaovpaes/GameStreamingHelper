@@ -149,7 +149,7 @@ Sunshine, a transmissão continua abrindo, sem perfil.
 ### O que o Game Streaming Helper faz — e o que não faz
 
 O Game Streaming Helper cuida **do PC e da sessão de transmissão**: resolução da tela, HDR, limite de FPS (pelo RTSS),
-monitores, controle virtual, um overlay pelo controle e a volta de tudo ao normal no fim.
+controle virtual, um overlay pelo controle e a volta de tudo ao normal no fim.
 
 Ele **não** configura os seus jogos. Todo jogo de PC tem opções próprias, e cada PC, aparelho, configuração do
 Moonlight e do Sunshine tem capacidades diferentes. Espere **configurar e testar cada combinação** uma vez:
@@ -157,7 +157,7 @@ Moonlight e do Sunshine tem capacidades diferentes. Espere **configurar e testar
 - **No jogo:** resolução, qualidade gráfica, geração de quadros e upscalers, HDR do jogo, dispositivo e canais de áudio.
 - **No cliente (Moonlight):** resolução, taxa de quadros, taxa de transmissão, codec de vídeo, HDR, som surround (as
   opções variam por cliente).
-- **No Game Streaming Helper:** o perfil do aparelho (resolução, HDR, limite de FPS, monitores).
+- **No Game Streaming Helper:** o perfil do aparelho (resolução, HDR, limite de FPS).
 - **No próprio Sunshine:** só se a imagem ou o som não ficarem bons.
 
 Automatizar o ajuste por jogo está **fora do escopo, por decisão do projeto**. O Game Streaming Helper entrega os controles

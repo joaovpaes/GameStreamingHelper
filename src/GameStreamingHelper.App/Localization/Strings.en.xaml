@@ -302,7 +302,7 @@
     <sys:String x:Key="SunshineSetup.Note.AppsElsewhere">The Sunshine of this PC keeps its applications in another file, and the app does not touch it. Put the commands in the Playnite application on the Sunshine page, as the guide shows.</sys:String>
     <sys:String x:Key="SunshineSetup.Note.NoViGEmBus">ViGEmBus, the program that creates the controller during the stream, is not on this PC. Once you install it, the controller setting shows up here.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Screen">Leave the screen to this app</sys:String>
-    <sys:String x:Key="SunshineSetup.Part.Screen.Hint">Sunshine stops changing the resolution and the monitors. The device profile does that.</sys:String>
+    <sys:String x:Key="SunshineSetup.Part.Screen.Hint">Sunshine stops changing the screen of the PC. The device profile takes care of the resolution and HDR.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Commands">Tell this app when the stream begins and ends</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Commands.Hint">This is how the device profile is applied and how the PC goes back to normal at the end. Sunshine opens the programs from a fixed folder that no update deletes.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Controller">Create the controller the overlay understands</sys:String>
@@ -471,7 +471,7 @@
     <sys:String x:Key="Profiles.Fps.RepairFailed">Could not grant the FPS permission, so it stays as it was. Check that RTSS is installed and click Repair again.</sys:String>
     <sys:String x:Key="Profiles.Empty">There are no profiles yet. Click "New profile" to create the first one.</sys:String>
     <sys:String x:Key="Profiles.Notice.Title">A profile changes the PC, not the game</sys:String>
-    <sys:String x:Key="Profiles.Notice.Body">Resolution, HDR, FPS limit and monitors. The options inside each game stay with you.</sys:String>
+    <sys:String x:Key="Profiles.Notice.Body">Resolution, HDR and FPS limit. The options inside each game stay with you.</sys:String>
     <sys:String x:Key="Profiles.Guide">Open the tuning guide</sys:String>
     <sys:String x:Key="Profiles.Duplicate">Duplicate</sys:String>
     <sys:String x:Key="Profiles.Edit">Edit profile</sys:String>

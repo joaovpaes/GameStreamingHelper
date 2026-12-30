@@ -158,6 +158,21 @@ public sealed class ProfilesPageTests : IDisposable
         }
     }
 
+    // The app only changes the main monitor: choosing among them is the E38, and this test goes away with it.
+    [Theory]
+    [InlineData("en", "monitors")]
+    [InlineData("pt-BR", "monitores")]
+    public void No_text_promises_to_change_the_monitors(string language, string word) => Sta.Run(() =>
+    {
+        Sta.EnsureApplication();
+        var texts = new ResourceDictionary { Source = new Uri($"pack://application:,,,/GameStreamingHelper;component/Localization/Strings.{language}.xaml") };
+        texts.Cast<System.Collections.DictionaryEntry>()
+            .Where(entry => entry.Value is string text && text.Contains(word, StringComparison.OrdinalIgnoreCase))
+            .Select(entry => (string)entry.Key)
+            .ShouldBeEmpty();
+        return true;
+    });
+
     [Fact]
     public async Task Edit_opens_the_form_of_the_chosen_profile_and_back_returns_to_the_cards()
     {

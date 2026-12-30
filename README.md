@@ -19,14 +19,14 @@ Until `v0.2.0-rc.1` the app was called **SunshineHelper**. It is an independent 
 ## What Game Streaming Helper does — and what it doesn't
 
 Game Streaming Helper looks after **the PC and the streaming session**: display resolution, HDR, frame-rate cap (through
-RTSS), monitors, the virtual controller, an on-screen overlay for the gamepad, and putting everything back afterwards.
+RTSS), the virtual controller, an on-screen overlay for the gamepad, and putting everything back afterwards.
 
 It does **not** configure your games. Every PC game has its own settings, and every PC, client device, Moonlight setup
 and Sunshine setup has different capabilities. Expect to **configure and test each combination** once:
 
 - **The game:** resolution, graphics quality, frame generation / upscalers, in-game HDR, audio device and channels.
 - **The client (Moonlight):** resolution, frame rate, bitrate, video codec, HDR, surround sound (options vary by client).
-- **Game Streaming Helper:** the profile for that device (resolution, HDR, FPS cap, monitors).
+- **Game Streaming Helper:** the profile for that device (resolution, HDR, FPS cap).
 - **Sunshine itself:** only if image or sound are not good enough.
 
 Automating per-game tuning is **out of scope by design**. Game Streaming Helper gives you the controls (a profile per device
@@ -231,7 +231,7 @@ Até a `v0.2.0-rc.1` o app se chamava **SunshineHelper**. É um projeto independ
 ### O que o Game Streaming Helper faz — e o que não faz
 
 O Game Streaming Helper cuida **do PC e da sessão de transmissão**: resolução da tela, HDR, limite de FPS (pelo RTSS),
-monitores, controle virtual, um overlay pelo controle e a volta de tudo ao normal no fim.
+controle virtual, um overlay pelo controle e a volta de tudo ao normal no fim.
 
 Ele **não** configura os seus jogos. Todo jogo de PC tem opções próprias, e cada PC, aparelho, configuração do
 Moonlight e do Sunshine tem capacidades diferentes. Espere **configurar e testar cada combinação** uma vez:
@@ -239,7 +239,7 @@ Moonlight e do Sunshine tem capacidades diferentes. Espere **configurar e testar
 - **No jogo:** resolução, qualidade gráfica, geração de quadros e upscalers, HDR do jogo, dispositivo e canais de áudio.
 - **No cliente (Moonlight):** resolução, taxa de quadros, taxa de transmissão, codec de vídeo, HDR, som surround (as
   opções variam por cliente).
-- **No Game Streaming Helper:** o perfil do aparelho (resolução, HDR, limite de FPS, monitores).
+- **No Game Streaming Helper:** o perfil do aparelho (resolução, HDR, limite de FPS).
 - **No próprio Sunshine:** só se a imagem ou o som não ficarem bons.
 
 Automatizar o ajuste por jogo está **fora do escopo, por decisão do projeto**. O Game Streaming Helper entrega os controles
