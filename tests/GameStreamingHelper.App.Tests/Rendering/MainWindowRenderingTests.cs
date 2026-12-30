@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -141,7 +140,7 @@ public sealed class MainWindowRenderingTests : IDisposable
             var (problem, clipped, unnamed) = Sta.Run(() =>
             {
                 var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Panel", theme, oldCommands: commands);
-                return (ReferencePictures.Compare(name, Picture(content, dpi)), VisualRules.ClippedTexts(content), VisualRules.UnnamedTargets(content));
+                return (ReferencePictures.Compare(name, PageLayout.Picture(content, dpi)), VisualRules.ClippedTexts(content), VisualRules.UnnamedTargets(content));
             });
 
             (problem ?? string.Empty).ShouldBeEmpty();
@@ -283,16 +282,7 @@ public sealed class MainWindowRenderingTests : IDisposable
     }
 
     private static RenderTargetBitmap Draw(AppHost host, IMainWindowEnvironment environment, string page, string theme = "Dark", int dpi = 96, SessionStatus? status = null) =>
-        Picture(PageLayout.Open(host, environment, page, theme, status), dpi);
-
-    private static RenderTargetBitmap Picture(FrameworkElement content, int dpi)
-    {
-        double scale = dpi / 96.0;
-        var bitmap = new RenderTargetBitmap((int)(PageLayout.WindowSize.Width * scale), (int)(PageLayout.WindowSize.Height * scale), dpi, dpi, PixelFormats.Pbgra32);
-        bitmap.Render(content);
-        bitmap.Freeze();
-        return bitmap;
-    }
+        PageLayout.Picture(PageLayout.Open(host, environment, page, theme, status), dpi);
 
     private static string Hash(BitmapSource bitmap)
     {
