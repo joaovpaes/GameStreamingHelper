@@ -342,6 +342,8 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 - A sessão e o jogo contado pelo Playnite são lidos do `LiveSessionOwner`, nunca de campo próprio (REF9a)
 - Trabalho novo entra na peça do assunto; no `CurtainService`, só o que chega e o estado. A ordem dentro do `Do` importa
 - Nunca fecha janela, só minimiza lojas; não toma o foco (S1); sai só com o destino à frente em 2 leituras
+- Janela do jogo que some com o `dwm` à frente não é o fim: é a cópia do Windows sobre um jogo que ainda não responde (ADR 0034). O relógio segue o
+  `NeedsTick`, não o `IsActive`
 - No `CurtainService.Tick`, a saída "the switch was turned off" é sobra do interruptor removido: nada mais chega nela
 
 ### Ambiente durante a transmissão

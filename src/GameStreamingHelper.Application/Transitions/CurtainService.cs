@@ -37,6 +37,10 @@ public sealed partial class CurtainService
     /// <summary>After Playnite says a game stopped, its "game running" screen is still fading out for a moment.</summary>
     public static readonly TimeSpan RunningScreenFade = TimeSpan.FromSeconds(1.5);
 
+    /// <summary>How long a game that does not answer Windows has to come back before its window counts as gone. One held by the
+    /// overlay comes back within 0.3 s (seen on the author's PC); one stuck on its way out never does, and must be covered.</summary>
+    public static readonly TimeSpan FrozenGameGrace = TimeSpan.FromSeconds(3);
+
     /// <summary>How long the question about the game, or the way out, is on screen before a button answers it: one pressed for the
     /// game, still unseen behind the curtain, must not end it or cancel its start.</summary>
     public static readonly TimeSpan AnswerGrace = TimeSpan.FromSeconds(1);
@@ -99,8 +103,12 @@ public sealed partial class CurtainService
         _actions = new CurtainWindowActions(actions, processes, _foreground, live, cursor, log);
     }
 
-    /// <summary>True while the app must call <see cref="Tick"/>.</summary>
+    /// <summary>True while the curtain is up, or pulled back.</summary>
     public bool IsActive => _state.Phase != CurtainPhase.Hidden;
+
+    /// <summary>True while the app must call <see cref="Tick"/>: the curtain is up, or a game that did not answer may come
+    /// back.</summary>
+    public bool NeedsTick => IsActive || _watches.GameSilentSince is not null;
 
     /// <summary>True while the curtain leads out of the stream: the app then keeps it above everything and hides the mouse
     /// pointer over it.</summary>
@@ -376,6 +384,11 @@ public sealed partial class CurtainService
 
     public void Tick()
     {
+        if (_watches.GameSilentSince is { } silentSince)
+        {
+            LookForSilentGame(silentSince);
+        }
+
         if (!IsActive)
         {
             return;
@@ -521,6 +534,35 @@ public sealed partial class CurtainService
             return;
         }
 
+        // A second event during the wait is the real end: the window was already hidden, and now it was destroyed.
+        if (CurtainForeground.IsCopyOfFrozenWindow(seen) && _watches.GameSilentSince is null)
+        {
+            _watches.GameIsSilent(_time.GetUtcNow());
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameGone, "the game does not answer yet; in front: " + seen.Process?.Name);
+            return;
+        }
+
+        GameLeft(game, seen);
+    }
+
+    /// <summary>The game held by the overlay answers again and gets its window back, or it does not and its window is gone after
+    /// all (D-CORTINA-PISCA-APOS-AJUSTE).</summary>
+    private void LookForSilentGame(DateTimeOffset since)
+    {
+        ForegroundWindow seen = _foreground.Read();
+        if (_live.Current.WatchedGame() is not { } game || seen.Process?.Id == game.Process.Id)
+        {
+            _watches.GameAnswers();
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameGone, "the game answers again");
+        }
+        else if (_foreground.IsPlaynite(seen) || _time.GetUtcNow() - since >= FrozenGameGrace)
+        {
+            GameLeft(game, seen);
+        }
+    }
+
+    private void GameLeft(LiveGameWindow game, ForegroundWindow seen)
+    {
         _foreground.Keep(seen);
         _live.GameWindowGone(_time.GetUtcNow());
         _watches.StopWatchingGame();

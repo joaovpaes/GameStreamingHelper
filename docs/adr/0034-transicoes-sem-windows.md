@@ -230,6 +230,16 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   administrador pode não receber o evento; **provar no AP4 com o JR2**. Provado pelo `app.log` de 2026-12-18 21:54:31
   (JR2 como administrador: `curtain#6307` e a cortina "jogo parou").
 
+### Adendo D-CORTINA-PISCA-APOS-AJUSTE (jogo que ainda não responde, 2026-12-30)
+- **Problema (`app.log` de 2026-12-29 e 2026-12-30):** depois de mudar um ajuste no overlay e fechá-lo, a cortina "jogo parou" aparecia por 0,25 s com
+  o jogo aberto.
+- **Causa:** o jogo que ficou congelado alguns segundos ainda não responde quando recebe o foco. O Windows esconde a janela dele e põe no lugar uma cópia,
+  do `dwm` (a mesma do ADR 0021, D-JANELAS-COPIA-TRAVADA), até ele responder. O gancho ouvia "a janela se escondeu".
+- **Decisão:** com a cópia do Windows à frente, o app não conclui nada e olha de novo a cada 0,25 s, por até 3 s (`CurtainService.FrozenGameGrace`). O jogo
+  voltou à frente: nada aparece, e a mesma janela segue vigiada. O Playnite à frente, um segundo aviso (a janela foi destruída) ou o fim do prazo: a
+  cortina entra como antes. O prazo existe por causa do jogo que trava ao sair, que continua coberto e com a pergunta de encerrar (CE1).
+- **Registro:** `curtain#6307` "the game does not answer yet; in front: dwm" e "the game answers again".
+
 ### Adendo D-CORTINA-FECHAR-DEMORADO (jogo que demora a sair, 2026-12-16, decisão do autor: opção A)
 - **Problema (`app.log` de 2026-12-16):** o Khazan sai cerca de 30 s depois do pedido; a cortina de fechar saía aos 5 s
   ("o jogo não fechou") e voltava como "jogo parou", já com o Playnite à vista.

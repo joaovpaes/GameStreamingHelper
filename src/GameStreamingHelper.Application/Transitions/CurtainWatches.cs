@@ -32,6 +32,14 @@ internal sealed class CurtainWatches
         _playniteGone = playniteGone;
     }
 
+    /// <summary>Since when Windows shows its own copy in the place of the game's window, which is still watched; null when it does
+    /// not.</summary>
+    public DateTimeOffset? GameSilentSince { get; private set; }
+
+    public void GameIsSilent(DateTimeOffset at) => GameSilentSince = at;
+
+    public void GameAnswers() => GameSilentSince = null;
+
     public void WatchGame(ProcessIdentity process, nint window)
     {
         StopWatchingGame();
@@ -46,6 +54,7 @@ internal sealed class CurtainWatches
 
     public void StopWatchingGame()
     {
+        GameSilentSince = null;
         _live.GameUnwatched();
         _watchingGame?.Dispose();
         _watchingGame = null;
