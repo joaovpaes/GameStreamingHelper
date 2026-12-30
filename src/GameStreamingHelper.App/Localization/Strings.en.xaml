@@ -884,6 +884,9 @@
     <sys:String x:Key="CloseAlert.NoSession">No stream right now</sys:String>
     <sys:String x:Key="CloseAlert.NoSession.Hint">Nothing was closed.</sys:String>
     <sys:String x:Key="ControllerWait.Title">Waiting for the controller to connect…</sys:String>
+    <sys:String x:Key="NewDeviceCard.Title">New device: {0}</sys:String>
+    <sys:String x:Key="NewDeviceCard.Hold">Hold</sys:String>
+    <sys:String x:Key="NewDeviceCard.HoldEnd">for {0} s to create its profile</sys:String>
     <sys:String x:Key="CloseAlert.Busy">Still closing the game</sys:String>
     <sys:String x:Key="CloseAlert.Busy.Hint">Wait for the previous request to finish.</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Name">Open the stores silently for the stream</sys:String>
@@ -1206,7 +1209,7 @@
     <sys:String x:Key="Feature.Rescue.Name">Rescue mode from Moonlight</sys:String>
     <sys:String x:Key="Feature.Rescue.Hint">For when the game, Playnite or this app gets stuck and you are away from the PC. The Sunshine settings card then offers the application "Resgate (Rescue)", which you open from Moonlight. It puts the PC back to normal, even with the app stuck, and shows a screen to open Playnite, close what got stuck or make a report. The item "Restore the PC", in Playnite's menu (in full screen, under Extensions), opens the same screen. In Moonlight, it needs the option "Set up Sunshine for this app" on. Nothing changes in Sunshine until you click Apply. Before you turn it off, click Undo.</sys:String>
     <sys:String x:Key="Feature.OfferProfile.Name">Offer a profile to a new device</sys:String>
-    <sys:String x:Key="Feature.OfferProfile.Hint">When a device with no profile of its own streams, the overlay opens with the question "Create a profile?". If you say no, the app does not ask again for that device. With no answer, it offers in up to 3 streams.</sys:String>
+    <sys:String x:Key="Feature.OfferProfile.Hint">When a device with no profile of its own streams, a card shows for 10 s and the overlay opens with the question "Create a profile?". If you say no, the app does not ask again for that device. With no answer, it offers in up to 3 streams.</sys:String>
     <!-- The assistant that sets the PC up (E5). -->
     <sys:String x:Key="Assistant.Title">Let's get everything ready</sys:String>
     <sys:String x:Key="Assistant.Subtitle">Nothing changes before you see it</sys:String>

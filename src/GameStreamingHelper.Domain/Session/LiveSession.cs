@@ -153,4 +153,7 @@ public enum LiveScreens
 
     /// <summary>The card or the icon that waits for the controller.</summary>
     ControllerWait = 8,
+
+    /// <summary>The card that offers a profile to a new device (E26).</summary>
+    NewDevice = 16,
 }

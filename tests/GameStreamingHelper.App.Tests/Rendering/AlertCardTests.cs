@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using GameStreamingHelper.Application.CloseGame;
+using GameStreamingHelper.Application.Devices;
 using GameStreamingHelper.Domain.Gamepad;
 using Shouldly;
 using Xunit;
@@ -28,6 +29,9 @@ public sealed class AlertCardTests
         ["cancelled"] = w => w.Render(new CloseGameAlertView(CloseGameAlertKind.Cancelled, LongName)),
         ["did not close"] = w => w.Render(new CloseGameAlertView(CloseGameAlertKind.Result, LongName, Result: CloseGameResult.AwaitingConfirmation, FromOverlay: true)),
         ["ending the session"] = w => w.Render(new CloseGameAlertView(CloseGameAlertKind.EndingSession)),
+        ["new device"] = w => w.RenderNewDevice(new NewDeviceCard(LongName, GamepadButtons.LeftThumb | GamepadButtons.RightThumb, 3_000)),
+        ["new device, four buttons"] = w => w.RenderNewDevice(new NewDeviceCard(
+            "Fire TV", GamepadButtons.Back | GamepadButtons.LeftShoulder | GamepadButtons.RightShoulder | GamepadButtons.Y, 2_500)),
         ["session goes on"] = w => w.Render(new CloseGameAlertView(CloseGameAlertKind.EndSessionStopped, LongName, EndSession: EndSessionResult.GameNeedsAdministrator)),
     };
 

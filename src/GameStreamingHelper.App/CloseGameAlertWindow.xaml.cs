@@ -23,7 +23,7 @@ namespace GameStreamingHelper.App;
 /// mouse does nothing to it: a click neither gives it the focus (<c>WM_MOUSEACTIVATE</c> answers "do not
 /// activate") nor is taken as a click on it (<c>WM_NCHITTEST</c> answers "transparent"). Drawn from a
 /// <see cref="CloseGameAlertView"/>; the rules of what to show are in <see cref="CloseGameAlertModel"/>. The same card also
-/// says "waiting for the controller" at the start of a stream (I33, CloseGameAlertWindow.ControllerWait.cs). Read on a phone
+/// says "waiting for the controller" at the start of a stream (I33, CloseGameAlertWindow.ControllerWait.cs) and "new device" (E26, CloseGameAlertWindow.NewDevice.cs). Read on a phone
 /// and from the sofa, over whatever is there: opaque, with the overlay's text sizes (PV9, addendum of ADR 0016).
 /// A window for each time the card shows: one that is only hidden keeps its last picture, and Windows shows it until the new one
 /// is drawn, with the name of the game closed before (D-CARTAO-FECHAR-NOME-ANTIGO).
@@ -242,7 +242,7 @@ public partial class CloseGameAlertWindow : Window
     /// Builds the card: the icon tile and the title on one line, the bar (when <paramref name="progress"/>
     /// is not null) and the hint. Cheap enough to redo 20 times a second, and only while it is on screen.
     /// </summary>
-    private void Draw(string title, Brush titleColor, string tintKey, Brush iconColor, double? progress, UIElement? hint)
+    private void Draw(string title, Brush titleColor, string tintKey, Brush iconColor, double? progress, UIElement? hint, string icon = "Icon.Power")
     {
         var heading = new TextBlock
         {
@@ -262,7 +262,7 @@ public partial class CloseGameAlertWindow : Window
             CornerRadius = (CornerRadius)FindResource("Radius.Small"),
             Padding = new Thickness((double)FindResource("Space.2")),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = Icon("Icon.Power", iconColor),
+            Child = Icon(icon, iconColor),
         };
 
         // The title takes the rest of the line and wraps: a long game name must not run past the card.

@@ -1,5 +1,6 @@
 using System.IO;
 using GameStreamingHelper.Application.Controller;
+using GameStreamingHelper.Application.Devices;
 using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Application.Transitions;
@@ -89,6 +90,10 @@ internal sealed partial class AppHost
     /// <summary>The "waiting for the controller" card's rules (I33), over the real controllers.</summary>
     internal ControllerWaitNotice CreateControllerWaitNotice() =>
         new(GamepadReader, TimeProvider.System, _diagnosticLog);
+
+    /// <summary>When the card that offers a profile to a new device shows (E26).</summary>
+    internal NewDeviceNotice CreateNewDeviceNotice() =>
+        new(NewDevice, GamepadReader, Settings, _playniteGame.GameIsOpen, TimeProvider.System, _diagnosticLog);
 
     /// <summary>The profile's own picture, when its card uses one and the file is still there.</summary>
     internal string? CardImage(ProfileCurtainSettings curtain) => curtain is { Kind: CurtainCardKind.Image, ImageFile: { } file }

@@ -58,6 +58,7 @@ public partial class App : System.Windows.Application
     private OverlayHost? _overlay;
     private CloseGameAlertHost? _closeAlert;
     private ControllerWaitHost? _controllerWait;
+    private NewDeviceCardHost? _newDeviceCard;
     private CurtainHost? _curtain;
     private SessionBackdropHost? _backdrop;
     private DesktopModeCardHost? _desktopCard;
@@ -163,6 +164,9 @@ public partial class App : System.Windows.Application
         _host.PrepareHealth();
         WireComponents();
         StartTrayStateTimer();
+
+        // Before the overlay, to hear of it first.
+        _newDeviceCard = new NewDeviceCardHost(_host, Dispatcher);
 
         // The combo fires on a background thread; the window must open on this one.
         var overlay = new OverlayHost(_host);
@@ -275,6 +279,7 @@ public partial class App : System.Windows.Application
         _overlay?.Close();
         _closeAlert?.Close();
         _controllerWait?.Close();
+        _newDeviceCard?.Close();
         _curtain?.Dispose();
         _backdrop?.Dispose();
         _desktopCard?.Close();

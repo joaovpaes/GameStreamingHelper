@@ -884,6 +884,9 @@
     <sys:String x:Key="CloseAlert.NoSession">Sem transmissão no momento</sys:String>
     <sys:String x:Key="CloseAlert.NoSession.Hint">Nada foi fechado.</sys:String>
     <sys:String x:Key="ControllerWait.Title">Aguardando conexão com o Controle…</sys:String>
+    <sys:String x:Key="NewDeviceCard.Title">Aparelho novo: {0}</sys:String>
+    <sys:String x:Key="NewDeviceCard.Hold">Segure</sys:String>
+    <sys:String x:Key="NewDeviceCard.HoldEnd">por {0} s para criar o perfil dele</sys:String>
     <sys:String x:Key="CloseAlert.Busy">Ainda fechando o jogo</sys:String>
     <sys:String x:Key="CloseAlert.Busy.Hint">Espere o pedido anterior terminar.</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Name">Abrir as lojas em silêncio na transmissão</sys:String>
@@ -1206,7 +1209,7 @@
     <sys:String x:Key="Feature.Rescue.Name">Modo resgate pelo Moonlight</sys:String>
     <sys:String x:Key="Feature.Rescue.Hint">Para quando o jogo, o Playnite ou este app trava e você está longe do PC. O cartão Configuração do Sunshine passa a oferecer o aplicativo "Resgate (Rescue)", que você abre pelo Moonlight. Ele devolve o PC ao normal, mesmo com o app travado, e mostra uma tela para abrir o Playnite, fechar o que travou ou gerar um relatório. O item "Restaurar o PC", no menu do Playnite (em tela cheia, dentro de Extensões), abre a mesma tela. No Moonlight, precisa da opção "Ajustar o Sunshine para este app" ligada. Nada muda no Sunshine até você clicar em Aplicar. Antes de desligar, clique em Desfazer.</sys:String>
     <sys:String x:Key="Feature.OfferProfile.Name">Propor um perfil ao aparelho novo</sys:String>
-    <sys:String x:Key="Feature.OfferProfile.Hint">Quando um aparelho sem perfil próprio transmite, o overlay já abre com a pergunta "Criar um perfil?". Se você disser não, o app não pergunta de novo para aquele aparelho. Sem resposta, ele propõe em até 3 transmissões.</sys:String>
+    <sys:String x:Key="Feature.OfferProfile.Hint">Quando um aparelho sem perfil próprio transmite, aparece um cartão por 10 s e o overlay já abre com a pergunta "Criar um perfil?". Se você disser não, o app não pergunta de novo para aquele aparelho. Sem resposta, ele propõe em até 3 transmissões.</sys:String>
     <!-- The assistant that sets the PC up (E5). -->
     <sys:String x:Key="Assistant.Title">Vamos deixar tudo pronto</sys:String>
     <sys:String x:Key="Assistant.Subtitle">Nada é alterado sem você ver antes</sys:String>
