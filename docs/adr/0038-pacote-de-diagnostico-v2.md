@@ -73,7 +73,7 @@ presentes, o resumo aponta o erro injetado e nenhum dado sensível dos exemplos 
   do serviço do Sunshine. Pacote novo: `System.Diagnostics.EventLog` (Microsoft, MIT), embutido; sem pré-requisito novo.
 - T9c em 2 PRs (limite de tamanho): parte 1, botão na tela Log e a lista do que foi ocultado (contagem por tipo; o
   arquivo fica no PC, nada é enviado); parte 2, bandeja e overlay. O gatilho do **modo resgate** vai com o E13 (0.3),
-  porque o modo resgate ainda não existe.
+  porque o modo resgate ainda não existe (feito no E13c, em 2026-12-30).
 - Este ADR passa a "aceita" quando o T9d for mesclado.
 
 ## Adendo (2026-12-05, aceito pelo autor): fechamento do T9 e limites declarados

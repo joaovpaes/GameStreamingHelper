@@ -64,6 +64,7 @@ BringWindowToTop
 GetCurrentThreadId
 
 // DesktopWindows/WindowsDesktopWindowList.cs (the overlay's Windows screen: windows like Alt+Tab)
+IsHungAppWindow
 GetWindow
 GetWindowLong
 GetWindowText

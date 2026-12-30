@@ -1,12 +1,51 @@
+using System.Diagnostics;
 using GameStreamingHelper.Infrastructure.DesktopWindows;
 using Shouldly;
 using Xunit;
 
 namespace GameStreamingHelper.Infrastructure.Tests.DesktopWindows;
 
-/// <summary>The window list reads only; these tests never touch a real window.</summary>
+/// <summary>The window list reads only; these tests never touch a window that is not theirs.</summary>
 public class WindowsDesktopWindowListTests
 {
+    /// <summary>A real one, out of the screen, whose program sleeps. Windows takes about 5 s to give up on it.</summary>
+    [Fact]
+    public async Task A_window_that_stopped_answering_is_told_apart()
+    {
+        string title = "sh stuck " + Guid.NewGuid().ToString("N");
+        string script = "Add-Type -AssemblyName System.Windows.Forms; $form = New-Object System.Windows.Forms.Form -Property "
+            + $"@{{ Text = '{title}'; StartPosition = 'Manual'; Left = -9000; Top = -9000 }}; "
+            + "$form.Show(); 1..100 | ForEach-Object { [System.Windows.Forms.Application]::DoEvents(); [System.Threading.Thread]::Sleep(20) }; "
+            + "[System.Threading.Thread]::Sleep(120000)";
+        using var program = Process.Start(new ProcessStartInfo("powershell.exe") { CreateNoWindow = true, ArgumentList = { "-NoProfile", "-Command", script } })!;
+        try
+        {
+            (await SeenAsync(title, notResponding: false)).ShouldBeTrue("it answered at first");
+            (await SeenAsync(title, notResponding: true)).ShouldBeTrue("and then it stopped");
+        }
+        finally
+        {
+            program.Kill(entireProcessTree: true);
+        }
+    }
+
+    private static async Task<bool> SeenAsync(string title, bool notResponding)
+    {
+        var list = new WindowsDesktopWindowList();
+        var limit = Stopwatch.StartNew();
+        while (limit.Elapsed < TimeSpan.FromSeconds(60))
+        {
+            if (list.List().Any(window => window.Title == title && window.NotResponding == notResponding))
+            {
+                return true;
+            }
+
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        return false;
+    }
+
     [Fact]
     public void Listar_nao_falha_nao_traz_o_proprio_processo_e_so_janelas_com_titulo()
     {
