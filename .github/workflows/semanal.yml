@@ -170,9 +170,11 @@ jobs:
           dotnet test tests/GameStreamingHelper.Infrastructure.Tests -c Release
           --filter "FullyQualifiedName~ComponentTrialTests" --logger "console;verbosity=detailed"
 
-      # Over the Sunshine that the step before installed: changed by the published auxiliary and put back (ADR 0017, section 12).
+      # Over the Sunshine that the step before installed: changed by the published auxiliary and put back (ADR 0017, section 12). Also when only
+      # another program could not be downloaded: this one says so when Sunshine is what is missing.
       - name: Set up Sunshine and undo it
         id: sunshine
+        if: success() || steps.trial.outcome == 'failure'
         continue-on-error: ${{ github.event_name != 'pull_request' }}
         env:
           GSH_COMPONENT_TRIAL: "1"

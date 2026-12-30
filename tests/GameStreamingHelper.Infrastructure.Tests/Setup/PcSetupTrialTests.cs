@@ -30,6 +30,7 @@ public sealed class PcSetupTrialTests
         string programs = Directory.CreateDirectory(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameStreamingHelper", "bin")).FullName;
         await File.WriteAllTextAsync(Path.Combine(programs, "GameStreamingHelper.Trigger.exe"), "x", token);
+        await File.WriteAllTextAsync(Path.Combine(programs, "GameStreamingHelper.LaunchWait.exe"), "x", token);
         using var downloads = new ComponentDownloads();
         var administrator = new AdministratorInstaller(auxiliary);
         var together = new TogetherInstaller(administrator, administrator);
@@ -46,6 +47,8 @@ public sealed class PcSetupTrialTests
         after.CanUndo.ShouldBeTrue();
         after.HasViGEmBus.ShouldBeTrue();
         after.Files!.Apps.ShouldNotBeNull("Sunshine wrote its first list before the change");
+        after.Files.Apps.ShouldContain("--playnite", customMessage: "its own list opens no Playnite");
+        after.Files.Apps.ShouldContain("Steam", customMessage: "what was there stays");
         SunshineSetup.Plan(after.Files.Conf, after.Files.Apps, programs, SunshineParts.All)!.Changes.ShouldBeEmpty("everything asked for is there");
         Directory.GetFileSystemEntries(Path.Combine(programFiles, "GameStreamingHelper")).Select(Path.GetFileName).ShouldBe(["sunshine"], "only what undoing needs");
 

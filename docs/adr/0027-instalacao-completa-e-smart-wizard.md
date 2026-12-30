@@ -207,9 +207,11 @@ Conferido no código do Sunshine v2026.914 (`process.cpp`) e no do Playnite (`Cm
    - **Passar pelo porteiro:** o aplicativo que abre a tela cheia do Playnite direto ganha o porteiro na frente, com o mesmo caminho. Sem ele, com o Playnite já
      aberto, a transmissão não acaba quando o Playnite fecha (ADR 0062). Comando de administrador, comando com variável e o modo janela com `--startfullscreen` ficam
      como estão.
-   - Os comandos do Trigger no aplicativo novo vêm da parte **Comandos**, que já existia.
+   - O aplicativo novo já nasce com os comandos do Trigger. As duas coisas são uma escolha só: sem eles, nenhum perfil seria aplicado.
+   - **Quando não dá para criar**, o cartão diz por quê: falta o Playnite, ou o nome já é de um aplicativo que abre outra coisa.
 2. **`--hidesplashscreen` fica de fora:** a cortina já cobre a abertura, e esse caminho nunca foi testado com ela.
-3. **Desfazer** tira o aplicativo criado só se ele ainda está como o app deixou.
+3. **Desfazer** tira o aplicativo criado só se ele ainda abre o Playnite do mesmo jeito e não tem comando da pessoa. O porteiro só sai da frente de um Playnite que
+   ainda existe: sem ele, o Sunshine não abriria a transmissão (P3).
 4. **Só com o Playnite no PC** ou marcado para instalar. Se a instalação dele falhar, o aplicativo não é criado.
 5. **O Resgate não é criado no E22.** Ele abriria `--rescue`, que só passa a existir no E13. Um item no Moonlight que não faz nada seria um defeito. O E13 o acrescenta
    por este mesmo caminho.

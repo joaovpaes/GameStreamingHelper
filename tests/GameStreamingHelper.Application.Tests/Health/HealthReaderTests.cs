@@ -29,7 +29,7 @@ public sealed class HealthReaderTests
     private readonly FakePc _pc = new();
     private readonly UpdateLog _log = new();
     private AppSettings? _settings = AppSettings.CreateDefault() with { SunshineLogPath = Log };
-    private Func<SunshineSetupState?> _sunshine = () => new SunshineSetupState(SunshineStanding.Ready, [], HasPlaynite: true);
+    private Func<SunshineSetupState?> _sunshine = () => new SunshineSetupState(SunshineStanding.Ready, [], OpensPlaynite: true);
     private Func<bool> _isTriggerGone = () => false;
 
     [Fact]

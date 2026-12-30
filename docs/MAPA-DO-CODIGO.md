@@ -135,7 +135,7 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
 - `P/SunshineSetup.cs`: a menor mudança em `sunshine.conf` e `apps.json`, e como desfazê-la; a mesma regra para o app e para o auxiliar de administrador.
   Só trabalha com textos; não lê nem grava arquivo
 - `P/SunshineChange.cs`: uma mudança, com antes e depois; `P/SunshineOptions.cs`: o `sunshine.conf` lido como o Sunshine lê;
-  `P/SunshineProgramText.cs`: Trigger e porteiro dentro de um comando; `P/JsonSpan.cs`: onde cada valor está escrito no JSON
+  `P/SunshineSetup.Playnite.cs`: o aplicativo que abre o Playnite, criado ou posto atrás do porteiro (E22b); `P/SunshineProgramText.cs`: Trigger e porteiro dentro de um comando; `P/JsonSpan.cs`: onde cada valor está escrito no JSON
 - `El/Sunshine/SunshineChanger.cs`: grava e desfaz como administrador, só pelo aviso do Windows; `El/Sunshine/WindowsSunshineService.cs`: para e liga o Sunshine;
   `P/SunshineSetupContract.cs`: o combinado entre os dois lados
 - `D/Monitoring/SunshineEncoderRule.cs`: se o Sunshine usa a placa AMD, pelo log dele; só então o ajuste de vídeo é recomendado (S-VALOR-AMD);

@@ -30,7 +30,7 @@ public sealed class PcSetupRequestTests
     {
         string arguments = PcSetupRequest.ArgumentsFor(Sid, _components, seen: null, SunshineParts.All);
 
-        arguments.ShouldBe($"set-up-pc {Sid} new sunshine rtss screen commands controller log video");
+        arguments.ShouldBe($"set-up-pc {Sid} new sunshine rtss screen app commands controller log video");
         PcSetupContract.Read(arguments.Split(' ')[1..])!.Fingerprint.ShouldBeNull();
     }
 

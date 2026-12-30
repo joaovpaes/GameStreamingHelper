@@ -4,6 +4,7 @@ using System.Security.Principal;
 using GameStreamingHelper.Application.Sunshine;
 using GameStreamingHelper.Domain.Monitoring;
 using GameStreamingHelper.Infrastructure.Diagnostics;
+using GameStreamingHelper.Infrastructure.Launcher;
 using GameStreamingHelper.Infrastructure.Monitoring;
 using GameStreamingHelper.Infrastructure.Programs;
 using GameStreamingHelper.Protocol;
@@ -19,14 +20,20 @@ namespace GameStreamingHelper.Infrastructure.Sunshine;
 /// <param name="servicePath">The program of the service of Sunshine; only the tests give another one.</param>
 /// <param name="programFiles">Program Files; only the tests give another one.</param>
 /// <param name="hasViGEmBus">Whether ViGEmBus is on the PC; only the tests give another one.</param>
+/// <param name="hasPlaynite">Whether the gate would find a Playnite; only the tests give another one.</param>
 public sealed class WindowsSunshineConfiguration(
-    string? auxiliary = null, Func<string?>? servicePath = null, string? programFiles = null, Func<bool>? hasViGEmBus = null) : ISunshineConfiguration
+    string? auxiliary = null,
+    Func<string?>? servicePath = null,
+    string? programFiles = null,
+    Func<bool>? hasViGEmBus = null,
+    Func<bool>? hasPlaynite = null) : ISunshineConfiguration
 {
     private const string ServiceKey = @"SYSTEM\CurrentControlSet\Services\" + SunshineSetupContract.ServiceName;
 
     private readonly string _auxiliary = auxiliary ?? Path.Combine(AppContext.BaseDirectory, ElevatedCloseContract.ExecutableName);
     private readonly Func<string?> _servicePath = servicePath ?? ServicePath;
     private readonly Func<bool> _hasViGEmBus = hasViGEmBus ?? (() => new WindowsSystemFactsReader().VirtualGamepadDriver() is { Installed: true });
+    private readonly Func<bool> _hasPlaynite = hasPlaynite ?? (() => WindowsPlayniteLocator.ForThisPerson().Find() is not null);
     private readonly string _programFiles = programFiles ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
 
     /// <summary>Where Sunshine writes its log; null when there is no Sunshine this app can set up.</summary>
@@ -42,7 +49,8 @@ public sealed class WindowsSunshineConfiguration(
         }
 
         var files = Read(config);
-        return new SunshineLook(IsInstalled: true, files, File.Exists(record), files is not null && UsesAmd(config, files.Conf), _hasViGEmBus());
+        return new SunshineLook(
+            IsInstalled: true, files, File.Exists(record), files is not null && UsesAmd(config, files.Conf), _hasViGEmBus(), _hasPlaynite());
     }
 
     public Task<SunshineSetupResult> ApplyAsync(SunshineFiles files, SunshineParts parts, CancellationToken cancellationToken) =>

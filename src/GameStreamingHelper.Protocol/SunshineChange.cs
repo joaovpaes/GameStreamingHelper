@@ -21,7 +21,11 @@ public enum SunshineParts
     /// <summary>How much Sunshine writes in its log: the app reads there how a session ends (ADR 0004).</summary>
     Log = 16,
 
-    All = Screen | Commands | Video | Controller | Log,
+    /// <summary>The application that opens Playnite: made when there is none, and put through the gate (E22). Only asked for with Playnite on
+    /// the PC.</summary>
+    App = 32,
+
+    All = Screen | Commands | Video | Controller | Log | App,
 }
 
 /// <summary>What is changed.</summary>
@@ -35,6 +39,9 @@ public enum SunshineChangeKind
 
     /// <summary>The command of an application.</summary>
     Command,
+
+    /// <summary>An application that was not there. After is its command.</summary>
+    Application,
 }
 
 /// <summary>One change in the configuration of Sunshine: enough to show it to the person, and to undo it later.</summary>
@@ -46,6 +53,7 @@ public enum SunshineChangeKind
 /// <param name="UndoAfter">For a preparation, how Undo is after.</param>
 /// <param name="WasElevated">For a preparation, whether it ran as administrator. After the change it never does, not even undone: any program
 /// of the person can change the file it runs (ADR 0028, section 2).</param>
+/// <param name="IsOfNewApp">For a preparation, whether it came with an application the app made: the person chooses both together.</param>
 public sealed record SunshineChange(
     SunshineChangeKind Kind,
     string? Name,
@@ -53,7 +61,8 @@ public sealed record SunshineChange(
     string? After,
     string? UndoBefore = null,
     string? UndoAfter = null,
-    bool WasElevated = false)
+    bool WasElevated = false,
+    bool IsOfNewApp = false)
 {
     /// <summary>A preparation that was not there.</summary>
     public bool IsNew => Kind == SunshineChangeKind.Preparation && Before is null && UndoBefore is null;

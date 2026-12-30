@@ -30,8 +30,15 @@ try
         }
 
         program = found;
-        // Sunshine starts the gate in the gate's own folder. What Playnite opens would inherit it, and keep the folder in use.
-        Environment.CurrentDirectory = Path.GetDirectoryName(found)!;
+    }
+
+    // An application of Sunshine with no folder of its own begins in the one of its command: the gate's. What Playnite opens would inherit it,
+    // and keep it in use.
+    if (Path.IsPathFullyQualified(program)
+        && File.Exists(program)
+        && Path.TrimEndingDirectorySeparator(Environment.CurrentDirectory).Equals(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory), StringComparison.OrdinalIgnoreCase))
+    {
+        Environment.CurrentDirectory = Path.GetDirectoryName(program)!;
     }
 
     using var target = new WindowsLaunchWaitTarget(program, args[1..]);

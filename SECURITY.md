@@ -71,7 +71,8 @@ where a vulnerability matters most:
 - **Changing the configuration of Sunshine** (ADR 0017, section 12). Only when the user clicks, and through UAC: the auxiliary, in its modes
   `set-up-sunshine` and `undo-sunshine`, receives fixed names and a fingerprint of the two files the user saw, never a path, a value or a
   command. It finds Sunshine by its Windows service, only inside Program Files, works out the change by itself, and writes only that:
-  Sunshine's screen options off, the commands of the Trigger and of the gate, never as administrator, and a few options with fixed values
+  Sunshine's screen options off, the commands of the Trigger and of the gate, never as administrator, one application named Playnite that opens
+  the gate, when there is none, and a few options with fixed values
   (video of an AMD card, virtual controller, level of the log). The list used to undo is in a folder
   only administrators can write in. The scheduled task above cannot reach these modes. Anything that makes it write something else, elsewhere,
   or a command that runs as administrator, is in scope, also when undoing: a Trigger that once ran as administrator does not go back to it.
@@ -164,8 +165,8 @@ importam principalmente:
 - **Mudar a configuração do Sunshine** (ADR 0017, seção 12). Só quando o usuário clica, e pelo UAC: o auxiliar, nos modos `set-up-sunshine` e
   `undo-sunshine`, recebe nomes fixos e a impressão dos dois arquivos que o usuário viu, nunca um caminho, um valor ou um comando. Ele acha o
   Sunshine pelo serviço do Windows, só dentro de Program Files, calcula a mudança sozinho e grava só ela: as opções de tela do Sunshine
-  desligadas, os comandos do Trigger e do porteiro, nunca como administrador, e algumas opções com valores fixos (vídeo de placa AMD, controle
-  virtual, nível do log). A lista usada para desfazer fica numa pasta onde só administradores gravam. A tarefa agendada acima não alcança estes modos. Qualquer forma de fazê-lo gravar outra coisa, em outro lugar, ou um
+  desligadas, os comandos do Trigger e do porteiro, nunca como administrador, um aplicativo chamado Playnite que abre o porteiro, quando não há nenhum, e algumas
+  opções com valores fixos (vídeo de placa AMD, controle virtual, nível do log). A lista usada para desfazer fica numa pasta onde só administradores gravam. A tarefa agendada acima não alcança estes modos. Qualquer forma de fazê-lo gravar outra coisa, em outro lugar, ou um
   comando que rode como administrador, está no escopo, também ao desfazer: um Trigger que rodava como administrador não volta a rodar assim.
   Conhecido e aceito: qualquer programa rodando como você pode mostrar esse mesmo aviso do UAC.
 - **Os dois de uma vez, para o assistente** (ADR 0017, seção 13). O modo `set-up-pc` do auxiliar faz os dois itens acima, um depois do outro, com um

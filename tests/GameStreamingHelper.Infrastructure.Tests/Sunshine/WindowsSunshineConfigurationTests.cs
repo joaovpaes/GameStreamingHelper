@@ -12,6 +12,7 @@ public sealed class WindowsSunshineConfigurationTests : IDisposable
     private readonly string _programFiles = Directory.CreateTempSubdirectory("gsh-program-files-").FullName;
     private readonly string _config;
     private bool _hasViGEmBus;
+    private bool _hasPlaynite;
 
     public WindowsSunshineConfigurationTests() => _config = Directory.CreateDirectory(Path.Combine(_programFiles, "Sunshine", "config")).FullName;
 
@@ -90,6 +91,9 @@ public sealed class WindowsSunshineConfigurationTests : IDisposable
         Look().HasViGEmBus.ShouldBeFalse();
         _hasViGEmBus = true;
         Look().HasViGEmBus.ShouldBeTrue();
+        Look().HasPlaynite.ShouldBeFalse();
+        _hasPlaynite = true;
+        Look().HasPlaynite.ShouldBeTrue();
     }
 
     [Fact]
@@ -103,5 +107,5 @@ public sealed class WindowsSunshineConfigurationTests : IDisposable
 
     private SunshineLook Look() => Look($"\"{_programFiles}\\Sunshine\\tools\\sunshinesvc.exe\"");
 
-    private SunshineLook Look(string? service) => new WindowsSunshineConfiguration("missing.exe", () => service, _programFiles, () => _hasViGEmBus).Look();
+    private SunshineLook Look(string? service) => new WindowsSunshineConfiguration("missing.exe", () => service, _programFiles, () => _hasViGEmBus, () => _hasPlaynite).Look();
 }

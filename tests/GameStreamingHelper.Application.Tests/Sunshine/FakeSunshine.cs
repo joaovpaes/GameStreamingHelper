@@ -13,12 +13,15 @@ internal sealed class FakeSunshine(string programs) : ISunshineConfiguration
 
     public bool IsInstalled { get; set; } = true;
 
-    /// <summary>Null when they cannot be read.</summary>
-    public SunshineFiles? Files { get; set; } = new(RestIsReady, """{"apps":[]}""");
+    /// <summary>All set, until a test says otherwise. Null when they cannot be read.</summary>
+    public SunshineFiles? Files { get; set; } = new(
+        RestIsReady, SunshineSetup.Plan(string.Empty, """{"apps":[]}""", programs.Length > 0 ? programs : @"C:\bin", SunshineParts.App)!.Apps);
 
     public bool UsesAmd { get; set; }
 
     public bool HasViGEmBus { get; set; } = true;
+
+    public bool HasPlaynite { get; set; } = true;
 
     /// <summary>What the auxiliary was asked for.</summary>
     public List<string> Asked { get; } = [];
@@ -31,7 +34,7 @@ internal sealed class FakeSunshine(string programs) : ISunshineConfiguration
     /// <summary>Holds the answer until it is set.</summary>
     public TaskCompletionSource? Hold { get; set; }
 
-    public SunshineLook Look() => new(IsInstalled, IsInstalled ? Files : null, IsInstalled && _done.Count > 0, UsesAmd, HasViGEmBus);
+    public SunshineLook Look() => new(IsInstalled, IsInstalled ? Files : null, IsInstalled && _done.Count > 0, UsesAmd, HasViGEmBus, HasPlaynite);
 
     public Task<SunshineSetupResult> ApplyAsync(SunshineFiles files, SunshineParts parts, CancellationToken cancellationToken) =>
         RunAsync("apply " + parts, files, () =>
