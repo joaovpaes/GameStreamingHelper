@@ -207,8 +207,7 @@ public sealed partial class TriggerChannelHandler : IDisposable
         {
             // The launcher has nothing to change mid-session; running it again would only
             // wait its delay for no reason.
-            var modulesToLeave = new HashSet<string>(StringComparer.Ordinal) { LauncherModule.ModuleId, SilentLaunchersModule.ModuleId };
-            var result = await _orchestrator.ChangeAsync(active, modulesToLeave, sessionId, serverLifetime).ConfigureAwait(false);
+            var result = await _orchestrator.ChangeAsync(active, LauncherModule.WithItsStores, sessionId, serverLifetime).ConfigureAwait(false);
 
             string errorText = result.ErrorMessage is { } error ? ", error: " + error : string.Empty;
             _log.Write(

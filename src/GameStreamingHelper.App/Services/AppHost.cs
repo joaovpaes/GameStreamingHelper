@@ -236,7 +236,9 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
     /// (docs/adr/0028-instalador-e-atualizacao-com-velopack.md, section 4), or the rescue mode took its place. True when all of it went
     /// back.</summary>
     /// <param name="progress">Told of each part; only the rescue mode listens (docs/adr/0027-instalacao-completa-e-smart-wizard.md, E13).</param>
-    internal static async Task<bool> PutPcBackAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken, IPcBackProgress? progress = null)
+    /// <param name="keepsPlaynite">Playnite, which the session would close, stays open.</param>
+    internal static async Task<bool> PutPcBackAsync(
+        IDiagnosticLog diagnosticLog, CancellationToken cancellationToken, IPcBackProgress? progress = null, bool keepsPlaynite = false)
     {
         var host = await BuildAsync(
             diagnosticLog,
@@ -246,7 +248,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             cancellationToken,
             new GoneBackdrop(),
             restoreOnly: true,
-            progress).ConfigureAwait(false);
+            progress,
+            keepsPlaynite).ConfigureAwait(false);
         await host.DisposeAsync().ConfigureAwait(false);
         return host.RestoreNotices.Count == 0;
     }
@@ -263,6 +266,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
     /// file, and the sign for "offline".</param>
     /// <param name="restoreOnly">Set only by <see cref="PutPcBackAsync"/>: nothing is left listening or watching.</param>
     /// <param name="progress">Told as what a stream left is undone.</param>
+    /// <param name="keepsPlaynite">What a stream left is undone, but Playnite stays open.</param>
     private static async Task<AppHost> BuildAsync(
         IDiagnosticLog diagnosticLog,
         IGamepadReader? uiTestGamepad,
@@ -271,7 +275,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         CancellationToken cancellationToken,
         ISessionBackdrop? backdrop = null,
         bool restoreOnly = false,
-        IPcBackProgress? progress = null)
+        IPcBackProgress? progress = null,
+        bool keepsPlaynite = false)
     {
         bool offline = offlineSettings is not null;
         List<string> problems = [];
@@ -411,7 +416,9 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
 
         // A session left behind by a crash or a reboot is put back before anything can
         // start a new one. The status reader then shows whatever could not be undone.
-        var restore = await orchestrator.RestoreAsync(cancellationToken).ConfigureAwait(false);
+        var restore = await (keepsPlaynite
+            ? orchestrator.RestoreAsync(LauncherModule.WithItsStores, cancellationToken)
+            : orchestrator.RestoreAsync(cancellationToken)).ConfigureAwait(false);
         // The panel shows plain-words notices; the technical detail of the settings and of the
         // restore goes to the log and the report only.
         problems.AddRange(restore.Problems);

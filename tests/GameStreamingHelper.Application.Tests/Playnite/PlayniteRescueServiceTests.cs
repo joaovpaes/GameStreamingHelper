@@ -17,6 +17,8 @@ public class PlayniteRescueServiceTests
     private readonly List<PlayniteRescueResult> _reported = [];
     private int _restores;
     private bool _restoreOk = true;
+    private int _rescues;
+    private bool _rescueOpens;
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -29,7 +31,12 @@ public class PlayniteRescueServiceTests
             _restores++;
             return Task.FromResult(_restoreOk);
         },
-        _reported.Add);
+        _reported.Add,
+        () =>
+        {
+            _rescues++;
+            return _rescueOpens;
+        });
 
     [Fact]
     public async Task Sem_pedido_nao_faz_nada()
@@ -63,6 +70,19 @@ public class PlayniteRescueServiceTests
         _reported.ShouldBe([PlayniteRescueResult.Failed]);
     }
 
+    // E13f: the rescue mode has a screen of its own to say how it went.
+    [Fact]
+    public async Task Com_o_modo_resgate_e_ele_que_devolve_o_PC_e_avisa()
+    {
+        _request.Pending = _now;
+        _rescueOpens = true;
+
+        (await NewService().HandleAsync(Token)).ShouldBe(PlayniteRescueResult.RescueOpened);
+
+        _restores.ShouldBe(0);
+        _reported.ShouldBeEmpty();
+    }
+
     [Theory]
     [InlineData(-121)]
     [InlineData(-3600)]
@@ -74,6 +94,7 @@ public class PlayniteRescueServiceTests
         (await NewService().HandleAsync(Token)).ShouldBe(PlayniteRescueResult.Ignored);
 
         _restores.ShouldBe(0);
+        _rescues.ShouldBe(0);
         _request.Pending.ShouldBeNull();
         _reported.ShouldBeEmpty();
     }

@@ -30,7 +30,12 @@ public sealed class WindowsRescueWork(
     private InstanceLock? _onlyCopy;
 
     /// <summary>As Windows opens it at sign-in. Not from its own folder, which could not be updated then (docs/plano/s5-resultado.md).</summary>
-    public static ProcessStartInfo InTheTray(string appPath) => new(appPath, WindowsStartupRegistration.MinimizedArgument)
+    public static ProcessStartInfo InTheTray(string appPath) => Opening(appPath, WindowsStartupRegistration.MinimizedArgument);
+
+    /// <summary>The rescue mode, asked from Playnite's menu.</summary>
+    public static ProcessStartInfo FromPlaynite(string appPath) => Opening(appPath, $"{RescueRequest.Flag} {RescueRequest.FromPlayniteFlag}");
+
+    private static ProcessStartInfo Opening(string appPath, string arguments) => new(appPath, arguments)
     {
         UseShellExecute = true,
         WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),

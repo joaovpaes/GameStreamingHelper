@@ -9,10 +9,11 @@
 #   3. Exit (E48f): the app (--ui-test --ui-test-stop exit) leaves through the tray's Exit with the overlay open
 #      and the game frozen; the closing app lets the game go (adr0019-pr-i1-pausa-2 passo 5; q3 passo 3).
 #   4. Rescue mode (E13, ADR 0027): the app stops answering (all of its threads suspended) with a stream on and the
-#      game frozen. "--rescue" ends it, lets the game go, undoes the session and opens the app again; a second
-#      "--rescue", now with a healthy app, makes that one leave by itself.
+#      game frozen. "--rescue" ends it, lets the game go, undoes the session and opens the app again. In another stream,
+#      "--rescue --from-playnite" makes a healthy app leave by itself and does not close Playnite.
 #   5. The same from Moonlight, only with -GateExe (the published gate) and alone: the gate opens the rescue mode outside
 #      the group of the stream, as Sunshine's, so ending the stream in the middle does not cut it short.
+#   6. The item of Playnite's menu (E13f): the file of the extension opens the rescue mode, with the switch on.
 # The stream asks for nothing (a profile that leaves the screen alone): the runner's display is never touched.
 # It writes under %LOCALAPPDATA%\GameStreamingHelper: only run it on a disposable machine (the CI runner).
 param(
@@ -30,6 +31,9 @@ $appLog = Join-Path $data 'logs\app.log'
 $result = Join-Path $data 'diagnosticos\ui-test.json'
 $snapshot = Join-Path $data 'state\current-session.json'
 $paused = Join-Path $data 'state\paused.json'
+$settings = Join-Path $data 'settings.json'
+$request = Join-Path $data 'playnite-rescue.json'
+$settingsBefore = $false
 $gameName = [System.IO.Path]::GetFileNameWithoutExtension($GameExe)
 
 function Assert-That([bool]$Condition, [string]$Message) {
@@ -89,8 +93,8 @@ function Suspend-All($Process) {
 }
 
 # Runs the rescue mode to its end, with no screen, and returns the app it left open.
-function Invoke-Rescue([int]$OldId) {
-    $rescue = Start-Process $AppExe -ArgumentList '--rescue', '--no-screen' -PassThru
+function Invoke-Rescue([int]$OldId, [string[]]$More = @()) {
+    $rescue = Start-Process $AppExe -ArgumentList (@('--rescue', '--no-screen') + $More) -PassThru
     $null = $rescue.Handle
     Assert-That ($rescue.WaitForExit(90000)) 'rescue: it ended by itself'
     Assert-That ($rescue.ExitCode -eq 0) "rescue: nothing failed ($($rescue.ExitCode))"
@@ -270,9 +274,31 @@ try {
     $restoredAt = [array]::FindIndex($lines, [Predicate[string]] { param($l) $l -match 'restore start:' })
     Assert-That ($resumedAt -ge 0 -and $restoredAt -gt $resumedAt) 'rescue: the game was let go before the PC went back'
 
+    # From Playnite's menu (E13f), in a stream and with a healthy app: Playnite, which the session would close, stays open.
+    Stop-Leftovers
+    $app = Start-FrozenStream 'hold'
     $before = Get-LogLength
-    $null = Invoke-Rescue $app.Id
-    Assert-That (@(Get-NewLog $before | Where-Object { $_ -match 'TakeOver: Done \(Left\)' }).Count -eq 1) 'rescue: a healthy app left by itself'
+    $null = Invoke-Rescue $app.Id '--from-playnite'
+    $lines = Get-NewLog $before
+    Assert-That (@($lines | Where-Object { $_ -match 'TakeOver: Done \(Left\)' }).Count -eq 1) 'rescue: a healthy app left by itself'
+    Assert-That (@($lines | Where-Object { $_ -match 'restore start:.*leaving: \[launcher, silent-launchers\]' }).Count -eq 1) 'rescue: Playnite was left alone'
+    Assert-That (-not (Test-Path $snapshot)) 'rescue: the session was undone all the same'
+    Stop-Leftovers
+
+    # --- 6. The item of Playnite's menu opens it, with the switch on (E13f) ----------------------------------
+    $settingsBefore = if (Test-Path $settings) { Get-Content $settings -Raw -Encoding utf8 } else { $null }
+    '{ "schemaVersion": 3, "features": { "flags": { "app.rescue": true } } }' | Set-Content $settings -Encoding utf8
+    $app = Start-AppNormally
+    $before = Get-LogLength
+    # Written elsewhere and put in place at once, as the extension does.
+    Set-Content "$request.tmp" ('{"schemaVersion":1,"at":"' + (Get-Date).ToUniversalTime().ToString('o') + '"}') -Encoding ascii
+    Move-Item "$request.tmp" $request -Force
+    Assert-That (Wait-Until { $null -ne (Get-RescueScreen) } 20) 'menu: the screen of the rescue mode is there'
+    Assert-That (Wait-Until { @(Get-NewLog $before | Where-Object { $_ -match 'App: Done \(Open\)' }).Count -eq 1 } 60) 'menu: the PC is back'
+    Assert-That ($app.HasExited) 'menu: the app that was open left'
+    Assert-That (-not (Test-Path $request)) 'menu: the request was used up'
+    Assert-That ((Get-RescueScreen).CloseMainWindow()) 'menu: the screen was closed'
+    Assert-That (Wait-Until { @(Get-Process GameStreamingHelper).Count -eq 1 } 20) 'menu: only the new app stays open'
 }
 catch {
     if (Test-Path $appLog) {
@@ -282,5 +308,8 @@ catch {
 }
 finally {
     Stop-Leftovers
+    # False: it was not touched.
+    if ($null -eq $settingsBefore) { Remove-Item $settings -ErrorAction SilentlyContinue }
+    elseif ($settingsBefore -is [string]) { Set-Content $settings $settingsBefore -Encoding utf8 -NoNewline }
     if ($null -eq $werBefore) { Remove-ItemProperty $werKey -Name Disabled } else { Set-ItemProperty $werKey -Name Disabled -Value $werBefore }
 }
