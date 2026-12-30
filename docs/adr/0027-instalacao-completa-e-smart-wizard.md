@@ -256,7 +256,7 @@ Conferido no código do Sunshine v2026.914 (`process.cpp`) e no do app.
 
 **Divisão (um PR por parte):**
 - **E13a:** o motor: assumir o lugar do app, soltar, devolver e reabrir, ainda sem tela.
-- **E13b:** a tela, pelo controle.
+- **E13b:** a tela, pelo controle. Tela cheia, com o que foi feito à esquerda e o que fazer agora à direita (opção A, escolha do autor em 2026-12-30).
 - **E13c:** fechar o que travou e gerar o relatório.
 - **E13d:** o porteiro com `--rescue`.
 - **E13e:** o aplicativo Resgate no Sunshine (cartão, assistente, Saúde), o interruptor e o menu do Playnite.

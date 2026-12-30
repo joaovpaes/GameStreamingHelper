@@ -1,0 +1,58 @@
+<Window x:Class="GameStreamingHelper.App.RescueWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:domain="clr-namespace:GameStreamingHelper.Domain;assembly=GameStreamingHelper.Domain"
+        Title="{DynamicResource Rescue.Window}"
+        Icon="Assets/app.ico"
+        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        Topmost="True"
+        Background="{DynamicResource Brush.Bg}">
+    <!-- The rescue mode (E13, docs/adr/0027). Drawn on the prototype's 1240 x 697 screen, as the curtain; RescueWindow.xaml.cs scales it. -->
+    <Grid x:Name="Root" Background="{DynamicResource Brush.Bg}">
+        <Rectangle>
+            <Rectangle.Fill>
+                <RadialGradientBrush GradientOrigin="0,1" Center="0,1" RadiusX="{StaticResource Curtain.GlowRadiusX}" RadiusY="{StaticResource Curtain.GlowRadiusY}">
+                    <GradientStop Color="{DynamicResource Color.AccentTint}" Offset="0" />
+                    <GradientStop Color="{DynamicResource Color.AccentTintClear}" Offset="0.6" />
+                </RadialGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="{StaticResource Pad.CurtainBrand}">
+            <ContentControl Style="{StaticResource Brand.Mark}" />
+            <TextBlock VerticalAlignment="Center" Margin="{StaticResource Space.Left.3}" Style="{StaticResource Text.Dim}"
+                       Text="{x:Static domain:ProductName.Display}" />
+        </StackPanel>
+
+        <Grid Margin="{StaticResource Pad.Rescue}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="{StaticResource Size.RescueGap}" />
+                <ColumnDefinition Width="{StaticResource Size.RescueActions}" />
+            </Grid.ColumnDefinitions>
+
+            <!-- What was done. -->
+            <StackPanel>
+                <TextBlock x:Name="Eyebrow" FontFamily="{StaticResource Font.Text}" FontWeight="SemiBold"
+                           FontSize="{StaticResource FontSize.Body}" Foreground="{DynamicResource Brush.AccentText}" />
+                <TextBlock x:Name="Heading" Margin="{StaticResource Space.Top.2}" FontFamily="{StaticResource Font.Display}"
+                           FontSize="{StaticResource FontSize.TV.Title}" Foreground="{DynamicResource Brush.Text}"
+                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock x:Name="Lead" Margin="{StaticResource Space.Top.1}" FontFamily="{StaticResource Font.Text}" FontSize="{StaticResource FontSize.TV.Body}"
+                           Foreground="{DynamicResource Brush.TextDim}" TextWrapping="Wrap" />
+                <StackPanel x:Name="Lines" Margin="{StaticResource Space.Top.6}" />
+            </StackPanel>
+
+            <!-- What to do now. -->
+            <StackPanel x:Name="Actions" Grid.Column="2" Margin="{StaticResource Space.Top.6}" />
+        </Grid>
+
+        <StackPanel x:Name="Foot" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="{StaticResource Pad.RescueFoot}">
+            <StackPanel x:Name="ChooseKey" VerticalAlignment="Center" />
+            <TextBlock VerticalAlignment="Center" Margin="{StaticResource Space.Left.2}" Style="{StaticResource Text.RescueHint}"
+                       Text="{DynamicResource Rescue.Hint.Choose}" />
+            <StackPanel x:Name="LeaveKey" VerticalAlignment="Center" Margin="{StaticResource Space.Left.6}" />
+            <TextBlock x:Name="LeaveText" VerticalAlignment="Center" Margin="{StaticResource Space.Left.2}" Style="{StaticResource Text.RescueHint}" />
+        </StackPanel>
+    </Grid>
+</Window>
