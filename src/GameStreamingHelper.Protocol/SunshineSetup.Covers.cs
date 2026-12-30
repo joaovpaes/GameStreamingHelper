@@ -7,6 +7,18 @@ public static partial class SunshineSetup
 {
     private const string Picture = "image-path";
 
+    /// <summary>The applications of Sunshine that can have a cover: which covers are for it, its name and the picture it has now. None when the
+    /// list was not understood.</summary>
+    public static IReadOnlyList<(SunshineParts Covers, string Name, string? Picture)> CoveredApps(string? apps) =>
+        apps is null || AppsOf(Bytes(apps)) is not { } list ? []
+        : [.. list.Items
+            .Select(app => (Covers: CoversFor(app), Name: app["name"]?.AsString, Picture: app[Picture]?.AsString))
+            .Where(app => app.Covers != SunshineParts.None && app.Name is not null)
+            .Select(app => (app.Covers, app.Name!, app.Picture))];
+
+    private static SunshineParts CoversFor(JsonSpan app) =>
+        OpensRescue(app) ? SunshineCovers.OfRescue : OpensPlaynite(app) ? SunshineCovers.OfPlaynite : SunshineParts.None;
+
     /// <summary>The picture of an application the app makes: the one the person chose, or the usual one.</summary>
     private static string PictureOfNew(string folder, SunshineParts application, SunshineParts parts)
     {
@@ -27,8 +39,7 @@ public static partial class SunshineSetup
         List<(int, int, string)> edits = [];
         foreach (var app in list.Items)
         {
-            var application = OpensRescue(app) ? SunshineCovers.OfRescue : OpensPlaynite(app) ? SunshineCovers.OfPlaynite : SunshineParts.None;
-            var cover = SunshineCovers.ChosenIn(application, parts);
+            var cover = SunshineCovers.ChosenIn(CoversFor(app), parts);
             if (cover == SunshineParts.None || app["name"]?.AsString is not { } name)
             {
                 continue;

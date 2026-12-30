@@ -166,6 +166,14 @@
     <sys:Double x:Key="Size.CoverWidth">168</sys:Double>
     <sys:Double x:Key="Size.CoverHeight">224</sys:Double>
     <sys:Double x:Key="Size.CoverTitle">48</sys:Double>
+    <!-- A cover of Moonlight to choose, and the check of the chosen one (E13h). -->
+    <sys:Double x:Key="Size.CoverChoiceWidth">120</sys:Double>
+    <sys:Double x:Key="Size.CoverChoiceHeight">160</sys:Double>
+    <sys:Double x:Key="Size.CoverCheck">24</sys:Double>
+    <Thickness x:Key="Pad.CoverChoice">2</Thickness>
+    <!-- The outlines go out, so that the covers line up with the texts. -->
+    <Thickness x:Key="Space.Covers">-10,12,0,0</Thickness>
+    <Thickness x:Key="Space.Covers.Hint">0,8,0,16</Thickness>
     <!-- The same card as a thumbnail: on a profile's card and in its summary (screens 10 and 43). -->
     <sys:Double x:Key="Size.CardThumb">42</sys:Double>
     <sys:Double x:Key="Size.CardSummary">51</sys:Double>

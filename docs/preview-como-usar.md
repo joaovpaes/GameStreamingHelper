@@ -383,6 +383,10 @@ não escolheu.
 O Playnite precisa estar no PC. Se o seu é portátil, informe a pasta dele antes, na tela **Geral**, em **Extensão do Playnite**. Se o Sunshine já tem um aplicativo chamado
 Playnite que abre outra coisa, o cartão pede para você mudar o nome dele.
 
+**Capas no Moonlight:** no mesmo cartão, escolha a imagem do **Playnite** e do **Resgate (Rescue)** entre três desenhos. No Playnite, a imagem que você já usa continua até você
+escolher outra, e o botão **Escolher imagem…** aceita uma sua (PNG, JPG ou WebP). A imagem só muda quando você clica em **Aplicar**. Deu certo se ela aparece no Moonlight; se a
+antiga continuar lá, feche o Moonlight e abra de novo.
+
 **Para voltar atrás:** clique em **Desfazer** no mesmo cartão. O que você mudou no Sunshine depois continua como está. Uma cópia dos arquivos de antes fica
 em `C:\Program Files\GameStreamingHelper\sunshine` até você desfazer. Clique em **Desfazer** antes de desligar esta opção.
 

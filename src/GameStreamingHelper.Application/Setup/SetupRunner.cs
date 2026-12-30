@@ -181,7 +181,7 @@ public sealed class SetupRunner(
 
     /// <summary>What was chosen, without the application that would open a Playnite that did not install.</summary>
     private SunshineParts WithPlaynite(Run run) =>
-        IsAskedAndMissing(run, ComponentId.Playnite) ? run.Work.Parts & ~SunshineParts.App : run.Work.Parts;
+        IsAskedAndMissing(run, ComponentId.Playnite) ? run.Work.Parts & ~(SunshineParts.App | SunshineCovers.OfPlaynite) : run.Work.Parts;
 
     private bool IsAskedAndMissing(Run run, ComponentId id) =>
         run.Programs.Contains(id) && components.All.First(state => state.Id == id).Standing == Domain.Components.ComponentStanding.Missing;

@@ -111,6 +111,86 @@ public sealed class SunshineCoverTests
         log.Events.ShouldBe([DiagnosticEvents.SunshineSetupFailed]);
     }
 
+    // E13h: what the person can choose, from the files of Sunshine.
+    [Fact]
+    public void Diz_a_imagem_de_cada_aplicativo()
+    {
+        AppsIn("[]").ShouldBe(
+        [
+            new(SunshineCovers.OfPlaynite, "Playnite", IsNew: true),
+            new(SunshineCovers.OfRescue, SunshineSetup.RescueApp, IsNew: true),
+        ]);
+        AppsIn("[{" + Mine + "\"name\": \"Sala\", \"cmd\": \"Playnite.FullscreenApp.exe\"}]")[0]
+            .ShouldBe(new(SunshineCovers.OfPlaynite, "Sala", IsNew: false, Picture: @"D:\Fotos\minha.png"));
+        AppsIn("[{\"image-path\": \"\", \"name\": \"Sala\", \"cmd\": \"Playnite.FullscreenApp.exe\"}]", SunshineParts.PlayniteOwn)[0]
+            .ShouldBe(new(SunshineCovers.OfPlaynite, "Sala", IsNew: false, Own: SunshineParts.PlayniteOwn));
+        AppsIn(Ours("playnitegreen"))[0].ShouldBe(new(SunshineCovers.OfPlaynite, "Sala", IsNew: false, SunshineParts.PlayniteGreen));
+
+        // The one in use, even when the other one is newer.
+        AppsIn(Ours("playniteown"), SunshineParts.PlayniteOwnOther)[0]
+            .ShouldBe(new(SunshineCovers.OfPlaynite, "Sala", IsNew: false, SunshineParts.PlayniteOwn, Own: SunshineParts.PlayniteOwn));
+    }
+
+    [Fact]
+    public void So_conta_a_capa_que_muda_algo()
+    {
+        var there = new SunshineSetupState(SunshineStanding.Ready, [], Apps: [new(SunshineCovers.OfPlaynite, "Sala", IsNew: false, SunshineParts.PlayniteGreen)]);
+        there.CountOf(SunshineParts.All).ShouldBe(0);
+        there.CountOf(SunshineParts.PlayniteGreen).ShouldBe(0);
+        there.CountOf(SunshineParts.PlayniteScreen).ShouldBe(1);
+        there.CoversIn(SunshineParts.PlayniteScreen | SunshineParts.RescueGreen).ShouldBe(SunshineParts.PlayniteScreen);
+
+        var isNew = new SunshineSetupState(SunshineStanding.ToChange, [], Apps: [new(SunshineCovers.OfRescue, "Resgate", IsNew: true)]);
+        isNew.CountOf(SunshineParts.Rescue | SunshineParts.RescueGreen).ShouldBe(0, "it comes with the application");
+        isNew.CoversIn(SunshineParts.Rescue | SunshineParts.RescueGreen).ShouldBe(SunshineParts.RescueGreen);
+        isNew.CoversIn(SunshineParts.RescueGreen).ShouldBe(SunshineParts.None, "without the application there is nothing to give it to");
+    }
+
+    [Fact]
+    public async Task Trocar_a_imagem_da_pessoa_guarda_uma_copia_e_pede_so_a_capa()
+    {
+        var covers = new Covers();
+        var sunshine = Ready("[{" + Mine + "\"name\": \"Sala\", \"cmd\": \"Playnite.FullscreenApp.exe\"}]");
+        var service = new SunshineSetupService(sunshine, Folder, () => true, () => false, new UpdateLog(), covers: covers);
+        service.Look();
+        await service.ApplyAsync(SunshineParts.All, TestContext.Current.CancellationToken);
+        covers.Kept.ShouldBeEmpty();
+
+        await service.ApplyAsync(SunshineParts.All | SunshineParts.PlayniteScreen, TestContext.Current.CancellationToken);
+
+        covers.Kept.ShouldBe([@"D:\Fotos\minha.png"]);
+        sunshine.Asked[^1].ShouldBe("apply PlayniteScreen");
+        service.State!.Apps![0].Current.ShouldBe(SunshineParts.PlayniteScreen);
+
+        await service.ApplyAsync(SunshineParts.All | SunshineParts.PlayniteScreen, TestContext.Current.CancellationToken);
+        sunshine.Asked.Count.ShouldBe(2, "nothing is left to change");
+    }
+
+    [Fact]
+    public void A_imagem_escolhida_nao_toma_o_lugar_da_que_esta_em_uso()
+    {
+        var covers = new Covers();
+        var service = new SunshineSetupService(Ready(Ours("playniteown")), Folder, () => true, () => false, new UpdateLog(), covers: covers);
+        service.Look();
+
+        service.TakePicture("nova.jpg").ShouldBe(SunshineParts.PlayniteOwnOther);
+
+        covers.Taken.ShouldBe([("nova.jpg", SunshineParts.PlayniteOwn)]);
+        service.PathOf(SunshineParts.PlayniteOwnOther).ShouldBe(@"C:\Data\bin\covers\playniteownother.png");
+    }
+
+    private static string Ours(string cover) =>
+        "[{\"image-path\": \"C:\\\\Data\\\\bin\\\\covers\\\\" + cover + ".png\", \"name\": \"Sala\", \"cmd\": \"Playnite.FullscreenApp.exe\"}]";
+
+    private static FakeSunshine Ready(string list) => new(Folder) { Files = new SunshineFiles(FakeSunshine.RestIsReady, InFile(list)) };
+
+    private static IReadOnlyList<SunshineCoveredApp> AppsIn(string list, SunshineParts own = SunshineParts.None)
+    {
+        var service = new SunshineSetupService(Ready(list), Folder, () => true, () => false, new UpdateLog(), () => true, new Covers { Own = own });
+        service.Look();
+        return service.State!.Apps!;
+    }
+
     private static SunshinePlan Plan(string list, SunshineParts parts) => SunshineSetup.Plan(string.Empty, InFile(list), Folder, parts)!;
 
     private static string? Undo(SunshinePlan plan) => SunshineSetup.Undo(string.Empty, plan.Apps, plan.Changes, _ => false)!.Apps;
@@ -129,6 +209,22 @@ public sealed class SunshineCoverTests
         public int Times { get; private set; }
 
         public Exception? Breaks { get; init; }
+
+        public SunshineParts Own { get; init; }
+
+        public List<string> Kept { get; } = [];
+
+        public List<(string Path, SunshineParts Current)> Taken { get; } = [];
+
+        public SunshineParts FindOwn() => Own;
+
+        public void Keep(string path) => Kept.Add(path);
+
+        public SunshineParts Take(string path, SunshineParts current)
+        {
+            Taken.Add((path, current));
+            return SunshineParts.PlayniteOwnOther;
+        }
 
         public void Put()
         {

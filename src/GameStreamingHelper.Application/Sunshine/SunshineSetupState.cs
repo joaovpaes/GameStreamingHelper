@@ -66,6 +66,20 @@ public enum SunshineAnswer
     Failed,
 }
 
+/// <summary>An application Moonlight shows, and its picture (docs/adr/0027, decision of E13g).</summary>
+/// <param name="Covers">The covers it can have: <see cref="SunshineCovers.OfPlaynite"/> or <see cref="SunshineCovers.OfRescue"/>.</param>
+/// <param name="Name">Its name in Moonlight.</param>
+/// <param name="IsNew">It is not there yet: it is one of the changes.</param>
+/// <param name="Current">The cover it has; none when it has another picture, or is new.</param>
+/// <param name="Picture">A picture that is not one of the covers, as it is written in Sunshine; null when there is none.</param>
+/// <param name="Own">The cover made of a picture of the person, when there is one to come back to.</param>
+public sealed record SunshineCoveredApp(
+    SunshineParts Covers, string Name, bool IsNew, SunshineParts Current = SunshineParts.None, string? Picture = null, SunshineParts Own = SunshineParts.None)
+{
+    /// <summary>The part that makes it.</summary>
+    public SunshineParts Part => Covers == SunshineCovers.OfRescue ? SunshineParts.Rescue : SunshineParts.App;
+}
+
 /// <summary>What the card of Sunshine shows (docs/adr/0027-instalacao-completa-e-smart-wizard.md, decision of E52).</summary>
 /// <param name="Standing">Where the configuration stands.</param>
 /// <param name="Changes">What would change, in order.</param>
@@ -73,14 +87,24 @@ public enum SunshineAnswer
 /// <param name="CanUndo">The app changed something before, and it can be taken back.</param>
 /// <param name="Answer">How the last request ended; null after a new look.</param>
 /// <param name="OpensPlaynite">Some application of Sunshine opens Playnite in full screen, or already calls the Trigger.</param>
+/// <param name="Apps">The applications whose picture the person can choose.</param>
 public sealed record SunshineSetupState(
     SunshineStanding Standing,
     IReadOnlyList<SunshineChange> Changes,
     SunshineNote Note = SunshineNote.None,
     bool CanUndo = false,
     SunshineAnswer? Answer = null,
-    bool OpensPlaynite = false)
+    bool OpensPlaynite = false,
+    IReadOnlyList<SunshineCoveredApp>? Apps = null)
 {
     /// <summary>The changes of one part, or of several.</summary>
     public IReadOnlyList<SunshineChange> Of(SunshineParts parts) => [.. Changes.Where(change => parts.HasFlag(SunshineSetup.PartOf(change)))];
+
+    /// <summary>The covers among these that would change something: another one, or the one of an application that is going to be made.</summary>
+    public SunshineParts CoversIn(SunshineParts parts) => (Apps ?? []).Aggregate(
+        SunshineParts.None, (all, app) => all | (!app.IsNew || parts.HasFlag(app.Part) ? SunshineCovers.ChosenIn(app.Covers, parts) & ~app.Current : SunshineParts.None));
+
+    /// <summary>How many things change with these parts. The cover of a new application comes with it.</summary>
+    public int CountOf(SunshineParts parts) =>
+        Of(parts).Count + (Apps ?? []).Count(app => !app.IsNew && (CoversIn(parts) & app.Covers) != SunshineParts.None);
 }

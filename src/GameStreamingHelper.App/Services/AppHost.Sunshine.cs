@@ -18,7 +18,7 @@ internal sealed partial class AppHost
             FixedPrograms.FixedFolder,
             () => FixedPrograms.AreThere,
             () => IsStreamOn(_store),
-            new SunshineCoverFiles(FixedPrograms.FixedFolder));
+            new SunshineCoverFiles(FixedPrograms.FixedFolder, path => CurtainCoverStore.DrawForMoonlight(path, _diagnosticLog)));
 
         // The commands can only be shown once there is something for them to run.
         FixedPrograms.Arrived += LookAtSunshine;

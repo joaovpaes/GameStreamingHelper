@@ -338,6 +338,19 @@
     <sys:String x:Key="SunshineSetup.After">After: {0}</sys:String>
     <sys:String x:Key="SunshineSetup.Callout.Title">A single administrator prompt</sys:String>
     <sys:String x:Key="SunshineSetup.Callout.Text">The app keeps a copy of the files, closes Sunshine, makes the change, opens Sunshine again and checks that it is back. The Undo button takes back only what the app put there.</sys:String>
+    <sys:String x:Key="Cover.Title">Covers in Moonlight</sys:String>
+    <sys:String x:Key="Cover.Hint">How each application looks in Moonlight's list.</sys:String>
+    <sys:String x:Key="Cover.Choose">Choose one of the three.</sys:String>
+    <sys:String x:Key="Cover.Choose.Playnite">Choose one of the three, or use a picture of yours.</sys:String>
+    <sys:String x:Key="Cover.Keep">You already use a picture of yours. It stays, unless you choose another.</sys:String>
+    <sys:String x:Key="Cover.Plain">Today it shows Sunshine's default picture. Choose another, if you like.</sys:String>
+    <sys:String x:Key="Cover.Brand">Brand</sys:String>
+    <sys:String x:Key="Cover.Green">Green</sys:String>
+    <sys:String x:Key="Cover.Screen">App screen</sys:String>
+    <sys:String x:Key="Cover.Own">My picture</sys:String>
+    <sys:String x:Key="Cover.New">New picture</sys:String>
+    <sys:String x:Key="Cover.Browse">Choose picture…</sys:String>
+    <sys:String x:Key="Cover.Failed">This picture could not be used. Nothing changed. Choose a PNG or JPG file of up to 16 MB.</sys:String>
     <sys:String x:Key="SunshineSetup.Apply">Apply</sys:String>
     <sys:String x:Key="SunshineSetup.Apply.One">Apply 1 change</sys:String>
     <sys:String x:Key="SunshineSetup.Apply.Many">Apply {0} changes</sys:String>
@@ -410,7 +423,7 @@
     <sys:String x:Key="General.CloseGame.Admin.Failed">Could not change the permission for administrator games. Check the status shown here and try again. If this repeats, make a diagnostic package on the Log screen.</sys:String>
 
     <sys:String x:Key="General.Playnite">Playnite extension</sys:String>
-    <sys:String x:Key="General.Playnite.Hint">Tells the app when a game opens or closes in Playnite. The alerts then show the game's name (for example "Super Mario Odyssey") instead of the program name, and the curtain shows while it opens. During the stream, the extension also adjusts some Playnite options, such as staying on screen when a game opens, and puts them back at the end. It also holds LS and RS clicks for an instant, so the overlay combo does not open Playnite's filters, and adds "Restore the PC" to Playnite's menu. The app copies the extension into Playnite's extensions folder. After installing, restart Playnite. Enter Playnite's data folder (installed version: %AppData%\Playnite; portable version: the program's own folder).</sys:String>
+    <sys:String x:Key="General.Playnite.Hint">Tells the app when a game opens or closes in Playnite. The alerts then show the game's name (for example "Super Mario Odyssey") instead of the program name, and the curtain shows while it opens. During the stream, the extension also adjusts some Playnite options, such as staying on screen when a game opens, and puts them back at the end. It also holds LS and RS clicks for an instant, so the overlay combo does not open Playnite's filters, and adds "Restore the PC" to Playnite's menu (in full screen, under Extensions). The app copies the extension into Playnite's extensions folder. After installing, restart Playnite. Enter Playnite's data folder (installed version: %AppData%\Playnite; portable version: the program's own folder).</sys:String>
     <sys:String x:Key="General.Playnite.Browse">Choose…</sys:String>
     <sys:String x:Key="General.Playnite.BrowseTitle">Playnite data folder</sys:String>
     <sys:String x:Key="General.Playnite.Install">Install</sys:String>
@@ -1182,7 +1195,7 @@
     <sys:String x:Key="Feature.SetupAssistant.Name">Check whether the PC is ready to stream</sys:String>
     <sys:String x:Key="Feature.SetupAssistant.Hint">Shows the Health screen on the menu: what is right, what is missing, a button to fix it and the assistant, which does it all at once. The app checks when it opens and after each stream, never during one. Nothing changes unless you click. It also turns on the Programs and Sunshine settings cards, here on the General screen.</sys:String>
     <sys:String x:Key="Feature.Rescue.Name">Rescue mode from Moonlight</sys:String>
-    <sys:String x:Key="Feature.Rescue.Hint">For when the game, Playnite or this app gets stuck and you are away from the PC. The Sunshine settings card then offers the application "Resgate (Rescue)", which you open from Moonlight. It puts the PC back to normal, even with the app stuck, and shows a screen to open Playnite, close what got stuck or make a report. The item "Restore the PC", in Playnite's menu, opens the same screen. In Moonlight, it needs the option "Set up Sunshine for this app" on. Nothing changes in Sunshine until you click Apply. Before you turn it off, click Undo.</sys:String>
+    <sys:String x:Key="Feature.Rescue.Hint">For when the game, Playnite or this app gets stuck and you are away from the PC. The Sunshine settings card then offers the application "Resgate (Rescue)", which you open from Moonlight. It puts the PC back to normal, even with the app stuck, and shows a screen to open Playnite, close what got stuck or make a report. The item "Restore the PC", in Playnite's menu (in full screen, under Extensions), opens the same screen. In Moonlight, it needs the option "Set up Sunshine for this app" on. Nothing changes in Sunshine until you click Apply. Before you turn it off, click Undo.</sys:String>
     <!-- The assistant that sets the PC up (E5). -->
     <sys:String x:Key="Assistant.Title">Let's get everything ready</sys:String>
     <sys:String x:Key="Assistant.Subtitle">Nothing changes before you see it</sys:String>

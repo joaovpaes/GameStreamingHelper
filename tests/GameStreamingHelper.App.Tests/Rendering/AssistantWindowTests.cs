@@ -16,6 +16,7 @@ using GameStreamingHelper.Application.Tests.Sunshine;
 using GameStreamingHelper.Domain.Components;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Infrastructure.Startup;
+using GameStreamingHelper.Infrastructure.Sunshine;
 using GameStreamingHelper.Protocol;
 using Microsoft.Win32;
 using Shouldly;
@@ -298,6 +299,50 @@ public sealed class AssistantWindowTests : IDisposable
         PressIn(host, assistant, "GoOnButton");
         await Eventually(() => assistant.State.IsOver);
     });
+
+    // E13h: the application it is going to make in Sunshine already gets the cover the person wants.
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public async Task The_cover_of_Playnite_is_chosen_with_the_changes(string theme) => await WithAssistantAsync(withCovers: true, check: async (host, assistant) =>
+    {
+        await GoToAsync(assistant, SetupStep.Propose);
+        int count = assistant.State.Work!.Count;
+
+        string? problem = Sta.Run(() =>
+        {
+            var content = Open(host, assistant, theme, new Size(1000, 2400));
+            var picker = ((StackPanel)content.FindName("Body")).Children.OfType<CoverPicker>().Single();
+            var covers = picker.Children.OfType<Border>().Single();
+            var list = ((StackPanel)covers.Child).Children.OfType<WrapPanel>().Single().Children.OfType<ListBox>().Single();
+            list.SelectedIndex.ShouldBe(0);
+            list.SelectedIndex = 1;
+            assistant.State.Work!.Parts.HasFlag(SunshineParts.PlayniteGreen).ShouldBeTrue();
+            assistant.State.Work.Count.ShouldBe(count, "it comes with the application");
+
+            var makesIt = Toggles(content).Single(toggle => toggle.Tag is SunshineParts.App);
+            makesIt.IsChecked = false;
+            picker.Visibility.ShouldBe(Visibility.Collapsed);
+            (assistant.State.Work!.Parts & SunshineCovers.All).ShouldBe(SunshineParts.None);
+            makesIt.IsChecked = true;
+            picker.Visibility.ShouldBe(Visibility.Visible);
+
+            content.UpdateLayout();
+            return ReferencePictures.Compare($"assistant-covers-{theme.ToLowerInvariant()}-100", PictureOf(picker, content));
+        });
+
+        (problem ?? string.Empty).ShouldBeEmpty();
+    });
+
+    private static CroppedBitmap PictureOf(FrameworkElement part, FrameworkElement content)
+    {
+        var all = new RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth), (int)Math.Ceiling(content.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        all.Render(content);
+        Point corner = part.TranslatePoint(default, content);
+        var picture = new CroppedBitmap(all, new Int32Rect((int)corner.X, (int)corner.Y, (int)Math.Ceiling(part.ActualWidth), (int)Math.Ceiling(part.ActualHeight)));
+        picture.Freeze();
+        return picture;
+    }
 
     [Fact]
     public async Task A_screen_with_no_other_size_does_not_hold_anyone() => await WithAssistantAsync(async (host, assistant) =>
@@ -743,7 +788,7 @@ public sealed class AssistantWindowTests : IDisposable
 
     private static void Press(FrameworkElement content, string button) => ((Button)content.FindName(button)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 
-    private async Task WithAssistantAsync(Func<AppHost, SetupAssistant, Task> check)
+    private async Task WithAssistantAsync(Func<AppHost, SetupAssistant, Task> check, bool withCovers = false)
     {
         var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
         try
@@ -751,7 +796,7 @@ public sealed class AssistantWindowTests : IDisposable
             var forThePc = new FakeInstaller(_installed);
             host.UseComponents(_installed, _downloads, new FakeInstaller(_installed), forThePc, new FakePcSetup(forThePc, _sunshine), () => _streamOn);
             host.Assistant.ShouldBeNull();
-            host.UseSunshine(_sunshine, Programs, () => true, () => _streamOn);
+            host.UseSunshine(_sunshine, Programs, () => true, () => _streamOn, withCovers ? new SunshineCoverFiles(_folder) : null);
             using var health = new HealthService(
                 _ => Task.FromResult(_found), (item, _) => FixAsync(item), () => _streamOn, TimeProvider.System, new NullDiagnosticLog());
             host.UseHealth(health);

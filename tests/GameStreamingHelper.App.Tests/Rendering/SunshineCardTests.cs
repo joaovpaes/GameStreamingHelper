@@ -4,16 +4,20 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.Sunshine;
+using GameStreamingHelper.Application.Tests.Session;
 using GameStreamingHelper.Application.Tests.Sunshine;
 using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Settings;
+using GameStreamingHelper.Infrastructure.Sunshine;
 using GameStreamingHelper.Protocol;
 using Shouldly;
 using Xunit;
 using Button = System.Windows.Controls.Button;
 using CheckBox = System.Windows.Controls.CheckBox;
+using ListBox = System.Windows.Controls.ListBox;
 
 namespace GameStreamingHelper.App.Tests.Rendering;
 
@@ -216,6 +220,74 @@ public sealed class SunshineCardTests : IDisposable
         names[3].ShouldBe("After: disabled");
     });
 
+    // E13h: the covers, over real files.
+    [Fact]
+    public async Task A_cover_is_chosen_applied_and_taken_back() => await WithHostAsync(switchOn: true, async host =>
+    {
+        string mine = MyPicture("mine.png");
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady + "dd_configuration_option = disabled\n", WithPicture(mine));
+        host.UseSunshine(_sunshine, Programs, () => true, () => false, Covers());
+        await LookAsync(host);
+        Sta.Run(() =>
+        {
+            var content = Open(host);
+            var list = Lists(content).ShouldHaveSingleItem();
+            list.Items.Cast<ListBoxItem>().Select(AutomationProperties.GetName).ShouldBe(["Brand", "Green", "App screen", "My picture"]);
+            list.SelectedIndex.ShouldBe(3, "the picture of the person stays");
+            IsShown(content, "ApplySunshineButton").ShouldBeFalse();
+
+            list.SelectedIndex = 1;
+            var apply = (Button)content.FindName("ApplySunshineButton");
+            IsShown(content, "ApplySunshineButton").ShouldBeTrue();
+            apply.Content.ShouldBe("Apply 1 change");
+            list.SelectedIndex = 3;
+            IsShown(content, "ApplySunshineButton").ShouldBeFalse();
+            list.SelectedIndex = 1;
+            apply.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            return true;
+        });
+        await Eventually(() => host.Sunshine!.State!.Answer == SunshineAnswer.Applied && !host.Sunshine.IsBusy);
+
+        _sunshine.Asked.ShouldBe(["apply PlayniteGreen"]);
+        _sunshine.Files!.Apps!.ShouldContain("playnitegreen.png");
+        File.ReadAllBytes(host.Sunshine!.PathOf(SunshineParts.PlayniteOwn).Replace(Programs, _folder, StringComparison.Ordinal)).ShouldBe(File.ReadAllBytes(mine));
+
+        Click(host, "UndoSunshineButton");
+        await Eventually(() => host.Sunshine!.State!.Answer == SunshineAnswer.Undone && !host.Sunshine.IsBusy);
+        _sunshine.Files!.Apps.ShouldBe(WithPicture(mine));
+    });
+
+    [Fact]
+    public async Task A_picture_of_the_person_becomes_a_cover() => await WithHostAsync(switchOn: true, async host =>
+    {
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady + "dd_configuration_option = disabled\n", WithTheTrigger);
+        host.UseSunshine(_sunshine, Programs, () => true, () => false, Covers());
+        await LookAsync(host);
+        string mine = MyPicture("mine.png");
+        string text = Path.Combine(_folder, "text.png");
+        await File.WriteAllTextAsync(text, "no picture", TestContext.Current.CancellationToken);
+
+        Sta.Run(() =>
+        {
+            var content = Open(host);
+            Lists(content).ShouldHaveSingleItem().SelectedItem.ShouldBeNull("it shows the picture of Sunshine");
+            var picker = (CoverPicker)((ContentControl)content.FindName("SunshineCoversPlace")).Content;
+            var problem = new TextBlock();
+            Wait(() => picker.TakeAsync(text, problem));
+            problem.Visibility.ShouldBe(Visibility.Visible);
+
+            Wait(() => picker.TakeAsync(mine, problem));
+            problem.Visibility.ShouldBe(Visibility.Collapsed);
+            var list = Descendants<ListBox>(picker).ShouldHaveSingleItem();
+            list.Items.Count.ShouldBe(4);
+            ((ListBoxItem)list.SelectedItem).Tag.ShouldBe(SunshineParts.PlayniteOwn);
+            ((Button)content.FindName("ApplySunshineButton")).Content.ShouldBe("Apply 1 change");
+            return true;
+        });
+        byte[] written = await File.ReadAllBytesAsync(Path.Combine(_folder, "covers", "playniteown.png"), TestContext.Current.CancellationToken);
+        written.AsSpan(16, 8).ToArray().ShouldBe([0, 0, 2, 88, 0, 0, 3, 32], "600 x 800");
+    });
+
     [Theory]
     [InlineData("en")]
     [InlineData("pt-BR")]
@@ -309,9 +381,66 @@ public sealed class SunshineCardTests : IDisposable
         (problem ?? string.Empty).ShouldBeEmpty();
     });
 
-    private CroppedBitmap Draw(AppHost host, string theme)
+    [Theory]
+    [InlineData("covers", "Dark")]
+    [InlineData("covers", "Light")]
+    [InlineData("covers-chosen", "Dark")]
+    [InlineData("covers-chosen", "Light")]
+    public async Task The_covers_match_their_reference_picture(string state, string theme) => await WithHostAsync(switchOn: true, rescueOn: true, check: async host =>
+    {
+        _sunshine.Files = new SunshineFiles(FakeSunshine.RestIsReady + "dd_configuration_option = disabled\n", WithPicture(MyPicture("mine.png")));
+        host.UseSunshine(_sunshine, Programs, () => true, () => false, Covers());
+        await LookAsync(host);
+
+        string? problem = Sta.Run(() => ReferencePictures.Compare($"general-sunshine-{state}-{theme.ToLowerInvariant()}-100", Draw(host, theme, content =>
+        {
+            if (state == "covers-chosen")
+            {
+                var lists = Lists(content);
+                lists[0].SelectedIndex = 2;
+                lists[1].SelectedIndex = 1;
+            }
+        })));
+
+        (problem ?? string.Empty).ShouldBeEmpty();
+    });
+
+    /// <summary>Lets the thread of the window work until this ends.</summary>
+    private static void Wait(Func<Task> work)
+    {
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(dispatcher));
+        var frame = new DispatcherFrame();
+        var task = work();
+        task.GetAwaiter().OnCompleted(() => frame.Continue = false);
+        Dispatcher.PushFrame(frame);
+        task.GetAwaiter().GetResult();
+    }
+
+    private SunshineCoverFiles Covers() => new(_folder, path => CurtainCoverStore.DrawForMoonlight(path, new ListDiagnosticLog()));
+
+    /// <summary>One of the covers stands for a picture of the person.</summary>
+    private string MyPicture(string name)
+    {
+        string path = Path.Combine(_folder, name);
+        using var picture = SunshineCoverFiles.Open(SunshineParts.RescueScreen);
+        using var file = File.Create(path);
+        picture.CopyTo(file);
+        return path;
+    }
+
+    private static string WithPicture(string path) =>
+        WithTheTrigger.Replace("\"name\"", $"\"image-path\":\"{path.Replace(@"\", @"\\", StringComparison.Ordinal)}\",\"name\"", StringComparison.Ordinal);
+
+    private static List<ListBox> Lists(FrameworkElement content) => Descendants<ListBox>((CoverPicker)((ContentControl)content.FindName("SunshineCoversPlace")).Content);
+
+    private static List<T> Descendants<T>(DependencyObject parent) where T : DependencyObject =>
+        [.. LogicalTreeHelper.GetChildren(parent).OfType<DependencyObject>().SelectMany(child => child is T found ? [found] : Descendants<T>(child))];
+
+    private CroppedBitmap Draw(AppHost host, string theme, Action<FrameworkElement>? before = null)
     {
         var content = Open(host, theme);
+        before?.Invoke(content);
         content.Measure(_tallWindow);
         content.Arrange(new Rect(_tallWindow));
         content.UpdateLayout();

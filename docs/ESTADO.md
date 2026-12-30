@@ -3,7 +3,7 @@
 
 ## Agora
 - **Próximo: E20** (ROADMAP)
-- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado pelo João** em 2026-12-30
+- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado pelo João** em 2026-12-30
 - **E22 pronto:** o app cria o aplicativo Playnite no Sunshine e a tela Saúde diz o que falta no Playnite
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok
@@ -36,7 +36,7 @@
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- `General.Playnite.Hint` e `Feature.Rescue.Hint`: fica em Extensões
+- nenhum
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-28.md` tem o texto inteiro até esta data (não ler na rotina)

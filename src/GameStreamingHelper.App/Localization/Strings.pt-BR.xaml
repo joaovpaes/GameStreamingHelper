@@ -338,6 +338,19 @@
     <sys:String x:Key="SunshineSetup.After">Depois: {0}</sys:String>
     <sys:String x:Key="SunshineSetup.Callout.Title">Um único pedido de administrador</sys:String>
     <sys:String x:Key="SunshineSetup.Callout.Text">O app guarda uma cópia dos arquivos, fecha o Sunshine, faz a mudança, abre o Sunshine de novo e confere se ele voltou. O botão Desfazer tira só o que o app pôs.</sys:String>
+    <sys:String x:Key="Cover.Title">Capas no Moonlight</sys:String>
+    <sys:String x:Key="Cover.Hint">Como cada aplicativo aparece na lista do Moonlight.</sys:String>
+    <sys:String x:Key="Cover.Choose">Escolha uma das três.</sys:String>
+    <sys:String x:Key="Cover.Choose.Playnite">Escolha uma das três, ou use uma imagem sua.</sys:String>
+    <sys:String x:Key="Cover.Keep">Você já usa uma imagem sua. Ela fica, a não ser que você escolha outra.</sys:String>
+    <sys:String x:Key="Cover.Plain">Hoje aparece a imagem padrão do Sunshine. Escolha outra, se quiser.</sys:String>
+    <sys:String x:Key="Cover.Brand">Marca</sys:String>
+    <sys:String x:Key="Cover.Green">Verde</sys:String>
+    <sys:String x:Key="Cover.Screen">Tela do app</sys:String>
+    <sys:String x:Key="Cover.Own">Minha imagem</sys:String>
+    <sys:String x:Key="Cover.New">Imagem nova</sys:String>
+    <sys:String x:Key="Cover.Browse">Escolher imagem…</sys:String>
+    <sys:String x:Key="Cover.Failed">Não deu para usar esta imagem. Nada mudou. Escolha um arquivo PNG ou JPG de até 16 MB.</sys:String>
     <sys:String x:Key="SunshineSetup.Apply">Aplicar</sys:String>
     <sys:String x:Key="SunshineSetup.Apply.One">Aplicar 1 mudança</sys:String>
     <sys:String x:Key="SunshineSetup.Apply.Many">Aplicar {0} mudanças</sys:String>
@@ -410,7 +423,7 @@
     <sys:String x:Key="General.CloseGame.Admin.Failed">Não deu para mudar a permissão dos jogos de administrador. Veja a situação mostrada aqui e tente de novo. Se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
 
     <sys:String x:Key="General.Playnite">Extensão do Playnite</sys:String>
-    <sys:String x:Key="General.Playnite.Hint">Conta ao app quando um jogo abre ou fecha no Playnite. Com isso, os avisos mostram o nome do jogo (por exemplo "Super Mario Odyssey") em vez do nome do programa, e a cortina aparece enquanto ele abre. Durante a transmissão, a extensão também ajusta opções do Playnite, como a de continuar na tela quando um jogo abre, e as devolve no fim. Ela ainda segura por um instante os cliques do LS e do RS, para o combo do overlay não abrir os filtros do Playnite, e põe o item "Restaurar o PC" no menu dele. O app copia a extensão para a pasta de extensões do Playnite. Depois de instalar, reinicie o Playnite. Informe a pasta de dados do Playnite (no instalado, %AppData%\Playnite; no portátil, a própria pasta do programa).</sys:String>
+    <sys:String x:Key="General.Playnite.Hint">Conta ao app quando um jogo abre ou fecha no Playnite. Com isso, os avisos mostram o nome do jogo (por exemplo "Super Mario Odyssey") em vez do nome do programa, e a cortina aparece enquanto ele abre. Durante a transmissão, a extensão também ajusta opções do Playnite, como a de continuar na tela quando um jogo abre, e as devolve no fim. Ela ainda segura por um instante os cliques do LS e do RS, para o combo do overlay não abrir os filtros do Playnite, e põe o item "Restaurar o PC" no menu dele (em tela cheia, dentro de Extensões). O app copia a extensão para a pasta de extensões do Playnite. Depois de instalar, reinicie o Playnite. Informe a pasta de dados do Playnite (no instalado, %AppData%\Playnite; no portátil, a própria pasta do programa).</sys:String>
     <sys:String x:Key="General.Playnite.Browse">Escolher…</sys:String>
     <sys:String x:Key="General.Playnite.BrowseTitle">Pasta de dados do Playnite</sys:String>
     <sys:String x:Key="General.Playnite.Install">Instalar</sys:String>
@@ -1182,7 +1195,7 @@
     <sys:String x:Key="Feature.SetupAssistant.Name">Conferir se o PC está pronto para transmitir</sys:String>
     <sys:String x:Key="Feature.SetupAssistant.Hint">Mostra a tela Saúde no menu: o que está certo, o que falta, um botão para corrigir e o assistente, que resolve tudo de uma vez. O app confere ao abrir e depois de cada transmissão, nunca durante ela. Nada muda sem você clicar. Também liga os cartões Programas e Configuração do Sunshine, aqui na tela Geral.</sys:String>
     <sys:String x:Key="Feature.Rescue.Name">Modo resgate pelo Moonlight</sys:String>
-    <sys:String x:Key="Feature.Rescue.Hint">Para quando o jogo, o Playnite ou este app trava e você está longe do PC. O cartão Configuração do Sunshine passa a oferecer o aplicativo "Resgate (Rescue)", que você abre pelo Moonlight. Ele devolve o PC ao normal, mesmo com o app travado, e mostra uma tela para abrir o Playnite, fechar o que travou ou gerar um relatório. O item "Restaurar o PC", no menu do Playnite, abre a mesma tela. No Moonlight, precisa da opção "Ajustar o Sunshine para este app" ligada. Nada muda no Sunshine até você clicar em Aplicar. Antes de desligar, clique em Desfazer.</sys:String>
+    <sys:String x:Key="Feature.Rescue.Hint">Para quando o jogo, o Playnite ou este app trava e você está longe do PC. O cartão Configuração do Sunshine passa a oferecer o aplicativo "Resgate (Rescue)", que você abre pelo Moonlight. Ele devolve o PC ao normal, mesmo com o app travado, e mostra uma tela para abrir o Playnite, fechar o que travou ou gerar um relatório. O item "Restaurar o PC", no menu do Playnite (em tela cheia, dentro de Extensões), abre a mesma tela. No Moonlight, precisa da opção "Ajustar o Sunshine para este app" ligada. Nada muda no Sunshine até você clicar em Aplicar. Antes de desligar, clique em Desfazer.</sys:String>
     <!-- The assistant that sets the PC up (E5). -->
     <sys:String x:Key="Assistant.Title">Vamos deixar tudo pronto</sys:String>
     <sys:String x:Key="Assistant.Subtitle">Nada é alterado sem você ver antes</sys:String>

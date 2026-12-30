@@ -66,14 +66,16 @@ public sealed record SetupChoice(
 /// <param name="Pieces">What to install or update.</param>
 /// <param name="Sunshine">What changes in Sunshine.</param>
 /// <param name="Settings">What changes in the app.</param>
-public sealed record SetupWork(IReadOnlyList<SetupPiece> Pieces, IReadOnlyList<SunshineChange> Sunshine, IReadOnlyList<SetupSettings> Settings)
+/// <param name="Covers">The pictures of the applications made in Sunshine; they are not counted apart.</param>
+public sealed record SetupWork(
+    IReadOnlyList<SetupPiece> Pieces, IReadOnlyList<SunshineChange> Sunshine, IReadOnlyList<SetupSettings> Settings, SunshineParts Covers = SunshineParts.None)
 {
     public int Count => Pieces.Count + Sunshine.Count + Settings.Count;
 
     /// <summary>Windows will ask for the administrator (P4: once).</summary>
     public bool NeedsAdministrator => Sunshine.Count > 0 || Pieces.Any(piece => piece.Program is { } program && ApprovedComponents.Of(program.Id).ForAllUsers);
 
-    public SunshineParts Parts => Sunshine.Aggregate(SunshineParts.None, (all, change) => all | SunshineSetup.PartOf(change));
+    public SunshineParts Parts => Sunshine.Aggregate(Covers, (all, change) => all | SunshineSetup.PartOf(change));
 }
 
 /// <summary>
@@ -120,7 +122,8 @@ public sealed record SetupPlan(IReadOnlyList<SetupPiece> Pieces, SunshineSetupSt
         return new SetupWork(
             [.. Pieces.Where(piece => piece.Work != SetupPieceWork.None && (piece.IsLocked || choice.Pieces.HasFlag(piece.Id)))],
             Sunshine.Of(choice.Parts),
-            [.. Settings.Where(setting => choice.Settings.HasFlag(setting))]);
+            [.. Settings.Where(setting => choice.Settings.HasFlag(setting))],
+            Sunshine.CoversIn(choice.Parts));
     }
 
     private static SetupPiece PieceOf(SetupPieces id, IReadOnlyList<ComponentState> programs, IReadOnlyList<HealthItem> items)
