@@ -27,6 +27,12 @@ public sealed class FileDiagnosticLog : IDiagnosticLog, IDisposable
 
     private const int QueueCapacity = 10_000;
     private static readonly TimeSpan _batchDelay = TimeSpan.FromMilliseconds(50);
+
+    // Another program is writing: the rescue mode and the app it opens again share the file. A write takes a moment, so 1 s is plenty.
+    private const int SharingViolation = unchecked((int)0x80070020);
+    private const int MaxAttempts = 20;
+    private static readonly TimeSpan _retryDelay = TimeSpan.FromMilliseconds(50);
+
     private static readonly TimeSpan _drainWait = TimeSpan.FromSeconds(3);
 
     private readonly string _path;
@@ -165,6 +171,16 @@ public sealed class FileDiagnosticLog : IDiagnosticLog, IDisposable
 
     private void WriteBatch(string text)
     {
+        // Only this thread waits; refused as it opens, nothing was written yet.
+        for (int attempt = 1; !TryWriteBatch(text) && attempt < MaxAttempts; attempt++)
+        {
+            Thread.Sleep(_retryDelay);
+        }
+    }
+
+    /// <returns>False when the file is in use, and it is worth trying again.</returns>
+    private bool TryWriteBatch(string text)
+    {
         try
         {
             string directory = Path.GetDirectoryName(_path)!;
@@ -179,10 +195,16 @@ public sealed class FileDiagnosticLog : IDiagnosticLog, IDisposable
 
             File.AppendAllText(_path, text, Encoding.UTF8);
         }
+        catch (IOException ex) when (ex.HResult == SharingViolation)
+        {
+            return false;
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Dropped on purpose: see the class remarks.
         }
+
+        return true;
     }
 
     private bool RotateIfNeeded(string directory)
