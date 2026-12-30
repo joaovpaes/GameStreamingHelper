@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-29 · estável `v0.2.0` · nenhuma candidata aberta
+Última atualização: 2026-12-30 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
 - **Próximo: E13** (modo resgate; ADR 0027). É ele que cria o aplicativo Resgate no Sunshine (decisão do E22, item 5)

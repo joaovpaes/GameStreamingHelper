@@ -468,3 +468,4 @@
 2026-12-29 | - | E5 | testado no PC | #686 | - | Joao, 2026-12-29: tudo ok no PC dele, com as telas novas; tela 1280x720 por 10 s e de volta a 2560x1440. Nada foi instalado nem mudado no Sunshine nesse teste: o Aplicar de verdade so foi provado na CI | 853 | 1 | nao
 2026-12-29 | - | E40 | feito | #689 | - | feat(profiles): Tell the person to try a new device with a game (E40) | 55 | 0 | nao
 2026-12-29 | - | D-PERFIL-AVISO-LONGE | feito | #689 | - | feat(profiles): Tell the person to try a new device with a game (E40) | 55 | 0 | nao
+2026-12-30 | - | E22 | feito | #694 | - | feat(setup): Lead from the conclusion to a complete Playnite (E22d) | 266 | 1 | nao
