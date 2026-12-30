@@ -1309,16 +1309,18 @@
     <sys:String x:Key="Assistant.Trial.No">Não mudou</sys:String>
     <sys:String x:Key="Assistant.Trial.Yes">Sim, mudou</sys:String>
     <sys:String x:Key="Assistant.End.Ready.Title">Tudo pronto para transmitir</sys:String>
-    <sys:String x:Key="Assistant.End.Ready.Lead">No aparelho, abra o Moonlight, escolha este PC e depois o Playnite.</sys:String>
+    <sys:String x:Key="Assistant.End.Ready.Lead">No aparelho, abra o Moonlight, escolha este PC e depois o *Playnite*.</sys:String>
     <sys:String x:Key="Assistant.End.Ready.Foot">Você pode abrir o assistente de novo pela tela Saúde.</sys:String>
     <sys:String x:Key="Assistant.End.Left.Title">Falta pouco</sys:String>
-    <sys:String x:Key="Assistant.End.Left.Lead">Veja abaixo o que ainda falta para transmitir. Depois, no aparelho, abra o Moonlight, escolha este PC e o Playnite.</sys:String>
+    <sys:String x:Key="Assistant.End.Left.Lead">Veja abaixo o que ainda falta para transmitir. Depois, no aparelho, abra o Moonlight, escolha este PC e o *Playnite*.</sys:String>
     <sys:String x:Key="Assistant.End.Left.Foot">A tela Saúde mostra o que falta e abre o assistente de novo.</sys:String>
     <sys:String x:Key="Assistant.End.Sunshine">Usuário e senha do Sunshine</sys:String>
     <sys:String x:Key="Assistant.End.Sunshine.Text">Crie os dois na página do Sunshine. O navegador vai dizer que ela não é segura: é normal, porque a página fica neste PC. Depois, no Moonlight, escolha este PC e digite nessa página o número que aparecer.</sys:String>
     <sys:String x:Key="Assistant.End.Tuning">Falta só o ajuste fino</sys:String>
     <sys:String x:Key="Assistant.End.Tuning.Later">Depois, o ajuste fino</sys:String>
-    <sys:String x:Key="Assistant.End.Tuning.Text">Transmita 10 minutos com um jogo em cada aparelho. Depois, ajuste o jogo ao aparelho e, se a imagem ou o som não ficarem bons, o Moonlight.</sys:String>
+    <sys:String x:Key="Assistant.End.Tuning.Text" xml:space="preserve">1. Transmita 10 minutos com um jogo em cada aparelho.&#10;2. Ajuste o jogo ao aparelho: resolução, qualidade e geração de quadros.&#10;3. Ajuste o Moonlight se a imagem ou o som não ficarem bons.</sys:String>
+    <sys:String x:Key="Assistant.End.Tuning.Open">Abrir o guia de ajuste</sys:String>
+    <sys:String x:Key="Assistant.End.Rescue">Se algo travar, escolha *{0}*.</sys:String>
     <sys:String x:Key="Assistant.End.Libraries">Conecte suas bibliotecas</sys:String>
     <sys:String x:Key="Assistant.End.Libraries.Text">Steam, Epic, GOG, Xbox e outras lojas: no Playnite, os jogos de todas aparecem juntos.</sys:String>
     <sys:String x:Key="Assistant.End.Covers">Baixe capas e imagens</sys:String>

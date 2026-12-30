@@ -13,6 +13,7 @@
 | Segmentado | SurfaceRaised; raio MD; opção 7×14 raio XS; selecionada Surface | — | 2 a 4 opções mutuamente exclusivas (ex.: Seguir o cliente / Fixar / Não mexer) |
 | Escolha de capa | imagem 120 × 160; nome embaixo; escolhida = contorno 3 px AccentText + check 24 em Accent | com botão ao lado ("Escolher imagem…") | 2 a 5 lado a lado; quebra a linha; setas mudam a escolha |
 | Callout | raio MD; padding 16; ícone 24 (escudo no pedido de administrador) | info, warn | Título em negrito + frase; ação à direita |
+| Anel de carregando | 20 (18 no Resgate e na cortina); traço 2 Accent, aberto em um quarto | — | Ao lado do texto ("Procurando…"); gira só enquanto aparece e para com "reduzir animações" |
 | Barra de rolagem | largura a do Windows; sem setas; peça ControlStroke com 4 de folga, raio SM; fundo transparente | sob o mouse ou arrastando: TextDim | Só para o mouse: o teclado rola movendo o foco; o que cabe não tem barra |
 | Modal | raio XL (4); padding 40; Shadow.3; fundo com véu 55% | confirmação, alerta | Título em pergunta; ação explícita ("Restaurar", "Cancelar") |
 | Aviso flutuante (toast) | 480 de largura; `Surface` opaco (a janela não desfoca o que está atrás); padding 20; título TV.Item, frase TV.Body; ícone 24; barra de progresso 8; círculo 32 | progresso de combo, espera do controle | Não rouba foco nem clique; texto comprido quebra, nunca corta |

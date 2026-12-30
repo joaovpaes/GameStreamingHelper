@@ -1119,8 +1119,11 @@
                         </StackPanel>
                     </DockPanel>
                 </ContentControl>
-                <TextBlock x:Name="HealthSentence" Margin="{StaticResource Space.Top.8}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"
-                           AutomationProperties.LiveSetting="Polite" />
+                <DockPanel x:Name="HealthNews" Margin="{StaticResource Space.Top.8}">
+                    <local:LoadingRing x:Name="HealthRing" DockPanel.Dock="Left" Margin="{StaticResource Space.Right.3}" />
+                    <TextBlock x:Name="HealthSentence" Style="{StaticResource Text.Body}" TextWrapping="Wrap" VerticalAlignment="Center"
+                               AutomationProperties.LiveSetting="Polite" />
+                </DockPanel>
                 <Border x:Name="HealthPanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}" Visibility="Collapsed">
                     <StackPanel x:Name="HealthList" />
                 </Border>

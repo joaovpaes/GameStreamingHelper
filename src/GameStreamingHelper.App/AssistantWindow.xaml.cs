@@ -79,11 +79,16 @@ public partial class AssistantWindow : Window
         string step = "Assistant." + (state.IsOver ? "End" : state.Step) + HowItWent(state);
         BodyTitle.Text = this.Words(step + ".Title");
         BodyTitle.TextAlignment = BodyLead.TextAlignment = state.IsOver ? TextAlignment.Center : TextAlignment.Left;
-        BodyLead.Text = this.Words(
+        bool isLooking = !state.IsWaiting && (state.Plan is null || (state.Step == SetupStep.Detect && state.IsLooking));
+        LookingRing.Visibility = Shown(isLooking);
+        string lead = this.Words(
             state.IsWaiting ? "Assistant.Waiting"
-            : state.Plan is null || (state.Step == SetupStep.Detect && state.IsLooking) ? "Assistant.Looking"
-            : state.Step == SetupStep.Propose && state.Plan.Of(new SetupChoice()).Count == 0 ? "Assistant.Propose.Nothing"
+            : isLooking ? "Assistant.Looking"
+            : state.Step == SetupStep.Propose && state.Plan!.Of(new SetupChoice()).Count == 0 ? "Assistant.Propose.Nothing"
             : step + ".Lead");
+        BodyLead.Write(state is { IsOver: true, RescueName: { } rescue }
+            ? lead + " " + string.Format(CultureInfo.CurrentCulture, this.Words("Assistant.End.Rescue"), rescue)
+            : lead);
         EndMark.Visibility = Shown(state.IsOver && !NeedsThePerson(state));
         LeftList.Visibility = Shown(LeftList.Children.Count > 0);
         FootText.Text = this.Words(step + ".Foot");
@@ -268,7 +273,7 @@ public partial class AssistantWindow : Window
     {
         GuideTitle.SetResourceReference(TextBlock.TextProperty, NeedsThePerson(state) ? "Assistant.End.Tuning.Later" : "Assistant.End.Tuning");
         GuideText.SetResourceReference(TextBlock.TextProperty, "Assistant.End.Tuning.Text");
-        GuideButton.SetResourceReference(ContentProperty, "General.Tuning.Open");
+        GuideButton.SetResourceReference(ContentProperty, "Assistant.End.Tuning.Open");
         if (state.IsSunshineNew)
         {
             AddLeft(WithButton(
@@ -286,7 +291,7 @@ public partial class AssistantWindow : Window
         AddPair(Tip("Icon.Library", "Assistant.End.Libraries"), Tip("Icon.Download", "Assistant.End.Covers"));
         AddPair(
             WithButton(
-                Tip("Icon.Wand", "Assistant.End.Theme"),
+                Tip("Icon.Palette", "Assistant.End.Theme"),
                 "Assistant.End.Theme.Open",
                 text => OpenPage(MainWindow.SolarisInPlaynite, text, "Assistant.End.Theme.OpenFailed")),
             Tip("Icon.Controller", "Assistant.End.Extensions"));
@@ -295,7 +300,12 @@ public partial class AssistantWindow : Window
         failed.Visibility = Visibility.Collapsed;
         var guide = new Button { HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
         guide.SetResourceReference(StyleProperty, "Button.Link");
-        guide.SetResourceReference(ContentProperty, "Assistant.End.PlayniteGuide");
+        guide.SetResourceReference(AutomationProperties.NameProperty, "Assistant.End.PlayniteGuide");
+        var label = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+        label.SetResourceReference(TextBlock.TextProperty, "Assistant.End.PlayniteGuide");
+        var next = RowParts.Icon(this, "Icon.Next", "Brush.AccentText", "Size.NextIcon");
+        next.Margin = this.Space("Space.Left.2");
+        guide.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { label, next } };
         guide.Click += (_, _) => OpenPage(MainWindow.PlayniteGuide, failed, "Assistant.OpenFailed");
         Body.Children.Add(guide);
         Body.Children.Add(failed);

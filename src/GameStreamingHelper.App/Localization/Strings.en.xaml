@@ -1309,16 +1309,18 @@
     <sys:String x:Key="Assistant.Trial.No">It did not</sys:String>
     <sys:String x:Key="Assistant.Trial.Yes">Yes, it did</sys:String>
     <sys:String x:Key="Assistant.End.Ready.Title">Everything is ready to stream</sys:String>
-    <sys:String x:Key="Assistant.End.Ready.Lead">On your device, open Moonlight, choose this PC and then Playnite.</sys:String>
+    <sys:String x:Key="Assistant.End.Ready.Lead">On your device, open Moonlight, choose this PC and then *Playnite*.</sys:String>
     <sys:String x:Key="Assistant.End.Ready.Foot">You can open the assistant again from the Health screen.</sys:String>
     <sys:String x:Key="Assistant.End.Left.Title">Almost there</sys:String>
-    <sys:String x:Key="Assistant.End.Left.Lead">See below what is still missing to stream. Then, on your device, open Moonlight, choose this PC and Playnite.</sys:String>
+    <sys:String x:Key="Assistant.End.Left.Lead">See below what is still missing to stream. Then, on your device, open Moonlight, choose this PC and *Playnite*.</sys:String>
     <sys:String x:Key="Assistant.End.Left.Foot">The Health screen shows what is missing and opens the assistant again.</sys:String>
     <sys:String x:Key="Assistant.End.Sunshine">User and password of Sunshine</sys:String>
     <sys:String x:Key="Assistant.End.Sunshine.Text">Create both on Sunshine's page. The browser will say it is not secure: that is normal, because the page is on this PC. Then, in Moonlight, choose this PC and type on that page the number it shows.</sys:String>
     <sys:String x:Key="Assistant.End.Tuning">Only the fine tuning is left</sys:String>
     <sys:String x:Key="Assistant.End.Tuning.Later">Then, the fine tuning</sys:String>
-    <sys:String x:Key="Assistant.End.Tuning.Text">Stream a game for 10 minutes on each device. Then tune the game for the device and, if the picture or the sound is not good, Moonlight.</sys:String>
+    <sys:String x:Key="Assistant.End.Tuning.Text" xml:space="preserve">1. Stream a game for 10 minutes on each device.&#10;2. Tune the game for the device: resolution, quality and frame generation.&#10;3. Tune Moonlight if the picture or the sound is not good.</sys:String>
+    <sys:String x:Key="Assistant.End.Tuning.Open">Open the tuning guide</sys:String>
+    <sys:String x:Key="Assistant.End.Rescue">If something gets stuck, choose *{0}*.</sys:String>
     <sys:String x:Key="Assistant.End.Libraries">Connect your libraries</sys:String>
     <sys:String x:Key="Assistant.End.Libraries.Text">Steam, Epic, GOG, Xbox and other stores: Playnite shows the games of all of them together.</sys:String>
     <sys:String x:Key="Assistant.End.Covers">Download covers and pictures</sys:String>

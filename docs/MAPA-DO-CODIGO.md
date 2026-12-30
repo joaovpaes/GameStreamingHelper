@@ -201,7 +201,7 @@ transmissão (P3)
   novo, na resposta de quem cria o perfil dele (`App/MainWindow.Profiles.cs` e `A/Overlay/OverlayProfileSaving.cs`; `App.T/Rendering/NewDeviceTests.cs`)
 - A Conclusão confere o PC de novo quando a janela volta à frente (`SetupAssistant.LookAgainAsync`) e leva ao `docs/guia-playnite.md`; os endereços ficam em
   `App/MainWindow.xaml.cs`. Mudou um menu do Playnite: conferir o guia
-- `App/AssistantWindow.xaml(.cs)` só desenha. Peças comuns com os cartões: `App/RowParts.cs`, `App/SunshineChangeRow.cs`, `App/HealthLook.cs`
+- `App/AssistantWindow.xaml(.cs)` só desenha. Peças comuns com os cartões: `App/RowParts.cs`, `App/SunshineChangeRow.cs`, `App/HealthLook.cs`, `App/LoadingRing.cs` (o anel de "procurando", também na Saúde e no Resgate)
 
 **Testes:** `A.T/Setup/`, `El.T/Setup/`, `App.T/Rendering/AssistantWindowTests.cs`; `I.T/Setup/PcSetupTrialTests.cs` instala e configura de verdade numa
 máquina limpa (trabalho `one-prompt` do `semanal.yml`; nunca neste PC)
