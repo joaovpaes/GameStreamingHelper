@@ -23,6 +23,10 @@ internal sealed class CurtainCoverStore : ICurtainCovers
     private const int JpegQuality = 85;
     private const int IconSize = 256;
 
+    // The size Sunshine asks for.
+    private const int MoonlightWidth = 600;
+    private const int MoonlightHeight = 800;
+
     private readonly string _folder;
     private readonly IDiagnosticLog _log;
     private readonly TimeSpan _wait;
@@ -125,12 +129,27 @@ internal sealed class CurtainCoverStore : ICurtainCovers
         return copy;
     }, game.Length > 0);
 
+    /// <summary>The same picture as a cover of Moonlight (E13h, <see cref="Infrastructure.Sunshine.SunshineCoverFiles"/>); null when it cannot be read.</summary>
+    internal static byte[]? DrawForMoonlight(string path, IDiagnosticLog log)
+    {
+        byte[]? png = null;
+        Try(() =>
+        {
+            var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(Reduce(path, MoonlightWidth, MoonlightHeight)) } };
+            using var stream = new MemoryStream();
+            encoder.Save(stream);
+            png = stream.ToArray();
+            return null;
+        }, log);
+        return png;
+    }
+
     /// <summary>The 3:4 middle of the picture, decoded no larger than needed.</summary>
-    private static CroppedBitmap Reduce(string path)
+    private static CroppedBitmap Reduce(string path, int copyWidth = CurtainCoverRule.CopyWidth, int copyHeight = CurtainCoverRule.CopyHeight)
     {
         using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         BitmapFrame header = BitmapFrame.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
-        (int width, int height) = CurtainCoverRule.Fill(header.PixelWidth, header.PixelHeight);
+        (int width, int height) = CurtainCoverRule.Fill(header.PixelWidth, header.PixelHeight, copyWidth, copyHeight);
         stream.Position = 0;
 
         var picture = new BitmapImage();
@@ -142,10 +161,10 @@ internal sealed class CurtainCoverStore : ICurtainCovers
         picture.EndInit();
 
         return new CroppedBitmap(picture, new Int32Rect(
-            (picture.PixelWidth - CurtainCoverRule.CopyWidth) / 2,
-            (picture.PixelHeight - CurtainCoverRule.CopyHeight) / 2,
-            CurtainCoverRule.CopyWidth,
-            CurtainCoverRule.CopyHeight));
+            (picture.PixelWidth - copyWidth) / 2,
+            (picture.PixelHeight - copyHeight) / 2,
+            copyWidth,
+            copyHeight));
     }
 
     private void Save(BitmapEncoder encoder, BitmapSource picture, string copy)
@@ -178,13 +197,10 @@ internal sealed class CurtainCoverStore : ICurtainCovers
     }
 
     /// <summary>A picture that cannot be read is only a missing picture.</summary>
-    private string? Safe(Func<string?> find, bool worthTrying)
-    {
-        if (!worthTrying)
-        {
-            return null;
-        }
+    private string? Safe(Func<string?> find, bool worthTrying) => worthTrying ? Try(find, _log) : null;
 
+    private static string? Try(Func<string?> find, IDiagnosticLog log)
+    {
         try
         {
             return find();
@@ -192,7 +208,7 @@ internal sealed class CurtainCoverStore : ICurtainCovers
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException
             or InvalidOperationException or FormatException or OverflowException or Win32Exception or ExternalException)
         {
-            _log.Write(DiagnosticLevel.Warning, "curtain", DiagnosticEvents.CurtainCover, "capa: could not be read (" + ex.GetType().Name + ")");
+            log.Write(DiagnosticLevel.Warning, "curtain", DiagnosticEvents.CurtainCover, "capa: could not be read (" + ex.GetType().Name + ")");
             return null;
         }
     }

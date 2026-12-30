@@ -17,6 +17,8 @@ public partial class MainWindow
     /// <summary>The state the rows were drawn from: the same one is not drawn again, so the keyboard stays where it is.</summary>
     private IReadOnlyList<SunshineChange>? _sunshineDrawn;
 
+    private CoverPicker? _covers;
+
     private void WatchSunshine()
     {
         if (_host.Sunshine is { } sunshine)
@@ -53,7 +55,10 @@ public partial class MainWindow
         }
 
         SunshineChanges.Visibility = Shown(changes);
-        SunshineChanges.IsEnabled = !busy;
+        SunshineChanges.IsEnabled = SunshineCoversPlace.IsEnabled = !busy;
+        SunshineCoversPlace.Content = _covers ??= new CoverPicker(this, sunshine, task => _host.Fire(task, "ui", "TakeCover"), OnCover) { Margin = this.Space("Space.Top.6") };
+        _covers.Draw(state.Apps ?? [], _sunshineParts);
+        changes |= state.CountOf(_sunshineParts) > 0;
         SunshineCallout.Visibility = Shown(changes);
         SunshineFoot.Visibility = Shown(changes || state.CanUndo || state.Answer is not null);
         SunshineAnswerText.Text = sunshine.IsChanging ? Text("SunshineSetup.Busy")
@@ -68,7 +73,7 @@ public partial class MainWindow
 
     private void RefreshSunshineApply(SunshineSetupState state, bool busy)
     {
-        int chosen = state.Of(_sunshineParts).Count;
+        int chosen = state.CountOf(_sunshineParts);
         ApplySunshineButton.IsEnabled = !busy && chosen > 0;
         ApplySunshineButton.Content = chosen switch
         {
@@ -97,15 +102,27 @@ public partial class MainWindow
         if (_host.Sunshine is { State: { } state } sunshine)
         {
             _sunshineParts = isChosen ? _sunshineParts | part : _sunshineParts & ~part;
+            _covers?.Draw(state.Apps ?? [], _sunshineParts);
             RefreshSunshineApply(state, sunshine.IsBusy);
         }
+    }
+
+    private void OnCover(SunshineParts application, SunshineParts cover)
+    {
+        _sunshineParts = (_sunshineParts & ~application) | cover;
+        RefreshSunshine();
     }
 
     private void OnApplySunshine(object sender, RoutedEventArgs e) =>
         _host.Fire(AskSunshineAsync(sunshine => sunshine.ApplyAsync(_sunshineParts, _host.Stopping)), "ui", "OnApplySunshine");
 
-    private void OnUndoSunshine(object sender, RoutedEventArgs e) =>
+    private void OnUndoSunshine(object sender, RoutedEventArgs e)
+    {
+        // Undone, a cover left chosen would look like something still to apply.
+        _sunshineParts &= ~SunshineCovers.All;
+        _covers?.Reset();
         _host.Fire(AskSunshineAsync(sunshine => sunshine.UndoAsync(_host.Stopping)), "ui", "OnUndoSunshine");
+    }
 
     private async Task AskSunshineAsync(Func<SunshineSetupService, Task> ask)
     {

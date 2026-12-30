@@ -161,7 +161,8 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
 - `D/Monitoring/SunshineEncoderRule.cs`: se o Sunshine usa a placa AMD, pelo log dele; só então o ajuste de vídeo é recomendado (S-VALOR-AMD);
   o do controle só aparece com o ViGEmBus no PC (E5a)
 - `A/Sunshine/ISunshineConfiguration.cs`, `A/Sunshine/SunshineRequest.cs` e `I/Sunshine/WindowsSunshineConfiguration.cs`: o lado do app
-- `A/Sunshine/ISunshineCovers.cs` e `I/Sunshine/SunshineCoverFiles.cs`: põe as capas (`I/Sunshine/Covers/`, de `tools/gerar_capas.py`) na pasta que o Sunshine lê
+- `A/Sunshine/ISunshineCovers.cs` e `I/Sunshine/SunshineCoverFiles.cs`: põe as capas (`I/Sunshine/Covers/`, de `tools/gerar_capas.py`) e a imagem da pessoa na pasta que o Sunshine lê;
+  `App/CoverPicker.cs`: a escolha, no cartão e no assistente (E13h)
 - `A/Sunshine/SunshineSetupService.cs` e `SunshineSetupState.cs`: o que o cartão mostra e pede; `App/MainWindow.Sunshine.cs` e `App/Services/AppHost.Sunshine.cs`: o cartão
   da tela Geral (`app.sunshineSetup`, desligado de fábrica)
 

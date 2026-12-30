@@ -278,7 +278,9 @@ PNG de 600 x 800, e a capa nova aparece no Moonlight depois que o Sunshine reini
 
 **Divisão (um PR por parte):**
 - **E13g:** as capas, a regra e o auxiliar. Só o aplicativo novo muda: nasce com a capa Marca.
-- **E13h:** a escolha na tela, com Minha imagem.
+- **E13h:** a escolha na tela, com Minha imagem. No cartão, para os dois aplicativos; no assistente, só para o que ele vai criar. A imagem escolhida vira um PNG de 600 x 800
+  em `covers`, em um de dois lugares, sempre o que não está em uso: só um caminho novo faz o Moonlight trocar a imagem, e o Desfazer precisa da anterior inteira.
+  Ao trocar a imagem que a pessoa já usa por um dos desenhos, o app guarda antes uma cópia dela, para continuar entre as opções.
 
 ## Alternativas consideradas
 

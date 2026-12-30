@@ -9,6 +9,7 @@ using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.Components;
 using GameStreamingHelper.Application.Health;
 using GameStreamingHelper.Application.Setup;
+using GameStreamingHelper.Application.Sunshine;
 using GameStreamingHelper.Protocol;
 using Button = System.Windows.Controls.Button;
 using CheckBox = System.Windows.Controls.CheckBox;
@@ -450,14 +451,20 @@ public partial class AssistantWindow : Window
         if (plan.Sunshine.Changes.Count > 0)
         {
             AddGroup("Component.Name.Sunshine");
+            var covers = CoversOf(plan, choice);
             foreach (var part in SunshineSetupContract.EachPart)
             {
                 if (plan.Sunshine.Of(part) is { Count: > 0 } changes)
                 {
                     AddBoxed(SunshineChangeRow.Of(this, part, changes, choice.Parts.HasFlag(part), (moved, isChosen) =>
-                        _assistant.Choose(now => now with { Parts = isChosen ? now.Parts | moved : now.Parts & ~moved })));
+                    {
+                        _assistant.Choose(now => now with { Parts = isChosen ? now.Parts | moved : now.Parts & ~moved });
+                        covers.Draw(NewIn(plan), _assistant.State.Choice!.Parts);
+                    }));
                 }
             }
+
+            Body.Children.Add(covers);
         }
 
         if (plan.Settings.Count > 0)
@@ -468,6 +475,30 @@ public partial class AssistantWindow : Window
                 AddSetting(setting, choice.Settings.HasFlag(setting));
             }
         }
+    }
+
+    /// <summary>Only of the applications it is going to make: the others are in the card of the General screen.</summary>
+    private static SunshineCoveredApp[] NewIn(SetupPlan plan) => [.. (plan.Sunshine.Apps ?? []).Where(app => app.IsNew)];
+
+    private CoverPicker CoversOf(SetupPlan plan, SetupChoice choice)
+    {
+        CoverPicker covers = null!;
+        covers = new CoverPicker(this, _host.Sunshine!, task => _host.Fire(task, "ui", "TakeCoverInAssistant"), (application, cover) =>
+        {
+            _assistant.Choose(now => now with { Parts = (now.Parts & ~application) | cover });
+
+            // Back from the window that chooses a file, the assistant looks again and may have drawn another one.
+            if (!Body.Children.Contains(covers))
+            {
+                _drawn = null;
+                Refresh();
+            }
+        })
+        {
+            Margin = this.Space("Space.Top.4"),
+        };
+        covers.Draw(NewIn(plan), choice.Parts);
+        return covers;
     }
 
     private void AddSetting(SetupSettings setting, bool isChosen)

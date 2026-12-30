@@ -51,5 +51,61 @@ public sealed class SunshineCoverFilesTests : IDisposable
         File.ReadAllText(mine).ShouldBe("mine");
     }
 
+    // E13h: only another path is new to Moonlight, and the one in use has to stay whole for "Undo".
+    [Fact]
+    public void A_imagem_da_pessoa_vai_para_o_lugar_livre()
+    {
+        var files = new SunshineCoverFiles(_programs, path => Path.GetExtension(path) == ".jpg" ? [1, 2, 3] : null);
+        string mine = Path.Combine(_programs, "minha.jpg");
+        File.WriteAllText(mine, "x");
+        files.FindOwn().ShouldBe(SunshineParts.None);
+
+        files.Take(mine, SunshineParts.None).ShouldBe(SunshineParts.PlayniteOwn);
+        File.SetLastWriteTimeUtc(PathOf(SunshineParts.PlayniteOwn), DateTime.UtcNow.AddMinutes(-1));
+        files.Take(mine, SunshineParts.PlayniteOwn).ShouldBe(SunshineParts.PlayniteOwnOther);
+
+        files.FindOwn().ShouldBe(SunshineParts.PlayniteOwnOther, "the newest");
+        File.ReadAllBytes(PathOf(SunshineParts.PlayniteOwnOther)).ShouldBe([1, 2, 3]);
+        files.Take(mine, SunshineParts.PlayniteOwnOther).ShouldBe(SunshineParts.PlayniteOwn);
+    }
+
+    [Fact]
+    public void O_que_nao_serve_de_capa_nao_entra()
+    {
+        var files = new SunshineCoverFiles(_programs, path => Path.GetExtension(path) == ".jpg" ? [1] : null);
+        string text = Path.Combine(_programs, "nota.txt");
+        File.WriteAllText(text, "x");
+        string big = Path.Combine(_programs, "grande.jpg");
+        using (var file = File.Create(big))
+        {
+            file.SetLength((16 * 1024 * 1024) + 1);
+        }
+
+        files.Take(text, SunshineParts.None).ShouldBe(SunshineParts.None);
+        files.Take(big, SunshineParts.None).ShouldBe(SunshineParts.None);
+        files.Take(Path.Combine(_programs, "sumiu.jpg"), SunshineParts.None).ShouldBe(SunshineParts.None);
+        files.Keep(text);
+        files.Keep("desktop.png");
+        files.Keep(Path.Combine(_programs, "sumiu.png"));
+        files.FindOwn().ShouldBe(SunshineParts.None);
+    }
+
+    [Fact]
+    public void A_imagem_de_hoje_e_guardada_como_ela_e()
+    {
+        string mine = Path.Combine(_programs, "minha.png");
+        using (var picture = SunshineCoverFiles.Open(SunshineParts.PlayniteGreen))
+        using (var file = File.Create(mine))
+        {
+            picture.CopyTo(file);
+        }
+
+        new SunshineCoverFiles(_programs).Keep(mine);
+
+        File.ReadAllBytes(PathOf(SunshineParts.PlayniteOwn)).ShouldBe(File.ReadAllBytes(mine));
+    }
+
+    private string PathOf(SunshineParts cover) => SunshineCovers.PathOf(_programs, cover);
+
     public void Dispose() => Directory.Delete(_programs, recursive: true);
 }

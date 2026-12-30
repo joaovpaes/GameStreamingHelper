@@ -11,6 +11,7 @@
 | Navegação lateral | item 44 alto, raio MD (2), ícone 20; atual: AccentTint + barra 3 px verde; foco: contorno 3 px | com badge | Recolhe só para ícones abaixo de 1100 px |
 | Toggle | 44 × 24, raio SM; botão quadrado 18, raio XS | ligado = Accent; desabilitado 55% | Rótulo sempre ao lado; texto comprido quebra a linha, nunca corta, e a chave fica centralizada; obrigatório mostra chip "Obrigatório" |
 | Segmentado | SurfaceRaised; raio MD; opção 7×14 raio XS; selecionada Surface | — | 2 a 4 opções mutuamente exclusivas (ex.: Seguir o cliente / Fixar / Não mexer) |
+| Escolha de capa | imagem 120 × 160; nome embaixo; escolhida = contorno 3 px AccentText + check 24 em Accent | com botão ao lado ("Escolher imagem…") | 2 a 5 lado a lado; quebra a linha; setas mudam a escolha |
 | Callout | raio MD; padding 16; ícone 24 | info, warn | Título em negrito + frase; ação à direita |
 | Modal | raio XL (4); padding 40; Shadow.3; fundo com véu 55% | confirmação, alerta | Título em pergunta; ação explícita ("Restaurar", "Cancelar") |
 | Aviso flutuante (toast) | 480 de largura; `Surface` opaco (a janela não desfoca o que está atrás); padding 20; título TV.Item, frase TV.Body; ícone 24; barra de progresso 8; círculo 32 | progresso de combo, espera do controle | Não rouba foco nem clique; texto comprido quebra, nunca corta |

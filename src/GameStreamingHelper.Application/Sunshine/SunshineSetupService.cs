@@ -143,8 +143,12 @@ public sealed class SunshineSetupService(
 
     /// <summary>Makes the changes of these parts, the ones in <see cref="State"/>.</summary>
     public Task ApplyAsync(SunshineParts parts, CancellationToken cancellationToken) => RunAsync(
-        seen => seen.State.Of(parts).Count > 0,
-        seen => sunshine.ApplyAsync(seen.Files!, PartsToAsk(seen.State, parts), cancellationToken),
+        seen => seen.State.CountOf(parts) > 0,
+        seen =>
+        {
+            KeepPictures(seen.State, parts);
+            return sunshine.ApplyAsync(seen.Files!, PartsToAsk(seen.State, parts), cancellationToken);
+        },
         SunshineAnswer.Applied,
         cancellationToken);
 
@@ -160,13 +164,42 @@ public sealed class SunshineSetupService(
             return;
         }
 
+        TryFiles(covers.Put);
+    }
+
+    private void TryFiles(Action work)
+    {
         try
         {
-            covers.Put();
+            work();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.SunshineSetupFailed, "the pictures for Moonlight were not written: " + ex.GetType().Name);
+        }
+    }
+
+    /// <summary>Makes a cover of Playnite out of a picture the person chose. Nothing changes in Sunshine. Not on the thread of the screen.</summary>
+    /// <returns>Which cover it became; none when the picture cannot be used.</returns>
+    public SunshineParts TakePicture(string path)
+    {
+        var current = State?.Apps?.FirstOrDefault(app => app.Covers == SunshineCovers.OfPlaynite)?.Current ?? SunshineParts.None;
+        var taken = SunshineParts.None;
+        TryFiles(() => taken = covers?.Take(path, current) ?? SunshineParts.None);
+        return taken;
+    }
+
+    /// <summary>Where the file of a cover is.</summary>
+    public string PathOf(SunshineParts cover) => SunshineCovers.PathOf(programsFolder, cover);
+
+    /// <summary>The picture the person had goes on being one of the choices.</summary>
+    private void KeepPictures(SunshineSetupState state, SunshineParts parts)
+    {
+        const SunshineParts drawn = SunshineCovers.OfPlaynite & ~SunshineCovers.Own;
+        if (state.Apps?.FirstOrDefault(app => app is { IsNew: false, Covers: SunshineCovers.OfPlaynite, Picture: not null }) is { } app
+            && (state.CoversIn(parts) & drawn) != SunshineParts.None)
+        {
+            TryFiles(() => covers?.Keep(app.Picture!));
         }
     }
 
@@ -248,7 +281,7 @@ public sealed class SunshineSetupService(
 
     /// <summary>Only parts with something to change, so nothing is asked for that the person did not see.</summary>
     private static SunshineParts PartsToAsk(SunshineSetupState state, SunshineParts parts) =>
-        state.Of(parts).Aggregate(SunshineParts.None, (all, change) => all | SunshineSetup.PartOf(change));
+        state.Of(parts).Aggregate(state.CoversIn(parts), (all, change) => all | SunshineSetup.PartOf(change));
 
     private Seen Read(SunshineAnswer? answer) => Read(sunshine.Look(), answer);
 
@@ -277,7 +310,36 @@ public sealed class SunshineSetupService(
             state = state with { Changes = state.Of(~WithPrograms) };
         }
 
-        return new Seen(files, state with { Note = note, Standing = StandingOf(state, note) });
+        return new Seen(files, state with { Note = note, Standing = StandingOf(state, note), Apps = AppsOf(files, state) });
+    }
+
+    /// <summary>One for Playnite and one for the rescue mode, at most: a cover goes to every application that opens the same thing.</summary>
+    private List<SunshineCoveredApp> AppsOf(SunshineFiles files, SunshineSetupState state)
+    {
+        if (covers is null || !SunshineSetup.CanRunFrom(programsFolder) || SunshineSetup.KeepsAppsElsewhere(files.Conf))
+        {
+            return [];
+        }
+
+        var there = SunshineSetup.CoveredApps(files.Apps);
+        List<SunshineCoveredApp> apps = [];
+        foreach (var of in (SunshineParts[])[SunshineCovers.OfPlaynite, SunshineCovers.OfRescue])
+        {
+            var own = of == SunshineCovers.OfPlaynite ? covers.FindOwn() : SunshineParts.None;
+            if (there.FirstOrDefault(app => app.Covers == of) is { Name: { } name } found)
+            {
+                var current = SunshineCovers.At(found.Picture);
+                string? other = current == SunshineParts.None && !string.IsNullOrWhiteSpace(found.Picture) ? found.Picture : null;
+                apps.Add(new SunshineCoveredApp(of, name, IsNew: false, current, other, (current & SunshineCovers.Own) != SunshineParts.None ? current : own));
+            }
+            else if (state.Changes.FirstOrDefault(change => change.Kind == SunshineChangeKind.Application
+                && SunshineSetup.PartOf(change) == (of == SunshineCovers.OfRescue ? SunshineParts.Rescue : SunshineParts.App)) is { Name: { } newName })
+            {
+                apps.Add(new SunshineCoveredApp(of, newName, IsNew: true, Own: own));
+            }
+        }
+
+        return apps;
     }
 
     private SunshineNote NoteOf(SunshineFiles files, SunshineSetupState state, SunshineLook look)

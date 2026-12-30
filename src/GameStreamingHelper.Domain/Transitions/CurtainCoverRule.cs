@@ -44,10 +44,10 @@ public static class CurtainCoverRule
     }
 
     /// <summary>The size a picture is scaled to so that it fills the card; what is left over is cut evenly.</summary>
-    public static (int Width, int Height) Fill(int width, int height)
+    public static (int Width, int Height) Fill(int width, int height, int cardWidth = CopyWidth, int cardHeight = CopyHeight)
     {
-        double scale = Math.Max((double)CopyWidth / width, (double)CopyHeight / height);
-        return (Math.Max(CopyWidth, (int)Math.Round(width * scale)), Math.Max(CopyHeight, (int)Math.Round(height * scale)));
+        double scale = Math.Max((double)cardWidth / width, (double)cardHeight / height);
+        return (Math.Max(cardWidth, (int)Math.Round(width * scale)), Math.Max(cardHeight, (int)Math.Round(height * scale)));
     }
 
     /// <summary>The oldest files to delete so that the rest fits <paramref name="limit"/>.</summary>

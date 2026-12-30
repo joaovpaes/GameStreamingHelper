@@ -42,6 +42,29 @@ public sealed class FileDiagnosticLogTests : IDisposable
         lines[1].ShouldNotContain("#");
     }
 
+    // The rescue mode and the app it opens again write in the same file (CI-RESGATE-LINHA-PERDIDA).
+    [Fact]
+    public async Task Dois_programas_gravando_ao_mesmo_tempo_nao_perdem_linha()
+    {
+        string path = Path.Combine(_directory, "app.log");
+        Directory.CreateDirectory(_directory);
+        using var log = new FileDiagnosticLog(path);
+        await using (var other = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read))
+        {
+            log.Write(DiagnosticLevel.Info, "rescue", "App: Done (Open)");
+            await Task.Delay(TimeSpan.FromMilliseconds(300), TestContext.Current.CancellationToken);
+            await other.WriteAsync("the other"u8.ToArray(), TestContext.Current.CancellationToken);
+            other.WriteByte((byte)'\n');
+        }
+
+        log.Flush();
+
+        string[] lines = await File.ReadAllLinesAsync(path, TestContext.Current.CancellationToken);
+        lines.Length.ShouldBe(2);
+        lines[0].ShouldBe("the other");
+        lines[1].ShouldContain("rescue: App: Done (Open)");
+    }
+
     [Fact]
     public void Write_com_evento_sem_interruptor_configurado_sai_como_antes()
     {

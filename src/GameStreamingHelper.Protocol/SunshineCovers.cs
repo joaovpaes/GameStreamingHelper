@@ -39,5 +39,6 @@ public static class SunshineCovers
     internal static bool IsClear(SunshineParts parts) =>
         ((SunshineParts[])[OfPlaynite, OfRescue]).All(application => (application & parts) == ChosenIn(application, parts));
 
-    internal static string PathOf(string folder, SunshineParts cover) => $@"{folder.TrimEnd('\\', '/')}\{Folder}\{FileOf(cover)}";
+    /// <summary>Where the file of a cover is, inside the folder of the Trigger and of the gate.</summary>
+    public static string PathOf(string folder, SunshineParts cover) => $@"{(folder ?? throw new ArgumentNullException(nameof(folder))).TrimEnd('\\', '/')}\{Folder}\{FileOf(cover)}";
 }
