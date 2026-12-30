@@ -88,6 +88,8 @@
     <!-- The dashed outline of the area where a picture is chosen. -->
     <sys:Double x:Key="Line.Stroke">1</sys:Double>
     <DoubleCollection x:Key="Line.Dash">4 3</DoubleCollection>
+    <!-- The scroll bar takes the width set in Windows; its thumb is drawn thinner, by this much on each side. -->
+    <Thickness x:Key="Pad.ScrollThumb">4</Thickness>
     <Thickness x:Key="Space.Bottom.2">0,0,0,8</Thickness>
     <Thickness x:Key="Space.Left.3">12,0,0,0</Thickness>
     <Thickness x:Key="Space.Nav">16,0</Thickness>
