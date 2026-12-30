@@ -302,7 +302,7 @@
     <sys:String x:Key="SunshineSetup.Note.AppsElsewhere">O Sunshine deste PC guarda os aplicativos em outro arquivo, e o app não mexe nele. Ponha os comandos no aplicativo do Playnite pela página do Sunshine, como mostra o guia.</sys:String>
     <sys:String x:Key="SunshineSetup.Note.NoViGEmBus">Falta neste PC o ViGEmBus, o programa que cria o controle durante a transmissão. Depois de instalá-lo, o ajuste do controle aparece aqui.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Screen">Deixar a tela por conta deste app</sys:String>
-    <sys:String x:Key="SunshineSetup.Part.Screen.Hint">O Sunshine para de mexer na resolução e nos monitores. Quem faz isso é o perfil do aparelho.</sys:String>
+    <sys:String x:Key="SunshineSetup.Part.Screen.Hint">O Sunshine para de mexer na tela do PC. A resolução e o HDR ficam com o perfil do aparelho.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Commands">Avisar este app quando a transmissão começa e termina</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Commands.Hint">É assim que o perfil do aparelho é aplicado e que o PC volta ao normal no fim. O Sunshine abre os programas de uma pasta fixa, que nenhuma atualização apaga.</sys:String>
     <sys:String x:Key="SunshineSetup.Part.Controller">Criar o controle que o overlay entende</sys:String>
@@ -471,7 +471,7 @@
     <sys:String x:Key="Profiles.Fps.RepairFailed">Não deu para liberar a permissão do FPS, então ela continua como estava. Confira se o RTSS está instalado e clique em Reparar de novo.</sys:String>
     <sys:String x:Key="Profiles.Empty">Ainda não há perfis. Clique em "Novo perfil" para criar o primeiro.</sys:String>
     <sys:String x:Key="Profiles.Notice.Title">O perfil muda o PC, não o jogo</sys:String>
-    <sys:String x:Key="Profiles.Notice.Body">Resolução, HDR, limite de FPS e monitores. As opções dentro de cada jogo continuam com você.</sys:String>
+    <sys:String x:Key="Profiles.Notice.Body">Resolução, HDR e limite de FPS. As opções dentro de cada jogo continuam com você.</sys:String>
     <sys:String x:Key="Profiles.Guide">Abrir o guia de ajuste</sys:String>
     <sys:String x:Key="Profiles.Duplicate">Duplicar</sys:String>
     <sys:String x:Key="Profiles.Edit">Editar perfil</sys:String>

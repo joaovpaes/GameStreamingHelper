@@ -12,7 +12,7 @@ engenharia que o projeto não vai assumir. Em vez disso, o Game Streaming Helper
 
 ## O que o Game Streaming Helper faz por você
 
-- Aplica o **perfil do aparelho** ao começar a transmissão (resolução, HDR, limite de FPS pelo RTSS, monitores) e
+- Aplica o **perfil do aparelho** ao começar a transmissão (resolução, HDR e limite de FPS pelo RTSS) e
   **desfaz tudo no fim**.
 - Deixa você **mudar ao vivo pelo controle** (overlay › Ajustes) e **salvar no perfil** (botão X).
 - Congela o jogo, esconde o Windows nas transições e restaura o PC se algo falhar.
@@ -23,7 +23,7 @@ engenharia que o projeto não vai assumir. Em vez disso, o Game Streaming Helper
 |---|---|
 | **No jogo** | Resolução, qualidade gráfica, geração de quadros e upscaler, HDR do jogo, dispositivo e canais de áudio |
 | **No cliente (Moonlight)** | Resolução, taxa de quadros, taxa de transmissão (bitrate), codec de vídeo, HDR, som surround; as opções variam por cliente |
-| **No Game Streaming Helper** | O perfil do aparelho: resolução, HDR, limite de FPS, monitores |
+| **No Game Streaming Helper** | O perfil do aparelho: resolução, HDR, limite de FPS |
 | **No Sunshine** | Só se a imagem ou o som não ficarem bons; veja a documentação oficial do Sunshine |
 
 ## Recomendado: prepare o jogo antes de transmitir
@@ -108,7 +108,7 @@ Isso é o que funcionou para esse conjunto. O seu pode pedir outros valores.
 | Sem som surround | Canais de áudio no jogo e no Moonlight |
 | A imagem pisca quando o jogo abre, fecha ou muda a resolução | Modo de tela do jogo: janela sem borda, ajustada antes de transmitir |
 | Aparece uma janela do Windows ou da loja | Abra o jogo uma vez fora da transmissão; na hora, overlay › Problema › Modo desktop |
-| O jogo abre na tela errada | Perfil de monitores (assistente › Monitores) |
+| O jogo abre na tela errada | A tela principal do Windows (Configurações › Sistema › Tela): por enquanto, o app só age nela |
 
 # Per-game and per-device tuning
 
@@ -124,7 +124,7 @@ engineering effort the project will not spend. Instead, Game Streaming Helper gi
 
 ## What Game Streaming Helper does for you
 
-- Applies the **device profile** when streaming starts (resolution, HDR, FPS cap through RTSS, monitors) and **undoes
+- Applies the **device profile** when streaming starts (resolution, HDR and FPS cap through RTSS) and **undoes
   everything at the end**.
 - Lets you **change settings live from the gamepad** (overlay › Settings) and **save them to the profile** (X button).
 - Freezes the game, hides Windows during transitions, and restores the PC if something fails.
@@ -135,7 +135,7 @@ engineering effort the project will not spend. Instead, Game Streaming Helper gi
 |---|---|
 | **In the game** | Resolution, graphics quality, frame generation and upscaler, in-game HDR, audio device and channels |
 | **In the client (Moonlight)** | Resolution, frame rate, bitrate, video codec, HDR, surround sound; options vary by client |
-| **In Game Streaming Helper** | The device profile: resolution, HDR, FPS cap, monitors |
+| **In Game Streaming Helper** | The device profile: resolution, HDR, FPS cap |
 | **In Sunshine** | Only if image or sound are not good enough; see Sunshine's official documentation |
 
 ## Recommended: get the game ready before you stream
@@ -221,4 +221,4 @@ This is what worked for that combination. Yours may need different values.
 | No surround sound | Audio channels in the game and in Moonlight |
 | The picture flickers when the game opens, closes or changes resolution | The game's display mode: borderless window, set before streaming |
 | A window from Windows or a store shows up | Open the game once outside the stream; right then, overlay › Problem › Desktop mode |
-| The game opens on the wrong screen | Monitor profile (wizard › Monitors) |
+| The game opens on the wrong screen | The main display in Windows (Settings › System › Display): for now, the app only changes that one |
