@@ -36,4 +36,20 @@ public sealed record SessionRestoreResult
 
     /// <summary>The same, in words for the person using the app.</summary>
     public IReadOnlyList<UserNotice> Notices { get; init; } = [];
+
+    /// <summary>The two as one: the worse of them, with what each one says.</summary>
+    public static SessionRestoreResult Together(SessionRestoreResult one, SessionRestoreResult other)
+    {
+        ArgumentNullException.ThrowIfNull(one);
+        ArgumentNullException.ThrowIfNull(other);
+
+        return new SessionRestoreResult
+        {
+            Status = one.Status > other.Status ? one.Status : other.Status,
+            RebootDetected = one.RebootDetected || other.RebootDetected,
+            NotRead = one.NotRead || other.NotRead,
+            Problems = [.. one.Problems, .. other.Problems],
+            Notices = [.. one.Notices, .. other.Notices],
+        };
+    }
 }

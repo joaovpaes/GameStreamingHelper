@@ -11,8 +11,9 @@ namespace GameStreamingHelper.Infrastructure.Tests.Fps;
 /// <c>GAMESTREAMINGHELPER_FAKE_RTSS_DIR</c> hook), so capture, apply, revert, "RTSS not installed" and
 /// "no permission" run on the CI runner. Closes the pr-6 scripts. The real <c>RTSSHooks64.dll</c>
 /// and the OSD stay for the tablet (AP4). The variable is process-wide, so these tests set and clear
-/// it only inside this class, which xUnit runs one test at a time.
+/// it only inside this collection, which xUnit runs one test at a time.
 /// </summary>
+[Collection("Stand-in RTSS")]
 public sealed class RtssFakeProfileTests : IDisposable
 {
     private const string Variable = "GAMESTREAMINGHELPER_FAKE_RTSS_DIR";
