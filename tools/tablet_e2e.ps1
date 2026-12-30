@@ -40,7 +40,7 @@
 # "press":["down","down","a"],"confirm":["a"]}: "bar" are points (of the 96x54 screen print) that are white only on that
 # menu; "a" is pressed only while they are not, so that a saved game is never loaded by one press too many.
 # Needs %TEMP%\sunshinehelper-tablet\jr-map.json ({"JR1":{"right":2,"id":"<the game's id in Playnite>"},
-# "listReset":{"press":["ls","a"]},"rescueMenu":{"press":["view","down","a"]}}: presses of "right" from the list's first
+# "listReset":{"press":["ls","a"]},"rescueMenu":{"press":["view","down","down","down","down","down","a","down","down","a","a"]}}: presses of "right" from the list's first
 # game, and the id that must be the selected one before A opens it (Select-Game); the buttons that pick another filter preset and back, which puts Playnite's selection on the first game (it remembers the last one) and
 # leaves the person's preset chosen; and the buttons to "Restore the PC" in Playnite's menu)
 # and %LOCALAPPDATA%\GameStreamingHelper\matriz-local.json (program -> JRn). Game names never enter the repository.

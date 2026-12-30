@@ -3,10 +3,10 @@
 
 ## Agora
 - **Próximo: E20** (ROADMAP)
-- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight e pelo menu do Playnite; `app.rescue` desligado de fábrica. Falta o João testar
+- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado pelo João** em 2026-12-30
 - **E22 pronto:** o app cria o aplicativo Playnite no Sunshine e a tela Saúde diz o que falta no Playnite
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
-  com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok; o **Aplicar** só rodou na CI
+  com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok
 - **Instalar e atualizar (E4, T8, E21, E52):** cartões na tela Geral, cada um com interruptor desligado de fábrica: `app.updates`,
   `app.components` e `app.sunshineSetup`; a pasta fixa (`programs.fixedFolder`) vale sempre no app instalado (ADRs 0017, 0027 e 0028)
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu
@@ -20,15 +20,14 @@
   `overlay.desktopMode` (0070)
 - **O app publicado são dois arquivos** (`GameStreamingHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: o do PR #667, com a pasta fixa ligada e o Sunshine nela, em `C:\Projetos\GameStreamingHelper-App`, dados em
-  `%LOCALAPPDATA%\GameStreamingHelper`, extensão 1.7.0; para voltar: `C:\Projetos\Histórico\backup-antes-do-GSH-2026-12-27.zip`
+- App de uso do João: a `main` 11877a3f (PR #700), com o Resgate ligado, em `C:\Projetos\GameStreamingHelper-App`, dados em
+  `%LOCALAPPDATA%\GameStreamingHelper`, extensão 1.7.0; para voltar: `C:\Projetos\Histórico\app-antes-do-resgate-2026-12-30`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
 - 2026-12-28 · **teste do João no notebook (AP3)** com a `main` 8017647b (4 min 31 s, 1080p, 1 jogo da loja da Microsoft,
-  em tela cheia exclusiva e depois em janela sem borda): nas 2 vezes em que o jogo fechou, a tela estava em 1440p e o app a devolveu em
-  0,2 s; 13 de 13 módulos desfeitos, 0 ERROR
+  tela cheia exclusiva e janela sem borda): nas 2 vezes em que o jogo fechou, o app devolveu a tela em 0,2 s; 13 de 13 módulos desfeitos
 - 2026-12-28 · **portão da rc.2**, 2 testes completos no AP4: overlay 74 e 75 ms na 1ª abertura, p95 até 105 ms (números no histórico)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
@@ -37,7 +36,7 @@
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- nenhum
+- `General.Playnite.Hint` e `Feature.Rescue.Hint`: o item fica em **Extensões**
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-28.md` tem o texto inteiro até esta data (não ler na rotina)
