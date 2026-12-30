@@ -33,6 +33,8 @@ public sealed class SunshineTrialTests
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameStreamingHelper", "bin")).FullName;
         await File.WriteAllTextAsync(Path.Combine(programs, "GameStreamingHelper.Trigger.exe"), "x", token);
         await File.WriteAllTextAsync(Path.Combine(programs, "GameStreamingHelper.LaunchWait.exe"), "x", token);
+        // The one of the list below: undoing never points Sunshine at a program that is gone.
+        await File.WriteAllTextAsync(Path.Combine(Directory.CreateDirectory(@"C:\Playnite").FullName, "Playnite.FullscreenApp.exe"), "x", token);
         await File.WriteAllTextAsync(Path.Combine(config, "sunshine.conf"), Conf, token);
         await File.WriteAllTextAsync(Path.Combine(config, "apps.json"), Apps, token);
         string permissions = Run("icacls.exe", $"\"{config}\\apps.json\"");
