@@ -3,8 +3,8 @@
 
 ## Agora
 - **Próximo: E20** (telas novas iguais ao protótipo), em PRs seguidos na mesma sessão
-- **Cortina que piscava ao fechar o overlay: corrigida** (D-CORTINA-PISCA-APOS-AJUSTE, ADR 0034); falta ver no uso
-- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado pelo João** em 2026-12-30
+- **Cortina que piscava ao fechar o overlay: corrigida** (ADR 0034); falta ver no uso
+- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado** em 2026-12-30
 - **E22 pronto:** aplicativo Playnite criado no Sunshine
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok
