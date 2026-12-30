@@ -12,12 +12,13 @@
 | Toggle | 44 × 24, raio SM; botão quadrado 18, raio XS | ligado = Accent; desabilitado 55% | Rótulo sempre ao lado; texto comprido quebra a linha, nunca corta, e a chave fica centralizada; obrigatório mostra chip "Obrigatório" |
 | Segmentado | SurfaceRaised; raio MD; opção 7×14 raio XS; selecionada Surface | — | 2 a 4 opções mutuamente exclusivas (ex.: Seguir o cliente / Fixar / Não mexer) |
 | Escolha de capa | imagem 120 × 160; nome embaixo; escolhida = contorno 3 px AccentText + check 24 em Accent | com botão ao lado ("Escolher imagem…") | 2 a 5 lado a lado; quebra a linha; setas mudam a escolha |
-| Callout | raio MD; padding 16; ícone 24 | info, warn | Título em negrito + frase; ação à direita |
+| Callout | raio MD; padding 16; ícone 24 (escudo no pedido de administrador) | info, warn | Título em negrito + frase; ação à direita |
 | Barra de rolagem | largura a do Windows; sem setas; peça ControlStroke com 4 de folga, raio SM; fundo transparente | sob o mouse ou arrastando: TextDim | Só para o mouse: o teclado rola movendo o foco; o que cabe não tem barra |
 | Modal | raio XL (4); padding 40; Shadow.3; fundo com véu 55% | confirmação, alerta | Título em pergunta; ação explícita ("Restaurar", "Cancelar") |
 | Aviso flutuante (toast) | 480 de largura; `Surface` opaco (a janela não desfoca o que está atrás); padding 20; título TV.Item, frase TV.Body; ícone 24; barra de progresso 8; círculo 32 | progresso de combo, espera do controle | Não rouba foco nem clique; texto comprido quebra, nunca corta |
 | Stepper | círculo 28; barra 2 px; feito = Ok com check; atual = verde com contorno Focus | — | Até 5 passos com nome curto |
-| Diff (antes/depois) | grade 5 colunas; antes riscado TextMute mono; depois Ok mono | — | Uma linha por valor alterado |
+| Diff (antes/depois) | grade 5 colunas; antes riscado TextMute mono; seta 16 (chevron-right) TextDim; depois Ok mono; tudo centralizado na linha | sozinho na caixa: nome em Strong; embaixo de uma chave: nome em Caption | Uma linha por valor alterado; a chave que dá título à linha começa na mesma borda dos textos |
+| Nome de grupo | Caption semibold TextMute em maiúsculas | — | O leitor de tela lê o nome normal, não as maiúsculas |
 | Log | mono 13/20; colunas hora, nível, área, mensagem | INFO Info, WARN Warn, ERRO Danger | Área em AccentText para leitura rápida |
 | Item do overlay | ícone 48 (raio SM); padding 16×20; raio SM; 8 entre itens; foco = contorno 3 px Focus + SurfaceRaised + escala 1,03; ícone vira bloco verde | normal, danger, desabilitado | Texto TV.Item + descrição 15 px |
 | Glifo do controle | círculo escuro 28 (grande 44; pequeno 20 em texto, 22 em botão) com letra colorida; LB/RB forma de gatilho; LS/RS com anel; View, Menu e direcional com ícone | A, B, X, Y, LB, RB, LS, RS, View, Menu, direcional | Rodapé do overlay: LB RB Abas, depois A, X, Y, B |

@@ -263,6 +263,10 @@
     <sys:String x:Key="Component.License.Sunshine">GPL-3.0</sys:String>
     <sys:String x:Key="Component.License.ViGEmBus">BSD-3</sys:String>
     <sys:String x:Key="Component.License.Rtss">Freeware</sys:String>
+    <sys:String x:Key="Component.Origin.Playnite">GitHub</sys:String>
+    <sys:String x:Key="Component.Origin.Sunshine">GitHub</sys:String>
+    <sys:String x:Key="Component.Origin.ViGEmBus">GitHub</sys:String>
+    <sys:String x:Key="Component.Origin.Rtss">Guru3D</sys:String>
     <sys:String x:Key="Component.Do.Install">Instalar</sys:String>
     <sys:String x:Key="Component.Do.Download">Baixar</sys:String>
     <sys:String x:Key="Component.Do.Update">Atualizar agora</sys:String>
@@ -1233,6 +1237,7 @@
     <sys:String x:Key="Assistant.Extension">Extensão deste app para o Playnite</sys:String>
     <sys:String x:Key="Assistant.Extension.Use">Nome do jogo, música e avisos de quando um jogo abre ou fecha</sys:String>
     <sys:String x:Key="Assistant.Extension.License">MIT</sys:String>
+    <sys:String x:Key="Assistant.Extension.Origin">neste app</sys:String>
     <sys:String x:Key="Assistant.PortablePlaynite">Já usa um Playnite portátil? Feche o assistente e informe a pasta dele na tela Geral. Sem isso, o app instala outro.</sys:String>
     <sys:String x:Key="Assistant.NotInstalled">não instalado</sys:String>
     <sys:String x:Key="Assistant.OldVersion">versão antiga</sys:String>
