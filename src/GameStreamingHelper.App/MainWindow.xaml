@@ -517,6 +517,9 @@
                             </Border>
                         </StackPanel>
                     </Border>
+                    <!-- The same answer where the editor is closed: a profile that was deleted. -->
+                    <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Message}"
+                               Text="{Binding Text, ElementName=ProfilesMessage}" />
                 </StackPanel>
 
                 <!-- Editor: the form as it was; the five tabs of the prototype come in their own step. -->
@@ -539,6 +542,9 @@
                             <TextBlock x:Name="EditorSubtitle" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
+                    <!-- How the save went, next to its button: the editor is long, and at its end nobody sees it. -->
+                    <TextBlock x:Name="ProfilesMessage" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Message}"
+                               AutomationProperties.LiveSetting="Polite" />
                     <ListBox x:Name="ProfileTabs" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Tabs}" SelectionChanged="OnProfileTabChanged">
                         <ListBoxItem x:Name="TabIdentity" AutomationProperties.Name="{DynamicResource Profiles.Card.Identity}">
                             <StackPanel Orientation="Horizontal">
@@ -862,7 +868,6 @@
                     </StackPanel>
                     </Grid>
                 </StackPanel>
-                <TextBlock x:Name="ProfilesMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}" />
             </StackPanel>
 
             <!-- Devices: who has connected, by the name Moonlight gives. -->

@@ -43,3 +43,6 @@
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-23.md` tem o texto inteiro até esta data (não ler na rotina)
+
+## Levado do ESTADO depois desta data
+- 2026-12-28 · **E4a no AP4**, 3 conexões: os 6 programas que o Sunshine abriu vieram da pasta fixa; 0 falhas
