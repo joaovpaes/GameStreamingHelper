@@ -10,7 +10,7 @@ namespace GameStreamingHelper.App.Services;
 /// <summary>
 /// The curtain in the app (E23c, docs/adr/0034-transicoes-sem-windows.md): draws what <see cref="CurtainService"/> decides
 /// in <see cref="CurtainWindow"/> and hears the events of the stream, of closing a game and of Playnite. The window is made
-/// the first time and kept; the timer only runs while the curtain is up, and the controller is only read while it asks
+/// the first time and kept; the timer only runs while <see cref="CurtainService.NeedsTick"/>, and the controller is only read while it asks
 /// something (P13).
 /// </summary>
 internal sealed class CurtainHost : ICurtainSurface, IDisposable
@@ -107,7 +107,7 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
     private void Run(Action<CurtainService> call)
     {
         call(_service);
-        if (_service.IsActive)
+        if (_service.NeedsTick)
         {
             _timer.Start();
         }

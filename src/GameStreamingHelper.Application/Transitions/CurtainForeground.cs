@@ -17,6 +17,9 @@ internal sealed class CurtainForeground
 {
     private const string DefaultPlaynite = "Playnite.FullscreenApp";
 
+    /// <summary>The program of Windows that draws the desktop, and the only window it puts in front.</summary>
+    private const string CopyOwner = "dwm";
+
     private readonly IGameWindowController _windows;
     private readonly IWindowCoverage _coverage;
     private readonly IGameProcessSearch _search;
@@ -101,6 +104,11 @@ internal sealed class CurtainForeground
         IReadOnlyList<string> named = _settings.Current.Launcher.ProcessNames;
         return named.Count == 0 ? [DefaultPlaynite] : named;
     }
+
+    /// <summary>The copy Windows shows in the place of a window whose program does not answer; the real one is hidden
+    /// meanwhile.</summary>
+    public static bool IsCopyOfFrozenWindow(ForegroundWindow front) =>
+        string.Equals(front.Process?.Name, CopyOwner, StringComparison.OrdinalIgnoreCase);
 
     public bool IsPlaynite(ForegroundWindow front) =>
         front.Process is { } process && PlayniteNames().Contains(process.Name, StringComparer.OrdinalIgnoreCase);

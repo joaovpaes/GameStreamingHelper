@@ -2,9 +2,10 @@
 Última atualização: 2026-12-30 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: D-CORTINA-PISCA-APOS-AJUSTE** (PR pequeno, ABERTOS.md) e, na mesma sessão, **E20** (decisão do João)
+- **Próximo: E20** (telas novas iguais ao protótipo), em PRs seguidos na mesma sessão
+- **Cortina que piscava ao fechar o overlay: corrigida** (D-CORTINA-PISCA-APOS-AJUSTE, ADR 0034); falta ver no uso
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado pelo João** em 2026-12-30
-- **E22 pronto:** o app cria o aplicativo Playnite no Sunshine e a tela Saúde diz o que falta no Playnite
+- **E22 pronto:** aplicativo Playnite criado no Sunshine
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok
 - **Instalar e atualizar (E4, T8, E21, E52):** cartões na tela Geral, cada um com interruptor desligado de fábrica: `app.updates`,
