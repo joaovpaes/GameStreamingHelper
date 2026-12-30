@@ -7,12 +7,14 @@ using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.Controller;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Playnite;
+using GameStreamingHelper.Application.Rescue;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Settings;
 using GameStreamingHelper.Application.Updates;
 using GameStreamingHelper.Domain;
 using GameStreamingHelper.Domain.Gamepad;
 using GameStreamingHelper.Infrastructure.Diagnostics;
+using GameStreamingHelper.Infrastructure.Rescue;
 using GameStreamingHelper.Infrastructure.Settings;
 using GameStreamingHelper.Infrastructure.Startup;
 using Microsoft.Win32;
@@ -58,6 +60,7 @@ public partial class App : System.Windows.Application
     private CurtainHost? _curtain;
     private SessionBackdropHost? _backdrop;
     private DesktopModeCardHost? _desktopCard;
+    private IDisposable? _leaveNotice;
 
     /// <summary>True once the user chose Exit; until then closing the window only hides it.</summary>
     internal bool IsExiting { get; private set; }
@@ -94,6 +97,14 @@ public partial class App : System.Windows.Application
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             Shutdown(await DiagnoseCommand.RunAsync(e.Args, CancellationToken.None));
+            return;
+        }
+
+        // Before the lock too: it is the app holding it that may be stuck.
+        if (RescueRequest.IsRequested(e.Args))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Shutdown(await RescueAsync());
             return;
         }
 
@@ -140,6 +151,7 @@ public partial class App : System.Windows.Application
             "tray", "warn about the old commands", () => _tray?.ShowWarning("Trigger.OldName.Title", "Trigger.OldName.Text"));
         _host.VirtualGamepad.ProblemFound += () => Post(
             "tray", "warn about the virtual controller", () => _tray?.ShowWarning("Gamepad.Problem.Title", "Gamepad.Problem.Text"));
+        _leaveNotice = WindowsAppCopies.ListenToLeave(() => Post("app", "leave for the rescue mode", LeaveForRescue));
         _host.PlayniteRescued += result => Post("tray", "answer Playnite's rescue", () => ShowPlayniteRescue(result));
         _host.StartTriggerWatch();
         Uri? updateTest = UpdateArguments.ParseTest(e.Args);
@@ -254,6 +266,7 @@ public partial class App : System.Windows.Application
     {
         // A static event: left subscribed, it would keep this object alive.
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        _leaveNotice?.Dispose();
 
         // From here on the host is going away; a crash now is left to the next start.
         _crashGuard.SetRecoveryTarget(null);
@@ -392,6 +405,40 @@ public partial class App : System.Windows.Application
     {
         IsExiting = true;
         Shutdown();
+    }
+
+    /// <summary>The rescue mode took the place of this app (docs/adr/0027-instalacao-completa-e-smart-wizard.md, decision of E13).</summary>
+    private void LeaveForRescue()
+    {
+        _log.Write(DiagnosticLevel.Info, "app", DiagnosticEvents.Rescue, "leaving: the rescue mode asked");
+        ExitApp();
+    }
+
+    /// <summary><c>--rescue</c>: puts the PC back in the place of the app that is open, stuck or not, and opens it again.</summary>
+    private async Task<int> RescueAsync()
+    {
+        using var closing = new CancellationTokenSource();
+        using var otherRescue = WindowsAppCopies.ListenToLeave(() => SafeFire.Run(closing.Cancel, _log, "app", "leave for another rescue"));
+        using var work = new WindowsRescueWork(
+            new AppTakeover(new WindowsAppCopies(), _log),
+            InstanceNames,
+            async (progress, cancellationToken) =>
+            {
+                await BringOldDataAsync().ConfigureAwait(false);
+                await AppHost.PutPcBackAsync(_log, cancellationToken, progress).ConfigureAwait(false);
+            },
+            WindowsRescueWork.InTheTray(Environment.ProcessPath!));
+        try
+        {
+            bool isRight = await new RescueRunner(work, TimeProvider.System, _log).RunAsync(_ => { }, closing.Token);
+            work.OpenAppIfLeftClosed();
+            return isRight ? 0 : RescueRequest.ExitFailed;
+        }
+        catch (OperationCanceledException)
+        {
+            // The other one does it all again, and opens the app.
+            return RescueRequest.ExitFailed;
+        }
     }
 
     /// <summary>The app of the old name is open (ADR 0071): the person has to close it, so they hear about it. Nothing was read or

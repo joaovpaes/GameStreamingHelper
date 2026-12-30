@@ -65,6 +65,18 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 - Toda mudança no PC passa por Capture/Apply/Revert (P2); HDR antes da resolução (0010); falha de um módulo vira aviso (0011)
 - Erro pego no orquestrador ou no overlay deixa o motivo no log (`orchestrator#1011` a `#1015`) ou um comentário que o dispensa: o teste de arquitetura acusa (REF3)
 
+### Modo resgate (`--rescue`)
+
+- `A/Rescue/RescueRunner.cs`: a ordem dos passos, as linhas (`RescueLine.cs`) e o que acontece quando um falha
+- `A/Rescue/AppTakeover.cs`: pedir ao app aberto que saia e só encerrar o que não sai; `I/Startup/WindowsAppCopies.cs` acha as cópias e dá o aviso
+  (`I/Startup/NamedNotice.cs`, o mesmo do porteiro)
+- `I/Rescue/WindowsRescueWork.cs`: assumir o lugar, abrir o RTSS e abrir o app; devolver o PC é o `PutPcBackAsync`, no `App/Services/AppHost.cs`
+- Entrada: `RescueAsync`, no `App/App.xaml.cs`
+
+**Testes:** `A.T/Rescue/`, `I.T/Rescue/`, `scripts/ci-smoke-restore.ps1` (cenário 4: o app travado no meio da transmissão)
+**Antes de mexer:** ADR 0027 (decisão do E13), ADRs 0045 e 0016
+**Armadilhas:** teste nunca usa os nomes verdadeiros do app: encerraria o app da pessoa; nunca encerrar a árvore do app (levaria o Playnite e as lojas)
+
 ### Trigger e canal
 
 - `Tr/Program.cs`: o programa que o Sunshine chama; `P/TriggerRequest.cs` e `P/ProtocolJsonContext.cs`: a mensagem
@@ -353,7 +365,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 - `A/Pause/IProcessPauser.cs` e `I/Pause/WindowsProcessPauser.cs`; `I/Pause/MainWindows.cs`: a janela principal de todos os programas numa varredura
 
 **Testes:** `A.T/Pause/` (bases `GamePauseServiceTest`, janela da frente, e `GamePauseServiceTargetTest`, jogo pelo Playnite), `I.T/Pause/`,
-`scripts/ci-smoke-restore.ps1` (o app cai com o jogo congelado)
+`scripts/ci-smoke-restore.ps1` (o app cai ou trava com o jogo congelado)
 **Antes de mexer:** ADRs 0016, 0019, 0029, 0030; `sh-padroes-codigo` e, em jogo de administrador, `sh-revisao-elevado`; `docs/regras/escopo-e-aparelhos.md`
 **Armadilhas:**
 - `paused.json` é gravado antes de congelar (jogo e, depois, o Playnite; retomar desfaz os dois); nunca congelar Windows, Sunshine ou o app; o XInput continua

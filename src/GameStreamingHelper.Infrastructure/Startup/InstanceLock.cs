@@ -2,8 +2,8 @@ namespace GameStreamingHelper.Infrastructure.Startup;
 
 /// <summary>
 /// Keeps a single copy of the app running, under every name it has had: the app with the old name and the one with the new name
-/// would fight over the screen and over the session (docs/adr/0071-nome-game-streaming-helper.md, item 4). Taken and given back on
-/// the same thread, as Windows asks.
+/// would fight over the screen and over the session (docs/adr/0071-nome-game-streaming-helper.md, item 4). What counts is that the
+/// name exists, and Windows takes it away with the program that had it: nobody waits for it, so any thread can give it back.
 /// </summary>
 public sealed class InstanceLock : IDisposable
 {
@@ -22,7 +22,7 @@ public sealed class InstanceLock : IDisposable
         var taken = new InstanceLock();
         foreach (string name in names.Distinct(StringComparer.Ordinal))
         {
-            var mutex = new Mutex(initiallyOwned: true, name, out bool createdNew);
+            var mutex = new Mutex(initiallyOwned: false, name, out bool createdNew);
             if (!createdNew)
             {
                 mutex.Dispose();
@@ -40,12 +40,7 @@ public sealed class InstanceLock : IDisposable
 
     public void Dispose()
     {
-        foreach (Mutex mutex in _held)
-        {
-            mutex.ReleaseMutex();
-            mutex.Dispose();
-        }
-
+        _held.ForEach(mutex => mutex.Dispose());
         _held.Clear();
     }
 }

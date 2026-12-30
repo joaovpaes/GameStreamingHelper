@@ -39,6 +39,9 @@ public static class SunshineSetupContract
     /// <summary>What the gate gets instead of a program: it finds the Playnite of the person by itself (ADR 0062, addendum 16).</summary>
     public const string OpenPlaynite = "--playnite";
 
+    /// <summary>What the gate gets instead of a program for the rescue mode, and the word the app opens it with (ADR 0027, decision of E13).</summary>
+    public const string OpenRescue = "--rescue";
+
     /// <summary>Neither file of Sunshine comes near this size.</summary>
     public const int MaxFileBytes = 4 * 1024 * 1024;
 

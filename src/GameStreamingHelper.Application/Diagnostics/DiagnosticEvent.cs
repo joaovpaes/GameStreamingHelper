@@ -431,6 +431,12 @@ public static class DiagnosticEvents
     /// <summary>Downloading it or installing it did not work.</summary>
     public static DiagnosticEvent ComponentFailed { get; } = new(9031, "component-failed");
 
+    /// <summary>The rescue mode did one of its parts, or another program asked this app to leave for it (ADR 0027, E13).</summary>
+    public static DiagnosticEvent Rescue { get; } = new(9040, "rescue");
+
+    /// <summary>One of its parts did not work.</summary>
+    public static DiagnosticEvent RescueFailed { get; } = new(9041, "rescue-failed");
+
     public static IReadOnlyList<DiagnosticEvent> All { get; } =
     [
         SessionStartAnswered,
@@ -601,5 +607,7 @@ public static class DiagnosticEvents
         AppUpdateFailed,
         Component,
         ComponentFailed,
+        Rescue,
+        RescueFailed,
     ];
 }

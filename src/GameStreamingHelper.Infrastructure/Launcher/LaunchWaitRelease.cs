@@ -1,5 +1,6 @@
 using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Domain;
+using GameStreamingHelper.Infrastructure.Startup;
 
 namespace GameStreamingHelper.Infrastructure.Launcher;
 
@@ -44,25 +45,7 @@ public sealed class LaunchWaitRelease : ILaunchWaitRelease, IDisposable
     }
 
     /// <summary>The app's side. False when no gate is listening.</summary>
-    public static bool Signal(string name = DefaultName)
-    {
-        try
-        {
-            if (!EventWaitHandle.TryOpenExisting(name, out EventWaitHandle? notice))
-            {
-                return false;
-            }
-
-            using (notice)
-            {
-                return notice.Set();
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
-    }
+    public static bool Signal(string name = DefaultName) => NamedNotice.Signal(name);
 
     /// <summary>The app's side of <see cref="LaunchWaitNotice.LeaveLast"/>. False when no gate that knows it is listening.</summary>
     public static bool SignalLeaveLast(string name = DefaultName) => Signal(name + LeaveLastSuffix);
@@ -71,19 +54,7 @@ public sealed class LaunchWaitRelease : ILaunchWaitRelease, IDisposable
 
     /// <summary>The app's side of <see cref="TellClosed"/>: calls <paramref name="closed"/>, on a thread of the pool, each time a gate says
     /// it, until it is disposed. Null when Windows refuses: the gate then leaves as it always did.</summary>
-    public static IDisposable? ListenForClosed(Action closed, string name = DefaultName)
-    {
-        ArgumentNullException.ThrowIfNull(closed);
-
-        try
-        {
-            return new Listener(new EventWaitHandle(false, EventResetMode.AutoReset, name + ClosedSuffix), closed);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
-        {
-            return null;
-        }
-    }
+    public static IDisposable? ListenForClosed(Action closed, string name = DefaultName) => NamedNotice.Listen(name + ClosedSuffix, closed);
 
     public Task<LaunchWaitNotice> WaitAsync(TimeSpan timeout, CancellationToken cancellationToken) =>
         Task.Run(
@@ -96,22 +67,4 @@ public sealed class LaunchWaitRelease : ILaunchWaitRelease, IDisposable
             cancellationToken);
 
     public void Dispose() => Array.ForEach(_notices, notice => notice.Dispose());
-
-    private sealed class Listener : IDisposable
-    {
-        private readonly EventWaitHandle _notice;
-        private readonly RegisteredWaitHandle _wait;
-
-        public Listener(EventWaitHandle notice, Action heard)
-        {
-            _notice = notice;
-            _wait = ThreadPool.RegisterWaitForSingleObject(notice, (_, _) => heard(), null, Timeout.Infinite, executeOnlyOnce: false);
-        }
-
-        public void Dispose()
-        {
-            _wait.Unregister(null);
-            _notice.Dispose();
-        }
-    }
 }

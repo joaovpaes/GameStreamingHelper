@@ -1,7 +1,7 @@
 # 0027. Instalação completa e smart wizard (dependências, apps do Sunshine, Playnite, modo resgate)
 
-- Status: planejada; as partes do E21 (programas de terceiros), do E52 (mudar o Sunshine), do E5 (assistente) e do E22 (apps no Sunshine) decididas em 2026-12-29
-- Data: 2026-12-29 (E21, E52, E5 e E22)
+- Status: planejada; as partes do E21 (programas de terceiros), do E52 (mudar o Sunshine), do E5 (assistente) e do E22 (apps no Sunshine) decididas em 2026-12-29; a do E13 (modo resgate), em 2026-12-30
+- Data: 2026-12-29 (E21, E52, E5 e E22) e 2026-12-30 (E13)
 - Marco: 0.3 (E21, E22, E13)
 - Relacionados: 0028 (Velopack), 0041 (dependências), 0024 (RTSS), 0042 (ViGEmBus), 0058 (monitor virtual), P4, P8
 
@@ -227,8 +227,45 @@ Conferido no código do Sunshine v2026.914 (`process.cpp`) e no do Playnite (`Cm
 - **E22c:** o mesmo no assistente e na tela Saúde, com a conferência da tela cheia do Playnite.
 - **E22d:** a conclusão, com o guia do Playnite e o Solaris opcional.
 
+## Decisão do E13 (2026-12-30, decisões técnicas do Claude, com a autonomia dada pelo autor para o E13): o modo resgate
+
+Conferido no código do Sunshine v2026.914 (`process.cpp`) e no do app.
+
+1. **O resgate é o próprio app aberto com `--rescue`,** num processo separado e pequeno: não abre o canal do Trigger, nem o overlay, nem a bandeja. Por isso
+   funciona com o app travado, ou quando ele não consegue abrir.
+2. **Assumir o lugar do app** é sempre o primeiro passo, e do mesmo jeito: ele **pede** ao app aberto que saia (um aviso do Windows só daquele processo) e espera até
+   10 s. O app saudável solta o jogo e sai como no Sair da bandeja. O que não ouve ou não sai é encerrado sozinho, **nunca** os programas que ele abriu
+   (Playnite, lojas). Vale também para o app do nome antigo e para um resgate anterior que travou.
+   - Enquanto o resgate trabalha, nenhuma outra cópia do app abre.
+   - Se o app antigo não puder ser encerrado, o resgate para ali e avisa: dois mexendo na tela ao mesmo tempo seria pior (P2).
+3. **Ordem:** solta o jogo congelado; devolve o PC (tela, HDR, FPS, som, barra de tarefas) pelo que está no disco, como em toda abertura (ADR 0045); abre o RTSS;
+   abre o app de novo na bandeja. Soltar o jogo **antes** de devolver a tela passa a valer em toda abertura do app: uma janela congelada pode segurar a troca de
+   resolução.
+   - O que falha não impede o resto. Cada passo tem no máximo 60 s; um driver que nunca responde não prende a pessoa.
+   - **RTSS** só é aberto se der para abrir sem administrador (ADR 0015, adendo E27). Fechado ou não instalado é informação, não erro.
+   - **Restaurar monitores** é do E39 (0.4).
+4. **A tela** mostra cada passo e o resultado, pelo controle, com "Gerar relatório" (ADR 0038). O **jogo travado** e o **Playnite travado** só são fechados se a
+   pessoa pedir e confirmar, com o nome do programa na pergunta. Valem as proteções do fechar jogo (ADR 0016).
+5. **Pelo Moonlight:** o aplicativo do Sunshine chama o porteiro com `--rescue`, pelo mesmo motivo do `--playnite` (decisão do E22, item 1): o auxiliar de administrador
+   não recebe caminho nenhum. O porteiro acha o app, abre o resgate **fora do grupo da transmissão** (senão o Sunshine encerraria o resgate no meio do trabalho
+   quando a transmissão caísse), espera ele terminar e sempre sai com 0 (P3).
+   - Este aplicativo **não** aplica perfil ao entrar: o app travado pode ser justamente quem faria isso. Ao sair, chama o fim do Trigger, que não faz mal sem sessão.
+   - Se a pessoa pedir o Playnite na tela do resgate, a transmissão segue nele, com o perfil do aparelho.
+6. **"Restaurar o PC" no menu do Playnite** passa a abrir o resgate (ADR 0035, E12d), sem fechar o Playnite.
+7. **Privilégio:** nenhum novo (P4). **Interruptor** `app.rescue`, desligado de fábrica: libera o aplicativo no Sunshine e o menu do Playnite. O `--rescue` funciona sempre.
+
+**Divisão (um PR por parte):**
+- **E13a:** o motor: assumir o lugar do app, soltar, devolver e reabrir, ainda sem tela.
+- **E13b:** a tela, pelo controle.
+- **E13c:** fechar o que travou e gerar o relatório.
+- **E13d:** o porteiro com `--rescue`.
+- **E13e:** o aplicativo Resgate no Sunshine (cartão, assistente, Saúde), o interruptor e o menu do Playnite.
+
 ## Alternativas consideradas
 
+- **Pedir ao app aberto que faça o resgate (E13):** mais simples, mas não serve quando ele está travado, que é o caso principal. Ter os dois caminhos daria dois
+  comportamentos para testar.
+- **Um programa novo só para o resgate (E13):** repetiria o código que devolve o PC, e seria mais um arquivo para instalar e atualizar.
 - **Gravar pela página do Sunshine (E52):** é a interface oficial dele, mas pede o usuário e a senha, que o app não guarda (P11), e regrava o arquivo inteiro.
 - **Devolver a cópia de segurança inteira ao desfazer (E52):** apagaria o que a pessoa mudou no Sunshine depois.
 

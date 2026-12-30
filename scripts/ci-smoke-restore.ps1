@@ -8,6 +8,9 @@
 #      it dies it lets the game go and undoes the session ([9003] then [9005]); the next start finds nothing stuck.
 #   3. Exit (E48f): the app (--ui-test --ui-test-stop exit) leaves through the tray's Exit with the overlay open
 #      and the game frozen; the closing app lets the game go (adr0019-pr-i1-pausa-2 passo 5; q3 passo 3).
+#   4. Rescue mode (E13, ADR 0027): the app stops answering (all of its threads suspended) with a stream on and the
+#      game frozen. "--rescue" ends it, lets the game go, undoes the session and opens the app again; a second
+#      "--rescue", now with a healthy app, makes that one leave by itself.
 # The stream asks for nothing (a profile that leaves the screen alone): the runner's display is never touched.
 # It writes under %LOCALAPPDATA%\GameStreamingHelper: only run it on a disposable machine (the CI runner).
 param(
@@ -72,6 +75,27 @@ function Start-FrozenStream([string]$Stop) {
     Write-Host $json
     Assert-That (($json | ConvertFrom-Json).passed) "the app ($Stop) left the stream on and the game frozen"
     $app
+}
+
+# Stops every thread of a program, as a hang would: it is there and answers nothing.
+function Suspend-All($Process) {
+    if (-not ('RescueSmoke.Native' -as [type])) {
+        Add-Type -Namespace RescueSmoke -Name Native -MemberDefinition '[DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr process);'
+    }
+    if ([RescueSmoke.Native]::NtSuspendProcess($Process.Handle) -ne 0) { throw 'could not suspend the app' }
+}
+
+# Runs the rescue mode to its end and returns the app it left open.
+function Invoke-Rescue([int]$OldId) {
+    $rescue = Start-Process $AppExe -ArgumentList '--rescue' -PassThru
+    $null = $rescue.Handle
+    Assert-That ($rescue.WaitForExit(90000)) 'rescue: it ended by itself'
+    Assert-That ($rescue.ExitCode -eq 0) "rescue: nothing failed ($($rescue.ExitCode))"
+    Assert-That ($null -eq (Get-Process -Id $OldId -ErrorAction SilentlyContinue)) 'rescue: the app that was open is gone'
+    $open = @(Get-Process GameStreamingHelper -ErrorAction SilentlyContinue)
+    Assert-That ($open.Count -eq 1) "rescue: one app is open again ($($open.Count))"
+    Assert-That (Test-Path '\\.\pipe\GameStreamingHelper.v1') 'rescue: the new app is listening'
+    $open[0]
 }
 
 function Stop-Leftovers {
@@ -169,10 +193,31 @@ try {
     Assert-That (-not (Test-Path $paused)) 'exit: no paused game record left'
     $resumed = @(Get-NewLog $before | Where-Object { $_ -match "resumed '$([regex]::Escape($gameName))'" })
     Assert-That ($resumed.Count -gt 0) "exit: the log has 'resumed '<game>''"
+    Stop-Leftovers
+
+    # --- 4. Rescue mode (E13): the app is stuck in the middle of a stream -----------------------------------
+    $before = Get-LogLength
+    $app = Start-FrozenStream 'hold'
+    $game = Get-Game
+    Assert-That ($null -ne $game) 'the fake game is running'
+    Suspend-All $app
+    $app = Invoke-Rescue $app.Id
+    Assert-That (Test-Running $game) 'rescue: the game runs again'
+    Assert-That (-not (Test-Path $paused)) 'rescue: no paused game record left'
+    Assert-That (-not (Test-Path $snapshot)) 'rescue: the session was undone (no snapshot left)'
+    [string[]]$lines = Get-NewLog $before
+    Assert-That (@($lines | Where-Object { $_ -match 'TakeOver: Done \(Ended\)' }).Count -eq 1) 'rescue: the stuck app had to be ended'
+    $resumedAt = [array]::FindIndex($lines, [Predicate[string]] { param($l) $l -match 'found paused when the app started' })
+    $restoredAt = [array]::FindIndex($lines, [Predicate[string]] { param($l) $l -match 'restore start:' })
+    Assert-That ($resumedAt -ge 0 -and $restoredAt -gt $resumedAt) 'rescue: the game was let go before the PC went back'
+
+    $before = Get-LogLength
+    $null = Invoke-Rescue $app.Id
+    Assert-That (@(Get-NewLog $before | Where-Object { $_ -match 'TakeOver: Done \(Left\)' }).Count -eq 1) 'rescue: a healthy app left by itself'
 }
 catch {
     if (Test-Path $appLog) {
-        Get-Content $appLog -Tail 40 | Where-Object { $_ -match 'restore|pause|crash|uitest' } | ForEach-Object { Write-Host $_ }
+        Get-Content $appLog -Tail 40 | Where-Object { $_ -match 'restore|pause|crash|uitest|rescue|resume' } | ForEach-Object { Write-Host $_ }
     }
     throw
 }

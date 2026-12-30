@@ -12,6 +12,7 @@ using GameStreamingHelper.Application.Overlay;
 using GameStreamingHelper.Application.Pause;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Application.Programs;
+using GameStreamingHelper.Application.Rescue;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Settings;
 using GameStreamingHelper.Application.Transitions;
@@ -232,8 +233,10 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             backdrop);
 
     /// <summary>Undoes what a stream left on the PC, as every start does, and starts nothing else: the app is being uninstalled
-    /// (docs/adr/0028-instalador-e-atualizacao-com-velopack.md, section 4). True when all of it went back.</summary>
-    internal static async Task<bool> PutPcBackAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken)
+    /// (docs/adr/0028-instalador-e-atualizacao-com-velopack.md, section 4), or the rescue mode took its place. True when all of it went
+    /// back.</summary>
+    /// <param name="progress">Told of each part; only the rescue mode listens (docs/adr/0027-instalacao-completa-e-smart-wizard.md, E13).</param>
+    internal static async Task<bool> PutPcBackAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken, IPcBackProgress? progress = null)
     {
         var host = await BuildAsync(
             diagnosticLog,
@@ -242,7 +245,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             offlineSettings: null,
             cancellationToken,
             new GoneBackdrop(),
-            restoreOnly: true).ConfigureAwait(false);
+            restoreOnly: true,
+            progress).ConfigureAwait(false);
         await host.DisposeAsync().ConfigureAwait(false);
         return host.RestoreNotices.Count == 0;
     }
@@ -258,6 +262,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
     /// <param name="offlineSettings">Set only by <see cref="StartOfflineAsync"/>: the settings to use instead of the
     /// file, and the sign for "offline".</param>
     /// <param name="restoreOnly">Set only by <see cref="PutPcBackAsync"/>: nothing is left listening or watching.</param>
+    /// <param name="progress">Told as what a stream left is undone.</param>
     private static async Task<AppHost> BuildAsync(
         IDiagnosticLog diagnosticLog,
         IGamepadReader? uiTestGamepad,
@@ -265,7 +270,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         AppSettings? offlineSettings,
         CancellationToken cancellationToken,
         ISessionBackdrop? backdrop = null,
-        bool restoreOnly = false)
+        bool restoreOnly = false,
+        IPcBackProgress? progress = null)
     {
         bool offline = offlineSettings is not null;
         List<string> problems = [];
@@ -384,22 +390,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             new UptimeBootIdentityProvider(),
             diagnosticLog);
 
-        // A session left behind by a crash or a reboot is put back before anything can
-        // start a new one. The status reader then shows whatever could not be undone.
-        var restore = await orchestrator.RestoreAsync(cancellationToken).ConfigureAwait(false);
-        // The panel shows plain-words notices; the technical detail of the settings and of the
-        // restore goes to the log and the report only.
-        problems.AddRange(restore.Problems);
-
-        // E5g: the same screen, with a file of its own, for the trial of the assistant. An app that died during one left it changed.
-        var trialScreen = new SessionOrchestrator(
-            offline ? [] : [streamDisplay],
-            new FileSessionSnapshotStore(Path.Combine(Path.GetDirectoryName(paths.Snapshot)!, "screen-trial.json")),
-            new UptimeBootIdentityProvider());
-        var trialRestore = await trialScreen.RestoreAsync(cancellationToken).ConfigureAwait(false);
-        problems.AddRange(trialRestore.Problems);
-
-        // A game left paused by a crash or a forced exit runs again before anything else.
+        // A game left paused by a crash or a forced exit runs again before anything else: a window that does not answer
+        // can hold up the change of the screen (E13).
         var gameWindows = new WindowsGameWindowController();
         var status = new SessionStatusReader(store);
         var gameNames = new GameNameResolver(playniteGame, new WindowsGameProcessLookup(), diagnosticLog);
@@ -414,7 +406,24 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             diagnosticLog,
             new WindowsElevatedGameCloser(),
             targets: gameTargets);
-        await pause.ResumeAsync("found paused when the app started", cancellationToken).ConfigureAwait(false);
+        var resumed = await pause.ResumeAsync("found paused when the app started", cancellationToken).ConfigureAwait(false);
+        progress?.Resumed(resumed);
+
+        // A session left behind by a crash or a reboot is put back before anything can
+        // start a new one. The status reader then shows whatever could not be undone.
+        var restore = await orchestrator.RestoreAsync(cancellationToken).ConfigureAwait(false);
+        // The panel shows plain-words notices; the technical detail of the settings and of the
+        // restore goes to the log and the report only.
+        problems.AddRange(restore.Problems);
+
+        // E5g: the same screen, with a file of its own, for the trial of the assistant. An app that died during one left it changed.
+        var trialScreen = new SessionOrchestrator(
+            offline ? [] : [streamDisplay],
+            new FileSessionSnapshotStore(Path.Combine(Path.GetDirectoryName(paths.Snapshot)!, "screen-trial.json")),
+            new UptimeBootIdentityProvider());
+        var trialRestore = await trialScreen.RestoreAsync(cancellationToken).ConfigureAwait(false);
+        problems.AddRange(trialRestore.Problems);
+        progress?.PutBack(SessionRestoreResult.Together(restore, trialRestore));
 
         // Only for the Devices screen; a missing or broken devices.json just starts a new list.
         var devices = new DeviceRegistry(new FileSettingsFileStore(), paths.Devices, TimeProvider.System, diagnosticLog);
