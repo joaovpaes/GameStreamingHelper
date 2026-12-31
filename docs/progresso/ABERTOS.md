@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 19**
+**Em aberto: 18**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -25,4 +25,3 @@ cada ID; a história inteira está no log.
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-29 | 2026-12-29 | 1 | Menor, so da conferencia no PC. Voltou 1 vez, agora nos testes da Infrastructure: 501 de 501, mas um nome sumiu (WindowsElevatedCloseSetupTests.Remover_sem_o_auxiliar_falha_sem_pedir_UAC). Sozinho el… | conferencia local do ramo feat/e40-new-device, 2026-12-29 |
 | CI-INSTALADOR-POR-CIMA | 2026-12-30 | 2026-12-30 | 1 | No PR #696, que nao mexe no instalador, a versao seguinte instalada por cima, com o app aberto, saiu com codigo 1 em 4 s. O motivo so fica no log do proprio instalador, que o script nao guardava; ago… | run 52731005055 |
 | CI-RESGATE-PROCESSO-RAPIDO | 2026-12-31 | 2026-12-31 | 1 | WindowsRescueProgram.Start: o programa criado pode terminar antes de Process.GetProcessById, que falha com ArgumentException. Visto 1 vez na conferencia local com o PC ocupado; 5 de 5 passaram sozinh… | WindowsRescueProgramTests.The_answer_of_the_rescue_is_its_exit_code, 2026-12-31 |
-| D-CORTINA-COM-OVERLAY-ABERTO | 2026-12-31 | 2026-12-31 | 1 | corrigido no codigo: jogo congelado pelo overlay nao abre mais a cortina; os 3 s de espera contam de quando o overlay solta o jogo (ADR 0034). Fecha quando o Joao provar no Xbox | CurtainHeldGameTests |

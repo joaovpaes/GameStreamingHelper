@@ -168,7 +168,7 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
 
 **Testes:** `A.T/Sunshine/`, `El.T/Sunshine/`, `I.T/Sunshine/`, `App.T/Rendering/SunshineCardTests.cs`; `SunshineTrialTests.cs` muda um Sunshine de verdade numa máquina limpa (fluxo semanal e PR que muda o
 auxiliar; nunca neste PC)
-**Antes de mexer:** ADRs 0027 (decisão do E52), 0017 (seção 12), 0028 (seção 2), 0026; skill `sh-revisao-elevado`
+**Antes de mexer:** ADRs 0027 (decisão do E52), 0017 (seção 12), 0028 (seção 2), 0026; skill `sh-revisao-elevado`; importar de um derivado (E54): `docs/plano/e53-resultado.md`
 **Armadilhas:** opção repetida no `sunshine.conf`: vale a primeira; a página do Sunshine regrava o arquivo e tira o que está no padrão; comando que falha impede a
 transmissão (P3)
 
