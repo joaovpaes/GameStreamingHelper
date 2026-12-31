@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using GameStreamingHelper.Domain.Features;
 using CheckBox = System.Windows.Controls.CheckBox;
@@ -39,6 +40,7 @@ public partial class MainWindow
                 IsEnabled = !_host.Settings.Current.Features.IsKeptOn(feature.Key),
             };
             box.SetResourceReference(ContentControl.ContentProperty, feature.TextKey + ".Name");
+            AutomationProperties.SetAutomationId(box, "Feature." + feature.Key);
             box.Checked += OnFeatureChanged;
             box.Unchecked += OnFeatureChanged;
             list.Children.Add(box);

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Definitions;
 using FlaUI.UIA3;
 using Xunit;
 
@@ -11,7 +12,8 @@ namespace GameStreamingHelper.UiTests;
 /// One real GameStreamingHelper.exe for all the screen tests (ROADMAP TA6). The window is found by UI Automation;
 /// every control the tests touch is a WPF element whose <c>x:Name</c> is its automation id.
 /// Runs only where <c>GAMESTREAMINGHELPER_UI_TESTS=1</c> (the CI runner): the app writes the real settings.json of
-/// whoever runs it, so a dev PC skips. The settings.json that was there is put back at the end.
+/// whoever runs it, so a dev PC skips. At the end the settings.json that was there is put back, and what the switches of the
+/// tests made next to it goes away: the next steps of the CI start from a PC where nobody turned them on.
 /// </summary>
 public sealed partial class AppFixture : IAsyncLifetime
 {
@@ -22,10 +24,19 @@ public sealed partial class AppFixture : IAsyncLifetime
     private UIA3Automation? _automation;
     private FlaUI.Core.Application? _app;
     private string? _settingsBackup;
+    private string[] _madeByTheTests = [];
 
     /// <summary>Where the app keeps the user's settings: the file the tests read back.</summary>
     public static string SettingsPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameStreamingHelper", "settings.json");
+
+    /// <summary>What the assistant's switch makes in the app's folder: the covers for Moonlight, next to the fixed programs, and the
+    /// note that the assistant was opened once.</summary>
+    private static string[] MadeByTheAssistant { get; } =
+    [
+        Path.Combine(Path.GetDirectoryName(SettingsPath)!, "bin"),
+        Path.Combine(Path.GetDirectoryName(SettingsPath)!, "state", "assistant-opened"),
+    ];
 
     public static bool Enabled => Environment.GetEnvironmentVariable(EnableVariable) == "1";
 
@@ -50,6 +61,7 @@ public sealed partial class AppFixture : IAsyncLifetime
             File.Delete(SettingsPath);
         }
 
+        _madeByTheTests = [.. MadeByTheAssistant.Where(path => !Path.Exists(path))];
         _automation = new UIA3Automation();
         _app = FlaUI.Core.Application.Launch(new ProcessStartInfo(FindExe()));
         try
@@ -91,6 +103,19 @@ public sealed partial class AppFixture : IAsyncLifetime
             File.Delete(SettingsPath);
         }
 
+        // Only what was not there before.
+        foreach (string path in _madeByTheTests)
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive: true);
+            }
+            else if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+
         return ValueTask.CompletedTask;
     }
 
@@ -122,6 +147,43 @@ public sealed partial class AppFixture : IAsyncLifetime
         while (DateTime.UtcNow < deadline);
 
         return null;
+    }
+
+    /// <summary>The window of the app, other than the main one, that has the element with this automation id: Windows shows a
+    /// window that belongs to another one inside it.</summary>
+    public Window WindowWith(string automationId, int seconds = 30)
+    {
+        AutomationElement? found = null;
+        Until(
+            () => (found = Main!.FindFirstDescendant(cf => cf.ByAutomationId(automationId))
+                ?? _app!.GetAllTopLevelWindows(_automation!).Select(window => window.FindFirstDescendant(cf => cf.ByAutomationId(automationId))).FirstOrDefault(element => element is not null))
+                is not null,
+            seconds);
+        var walker = _automation!.TreeWalkerFactory.GetControlViewWalker();
+        var element = found ?? throw new InvalidOperationException($"No window with the id '{automationId}'.");
+        while (element.ControlType != ControlType.Window)
+        {
+            element = walker.GetParent(element) ?? throw new InvalidOperationException($"'{automationId}' is in no window.");
+        }
+
+        return element.AsWindow();
+    }
+
+    /// <summary>Waits for what the app does off the thread of the window; false when the time is over.</summary>
+    public static bool Until(Func<bool> condition, int seconds = 30)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(seconds);
+        while (!condition())
+        {
+            if (DateTime.UtcNow >= deadline)
+            {
+                return false;
+            }
+
+            Thread.Sleep(100);
+        }
+
+        return true;
     }
 
     /// <summary>Deletes the profile with this name through the editor and answers the app's own
