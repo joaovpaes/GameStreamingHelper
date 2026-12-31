@@ -181,8 +181,15 @@ function Invoke-Resume {
     Wait-PadReady
 }
 
-# Ends the session for good, as a person does: Back, hold the running app in Moonlight's list, Quit game, Yes.
-function Invoke-Quit {
+# Whether Moonlight gave up on "Quit" without reaching the PC, since $From: seen on 2026-12-31, when the tablet's Wi-Fi went away right after the
+# stream (D-E2E-WIFI-PISCA). Its search for the PC, in the background, may fail too: only the request to quit counts.
+function Test-QuitLost([string]$From) {
+    $log = (Invoke-Shell "logcat -d -v brief -t '$From' System.err:W '*:S'") -join "`n"
+    return $log -match 'SocketTimeoutException: failed to connect' -and $log -match 'NvHTTP\.quitApp'
+}
+
+# Ends the session for good, as a person does: Back, hold the running app in Moonlight's list, Quit game, Yes. -Again: asked once already.
+function Invoke-Quit([switch]$Again) {
     Invoke-Unlock   # a locked tablet shows no Moonlight; the session may still be open on the PC
     $left = Test-StreamShown
     if ($left) { Invoke-Pause }
@@ -198,11 +205,18 @@ function Invoke-Quit {
     Invoke-TapNode $quit
     $yes = Find-UiNode 'android:id/button1'
     if (-not $yes) { throw 'quit: no confirmation button.' }
+    $from = Get-TabletClock
     Invoke-TapNode $yes
     # Moonlight clears the "running" mark only after Sunshine answers, and one try that fails takes 5 s: up to 20 s.
     $until = (Get-Date).AddSeconds(20)
     while (Get-UiNodes | Where-Object { $_.Id -match 'grid_overlay' }) {
-        if ((Get-Date) -gt $until) { throw 'quit: the app still shows as running after 20 s.' }
+        if ((Get-Date) -gt $until) {
+            if (-not (Test-QuitLost $from)) { throw 'quit: the app still shows as running after 20 s.' }
+            if ($Again) { throw 'quit: the tablet did not reach the PC, twice (its Wi-Fi?).' }
+            $told = 'the tablet did not reach the PC as the session was quit (its Wi-Fi): it was asked once more'
+            if (Get-Command Note -ErrorAction SilentlyContinue) { Note $told } else { Write-Host "quit: $told" }
+            return Invoke-Quit -Again
+        }
         Start-Sleep -Milliseconds 800
     }
     Write-Host 'quit: session ended on the PC'

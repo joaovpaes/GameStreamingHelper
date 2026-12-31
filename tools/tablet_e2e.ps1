@@ -379,6 +379,14 @@ function Start-Stream {
 }
 function Suspend-Stream { Invoke-Pause | Out-Null; Start-Sleep 6 }
 function Resume-Stream { $script:padReady = $false; Invoke-Resume | Out-Null; Start-Sleep 6 }
+# The last word of the session's log on the black backdrop. The rescue mode (E13f) closes the app, and the window goes with it: the app that
+# opens in its place only says that it undid that part.
+function Test-BackdropGone([string]$Log) {
+    $last = @([regex]::Matches($Log, "backdrop: (shown|taken down)|desktop mode: on|leaving: the rescue mode asked"))[-1]
+    if (-not $last) { return $false }
+    if ($last.Value -match 'rescue') { return $Log.IndexOf("revert module 'session-backdrop': ok", $last.Index) -ge 0 }
+    return $last.Value -match 'taken down|mode: on'
+}
 function Stop-Session([string]$When) {
     # A press that leaked from the overlay can change Playnite's filter preset: put the person's one back, and the view.
     if ((Test-StreamShown) -and (Get-ForegroundName) -match 'Playnite') {
@@ -390,9 +398,8 @@ function Stop-Session([string]$When) {
     if ($DesktopFirst) {
         Check "Playnite window mode back $When" (Wait-Until { Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue } 30)
     }
-    # The last word of the session's log, not one after the quit: "Restore now" and the desktop mode take it down earlier.
-    Check "black backdrop gone $When" (Wait-Until {
-            @([regex]::Matches((Get-LogSince $script:streamMark), 'backdrop: (shown|taken down)|desktop mode: on'))[-1].Value -match 'taken down|mode: on' } 15)
+    # Since the stream began, not since the quit: "Restore now" and the desktop mode take it down earlier.
+    Check "black backdrop gone $When" (Wait-Until { Test-BackdropGone (Get-LogSince $script:streamMark) } 15)
 }
 
 # The view the person had, at the end of the run. After a game Playnite's list stays on it, looks like the first picture in
