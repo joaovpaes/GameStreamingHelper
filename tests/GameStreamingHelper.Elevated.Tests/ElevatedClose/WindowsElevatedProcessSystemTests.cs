@@ -232,6 +232,52 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
         ping.HasExited.ShouldBeFalse();
     }
 
+    // E7: every way out gives the handle back, the refused ones too. The other tests of this program hold a few at the same time.
+    [Fact]
+    public void Olhar_e_abrir_muitas_vezes_nao_deixa_nada_aberto()
+    {
+        const int Rounds = 2_000;
+        using var self = Process.GetCurrentProcess();
+        Look();
+        int before = Handles();
+
+        for (int i = 0; i < Rounds; i++)
+        {
+            Look();
+        }
+
+        (Handles() - before).ShouldBeLessThan(Rounds / 4);
+
+        void Look()
+        {
+            _system.Describe(Environment.ProcessId).ShouldNotBeNull();
+            _system.Describe(MissingProcessId).ShouldBeNull();
+            _system.Open(Environment.ProcessId, ElevatedCloseOperation.Close, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
+            using ITargetProcess target = opened.ShouldNotBeNull();
+            target.BelongsToCaller.ShouldBeTrue();
+        }
+
+        int Handles()
+        {
+            self.Refresh();
+            return self.HandleCount;
+        }
+    }
+
+    [Fact]
+    public void Depois_de_solto_o_alvo_nao_faz_mais_nada()
+    {
+        var ping = StartPing();
+        _system.Open(ping.Id, ElevatedCloseOperation.Kill, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
+        ITargetProcess target = opened.ShouldNotBeNull();
+
+        target.Dispose();
+        target.Dispose();
+
+        Should.Throw<ObjectDisposedException>(() => target.Kill());
+        ping.HasExited.ShouldBeFalse();
+    }
+
     public void Dispose()
     {
         foreach (var process in _started)

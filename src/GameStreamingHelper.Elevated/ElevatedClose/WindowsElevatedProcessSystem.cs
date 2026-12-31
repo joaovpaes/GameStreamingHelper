@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 // This code can run elevated (ADR 0017): Windows DLLs are only ever loaded from System32, never from
 // the current folder or PATH.
@@ -39,10 +40,12 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
             _ => 0u,
         };
         uint access = ProcessQueryLimitedInformation | Synchronize | extra;
-        nint handle = NativeMethods.OpenProcess(access, 0, (uint)processId);
-        if (handle == 0)
+        SafeProcessHandle handle = NativeMethods.OpenProcess(access, 0, (uint)processId);
+        if (handle.IsInvalid)
         {
-            return Marshal.GetLastPInvokeError() == ErrorInvalidParameter ? OpenStatus.NotFound : OpenStatus.Denied;
+            int error = Marshal.GetLastPInvokeError();
+            handle.Dispose();
+            return error == ErrorInvalidParameter ? OpenStatus.NotFound : OpenStatus.Denied;
         }
 
         // One that ended is never a target, only a step of the walk (section 9 of ADR 0017).
@@ -50,7 +53,7 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         long? startTime = NativeMethods.StartTime(handle);
         if (NativeMethods.OriginOf(handle) is not { Ended: false } origin || name is null || startTime is null)
         {
-            _ = NativeMethods.CloseHandle(handle);
+            handle.Dispose();
             return OpenStatus.Denied;
         }
 
@@ -61,51 +64,37 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
     /// <inheritdoc />
     public ProcessNode? Describe(int processId)
     {
-        nint handle = NativeMethods.OpenProcess(ProcessQueryLimitedInformation, 0, (uint)processId);
-        if (handle == 0)
+        using SafeProcessHandle handle = NativeMethods.OpenProcess(ProcessQueryLimitedInformation, 0, (uint)processId);
+        if (handle.IsInvalid || NativeMethods.OriginOf(handle) is not { } origin)
         {
             return null;
         }
 
-        try
+        // Windows no longer tells the name of a process that ended, only who started it and when.
+        string? name = origin.Ended ? string.Empty : NativeMethods.ImageName(handle);
+        long? startTime = NativeMethods.StartTime(handle);
+        if (name is null || startTime is null)
         {
-            if (NativeMethods.OriginOf(handle) is not { } origin)
-            {
-                return null;
-            }
-
-            // Windows no longer tells the name of a process that ended, only who started it and when.
-            string? name = origin.Ended ? string.Empty : NativeMethods.ImageName(handle);
-            long? startTime = NativeMethods.StartTime(handle);
-            if (name is null || startTime is null)
-            {
-                return null;
-            }
-
-            bool trusted = !origin.Ended && (NativeMethods.IsElevated(handle) || NativeMethods.IsLocalSystem(handle));
-            return new ProcessNode(processId, origin.ParentId, name, startTime.Value, trusted, origin.Ended);
+            return null;
         }
-        finally
-        {
-            _ = NativeMethods.CloseHandle(handle);
-        }
+
+        bool trusted = !origin.Ended && (NativeMethods.IsElevated(handle) || NativeMethods.IsLocalSystem(handle));
+        return new ProcessNode(processId, origin.ParentId, name, startTime.Value, trusted, origin.Ended);
     }
 
-    private sealed class WindowsTargetProcess(nint handle, ProcessNode node) : ITargetProcess
+    private sealed class WindowsTargetProcess(SafeProcessHandle handle, ProcessNode node) : ITargetProcess
     {
         private const uint KillExitCode = 1;
         private const uint KillWaitMs = 5_000;
         private const uint WaitObject0 = 0;
 
-        private nint _handle = handle;
-
         public ProcessNode Node { get; } = node;
 
-        public bool IsElevated => NativeMethods.IsElevated(_handle);
+        public bool IsElevated => NativeMethods.IsElevated(handle);
 
-        public bool BelongsToCaller => NativeMethods.SameUserAndSession(_handle, Node.ProcessId);
+        public bool BelongsToCaller => NativeMethods.SameUserAndSession(handle, Node.ProcessId);
 
-        public bool IsCritical => NativeMethods.IsCritical(_handle);
+        public bool IsCritical => NativeMethods.IsCritical(handle);
 
         public bool HasVisibleWindow => NativeMethods.TopLevelWindowsOf(Node.ProcessId).Count > 0;
 
@@ -125,13 +114,13 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         }
 
         public bool Kill() =>
-            NativeMethods.TerminateProcess(_handle, KillExitCode) != 0
-            && NativeMethods.WaitForSingleObject(_handle, KillWaitMs) == WaitObject0;
+            NativeMethods.TerminateProcess(handle, KillExitCode) != 0
+            && NativeMethods.WaitForSingleObject(handle, KillWaitMs) == WaitObject0;
 
         // NTSTATUS: zero or positive is success.
-        public bool Freeze() => NativeMethods.NtSuspendProcess(_handle) >= 0;
+        public bool Freeze() => NativeMethods.NtSuspendProcess(handle) >= 0;
 
-        public bool Unfreeze() => NativeMethods.NtResumeProcess(_handle) >= 0;
+        public bool Unfreeze() => NativeMethods.NtResumeProcess(handle) >= 0;
 
         /// <summary>
         /// Windows lets the program that sent the last input move the focus, and this process may send
@@ -157,14 +146,7 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
             return NativeMethods.WaitInFront(window);
         }
 
-        public void Dispose()
-        {
-            nint toClose = Interlocked.Exchange(ref _handle, 0);
-            if (toClose != 0)
-            {
-                _ = NativeMethods.CloseHandle(toClose);
-            }
-        }
+        public void Dispose() => handle.Dispose();
     }
 
     /// <summary>The Win32 calls, kept together. BOOL results are read as <c>int</c> (non-zero is
@@ -175,7 +157,6 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
 
         /// <summary>STATUS_PENDING: what Windows answers as the exit code of a process that still runs.</summary>
         private const int StillRunning = 0x103;
-        public const nint CurrentProcess = -1;
         private const uint TokenQuery = 0x0008;
         private const int TokenUserClass = 1;
         private const int TokenElevationClass = 20;
@@ -196,6 +177,9 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         private const int FrontStepMs = 50;
         private const int MaxPath = 32_768;
 
+        /// <summary>This process: the number Windows reserves for it, which is not opened nor closed.</summary>
+        public static readonly SafeProcessHandle CurrentProcess = new(-1, ownsHandle: false);
+
         /// <summary>S-1-5-18 (LocalSystem), the account Sunshine's service runs <c>sunshine.exe</c> as.</summary>
         private static readonly byte[] _localSystemSid = [1, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0];
 
@@ -203,7 +187,7 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         /// Windows does not say, and the request is refused. Read through the handle, so the answer is never
         /// about another process that had the same id. One that ended with 259 looks as if it still ran, but
         /// its name can no longer be read, which refuses it too.</summary>
-        public static (int ParentId, bool Ended)? OriginOf(nint process)
+        public static (int ParentId, bool Ended)? OriginOf(SafeProcessHandle process)
         {
             ProcessBasics basics;
             return NtQueryInformationProcess(process, ProcessBasicInformation, &basics, (uint)sizeof(ProcessBasics), null) >= 0
@@ -212,7 +196,7 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         }
 
         /// <summary>The executable's file name without folder or extension; null when unreadable.</summary>
-        public static string? ImageName(nint process)
+        public static string? ImageName(SafeProcessHandle process)
         {
             char[] buffer = new char[MaxPath];
             uint size = (uint)buffer.Length;
@@ -229,7 +213,7 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         }
 
         /// <summary>Creation time as a FILETIME (UTC); null when unreadable.</summary>
-        public static long? StartTime(nint process)
+        public static long? StartTime(SafeProcessHandle process)
         {
             long creation;
             long exit;
@@ -238,33 +222,28 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
             return GetProcessTimes(process, &creation, &exit, &kernel, &user) != 0 && creation > 0 ? creation : null;
         }
 
-        public static bool IsElevated(nint process)
+        public static bool IsElevated(SafeProcessHandle process)
         {
-            nint token;
-            if (OpenProcessToken(process, TokenQuery, &token) == 0)
+            if (!TryOpenToken(process, out SafeAccessTokenHandle token))
             {
                 return false;
             }
 
-            try
+            using (token)
             {
                 int elevation = 0;
                 uint length;
                 return GetTokenInformation(token, TokenElevationClass, &elevation, sizeof(int), &length) != 0 && elevation != 0;
             }
-            finally
-            {
-                _ = CloseHandle(token);
-            }
         }
 
-        public static bool IsLocalSystem(nint process)
+        public static bool IsLocalSystem(SafeProcessHandle process)
         {
             byte[]? sid = UserSid(process);
             return sid is not null && sid.AsSpan().SequenceEqual(_localSystemSid);
         }
 
-        public static bool SameUserAndSession(nint process, int processId)
+        public static bool SameUserAndSession(SafeProcessHandle process, int processId)
         {
             uint targetSession;
             uint ownSession;
@@ -280,7 +259,7 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
             return target is not null && own is not null && target.AsSpan().SequenceEqual(own);
         }
 
-        public static bool IsCritical(nint process)
+        public static bool IsCritical(SafeProcessHandle process)
         {
             int critical;
             // Unreadable counts as critical: the safe answer is to refuse.
@@ -353,15 +332,14 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         public static bool PostClose(nint window) => PostMessageW(window, WmClose, 0, 0) != 0;
 
         /// <summary>The SID of the user a process runs as, as bytes; null when unreadable.</summary>
-        public static byte[]? UserSid(nint process)
+        public static byte[]? UserSid(SafeProcessHandle process)
         {
-            nint token;
-            if (OpenProcessToken(process, TokenQuery, &token) == 0)
+            if (!TryOpenToken(process, out SafeAccessTokenHandle token))
             {
                 return null;
             }
 
-            try
+            using (token)
             {
                 uint needed;
                 _ = GetTokenInformation(token, TokenUserClass, null, 0, &needed);
@@ -389,10 +367,18 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
                     return new ReadOnlySpan<byte>((void*)sid, (int)length).ToArray();
                 }
             }
-            finally
+        }
+
+        /// <summary>The token to read who a process runs as; the caller disposes it only when it opened.</summary>
+        private static bool TryOpenToken(SafeProcessHandle process, out SafeAccessTokenHandle token)
+        {
+            if (OpenProcessToken(process, TokenQuery, out token) != 0)
             {
-                _ = CloseHandle(token);
+                return true;
             }
+
+            token.Dispose();
+            return false;
         }
 
         private static List<nint> FindWindows(int processId, bool topmostOnly)
@@ -446,47 +432,44 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         }
 
         [LibraryImport("kernel32.dll", SetLastError = true)]
-        public static partial nint OpenProcess(uint access, int inheritHandle, uint processId);
+        public static partial SafeProcessHandle OpenProcess(uint access, int inheritHandle, uint processId);
 
         [LibraryImport("kernel32.dll")]
-        public static partial int CloseHandle(nint handle);
-
-        [LibraryImport("kernel32.dll")]
-        public static partial int TerminateProcess(nint process, uint exitCode);
+        public static partial int TerminateProcess(SafeProcessHandle process, uint exitCode);
 
         // The one call that still answers for a process that ended. Microsoft documents it (winternl.h) and warns
         // that it may change: without an answer the request is refused. NTSTATUS: zero or positive is success.
         [LibraryImport("ntdll.dll")]
-        private static partial int NtQueryInformationProcess(nint process, int informationClass, void* information, uint length, uint* returnedLength);
+        private static partial int NtQueryInformationProcess(SafeProcessHandle process, int informationClass, void* information, uint length, uint* returnedLength);
 
         // Not in the official documentation, but in ntdll since Windows XP (what Resource Monitor's
         // "Suspend process" uses). Loaded from System32 like every other DLL here.
         [LibraryImport("ntdll.dll")]
-        public static partial int NtSuspendProcess(nint process);
+        public static partial int NtSuspendProcess(SafeProcessHandle process);
 
         [LibraryImport("ntdll.dll")]
-        public static partial int NtResumeProcess(nint process);
+        public static partial int NtResumeProcess(SafeProcessHandle process);
 
         [LibraryImport("kernel32.dll")]
-        public static partial uint WaitForSingleObject(nint handle, uint milliseconds);
+        public static partial uint WaitForSingleObject(SafeProcessHandle process, uint milliseconds);
 
         [LibraryImport("kernel32.dll")]
-        private static partial int QueryFullProcessImageNameW(nint process, uint flags, char* name, uint* size);
+        private static partial int QueryFullProcessImageNameW(SafeProcessHandle process, uint flags, char* name, uint* size);
 
         [LibraryImport("kernel32.dll")]
-        private static partial int GetProcessTimes(nint process, long* creation, long* exit, long* kernel, long* user);
+        private static partial int GetProcessTimes(SafeProcessHandle process, long* creation, long* exit, long* kernel, long* user);
 
         [LibraryImport("kernel32.dll")]
         private static partial int ProcessIdToSessionId(uint processId, uint* sessionId);
 
         [LibraryImport("kernel32.dll")]
-        private static partial int IsProcessCritical(nint process, int* critical);
+        private static partial int IsProcessCritical(SafeProcessHandle process, int* critical);
 
         [LibraryImport("advapi32.dll")]
-        private static partial int OpenProcessToken(nint process, uint access, nint* token);
+        private static partial int OpenProcessToken(SafeProcessHandle process, uint access, out SafeAccessTokenHandle token);
 
         [LibraryImport("advapi32.dll")]
-        private static partial int GetTokenInformation(nint token, int informationClass, void* information, uint length, uint* returnLength);
+        private static partial int GetTokenInformation(SafeAccessTokenHandle token, int informationClass, void* information, uint length, uint* returnLength);
 
         [LibraryImport("advapi32.dll")]
         private static partial int IsValidSid(nint sid);

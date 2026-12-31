@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 19**
+**Em aberto: 18**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -24,5 +24,4 @@ cada ID; a história inteira está no log.
 | CI-RTSS-SERVIDOR-FORA | 2026-12-29 | 2026-12-30 | 2 | Instabilidade que vai e volta: o servidor do RTSS (ftp.nluug.nl) voltou em 2026-12-30, mas o Joao percebeu que ele cai de vez em quando. Fica aberto de proposito: se a CI falhar so nesse download, na… | HTTP 200 em 2026-12-30 21:27 UTC, 17998383 bytes |
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-29 | 2026-12-29 | 1 | Menor, so da conferencia no PC. Voltou 1 vez, agora nos testes da Infrastructure: 501 de 501, mas um nome sumiu (WindowsElevatedCloseSetupTests.Remover_sem_o_auxiliar_falha_sem_pedir_UAC). Sozinho el… | conferencia local do ramo feat/e40-new-device, 2026-12-29 |
 | CI-INSTALADOR-POR-CIMA | 2026-12-30 | 2026-12-30 | 1 | No PR #696, que nao mexe no instalador, a versao seguinte instalada por cima, com o app aberto, saiu com codigo 1 em 4 s. O motivo so fica no log do proprio instalador, que o script nao guardava; ago… | run 52731005055 |
-| D-CORTINA-PISCA-APOS-AJUSTE | 2026-12-30 | 2026-12-30 | 1 | Menor. Depois de mudar FPS ou resolucao no overlay e fecha-lo, a cortina de fim de jogo aparece por cerca de 0,25 s e sai sozinha; o jogo segue aberto. A janela do jogo avisou que se escondeu e, naqu… | app.log 2026-12-29 22:11:41.798 e 2026-12-30 11:55:29.257 (curtain#6307, in front: dwm), saida the… |
 | D-JOGO-ERRADO-NA-ABERTURA | 2026-12-30 | 2026-12-30 | 1 | EM OBSERVACAO (Joao, 2026-12-30): investigar so se comecar a se repetir. Num jogo que abre por um programa intermediario, a primeira abertura da sessao ficou com esse programa como alvo, e nao com o… | app.log 2026-12-30: 11:51:54 abertura, 11:52:39.987 pause#3003 tree, 11:52:54.992 curtain#6303, 11:… |
