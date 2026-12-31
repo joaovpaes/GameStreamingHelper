@@ -66,12 +66,12 @@ class ListaDeApps(unittest.TestCase):
 # Uma transmissão aberta no PC. O Moonlight falso só marca o jogo aberto depois que o PC responde, "late" segundos após sair da
 # transmissão (0: nunca), e um toque no jogo marcado abre o menu dele, não a transmissão. Cada olhada na tela do tablet leva 1 s.
 # "blinks": em quantas aberturas o tablet não alcança o PC, e o Moonlight desiste com um aviso que o Voltar não fecha; "refused": o PC foi
-# alcançado e recusou.
+# alcançado e recusou. "lost": em quantos "Sair do Jogo" o tablet não alcança o PC; "stuck": o PC recebe o pedido e não encerra.
 SESSAO = r"""
-Get-ToolFunction 'Open-AppList', 'Find-UiNode', 'Test-StreamShown', 'Wait-MoonlightScreen', 'Invoke-Pause', 'Invoke-Quit', 'Invoke-Resume', 'Invoke-Stream', 'Start-Stream', 'Test-PcSession', 'Find-RunningApp', 'Open-StreamScreen', 'Test-PcReached' |
+Get-ToolFunction 'Open-AppList', 'Find-UiNode', 'Test-StreamShown', 'Wait-MoonlightScreen', 'Invoke-Pause', 'Invoke-Quit', 'Test-QuitLost', 'Invoke-Resume', 'Invoke-Stream', 'Start-Stream', 'Test-PcSession', 'Find-RunningApp', 'Open-StreamScreen', 'Test-PcReached' |
     ForEach-Object { . ([scriptblock]::Create($_)) }
 $fake = 'APP' | ConvertFrom-Json
-$script:now = [datetime]'2026-12-27T02:25:15'; $begun = $script:now; $script:quits = 0; $script:streams = 0; $script:notes = @(); $said = ''; $script:opens = 0; $script:blinks = $fake.blinks; $script:lines = @(); $App = 'Playnite'
+$script:now = [datetime]'2026-12-27T02:25:15'; $begun = $script:now; $script:quits = 0; $script:streams = 0; $script:notes = @(); $said = ''; $script:opens = 0; $script:blinks = $fake.blinks; $script:lost = $fake.lost; $script:lines = @(); $App = 'Playnite'
 $script:screen = $fake.screen; $script:open = $fake.open; $script:over = ''; $script:told = if ($fake.late) { $begun.AddSeconds($fake.late) } else { [datetime]::MaxValue }
 function Get-Date { $script:now }
 function Start-Sleep([double]$Seconds, [int]$Milliseconds) { $script:now = $script:now.AddSeconds($Seconds + $Milliseconds / 1000) }
@@ -99,7 +99,16 @@ function Invoke-TapNode($Node, [int]$Hold = 0) {
     switch -Regex ("$($Node.Text)|$($Node.Id)") {
         'Retornar' { $script:over = ''; Open-Game 'Resumed existing game session' }
         'Sair do Jogo' { $script:over = 'sure' }
-        'button1' { $script:over = ''; $script:open = $false; $script:quits++ }
+        'button1' {
+            $script:over = ''; $script:quits++
+            if ($script:lost -gt 0) {
+                $script:lost--
+                Write-Tablet 5 'W/System.err: java.net.SocketTimeoutException: failed to connect to /pc (port 47984) from /tablet (port 1) after 5000ms'
+                Write-Tablet 5 'W/System.err: 	at com.limelight.nvstream.http.NvHTTP.quitApp(r8-map-id-0:11)'
+            } elseif ($fake.stuck) {   # a procura do PC em segundo plano também pode falhar: não é o pedido de sair
+                Write-Tablet 5 'W/System.err: java.net.SocketTimeoutException: failed to connect to /pc (port 47989) from /tablet (port 1) after 5000ms'
+            } else { $script:open = $false }
+        }
         'grid_' { if ($script:open) { $script:over = 'menu' } else { Open-Game 'Launched new game session' } }
     }
 }
@@ -128,7 +137,7 @@ ConvertTo-Json @{ said = $said; open = [bool]$script:open; screen = $script:scre
 
 
 def sessao(faz, **muda):
-    fake = {"screen": "Game", "open": True, "late": 1, "gate": True, "blinks": 0, "refused": False, **muda}
+    fake = {"screen": "Game", "open": True, "late": 1, "gate": True, "blinks": 0, "refused": False, "lost": 0, "stuck": False, **muda}
     return json.loads(rodar(SESSAO.replace("APP", json.dumps(fake)).replace("DO 6>&1", faz + " 6>&1")))
 
 
@@ -194,6 +203,22 @@ class WifiDoTablet(unittest.TestCase):
     def test_pc_que_recusa_nao_ganha_segunda_tentativa(self):
         """Se o pedido chegou ao PC, a falha pode ser do app: esconder seria pior."""
         self.assertEqual(sessao("Start-Stream", screen="AppView", open=False, refused=True)["opens"], 1)
+
+    def test_ao_sair_o_pedido_perdido_e_mandado_de_novo_e_contado(self):
+        """2026-12-31, caso 18-JR7-01: o Moonlight desistiu do "Sair do Jogo" depois de 5 s, e o PC nunca recebeu o pedido."""
+        d = sessao("Invoke-Quit", lost=1)
+        self.assertEqual((d["open"], d["quits"], len(d["notes"])), (False, 2, 1), d)
+        self.assertIn("did not reach the PC", d["notes"][0])
+
+    def test_ao_sair_duas_vezes_perdido_reprova_e_diz_que_foi_a_rede(self):
+        d = sessao("Invoke-Quit", lost=9)
+        self.assertEqual((d["open"], d["quits"]), (True, 2), d)
+        self.assertIn("did not reach the PC, twice", d["said"])
+
+    def test_ao_sair_pc_que_recebeu_e_nao_encerrou_reprova_sem_segunda_tentativa(self):
+        d = sessao("Invoke-Quit", stuck=True)
+        self.assertEqual((d["quits"], d["notes"]), (1, []), d)
+        self.assertIn("still shows as running", d["said"])
 
     def test_transmissao_boa_nao_perde_tempo(self):
         d = sessao("Start-Stream", screen="AppView", open=False)

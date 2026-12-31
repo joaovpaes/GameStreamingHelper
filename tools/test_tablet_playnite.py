@@ -156,7 +156,7 @@ class JogoCerto(unittest.TestCase):
 # pela grade; com algo aberto por cima, só fecha. A vista vai para o arquivo dele quando ele fecha. Depois de um jogo, a lista fica
 # nele ("game"), e a tela não se parece com a do começo em nenhuma das duas vistas.
 VISTA = r"""
-Get-ToolFunction 'Test-RowView', 'Open-PlayniteList', 'Wait-PlayniteUpdateWindow', 'Reset-PlayniteList', 'Restore-ListView', 'Start-Stream', 'Stop-Session', 'Restore-PersonView', 'Compare-ScreenPrint', 'Read-Shared' |
+Get-ToolFunction 'Test-RowView', 'Open-PlayniteList', 'Wait-PlayniteUpdateWindow', 'Reset-PlayniteList', 'Restore-ListView', 'Start-Stream', 'Stop-Session', 'Test-BackdropGone', 'Restore-PersonView', 'Compare-ScreenPrint', 'Read-Shared' |
     ForEach-Object { . ([scriptblock]::Create($_)) }
 $stateDir = 'PASTA'; $listSettings = 'PASTA/fullscreenConfig.json'; $DesktopFirst = $false; $script:seen = @()
 $jrMap = '{"listReset":{"press":["ls","a"]}}' | ConvertFrom-Json
@@ -186,6 +186,42 @@ foreach ($state in STATES) {
 $before = $script:streams; Restore-PersonView
 ConvertTo-Json @{ seen = $script:seen; end = Test-RowView; extra = $script:streams - $before }
 """
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class FundoPreto(unittest.TestCase):
+    """O que o app.log diz do fundo preto, do começo da transmissão até o fim (Test-BackdropGone)."""
+
+    MOSTROU = "backdrop#6503: backdrop: shown for the session\n"
+    TIROU = "backdrop#6503: backdrop: taken down\n"
+    DESFEZ = "orchestrator: revert module 'session-backdrop': ok\n"
+    RESGATE = "app#9040: leaving: the rescue mode asked\n"
+
+    def saiu(self, *linhas):
+        log = "".join(linhas).replace("'", "''")
+        return rodar("Get-ToolFunction 'Test-BackdropGone' | ForEach-Object { . ([scriptblock]::Create($_)) }\n"
+                     f"Test-BackdropGone '{log}'") == "True"
+
+    def test_fim_comum(self):
+        self.assertTrue(self.saiu(self.MOSTROU, self.TIROU, self.DESFEZ))
+
+    def test_modo_resgate_leva_a_janela_junto_com_o_app(self):
+        """2026-12-31, caso 10d: com o modo resgate ligado, só o módulo desfeito fica no registro."""
+        self.assertTrue(self.saiu(self.MOSTROU, self.RESGATE, self.DESFEZ))
+
+    def test_resgate_que_nao_desfez_reprova(self):
+        self.assertFalse(self.saiu(self.MOSTROU, self.RESGATE))
+
+    def test_sem_resgate_so_o_modulo_desfeito_nao_basta(self):
+        """Com o mesmo app aberto, a janela pode ter ficado: quem diz que ela saiu é a linha dela."""
+        self.assertFalse(self.saiu(self.MOSTROU, self.DESFEZ))
+
+    def test_que_volta_depois_reprova(self):
+        self.assertFalse(self.saiu(self.MOSTROU, self.TIROU, self.DESFEZ, self.MOSTROU))
+        self.assertFalse(self.saiu(self.MOSTROU, self.RESGATE, self.DESFEZ, self.MOSTROU))
+
+    def test_registro_sem_nada_reprova(self):
+        self.assertFalse(self.saiu("nada"))
 
 
 @unittest.skipUnless(SHELL, "sem PowerShell")

@@ -1,8 +1,8 @@
 # Estado do projeto
-Última atualização: 2026-12-31 · estável `v0.2.0` · preview `v0.3.0-preview.1` a publicar
+Última atualização: 2026-12-31 · estável `v0.2.0` · preview `v0.3.0-preview.1` publicada
 
 ## Agora
-- **Próximo: publicar a `v0.3.0-preview.1`** (notas e issue de teste prontas; só com "pode publicar"). A E54 espera a
+- **Próximo: testar a `v0.3.0-preview.1`** (publicada em 2026-12-31; issue #727). A E54 espera a
   validação com usuários; a E55, o teste do monitor pelo João
 - **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); E26 desligada, testada.
   #717 a #720 provados no Xbox. Wiki no ar
@@ -13,7 +13,7 @@
   `app.components` e `app.sunshineSetup`; a pasta fixa (`programs.fixedFolder`) vale sempre no app instalado (ADRs 0017, 0027 e 0028)
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6). O conserto do #663 não funcionou no AP4 e saiu
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms).
-  Fechar após 2 testes completos sem a parada rara
+  Fechar após 2 testes completos sem a parada rara (1 feito)
 - **Tela que caía ao fechar o jogo: corrigida (PR #656) e provada pelo João** no notebook. Piscadas com o jogo aberto não
   serão tratadas (decisão dele, ADR 0010). Saem na preview
 - NB1 decidido: ouvir 5 pessoas (opção A)
@@ -22,14 +22,14 @@
   `overlay.desktopMode` (0070)
 - **O app publicado são dois arquivos** (`GameStreamingHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: a `main` 5fee1c65 (PR #720), com todos os interruptores ligados, em `C:\Projetos\GameStreamingHelper-App`, dados em
-  `%LOCALAPPDATA%\GameStreamingHelper`, extensão 1.7.0; para voltar: `C:\Projetos\Histórico\app-antes-da-E7-2026-12-31`
+- App de uso do João: a `v0.3.0-preview.1` do zip, com todos os interruptores ligados, em `C:\Projetos\GameStreamingHelper-App`, dados em
+  `%LOCALAPPDATA%\GameStreamingHelper`; para voltar: `C:\Projetos\Histórico\app-antes-da-v0.3.0-preview.1-2026-12-31`
 - Bloqueios: nenhum. Em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
-- 2026-12-28 · **teste do João no notebook (AP3)** com a `main` 8017647b (1 jogo da loja da Microsoft,
-  tela cheia exclusiva e janela sem borda): nas 2 vezes em que o jogo fechou, o app devolveu a tela em 0,2 s; 13 de 13 módulos desfeitos
+- 2026-12-31 · **1º teste completo da `v0.3.0-preview.1`** no AP4: 83 de 85 casos; as 2 falhas eram do roteiro. Jogo com programa próprio (JR7):
+  alvo certo nas 7 aberturas. Overlay: 77 ms na 1ª abertura, p95 até 101 ms
 - 2026-12-28 · **portão da rc.2**, 2 testes completos no AP4: overlay 74 e 75 ms na 1ª abertura, p95 até 105 ms (números no histórico)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
