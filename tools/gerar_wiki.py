@@ -22,6 +22,9 @@ PASTA = "docs/wiki"
 PARES = (
     ("Home", "Comece-aqui"),
     ("Install-and-first-steps", "Instalar-e-primeiros-passos"),
+    ("Profiles-and-overlay", "Perfis-e-overlay"),
+    ("Download-update-and-test", "Baixar-atualizar-e-testar"),
+    ("If-the-PC-shuts-down", "Se-o-PC-desligar"),
 )
 # (arquivo, inglês, português): o português vem primeiro no arquivo e o inglês começa no segundo título "# ".
 GUIAS = (
