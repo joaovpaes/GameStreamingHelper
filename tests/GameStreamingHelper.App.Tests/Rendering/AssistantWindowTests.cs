@@ -105,9 +105,9 @@ public sealed class AssistantWindowTests : IDisposable
 
     // E40, ADR 0052: the limit is told before anything is chosen, and again when all is done, without holding anyone.
     [Theory]
-    [InlineData("en", "What Game Streaming Helper does and what is up to you", "It does not set up your games.", "Only the fine tuning is left")]
-    [InlineData("pt-BR", "O que o Game Streaming Helper faz e o que fica com você", "Ele não configura os jogos.", "Falta só o ajuste fino")]
-    public async Task It_tells_what_is_up_to_the_person_first_and_last(string language, string first, string limit, string last) =>
+    [InlineData("en", "What Game Streaming Helper does and what is up to you", "It does not set up your games.", "Only the fine tuning is left", "Per-game-tuning")]
+    [InlineData("pt-BR", "O que o Game Streaming Helper faz e o que fica com você", "Ele não configura os jogos.", "Falta só o ajuste fino", "Ajuste-por-jogo")]
+    public async Task It_tells_what_is_up_to_the_person_first_and_last(string language, string first, string limit, string last, string page) =>
         await WithAssistantAsync(async (host, assistant) =>
         {
             MakeReady();
@@ -129,7 +129,7 @@ public sealed class AssistantWindowTests : IDisposable
                 seen => seen.IsShown.ShouldBeTrue(),
                 seen => seen.Title.ShouldBe(last),
                 seen => seen.CanGoOn.ShouldBeTrue());
-            _environment.Calls.ShouldBe(["OpenLink " + MainWindow.TuningGuide.AbsoluteUri, "OpenLink " + MainWindow.TuningGuide.AbsoluteUri]);
+            _environment.Calls.ShouldBe(Enumerable.Repeat("OpenLink https://github.com/joaovpaes/GameStreamingHelper/wiki/" + page, 2));
         });
 
     // P1, P13.
@@ -489,7 +489,7 @@ public sealed class AssistantWindowTests : IDisposable
         _environment.Calls.Take(2).ShouldBe(
         [
             "OpenLink playnite://playnite/installaddon/Solaris_b6e50d04-24ae-4ecd-bd3a-080367930992",
-            "OpenLink https://github.com/joaovpaes/GameStreamingHelper/blob/main/docs/guia-playnite.md",
+            "OpenLink https://github.com/joaovpaes/GameStreamingHelper/wiki/Playnite-guide",
         ]);
         problem.ShouldBe("Playnite did not open. Open it once from the Start menu and try again.");
     });

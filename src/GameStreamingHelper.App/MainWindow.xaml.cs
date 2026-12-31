@@ -7,7 +7,6 @@ using System.Windows.Threading;
 using GameStreamingHelper.App.Services;
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Diagnostics;
-using GameStreamingHelper.Domain;
 using GameStreamingHelper.Domain.Settings;
 
 namespace GameStreamingHelper.App;
@@ -179,10 +178,10 @@ public partial class MainWindow : Window
     }
 
     /// <summary>The tuning guide (ADR 0052): the app does not set up games, the guide says what is up to the user.</summary>
-    internal static readonly Uri TuningGuide = new(ProductName.RepositoryUrl + "/blob/main/docs/ajuste-por-jogo.md");
+    internal const string TuningGuide = "Guide.Tuning.Page";
 
     /// <summary>What makes Playnite good on the couch, which only the person can choose (E22d).</summary>
-    internal static readonly Uri PlayniteGuide = new(ProductName.RepositoryUrl + "/blob/main/docs/guia-playnite.md");
+    internal const string PlayniteGuide = "Guide.Playnite.Page";
 
     /// <summary>The page of the Solaris theme inside Playnite, by its own link for add-ons: it asks before installing (P5).</summary>
     internal static readonly Uri SolarisInPlaynite = new("playnite://playnite/installaddon/Solaris_b6e50d04-24ae-4ecd-bd3a-080367930992");

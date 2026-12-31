@@ -211,6 +211,9 @@
     <sys:String x:Key="General.Theme.System">System</sys:String>
     <sys:String x:Key="General.Theme.Light">Light</sys:String>
     <sys:String x:Key="General.Theme.Dark">Dark</sys:String>
+    <!-- The page of the wiki in this language (docs/wiki, tools/gerar_wiki.py). -->
+    <sys:String x:Key="Guide.Tuning.Page">Per-game-tuning</sys:String>
+    <sys:String x:Key="Guide.Playnite.Page">Playnite-guide</sys:String>
     <sys:String x:Key="General.Tuning.Title">Fine tuning is up to you</sys:String>
     <sys:String x:Key="General.Tuning.Body">Game Streaming Helper applies the device profile and undoes it at the end. Every game, device and PC needs its own setup and testing.</sys:String>
     <sys:String x:Key="General.Tuning.Open">Open the guide</sys:String>

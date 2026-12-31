@@ -306,7 +306,7 @@ public partial class AssistantWindow : Window
         var next = RowParts.Icon(this, "Icon.Next", "Brush.AccentText", "Size.NextIcon");
         next.Margin = this.Space("Space.Left.2");
         guide.Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { label, next } };
-        guide.Click += (_, _) => OpenPage(MainWindow.PlayniteGuide, failed, "Assistant.OpenFailed");
+        guide.Click += (_, _) => OpenPage(this.WikiPage(MainWindow.PlayniteGuide), failed, "Assistant.OpenFailed");
         Body.Children.Add(guide);
         Body.Children.Add(failed);
     }
@@ -614,7 +614,7 @@ public partial class AssistantWindow : Window
     private void OnFinish(object sender, RoutedEventArgs e) =>
         _host.Fire(Task.Run(() => _assistant.FinishAsync(_host.Stopping)), "ui", "FinishAssistant");
 
-    private void OnOpenGuide(object sender, RoutedEventArgs e) => OpenPage(MainWindow.TuningGuide, GuideText, "General.Tuning.OpenFailed");
+    private void OnOpenGuide(object sender, RoutedEventArgs e) => OpenPage(this.WikiPage(MainWindow.TuningGuide), GuideText, "General.Tuning.OpenFailed");
 
     /// <param name="page">What to open in the browser.</param>
     /// <param name="answer">Where to say that it did not open.</param>

@@ -23,8 +23,11 @@ public sealed class GeneralPageTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
-    [Fact]
-    public async Task The_callout_button_opens_the_tuning_guide()
+    // E36d: the guide is a page of the wiki, in the language of the app.
+    [Theory]
+    [InlineData("en", "Per-game-tuning")]
+    [InlineData("pt-BR", "Ajuste-por-jogo")]
+    public async Task The_callout_button_opens_the_tuning_guide(string language, string page)
     {
         var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
         try
@@ -32,12 +35,13 @@ public sealed class GeneralPageTests : IDisposable
             var environment = new FakeMainWindowEnvironment();
             Sta.Run(() =>
             {
+                Sta.UseTexts(longer: false, language);
                 var content = PageLayout.Open(host, environment, "General");
                 ((Button)content.FindName("GuideButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 return true;
             });
 
-            environment.Calls.ShouldBe(["OpenLink " + MainWindow.TuningGuide.AbsoluteUri]);
+            environment.Calls.ShouldBe(["OpenLink https://github.com/joaovpaes/GameStreamingHelper/wiki/" + page]);
         }
         finally
         {

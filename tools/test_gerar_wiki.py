@@ -83,6 +83,14 @@ class Conferir(Pasta):
         self.assertEqual(self.erros(), [".github/ISSUE_TEMPLATE/bug.yml: seção da wiki que não existe: Install#gone"])
 
 
+    def test_pagina_que_o_app_abre_e_nao_existe(self):
+        textos = '<sys:String x:Key="Guide.Tuning.Page">{}</sys:String>\n'
+        self.escrever("src/GameStreamingHelper.App/Localization/Strings.en.xaml", textos.format("Guide"))
+        self.escrever("src/GameStreamingHelper.App/Localization/Strings.pt-BR.xaml", textos.format("Sumiu"))
+        self.assertEqual(self.erros(),
+                         ["src/GameStreamingHelper.App/Localization/Strings.pt-BR.xaml: página da wiki que não existe: Sumiu"])
+
+
 class Gerar(Pasta):
     def test_link_entre_paginas_perde_o_md(self):
         self.assertIn("[install](Install#the-steps)", self.paginas()["Home.md"])

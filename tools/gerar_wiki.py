@@ -34,8 +34,10 @@ GUIAS = (
     ("docs/guia-playnite.md", "Playnite-guide", "Guia-do-Playnite"),
 )
 # Onde o repositório aponta para a wiki: mudar o nome de uma página reprova o PR que esquecer um destes.
-DE_FORA = ("README.md", ".github/ISSUE_TEMPLATE/*.yml", "src/GameStreamingHelper.App/Localization/*.xaml")
+DE_FORA = ("README.md", "docs/preview-como-usar.md", ".github/ISSUE_TEMPLATE/*.yml", "src/GameStreamingHelper.App/Localization/*.xaml")
 PARA_A_WIKI = re.compile(re.escape(REPOSITORIO) + r"/wiki/([\w-]+)(?:#([\w%-]+))?")
+# O app guarda só o nome da página, um por idioma (chaves "Guide.<guia>.Page" dos textos).
+NO_APP = re.compile(r'x:Key="Guide\.\w+\.Page">([^<]*)<()')
 LINK = re.compile(r"(\]\(\s*)([^)\s]+)((?:\s+\"[^\"]*\")?\s*\))")
 TITULO = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 EXTERNO = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
@@ -172,7 +174,8 @@ class Wiki:
         for padrao in DE_FORA:
             for arquivo in sorted(glob.glob(padrao, root_dir=self.raiz)):
                 arquivo = arquivo.replace(os.sep, "/")
-                for pagina, secao in PARA_A_WIKI.findall(self.ler(arquivo) or ""):
+                texto = self.ler(arquivo) or ""
+                for pagina, secao in PARA_A_WIKI.findall(texto) + NO_APP.findall(texto):
                     secao = urllib.parse.unquote(secao)
                     if pagina not in self.fontes:
                         saida.append(f"{arquivo}: página da wiki que não existe: {pagina}")

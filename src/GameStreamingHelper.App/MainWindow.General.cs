@@ -134,13 +134,14 @@ public partial class MainWindow
 
     private void OnOpenGuide(object sender, RoutedEventArgs e)
     {
+        var guide = this.WikiPage(TuningGuide);
         try
         {
-            _environment.OpenLink(TuningGuide);
+            _environment.OpenLink(guide);
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
-            GeneralMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("General.Tuning.OpenFailed"), TuningGuide);
+            GeneralMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("General.Tuning.OpenFailed"), guide);
         }
     }
 

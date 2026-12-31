@@ -10,7 +10,7 @@
 
 Until `v0.2.0-rc.1` the app was called **SunshineHelper**. It is an independent project, a companion to Sunshine and Moonlight, not a replacement for either. Nothing in them is patched, bundled or reconfigured behind your back.
 
-> **Status:** the latest stable version is on the [Releases page](https://github.com/joaovpaes/GameStreamingHelper/releases). It has **no installer and no code signing yet** (Windows shows a SmartScreen warning). The step-by-step setup is in [docs/preview-como-usar.md](docs/preview-como-usar.md) (Portuguese; it also ships inside the zip as `LEIA-ME.md`).
+> **Status:** the latest stable version is on the [Releases page](https://github.com/joaovpaes/GameStreamingHelper/releases). It has **no installer and no code signing yet** (Windows shows a SmartScreen warning). Start with the **[wiki](https://github.com/joaovpaes/GameStreamingHelper/wiki)**: [installation](https://github.com/joaovpaes/GameStreamingHelper/wiki/Install-and-first-steps), [overlay](https://github.com/joaovpaes/GameStreamingHelper/wiki/Profiles-and-overlay), [troubleshooting](https://github.com/joaovpaes/GameStreamingHelper/wiki/Troubleshooting-and-FAQ) and a [10-minute test](https://github.com/joaovpaes/GameStreamingHelper/wiki/10-minute-test) if you want to help.
 
 🇧🇷 **[Leia em português](#português)**
 
@@ -108,7 +108,7 @@ The app does not set these up for you:
 1. **Sunshine log level:** set the minimum log level to **Debug** in Sunshine (Configuration > General) and restart Sunshine. The app reads the log to notice disconnects; the Dashboard warns if the level is too low.
 2. **Sunshine log path:** in the app's **General** screen, point to your `sunshine.log`.
 3. **Prep Commands:** in Sunshine, edit the app that opens [Playnite](https://playnite.link) and, under **Command Preparations**, add `GameStreamingHelper.Trigger.exe start` (Do) and `GameStreamingHelper.Trigger.exe end` (Undo). Add them to that app only: without them, streaming another Sunshine app does not trigger Game Streaming Helper.
-   Recommended: use `GameStreamingHelper.LaunchWait.exe` as the app's command, so that closing Playnite ends the stream even when it was already open ([how, in Portuguese](docs/preview-como-usar.md#fechar-o-playnite-encerra-a-transmissão-porteiro-opcional)). Hiding the mouse, the taskbar and the desktop, ending the session from the overlay and the desktop mode only work with it. To uninstall, put the Playnite path back.
+   Recommended: use `GameStreamingHelper.LaunchWait.exe` as the app's command, so that closing Playnite ends the stream even when it was already open ([how](https://github.com/joaovpaes/GameStreamingHelper/wiki/Install-and-first-steps#step-3-set-up-sunshine)). Hiding the mouse, the taskbar and the desktop, ending the session from the overlay and the desktop mode only work with it. To uninstall, put the Playnite path back.
 4. **The app must be open before the stream starts** (the helper gives up after 2 s). Turn on *Start with Windows* in the **General** screen to have it start minimized in the tray.
 5. **FPS cap:** RTSS must be running, and the Profiles screen offers a one-time **Repair** button (Windows asks for confirmation once) so the app can write RTSS's profile file.
 6. **Resolutions above your monitor's (Super Resolution):** the app only asks Windows for the resolution, so the GPU driver has to offer it. On AMD, turn on **Virtual Super Resolution (VSR)** in AMD Software: Adrenalin Edition; on NVIDIA, enable **DSR** factors in the NVIDIA Control Panel. If the driver does not offer the resolution, the app logs the refusal and the stream goes on without it.
@@ -226,7 +226,7 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Até a `v0.2.0-rc.1` o app se chamava **SunshineHelper**. É um projeto independente, um complemento ao Sunshine e ao Moonlight, não um substituto para nenhum dos dois. Nada neles é alterado, embutido ou reconfigurado sem você saber.
 
-> **Situação:** a versão estável mais nova está na [página de Releases](https://github.com/joaovpaes/GameStreamingHelper/releases). Ela **ainda não tem instalador nem assinatura de código** (o Windows mostra o aviso do SmartScreen). O passo a passo está em [docs/preview-como-usar.md](docs/preview-como-usar.md), que também vai dentro do zip como `LEIA-ME.md`.
+> **Situação:** a versão estável mais nova está na [página de Releases](https://github.com/joaovpaes/GameStreamingHelper/releases). Ela **ainda não tem instalador nem assinatura de código** (o Windows mostra o aviso do SmartScreen). Comece pela **[wiki](https://github.com/joaovpaes/GameStreamingHelper/wiki/Comece-aqui)**: [instalação](https://github.com/joaovpaes/GameStreamingHelper/wiki/Instalar-e-primeiros-passos), [overlay](https://github.com/joaovpaes/GameStreamingHelper/wiki/Perfis-e-overlay), [problemas e perguntas](https://github.com/joaovpaes/GameStreamingHelper/wiki/Problemas-e-perguntas) e um [teste de 10 minutos](https://github.com/joaovpaes/GameStreamingHelper/wiki/Teste-de-10-minutos), se você quiser ajudar. O guia completo é o [docs/preview-como-usar.md](docs/preview-como-usar.md), que também vai dentro do zip como `LEIA-ME.md`.
 
 ### O que o Game Streaming Helper faz — e o que não faz
 
