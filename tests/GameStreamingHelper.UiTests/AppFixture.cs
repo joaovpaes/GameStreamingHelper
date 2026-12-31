@@ -12,7 +12,8 @@ namespace GameStreamingHelper.UiTests;
 /// One real GameStreamingHelper.exe for all the screen tests (ROADMAP TA6). The window is found by UI Automation;
 /// every control the tests touch is a WPF element whose <c>x:Name</c> is its automation id.
 /// Runs only where <c>GAMESTREAMINGHELPER_UI_TESTS=1</c> (the CI runner): the app writes the real settings.json of
-/// whoever runs it, so a dev PC skips. The settings.json that was there is put back at the end.
+/// whoever runs it, so a dev PC skips. At the end the settings.json that was there is put back, and what the switches of the
+/// tests made next to it goes away: the next steps of the CI start from a PC where nobody turned them on.
 /// </summary>
 public sealed partial class AppFixture : IAsyncLifetime
 {
@@ -23,10 +24,19 @@ public sealed partial class AppFixture : IAsyncLifetime
     private UIA3Automation? _automation;
     private FlaUI.Core.Application? _app;
     private string? _settingsBackup;
+    private string[] _madeByTheTests = [];
 
     /// <summary>Where the app keeps the user's settings: the file the tests read back.</summary>
     public static string SettingsPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameStreamingHelper", "settings.json");
+
+    /// <summary>What the assistant's switch makes in the app's folder: the covers for Moonlight, next to the fixed programs, and the
+    /// note that the assistant was opened once.</summary>
+    private static string[] MadeByTheAssistant { get; } =
+    [
+        Path.Combine(Path.GetDirectoryName(SettingsPath)!, "bin"),
+        Path.Combine(Path.GetDirectoryName(SettingsPath)!, "state", "assistant-opened"),
+    ];
 
     public static bool Enabled => Environment.GetEnvironmentVariable(EnableVariable) == "1";
 
@@ -51,6 +61,7 @@ public sealed partial class AppFixture : IAsyncLifetime
             File.Delete(SettingsPath);
         }
 
+        _madeByTheTests = [.. MadeByTheAssistant.Where(path => !Path.Exists(path))];
         _automation = new UIA3Automation();
         _app = FlaUI.Core.Application.Launch(new ProcessStartInfo(FindExe()));
         try
@@ -90,6 +101,19 @@ public sealed partial class AppFixture : IAsyncLifetime
         else if (File.Exists(SettingsPath))
         {
             File.Delete(SettingsPath);
+        }
+
+        // Only what was not there before.
+        foreach (string path in _madeByTheTests)
+        {
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, recursive: true);
+            }
+            else if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
         }
 
         return ValueTask.CompletedTask;
