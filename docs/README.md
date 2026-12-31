@@ -11,6 +11,7 @@
 | `releases/` | Notas de cada versão e o modelo `_modelo.md` |
 | `historico/` | Registros antigos (não ler na rotina) |
 | `MAPA-DO-CODIGO.md` | Onde fica cada área do código |
+| `wiki/` | Páginas da [wiki](https://github.com/joaovpaes/GameStreamingHelper/wiki) para quem usa o app, em inglês e português; publicadas sozinhas a cada merge |
 | `ajuste-por-jogo.md` | Guia de ajuste por jogo e por aparelho (o que fica com o usuário) |
 | `guia-playnite.md` | Guia do Playnite: bibliotecas, capas, controle, tema e extensões (o que fica com o usuário) |
 | `matriz-dispositivos.md` | Aparelhos, controles e jogos de referência e os resultados das baterias |

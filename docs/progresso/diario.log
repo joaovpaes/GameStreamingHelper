@@ -475,3 +475,5 @@
 2026-12-30 | - | E26 | feito | #710 | - | feat(devices): Say on a card that the device is new (E26c) | 295 | 0 | nao
 2026-12-30 | - | E26 | testado no PC | #710 | - | teste do João no Fire TV, 2026-12-30: ok | 295 | 0 | nao
 2026-12-30 | - | E7 | feito | #716 | - | feat(perf): Give back what a stream left in memory (E7f) | 134 | 0 | nao
+2026-12-31 | - | E53 | feito | #721 | - | docs(study): Map the Apollo and Vibepollo configuration formats (E53) | 152 | 0 | nao
+2026-12-31 | - | E36 | em andamento | - | - | E36a: gerador, wiki-sync, pagina inicial e instalacao | - | - | -

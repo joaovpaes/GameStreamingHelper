@@ -18,4 +18,7 @@ paths:
 - Regras completas do autor: no Projeto do Claude ("regras-git-github.md", "padrao-modelo-esforco.md"), fora do repositório.
 - **Fora do git:** `docs/plano/briefings/`. O PDF do Documento de Planejamento é referência: não ler inteiro.
 - Precisou mais de uma vez de algo fora do ESTADO e dos índices: propor um resumo para os índices (ADR 0032).
+- **Wiki do usuário (E36):** a fonte é `docs/wiki/`, em inglês e português, com as mesmas seções; o fluxo `wiki-sync` publica no merge. Nunca editar
+  no site. Mudou algo que o usuário vê: atualizar a página no mesmo PR. Página nova: lista `PARES` do `tools/gerar_wiki.py`. Conferir:
+  `python tools/gerar_wiki.py --check`.
 - ADR: skill `sh-novo-adr`. Diagrama: skill `sh-diagramas`.

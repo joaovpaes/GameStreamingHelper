@@ -65,6 +65,20 @@ Os outros testes da classe e a volta depois de queda (E48e) seguem obrigatórios
 - **Sem cópia da memória** (`--blame-crash` fica fora): é pesada, e artefato de repositório público é público.
 - `dotnet test` roda pelo `scripts/ci-test.sh`: o processo preso sobrevive e seguraria um `| tee` até o limite do job.
 
+## Adendo (2026-12-31, aceito pelo autor no plano, seção 23.5): wiki gerada do repositório (E36)
+
+**Problema:** a wiki do GitHub é outro repositório. Editada à mão, vira uma segunda fonte, sem revisão e sem CI.
+
+**Decisão:**
+- A fonte é `docs/wiki/`, uma página por língua (P9). O `tools/gerar_wiki.py` monta a wiki: converte os links, gera o menu, o rodapé e
+  a troca de língua, e divide os guias bilíngues de `docs/` em duas páginas, sem copiar o texto.
+- O fluxo `wiki-sync.yml` publica a cada push na `main` que mexe nessas fontes. O que for editado direto na wiki é substituído, em um
+  commit comum: o histórico da wiki nunca é reescrito.
+- Link, seção, página ou tradução faltando reprova o PR (`test_gerar_wiki.py`, no job `rapido`).
+
+**Riscos:** o job usa `contents: write`, a única permissão que alcança a wiki; ele só roda na `main`, sem ação de terceiros além do
+checkout, e não grava no repositório. A primeira página da wiki só pode ser criada no site: até lá, o fluxo avisa e não falha.
+
 ## Riscos aceitos
 
 | # | Risco | Como o plano evita |
