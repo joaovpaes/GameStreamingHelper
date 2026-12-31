@@ -32,19 +32,6 @@ internal sealed class StandInApp : IDisposable
     /// <summary>Whether this many are open, in a while: Windows still lists for a moment one that has just ended.</summary>
     public bool AreOpen(int count) => SpinWait.SpinUntil(() => Process.GetProcessesByName(Name).Length == count, TimeSpan.FromSeconds(10));
 
-    private bool TryDelete()
-    {
-        try
-        {
-            Directory.Delete(_folder, recursive: true);
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
-    }
-
     public void Dispose()
     {
         foreach (var process in _started.Concat(Process.GetProcessesByName(Name)))
@@ -54,7 +41,6 @@ internal sealed class StandInApp : IDisposable
             process.Dispose();
         }
 
-        // The file of a program that has just ended may still be in use for a moment.
-        SpinWait.SpinUntil(TryDelete, TimeSpan.FromSeconds(10));
+        ProgramFolder.Delete(_folder);
     }
 }
