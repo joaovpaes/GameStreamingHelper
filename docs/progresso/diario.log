@@ -477,3 +477,4 @@
 2026-12-30 | - | E7 | feito | #716 | - | feat(perf): Give back what a stream left in memory (E7f) | 134 | 0 | nao
 2026-12-31 | - | E53 | feito | #721 | - | docs(study): Map the Apollo and Vibepollo configuration formats (E53) | 152 | 0 | nao
 2026-12-31 | - | E36 | em andamento | - | - | E36a: gerador, wiki-sync, pagina inicial e instalacao | - | - | -
+2026-12-31 | - | E36 | feito | #725 | - | feat(guides): Open the wiki page in the language of the app (E36d) | 62 | 0 | nao

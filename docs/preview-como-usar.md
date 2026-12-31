@@ -1,9 +1,9 @@
 # Game Streaming Helper: como usar
 
-Este guia vale para a `v0.2.0`, uma versão **estável** (o mesmo código da candidata `v0.2.0-rc.2`). Quando uma transmissão do
+Este guia vale para a `v0.3.0-preview.1`, uma versão **de teste**; a estável mais nova é a `v0.2.0`. Quando uma transmissão do
 Sunshine começa, o app aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando ela acaba, devolve tudo
 como estava. Durante a transmissão, um painel aberto pelo controle (o **overlay**) deixa você cuidar do PC sem teclado nem mouse.
-O app **não é assinado**. O **instalador** existe a partir da primeira preview da 0.3; a `v0.2.0` tem só o zip.
+O app **não é assinado**. Ele vem em zip e, a partir desta versão, também com um **instalador** (`Setup.exe`).
 
 > **O app mudou de nome.** Até a `v0.2.0-rc.1` ele se chamava SunshineHelper. Se você já o usava, siga "Vindo do SunshineHelper",
 > logo abaixo: são alguns passos a mais, uma vez só.
@@ -14,7 +14,7 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 
 | Degrau | Nome no GitHub (exemplo) | O que é |
 |---|---|---|
-| **Preview** (prévia) | `v0.2.0-preview.8` | Versão de teste, publicada para experimentar o que é novo |
+| **Preview** (prévia) | `v0.3.0-preview.1` | Versão de teste, publicada para experimentar o que é novo |
 | **Candidata** | `v0.2.0-rc.2` | A que pode virar a definitiva; daqui em diante só entram correções |
 | **Estável** | `v0.2.0` | A aprovada no teste; é a última candidata, sem mudanças |
 
@@ -29,7 +29,7 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 5. Na tela **Geral**, se aparecer **Atualizar** ou **Reinstalar** na extensão do Playnite ou na permissão de administrador,
    clique. Depois de atualizar a extensão, reinicie o Playnite.
 
-### Com o instalador (a partir da primeira preview da 0.3)
+### Com o instalador (a partir da `v0.3.0-preview.1`)
 
 O instalador põe o app no lugar certo, cria o atalho no Menu Iniciar e aparece em **Aplicativos instalados**, no Windows. Não pede administrador.
 
@@ -81,7 +81,7 @@ Siga também os passos acima, porque a `v0.1.0` usa o nome antigo.
 Uma **issue** é um cartão de anotações no GitHub; dá para marcar pelo celular.
 
 1. No GitHub, abra **Issues** e a issue **Teste da** seguida do nome da versão que você instalou (por exemplo, **Teste da
-   v0.2.0-rc.2**).
+   v0.3.0-preview.1**).
 2. Toque nas caixas do que funcionou e escreva o aparelho usado e as observações.
 3. Algo falhou: **New issue** › **Problema / Bug**. Teve uma ideia: **New issue** › **Ideia / Feature request**.
 
@@ -93,8 +93,10 @@ Na tela **Geral**, estes recursos têm uma chave. Ela vale na hora, sem reinicia
   mouse.
 - **Lojas de jogos:** quais lojas o app abre em silêncio no começo da transmissão. Só a Steam vem ligada.
 - **Debug:** ferramentas para investigar um problema.
-- **Recursos em teste:** só aparece quando há um recurso novo que ainda não passou no teste do aparelho. Nesta versão há
-  um: **Pasta fixa para os programas que o Sunshine abre** (veja abaixo).
+- **Recursos em teste:** só aparece quando há um recurso novo que ainda não terminou os testes. Nesta versão são sete, todos
+  desligados: a pasta fixa para os programas que o Sunshine abre, o aviso de versão nova, os cartões **Programas** e
+  **Configuração do Sunshine**, a tela **Saúde** com o assistente, o modo resgate e o perfil para aparelho novo. Cada um tem a
+  sua explicação ao lado da chave, e os principais têm uma seção abaixo.
 
 A lista completa, com o que cada chave faz, fica em `docs/interruptores.md`, no GitHub.
 
@@ -144,7 +146,7 @@ Sunshine, a transmissão continua abrindo, sem perfil.
 
 - O **Playnite** é o único launcher (a "estante" que abre os jogos) com que o app trabalha.
 - O **RTSS** é o único limitador de FPS usado.
-- **Planejado, ainda não existe:** atualização pelo próprio app, vários monitores e monitor virtual.
+- **Planejado, ainda não existe:** vários monitores e monitor virtual.
 
 ### O que o Game Streaming Helper faz — e o que não faz
 
@@ -179,7 +181,7 @@ seu conjunto vai pedir os próprios testes.
 - `GameStreamingHelper.LaunchWait.exe`: o porteiro, que abre o Playnite e faz a transmissão acabar quando ele fecha (veja "Fechar o
   Playnite encerra a transmissão" abaixo).
 - `playnite-extension`: a extensão que liga o Playnite ao app (veja "Extensão do Playnite" abaixo).
-- `LICENSE` e este `LEIA-ME.md`.
+- `LICENSE`, `THIRD_PARTY_LICENSES.md` (licenças do que vem junto) e este `LEIA-ME.md`.
 
 Confira o zip com o `SHA256SUMS.txt` da página da versão (no PowerShell: `Get-FileHash .\arquivo.zip`; o valor
 tem de ser igual ao do arquivo).
@@ -197,9 +199,8 @@ tem de ser igual ao do arquivo).
   Atenção: o Windows abre o app a partir da pasta em que ele está; se você mover a pasta, abra o `.exe` de lá
   uma vez e o app corrige o caminho sozinho.
 - **Só o monitor principal** é tratado: resolução, HDR e telas de espera.
-- **Jogo em tela cheia exclusiva:** a imagem pode piscar quando a resolução muda, e a tela pode cair para a resolução do PC. Na
-  `v0.2.0`, ela fica assim até a próxima transmissão; nas versões depois dela, volta quando o jogo fecha. O PC volta ao normal no
-  fim. Para evitar, deixe o jogo em janela sem borda (passo 7 de **Configurar**).
+- **Jogo em tela cheia exclusiva:** a imagem pode piscar quando a resolução muda, e a tela pode cair para a resolução do PC. Quando
+  o jogo fecha, a resolução da transmissão volta (na `v0.2.0`, só na próxima transmissão). O PC volta ao normal no fim. Para evitar, deixe o jogo em janela sem borda (passo 7 de **Configurar**).
 - **Overlay sobre jogo a 60 quadros por segundo:** em monitor de taxa variável (como o FreeSync), o painel às vezes entra menos
   fluido, a cerca de 75 quadros por segundo. A saída, os botões e a pausa do jogo não mudam.
 - Testado até agora só em Windows 11 com o Sunshine para Windows, RTSS 7.3.x e Playnite.
