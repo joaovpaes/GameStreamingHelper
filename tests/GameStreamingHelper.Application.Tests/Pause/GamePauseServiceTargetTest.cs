@@ -42,7 +42,7 @@ public abstract class GamePauseServiceTargetTest : IDisposable
             });
         _session.Content = SessionSnapshotSerializer.Serialize(
             SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _sessionStart, [], "tv-4k", "Sala").WithState(SessionState.Applied));
-        _targets = new PauseTargetResolver(new GameNameResolver(_source, _lookup), _search);
+        _targets = new PauseTargetResolver(new GameNameResolver(_source, _lookup), _search, new QuitFakes.FakeCoverage());
         _service = new GamePauseService(_env, _pauser, _paused, _settings, new SessionStatusReader(_session), _time, _log, _env, _targets);
 
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));

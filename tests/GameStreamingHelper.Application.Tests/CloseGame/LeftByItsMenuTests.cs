@@ -157,7 +157,7 @@ public sealed class LeftByItsMenuTests : StuckGameTest
     [Fact]
     public async Task Asked_to_close_meanwhile_it_is_ended_without_a_question()
     {
-        var resolver = new PauseTargetResolver(new GameNameResolver(_fakes.Source, _fakes.Lookup), _fakes.Search);
+        var resolver = new PauseTargetResolver(new GameNameResolver(_fakes.Source, _fakes.Lookup), _fakes.Search, _fakes.Coverage);
         await LeaveAsync(20);
 
         Task<CloseGameOutcome> round = _service.HandleOverlayAsync(resolver, TestContext.Current.CancellationToken);

@@ -168,3 +168,26 @@ mede no app, com transmissão no ar, antes de chamar de pronto.
 
 **Descartado:** abrir a janela enquanto o combo é segurado, sem custo de tempo (mexeria com o jogo também quando a pessoa desiste do combo); esperar só
 1 quadro (não basta).
+
+### 7. Adendo (2026-12-31, D-JOGO-ERRADO-NA-ABERTURA; aceito com o "pode mesclar" do PR): o jogo que um intermediário abriu
+
+**Problema.** Num jogo que abre por um programa próprio, o alvo às vezes era esse programa, e não o jogo. A cortina de início não saía, o overlay congelava o
+programa errado e "Fechar o jogo" não fechava. No `app.log`: 3 aberturas em 30 e 31/12, com o jogo na frente em todas.
+
+**Causa** (gravada no PC em 2026-12-31: quem abriu quem, janelas e registro do Playnite, em 3 aberturas). O intermediário fica na pasta de instalação,
+com janela, e continua aberto. O jogo roda de outra pasta, que o Playnite não conhece, e às vezes abre uma segunda cópia de si mesmo, sem janela. As 3
+aberturas erradas tiveram a segunda cópia; nenhuma abertura com uma cópia só errou. A explicação que fecha com o log é o Playnite ter anotado a
+cópia (o registro dessas 3 não foi guardado): ela não tem janela nem abriu nada, e a busca pela pasta só acha o intermediário.
+
+**Decisão.** Se o programa achado, por qualquer caminho, não enche a tela, mas abriu (ele ou um filho dele) **exatamente um** programa que enche, o alvo é
+esse outro. Vale para tudo que usa o alvo: cortina, pausa, "Fechar o jogo" e fim da sessão.
+1. Quem enche a tela continua sendo o alvo, sem busca a mais, não importa o que tenha aberto.
+2. Janela pequena aberta pelo jogo (navegador, por exemplo) não toma o lugar dele.
+3. Loja, Playnite, protegidos e anti-cheat nunca tomam o lugar. Programa mais velho que o intermediário também não: o Windows reaproveita números.
+
+**Custo.** 4 a 5 ms a mais por busca, só quando o programa achado não enche a tela.
+
+**Limite.** Jogo em janela aberto por um intermediário de janela aberta continua como antes.
+
+**Descartado:** seguir a janela da frente (este ADR tirou o app dessa dependência, e com o overlay ou a cortina abertos a da frente é a do app); subir da cópia
+anotada até quem a abriu (a cópia sai depois de uns 40 s, e o caminho some com ela).

@@ -62,7 +62,7 @@ public abstract class DesktopModeServiceTest : IDisposable
             Minimizer = _minimizer,
             Windows = _env,
             Focus = new FakeFocus(_env),
-            Targets = new PauseTargetResolver(new GameNameResolver(_fakes.Source, _fakes.Lookup), _fakes.Search),
+            Targets = new PauseTargetResolver(new GameNameResolver(_fakes.Source, _fakes.Lookup), _fakes.Search, _fakes.Coverage),
             Processes = _env,
             Covers = [new FakeCover("barra", _did), new FakeCover("fundo", _did)],
             Turn = async (work, cancellationToken) =>

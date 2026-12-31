@@ -67,7 +67,7 @@ internal sealed partial class AppHost
         notices = new FilePlayniteNoticeSource();
         return new CurtainService(
             surface,
-            new WindowsWindowCoverage(),
+            Piece<IWindowCoverage>(),
             new WindowsCurtainWindows(),
             _gameWindows,
             Piece<IProcessController>(),
