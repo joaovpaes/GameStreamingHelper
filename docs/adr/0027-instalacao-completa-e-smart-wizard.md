@@ -328,5 +328,13 @@ Vale para o `sunshine.conf` e para o `apps.json`.
 
 Só lê arquivos, então é testável com arquivos de exemplo. **Antes de qualquer código: estudo de formatos, sem código.**
 
+**O que o E53 mostrou (2026-12-31, `docs/plano/e53-resultado.md`), a levar para a E54:**
+- Um tradutor só serve para os dois: mesma pasta, mesmo serviço, mesmos arquivos e nomes de opção.
+- **Lista do que entra**, presa à versão aprovada do Sunshine; o resto é ignorado e listado. Das 91 opções em comum, 29 entram, 5 entram traduzidas e 9 só se a
+  pessoa marcar.
+- **O auxiliar de administrador lê os arquivos do derivado ele mesmo**, só de dentro de `Program Files`; o app manda escolhas, nunca comandos (P4).
+- Apps são acrescentados ao `apps.json` do Sunshine, nunca trocados pelo arquivo do derivado: um erro ali derruba a lista inteira.
+- Comando de preparação e app que pede administrador só entram com revisão (P3, P4).
+
 **Anotação:** o João precisou ajustar um valor do Sunshine em placa AMD e não lembra qual; vai abrir o `sunshine.conf`
 para identificar. O valor **ainda não está registrado** e não deve ser inventado. *Achado em 2026-12-29: adendo "ajuste de vídeo por marca da placa".*
