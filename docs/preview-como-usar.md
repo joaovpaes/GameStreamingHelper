@@ -540,7 +540,8 @@ Na aba **Início**, o **LB** leva direto à aba **Problema**.
 ### Telas de espera
 
 Enquanto a transmissão conecta e um jogo abre ou fecha, uma tela do app cobre o Windows no monitor principal. Se demorar mais de
-15 segundos, ela mostra uma saída no **B** ("Voltar ao Playnite" ou "Ver a tela"). Para continuar esperando, não aperte nada.
+15 segundos (25 ao conectar), ela mostra uma saída no **B** ("Voltar ao Playnite" ou "Ver a tela"). Para continuar esperando, não
+aperte nada.
 
 ### Perfis e ajustes
 

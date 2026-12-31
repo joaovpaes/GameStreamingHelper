@@ -18,10 +18,28 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     /// <summary>A close request that lasts longer than the polite round.</summary>
     private static CurtainState Closing() => CurtainRule.Linger(Opened(CurtainKind.Close), _on);
 
-    private static CurtainState WithExit(CurtainKind kind = CurtainKind.Launch) => kind == CurtainKind.Close ? At(Closing(), 18).State : At(Opened(kind), 15).State;
+    private static CurtainState WithExit(CurtainKind kind = CurtainKind.Launch) => kind switch
+    {
+        CurtainKind.Close => At(Closing(), 18).State,
+        CurtainKind.Connect => At(Opened(kind), 25).State,
+        _ => At(Opened(kind), 15).State,
+    };
+
+    // Playnite opens from nothing while connecting: the slowest of 132 took 18.1 s (D-CORTINA-AVISO-CEDO-NA-CONEXAO).
+    [Fact]
+    public void Connecting_waits_25_seconds_for_the_way_out()
+    {
+        CurtainState state = Opened(CurtainKind.Connect);
+
+        At(state, 24.75).ShouldBe(new CurtainStep(state, CurtainActions.None));
+        CurtainStep step = At(state, 25);
+
+        step.Actions.ShouldBe(CurtainActions.ShowAttention);
+        step.State.ShouldBe(state with { Exit = true });
+        At(step.State, 25.25).ShouldBe(new CurtainStep(step.State, CurtainActions.None));
+    }
 
     [Theory]
-    [InlineData(CurtainKind.Connect)]
     [InlineData(CurtainKind.Launch)]
     [InlineData(CurtainKind.GameEnded)]
     public void The_way_out_shows_up_after_15_seconds_and_only_once(CurtainKind kind)
@@ -100,7 +118,7 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     [Fact]
     public void B_while_connecting_shows_the_screen()
     {
-        CurtainStep step = CurtainRule.TakeExit(WithExit(CurtainKind.Connect), _t0.AddSeconds(20), _on);
+        CurtainStep step = CurtainRule.TakeExit(WithExit(CurtainKind.Connect), _t0.AddSeconds(30), _on);
 
         step.ShouldBe(new CurtainStep(CurtainState.Hidden, CurtainActions.Hide));
     }
