@@ -255,7 +255,7 @@ public sealed class AskAboutGameTests : StuckGameTest
     [Fact]
     public async Task Quit_in_Moonlight_never_asks()
     {
-        var resolver = new PauseTargetResolver(new GameNameResolver(_fakes.Source, _fakes.Lookup), _fakes.Search);
+        var resolver = new PauseTargetResolver(new GameNameResolver(_fakes.Source, _fakes.Lookup), _fakes.Search, _fakes.Coverage);
         var closer = new QuitGameCloser(resolver, _env, _env, _env, _settings, _live, _time, _log, _leaving);
         Task<QuitCloseResult> closing = closer.CloseAsync(closer.Choose(_streamStart)!, TestContext.Current.CancellationToken);
 

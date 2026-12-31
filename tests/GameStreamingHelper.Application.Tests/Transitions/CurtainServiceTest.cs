@@ -69,7 +69,7 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
             _env,
             _env,
             _fakes.Search,
-            new PauseTargetResolver(_names, _fakes.Search),
+            new PauseTargetResolver(_names, _fakes.Search, _fakes.Coverage),
             _settings,
             this,
             this,

@@ -1,5 +1,6 @@
 using GameStreamingHelper.Application.Pause;
 using GameStreamingHelper.Application.Playnite;
+using GameStreamingHelper.Application.Tests.CloseGame;
 using GameStreamingHelper.Application.Tests.Settings;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
@@ -16,6 +17,7 @@ public sealed partial class PauseTargetResolverTests
     private readonly FakeSource _source = new();
     private readonly FakeLookup _lookup = new();
     private readonly FakeSearch _search = new();
+    private readonly QuitFakes.FakeCoverage _coverage = new();
     private readonly FakeTimeProvider _time = new(_startedAt);
     private readonly PauseTargetResolver _resolver;
     private AppSettings _settings = AppSettings.CreateDefault() with
@@ -25,7 +27,7 @@ public sealed partial class PauseTargetResolverTests
 
     public PauseTargetResolverTests()
     {
-        _resolver = new PauseTargetResolver(new GameNameResolver(_source, _lookup), _search, _time);
+        _resolver = new PauseTargetResolver(new GameNameResolver(_source, _lookup), _search, _coverage, _time);
     }
 
     private static string Record(int processId = 4321, string folder = Folder) =>
@@ -330,8 +332,14 @@ public sealed partial class PauseTargetResolverTests
             return folder == Folder ? InFolder : [];
         }
 
-        public IReadOnlyList<FoundProcess> WindowedDescendantsOf(int processId) =>
-            Descendants.TryGetValue(processId, out IReadOnlyList<FoundProcess>? list) ? list : [];
+        /// <summary>Whose programs were looked for, in order.</summary>
+        public List<int> DescendantSearches { get; } = [];
+
+        public IReadOnlyList<FoundProcess> WindowedDescendantsOf(int processId)
+        {
+            DescendantSearches.Add(processId);
+            return Descendants.TryGetValue(processId, out IReadOnlyList<FoundProcess>? list) ? list : [];
+        }
 
         public IReadOnlyList<FoundProcess> ByName(IReadOnlyList<string> processNames) => [];
     }

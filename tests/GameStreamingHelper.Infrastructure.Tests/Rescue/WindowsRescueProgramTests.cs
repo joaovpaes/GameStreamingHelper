@@ -14,7 +14,7 @@ public sealed class WindowsRescueProgramTests : IDisposable
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    public void Dispose() => Directory.Delete(_folder, recursive: true);
+    public void Dispose() => ProgramFolder.Delete(_folder);
 
     [Fact]
     public async Task The_answer_of_the_rescue_is_its_exit_code()

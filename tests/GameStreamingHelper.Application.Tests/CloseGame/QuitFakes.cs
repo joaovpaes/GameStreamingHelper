@@ -4,6 +4,7 @@ using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Pause;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Application.Session;
+using GameStreamingHelper.Application.Transitions;
 
 namespace GameStreamingHelper.Application.Tests.CloseGame;
 
@@ -16,6 +17,8 @@ internal sealed class QuitFakes
 
     public FakeLookup Lookup { get; } = new();
 
+    public FakeCoverage Coverage { get; } = new();
+
     public void Record(string folder, int processId = 0) =>
         Source.Text = "{ \"schemaVersion\": 1, \"name\": \"Delta\", \"processId\": " + processId + ", \"installDirectory\": \""
             + folder.Replace("\\", "\\\\", StringComparison.Ordinal) + "\", \"startedAt\": \"2026-12-09T20:01:00Z\" }";
@@ -23,7 +26,7 @@ internal sealed class QuitFakes
     public QuitGameCloser NewCloser(
         FakeGameEnvironment env, ICurrentSettingsProvider settings, LiveSessionOwner? live = null, TimeProvider? time = null, LeavingGameWait? leaving = null) =>
         new(
-            new PauseTargetResolver(new GameNameResolver(Source, Lookup), Search),
+            new PauseTargetResolver(new GameNameResolver(Source, Lookup), Search, Coverage),
             env,
             env,
             env,
@@ -58,6 +61,16 @@ internal sealed class QuitFakes
         public string? NameOfProcess(int processId, DateTimeOffset startedNoLaterThan) => Running.GetValueOrDefault(processId);
 
         public IReadOnlyList<string> ExecutablePathsOf(string processName) => [];
+    }
+
+    /// <summary>No window fills the screen, unless the test says so.</summary>
+    internal sealed class FakeCoverage : IWindowCoverage
+    {
+        public HashSet<nint> Covering { get; } = [];
+
+        public bool CoversItsMonitor(nint window) => Covering.Contains(window);
+
+        public bool IsQuestion(nint window) => false;
     }
 
     internal sealed class FakeSearch : IGameProcessSearch

@@ -384,6 +384,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 **Armadilhas:**
 - `paused.json` é gravado antes de congelar (jogo e, depois, o Playnite; retomar desfaz os dois); nunca congelar Windows, Sunshine ou o app; o XInput continua
   sendo lido pelo jogo
+- Jogo aberto por um intermediário que fica na tela: `StartedBy`, no `PauseTargetResolver` (ADR 0029, adendo 7), olha quem enche a tela
 - Programa de loja (`KnownLaunchers`) nunca é pausado, mas pode ser fechado: o `PauseTargetResolver` o marca com `OnlyStores`, e só a pausa olha a marca
   (ADR 0029, adendo 5)
 

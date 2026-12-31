@@ -474,3 +474,4 @@
 2026-12-30 | - | E20 | feito | #707 | - | test(ui): Draw the new screens at 150% and while they look (E20d) | 6 | 0 | nao
 2026-12-30 | - | E26 | feito | #710 | - | feat(devices): Say on a card that the device is new (E26c) | 295 | 0 | nao
 2026-12-30 | - | E26 | testado no PC | #710 | - | teste do João no Fire TV, 2026-12-30: ok | 295 | 0 | nao
+2026-12-30 | - | E7 | feito | #716 | - | feat(perf): Give back what a stream left in memory (E7f) | 134 | 0 | nao

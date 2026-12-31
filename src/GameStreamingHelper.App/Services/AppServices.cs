@@ -96,6 +96,7 @@ internal static class AppServices
         services.AddSingleton<IProcessController, WindowsProcessController>();
         services.AddSingleton<IElevatedGameCloser, WindowsElevatedGameCloser>();
         services.AddSingleton<IGameProcessSearch, WindowsGameProcessSearch>();
+        services.AddSingleton<IWindowCoverage, WindowsWindowCoverage>();
         services.AddSingleton<IGameProcessLookup, WindowsGameProcessLookup>();
         services.AddSingleton<IProcessPauser, WindowsProcessPauser>();
         services.AddSingleton<ILauncherPrograms, WindowsLauncherPrograms>();

@@ -1,5 +1,6 @@
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Playnite;
+using GameStreamingHelper.Application.Transitions;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Domain.Transitions;
 
@@ -33,7 +34,8 @@ public sealed record PauseTargetResult(
 /// window is in front (docs/adr/0029-overlay-congela-antes-de-aparecer.md, ROADMAP Q2a). Order: the process id
 /// the extension reported when it has a window (or runs as administrator), then the programs in the
 /// install folder or started by that process (exactly one with a window; more than one is ambiguous,
-/// never a guess), then the reported program without a window (F-12). Null means Playnite
+/// never a guess), then the reported program without a window (F-12). When what was found does not fill the
+/// screen but started a program that does, that one is the game (addendum 7). Null means Playnite
 /// does not know the game and the caller falls back to the window in front.
 /// </summary>
 /// <remarks>A game found this way may have been open before the stream began (that is the point:
@@ -47,6 +49,7 @@ public sealed class PauseTargetResolver
 
     private readonly GameNameResolver _names;
     private readonly IGameProcessSearch _search;
+    private readonly IWindowCoverage _coverage;
     private readonly TimeProvider _time;
 
     /// <summary>What <see cref="Prepare"/> found; read and replaced from different threads, so swapped whole.</summary>
@@ -54,13 +57,15 @@ public sealed class PauseTargetResolver
 
     private sealed record Prepared(PlayniteTargetHint Hint, PauseTargetResult Result, DateTimeOffset At);
 
-    public PauseTargetResolver(GameNameResolver names, IGameProcessSearch search, TimeProvider? time = null)
+    public PauseTargetResolver(GameNameResolver names, IGameProcessSearch search, IWindowCoverage coverage, TimeProvider? time = null)
     {
         ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(search);
+        ArgumentNullException.ThrowIfNull(coverage);
 
         _names = names;
         _search = search;
+        _coverage = coverage;
         _time = time ?? TimeProvider.System;
     }
 
@@ -117,7 +122,30 @@ public sealed class PauseTargetResolver
             : null;
     }
 
-    private PauseTargetResult? Resolve(PlayniteTargetHint hint, AppSettings settings)
+    private PauseTargetResult? Resolve(PlayniteTargetHint hint, AppSettings settings) =>
+        StartedBy(Recorded(hint, settings), settings);
+
+    /// <summary>The full-screen program that what was found started, when that one does not fill the screen itself: a game's
+    /// own launcher that stays open while the game runs from another folder (D-JOGO-ERRADO-NA-ABERTURA). Exactly one, or
+    /// nothing changes.</summary>
+    private PauseTargetResult? StartedBy(PauseTargetResult? found, AppSettings settings)
+    {
+        if (found?.Game is not { } starter || _coverage.CoversItsMonitor(starter.Window))
+        {
+            return found;
+        }
+
+        // Windows reuses process ids: what is older than the starter was not started by it.
+        List<FoundProcess> games = [.. _search.WindowedDescendantsOf(starter.Process.Id).Where(started =>
+            started.Process.StartedAt >= starter.Process.StartedAt
+            && !IsStore(started)
+            && Refusal(started.Process.Name, settings) is null
+            && _coverage.CoversItsMonitor(started.Window))];
+        return games.Count == 1 ? Found(games[0], PauseTargetSources.Tree) : found;
+    }
+
+    /// <summary>What Playnite's record leads to: the reported program, or the one of the folder or of the tree.</summary>
+    private PauseTargetResult? Recorded(PlayniteTargetHint hint, AppSettings settings)
     {
         FoundProcess? reported = hint.ConfirmedProcessId > 0 ? _search.Find(hint.ConfirmedProcessId) : null;
         if (reported is not null && IsOnScreen(reported) && !IsStore(reported))

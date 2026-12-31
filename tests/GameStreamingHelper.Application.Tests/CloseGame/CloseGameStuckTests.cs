@@ -18,7 +18,7 @@ public sealed class CloseGameStuckTests : StuckGameTest
 
     public CloseGameStuckTests()
     {
-        _resolver = new PauseTargetResolver(new GameNameResolver(_fakes.Source, _fakes.Lookup), _fakes.Search);
+        _resolver = new PauseTargetResolver(new GameNameResolver(_fakes.Source, _fakes.Lookup), _fakes.Search, _fakes.Coverage);
         _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, _time, _log, _env, _leaving);
         _service.Closed += _curtain.Add;
         _service.StuckSettled += (process, result) => _settled.Add((process, result));
