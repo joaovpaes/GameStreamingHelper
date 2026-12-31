@@ -13,7 +13,7 @@ public sealed partial class OnePlayniteGameReaderTests
 {
     [Fact]
     public void The_app_makes_a_single_reader_and_hands_it_to_everyone() =>
-        SourceCode.FilesThatMake<FilePlayniteGameReader>().ShouldBe(["AppHost.cs"]);
+        SourceCode.FilesThatMake<FilePlayniteGameReader>().ShouldBe(["AppServices.cs"]);
 
     [Fact]
     public void Nobody_else_opens_the_file_or_makes_sense_of_its_text()

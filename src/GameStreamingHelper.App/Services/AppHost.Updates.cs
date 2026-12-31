@@ -1,8 +1,6 @@
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Features;
-using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Updates;
-using GameStreamingHelper.Infrastructure.Launcher;
 using GameStreamingHelper.Infrastructure.Startup;
 using GameStreamingHelper.Infrastructure.Updates;
 
@@ -26,7 +24,7 @@ internal sealed partial class AppHost
     {
         if (InstalledCopy.IsThisOne)
         {
-            UseUpdater(new VelopackUpdater(testReleases), () => IsStreamOn(_store));
+            UseUpdater(new VelopackUpdater(testReleases), IsStreamOn);
         }
     }
 
@@ -47,5 +45,5 @@ internal sealed partial class AppHost
     }
 
     /// <summary>A stream, or something of one: a session to undo, or the gate running, which holds the stream while it lives.</summary>
-    private static bool IsStreamOn(ISessionSnapshotStore store) => store.Exists() || new WindowsEndSessionPlaynite().GateRunning();
+    private bool IsStreamOn() => _store.Exists() || _gate.GateRunning();
 }

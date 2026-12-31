@@ -18,90 +18,102 @@ using GameStreamingHelper.Application.Settings;
 using GameStreamingHelper.Application.Transitions;
 using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Monitoring;
-using GameStreamingHelper.Domain.Programs;
 using GameStreamingHelper.Domain.Settings;
-using GameStreamingHelper.Infrastructure.Audio;
 using GameStreamingHelper.Infrastructure.Channel;
 using GameStreamingHelper.Infrastructure.CloseGame;
 using GameStreamingHelper.Infrastructure.Controller;
 using GameStreamingHelper.Infrastructure.Diagnostics;
 using GameStreamingHelper.Infrastructure.Display;
-using GameStreamingHelper.Infrastructure.Fps;
-using GameStreamingHelper.Infrastructure.Launcher;
-using GameStreamingHelper.Infrastructure.Monitoring;
 using GameStreamingHelper.Infrastructure.Overlay;
-using GameStreamingHelper.Infrastructure.Pause;
-using GameStreamingHelper.Infrastructure.Playnite;
-using GameStreamingHelper.Infrastructure.Programs;
 using GameStreamingHelper.Infrastructure.Session;
 using GameStreamingHelper.Infrastructure.Settings;
-using GameStreamingHelper.Infrastructure.Startup;
-using GameStreamingHelper.Infrastructure.Transitions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GameStreamingHelper.App.Services;
 
 /// <summary>
-/// The composition root: builds the real modules, orchestrator, pipe channel and log
+/// The composition root: takes the real modules, orchestrator, pipe channel and log
 /// monitor and keeps them running for the life of the app (docs/adr/0006-hospedagem-do-app.md).
 /// Order matters at startup: settings first, then recovery of a session a previous run
 /// left behind, and only then the pipe — so a client connecting during recovery never
 /// races with it.
-/// This file makes the pieces. What stays on while the app is open is in <c>AppHost.Running.cs</c>; what the overlay asks
-/// for, in <c>AppHost.Overlay.cs</c>; the curtain, in <c>AppHost.Curtain.cs</c>; the files, in <c>AppHost.Files.cs</c>.
+/// The list of the pieces is in <c>AppServices.cs</c>; this file starts them, in order. What stays on while the app is open is in
+/// <c>AppHost.Running.cs</c>; what the overlay asks for, in <c>AppHost.Overlay.cs</c>; the curtain, in <c>AppHost.Curtain.cs</c>; the
+/// files, in <c>AppHost.Files.cs</c>.
 /// </summary>
 internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlayServices
 {
     private readonly CancellationTokenSource _stopping = new();
-    private readonly TriggerChannelHandler _handler;
-    private readonly NamedPipeChannelServer _pipeServer;
-    private readonly SettingsService _settingsService;
-    private readonly ISessionSnapshotStore _store;
-    private readonly IDiagnosticLog _diagnosticLog;
-    private readonly IPlayniteGameReader _playniteGame;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
+    private readonly ServiceProvider _services;
+    private readonly AppPaths _paths;
+    private readonly IDiagnosticLog _diagnosticLog;
+    private readonly ISessionSnapshotStore _store;
     private readonly IGameWindowController _gameWindows;
+    private readonly IPlayniteGameReader _playniteGame;
+    private readonly TriggerChannelHandler _handler;
+    private readonly IEndSessionPlaynite _gate;
+    private readonly IRtssOsd _rtssOsd;
+    private readonly SessionCursor _sessionCursor;
 
-    private AppHost(
-        CurrentSettingsHolder settings,
-        SessionStatusReader status,
-        IReadOnlyList<string> startupProblems,
-        TriggerChannelHandler handler,
-        NamedPipeChannelServer pipeServer,
-        SettingsService settingsService,
-        ISessionSnapshotStore store,
-        IDiagnosticLog diagnosticLog,
-        DeviceRegistry devices,
-        GamePauseService pause,
-        IGameWindowController gameWindows,
-        GameNameResolver gameNames,
-        PauseTargetResolver gameTargets,
-        LiveSessionOwner live,
-        IPlayniteGameReader playniteGame,
-        FixedProgramsService fixedPrograms)
+    private AppHost(ServiceProvider services, IReadOnlyList<string> startupProblems)
     {
-        Settings = settings;
-        Status = status;
+        _services = services;
         StartupProblems = startupProblems;
-        _handler = handler;
-        handler.StreamQuitAnswered += CountStreamEnd;
-        _pipeServer = pipeServer;
-        _settingsService = settingsService;
-        _store = store;
-        _diagnosticLog = diagnosticLog;
-        Live = live;
-        _playniteGame = playniteGame;
-        Devices = devices;
-        NewDevice = new NewDeviceOffer(devices, settings, () => new FeatureFlags(settings).IsEnabled(FeatureCatalog.OfferProfileKey), diagnosticLog);
-        NewDevice.Follow(handler);
-        Pause = pause;
-        _gameWindows = gameWindows;
-        FixedPrograms = fixedPrograms;
-        MissingTrigger = new MissingTriggerWatch(
-            new TriggerFiles(), settings, AppContext.BaseDirectory, TimeProvider.System, diagnosticLog, () => fixedPrograms.CommandsFolder);
-        VirtualGamepad = new VirtualGamepadCheck(new TriggerFiles(), new WindowsSystemFactsReader(), settings, TimeProvider.System, diagnosticLog);
-        GameNames = gameNames;
-        GameTargets = gameTargets;
+        _paths = Piece<AppPaths>();
+        _diagnosticLog = Piece<IDiagnosticLog>();
+        _store = Piece<ISessionSnapshotStore>();
+        _gameWindows = Piece<IGameWindowController>();
+        _playniteGame = Piece<IPlayniteGameReader>();
+        _gate = Piece<IEndSessionPlaynite>();
+        _rtssOsd = Piece<IRtssOsd>();
+        _sessionCursor = Piece<SessionCursor>();
+        Settings = Piece<CurrentSettingsHolder>();
+        Status = Piece<SessionStatusReader>();
+        Live = Piece<LiveSessionOwner>();
+        GameNames = Piece<GameNameResolver>();
+        GameTargets = Piece<PauseTargetResolver>();
+        Pause = Piece<GamePauseService>();
+        LeavingGame = Piece<LeavingGameWait>();
+        EndSession = services.GetService<EndSessionService>();
+        NowPlaying = Piece<NowPlayingReader>();
+        PlayniteMuteNote = Piece<IPlayniteMuteNote>();
+        FixedPrograms = Piece<FixedProgramsService>();
+        MissingTrigger = Piece<MissingTriggerWatch>();
+        VirtualGamepad = Piece<VirtualGamepadCheck>();
+        Devices = Piece<DeviceRegistry>();
+        NewDevice = Piece<NewDeviceOffer>();
+        StreamDisplay = services.GetService<PrimaryDisplayModule>();
+        SessionCovers = services.GetService<SessionBackdropModule>() is { } backdrop
+            ? [Piece<HideTaskbarModule>(), backdrop, Piece<HideCursorModule>()]
+            : [Piece<HideTaskbarModule>(), Piece<HideCursorModule>()];
+        _handler = Piece<TriggerChannelHandler>();
+        FollowStreams();
     }
+
+    /// <summary>What has to know that a stream began or ended.</summary>
+    private void FollowStreams()
+    {
+        _handler.StreamQuitAnswered += CountStreamEnd;
+        NewDevice.Follow(_handler);
+        var costSampler = Piece<CostSampler>();
+        _handler.SessionStartApplied += costSampler.Start;
+        _handler.SessionStartApplied += () => Fire(Task.Run(() => WarmUpElevatedTask(_diagnosticLog)), "overlay", "warm up the administrator task");
+
+        // E25c: only reads Windows' rule and writes it in the log (P8: detecting never changes).
+        _handler.SessionStartApplied += Piece<GameDoNotDisturbReport>().Write;
+        _handler.SessionEndAnswered += costSampler.Stop;
+
+        // T1: the session report, written off the channel's thread so the end of a session never waits for it.
+        _handler.SessionEndAnswered += () => Fire(Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath)), "diagnostics", "write the session report");
+    }
+
+    /// <summary>A piece of the list in <see cref="AppServices"/>; the same one every time.</summary>
+    private T Piece<T>()
+        where T : notnull => _services.GetRequiredService<T>();
+
+    /// <summary>Changes the main screen, and nothing else, with a file of its own for the way back (E5g).</summary>
+    private SessionOrchestrator ScreenTrialSession => _services.GetRequiredKeyedService<SessionOrchestrator>(AppServices.ScreenTrial);
 
     public CurrentSettingsHolder Settings { get; }
 
@@ -139,22 +151,16 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
     public GamePauseService Pause { get; }
 
     /// <summary>The note that proves this app muted Playnite (ADR 0063); the overlay reads it for its chip.</summary>
-    public IPlayniteMuteNote? PlayniteMuteNote { get; init; }
+    public IPlayniteMuteNote PlayniteMuteNote { get; }
 
     /// <summary>The open game for the card of the overlay's home screen (E27a).</summary>
-    public NowPlayingReader? NowPlaying { get; init; }
-
-    /// <summary>RTSS's statistics, for the overlay's row and the session's snapshot (I32).</summary>
-    private static readonly RtssOsd _rtssOsd = new();
-
-    /// <summary>The mouse pointer, for the overlay's "Mouse" row and the session's snapshot (I41).</summary>
-    private static readonly SessionCursor _sessionCursor = new(new WindowsSystemCursor());
+    public NowPlayingReader NowPlaying { get; }
 
     /// <summary>"End session" of the overlay (I43a, ADR 0068); null in the offline host.</summary>
-    internal EndSessionService? EndSession { get; init; }
+    internal EndSessionService? EndSession { get; }
 
     /// <summary>Follows a game that was asked to close, and ends it when it is stuck (CE1).</summary>
-    internal LeavingGameWait? LeavingGame { get; init; }
+    internal LeavingGameWait LeavingGame { get; }
 
     /// <summary>What the on-screen alert of the close-game combo should show (held, cancelled,
     /// result). Fed from the controller thread; <see cref="CloseGameAlertHost"/> draws it.</summary>
@@ -286,37 +292,9 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         bool offline = offlineSettings is not null;
         List<string> problems = [];
         List<UserNotice> settingsNotices = [];
-
-        // A broken or unreadable settings.json must not stop the app: it runs with no
-        // profiles (so nothing is applied) and says why.
-        var loadedSettings = offlineSettings ?? AppSettings.CreateDefault();
         var settingsService = new SettingsService(new FileSettingsFileStore());
-        try
-        {
-            var loaded = offline
-                ? null
-                : await settingsService.LoadAsync(paths.Settings, cancellationToken).ConfigureAwait(false);
-            if (loaded is null)
-            {
-                // Offline: the settings were given, the file is not read.
-            }
-            else if (loaded.Validation.IsValid)
-            {
-                loadedSettings = loaded.Settings;
-            }
-            else
-            {
-                problems.AddRange(loaded.Validation.Errors);
-                settingsNotices.Add(new UserNotice(UserNotice.SettingsInvalid));
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            problems.Add($"Não foi possível ler settings.json: {ex.Message}");
-            settingsNotices.Add(new UserNotice(UserNotice.SettingsUnreadable));
-        }
-
-        var settings = new CurrentSettingsHolder(loadedSettings);
+        var settings = new CurrentSettingsHolder(
+            offlineSettings ?? await ReadSettingsAsync(settingsService, paths.Settings, problems, settingsNotices, cancellationToken).ConfigureAwait(false));
 
         // M19: the event code in each line follows the "diagnostics.eventIds" switch, read at every write.
         if (diagnosticLog is FileDiagnosticLog fileLog)
@@ -331,96 +309,23 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             DiagnosticEvents.AppStarted,
             string.Create(
                 System.Globalization.CultureInfo.InvariantCulture,
-                $"started: version {AppVersion}, OS {Environment.OSVersion.Version}, {loadedSettings.Profiles.Count} profile(s), log path set: {!string.IsNullOrWhiteSpace(loadedSettings.SunshineLogPath)}"));
+                $"started: version {AppVersion}, OS {Environment.OSVersion.Version}, {settings.Current.Profiles.Count} profile(s), log path set: {!string.IsNullOrWhiteSpace(settings.Current.SunshineLogPath)}"));
         foreach (string problem in problems)
         {
             diagnosticLog.Write(DiagnosticLevel.Warning, "app", DiagnosticEvents.AppStartupProblem, "startup problem: " + problem);
         }
 
-        var store = new FileSessionSnapshotStore(paths.Snapshot);
-        var muteNote = new FilePlayniteMuteNote();
-
-        // One reader of Playnite's game file for the whole app (ADR 0069): everyone gets the same answers.
-        var playniteGame = new FilePlayniteGameReader(diagnosticLog);
-        var playniteAudio = new PlayniteAudioModule(
-            new WindowsPlayniteMixer(),
-            playniteGame,
-            muteNote,
-            new FeatureFlags(settings),
-            diagnosticLog);
-        // E24: opens the stores' programs for the session and closes, later, the ones it opened.
-        var silentLaunchers = new SilentLaunchersModule(
-            new WindowsLauncherPrograms(),
-            new WindowsProcessController(),
-            new FileSessionSnapshotStore(Path.Combine(Path.GetDirectoryName(paths.Paused)!, "launchers-to-close.json")),
-            settings,
-            new FeatureFlags(settings),
-            store.Exists,
-            diagnosticLog,
-            TimeProvider.System);
-        // D-PLAYNITE-CONTROLE-SAIDA: a Playnite left in front without being activated ignores the controller.
-        var playniteInput = new PlayniteInputModule(
-            playniteGame,
-            new WindowsPlayniteWindowFinder(),
-            new WindowsGameWindowController().GetForeground,
-            new WindowsPlayniteActivation(),
-            settings,
-            TimeProvider.System,
-            diagnosticLog);
-
-        var playniteDesktop = new PlayniteDesktopModule(new WindowsPlayniteDesktop(), diagnosticLog);
-
-        // One count of display changes for HDR and resolution (D-TELA-CONFERENCIA-ANTIGA).
-        var displayTurns = new DisplayChangeTurns();
-        var streamDisplay = new PrimaryDisplayModule(diagnosticLog, displayTurns);
-
-        // What the session hides of Windows, which the desktop mode shows for a while (CE5, ADR 0070).
-        var hideTaskbar = new HideTaskbarModule(new WindowsTaskbar(), new FeatureFlags(settings), diagnosticLog);
-        var blackBackdrop = backdrop is null ? null : new SessionBackdropModule(backdrop, new FeatureFlags(settings), diagnosticLog);
-        var hideCursor = new HideCursorModule(_sessionCursor, new FeatureFlags(settings), diagnosticLog);
-        var orchestrator = new SessionOrchestrator(
-            offline
-                ? []
-                : [
-                    streamDisplay,
-                    new HdrModule(displayTurns),
-                    new RtssFpsLimitModule(),
-                    new LauncherModule(new WindowsProcessController(), settings),
-                    playniteAudio,
-                    playniteDesktop,
-                    new PlayniteSessionModule(new FilePlayniteSessionRequest()),
-                    silentLaunchers,
-                    hideTaskbar,
-                    .. (blackBackdrop is null ? Array.Empty<IEnvironmentModule>() : [blackBackdrop]),
-                    playniteInput,
-                    new RtssOsdModule(_rtssOsd, diagnosticLog),
-                    hideCursor,
-                ],
-            store,
-            new UptimeBootIdentityProvider(),
-            diagnosticLog);
+        var services = AppServices.Build(paths, settings, settingsService, diagnosticLog, backdrop, offline);
 
         // A game left paused by a crash or a forced exit runs again before anything else: a window that does not answer
         // can hold up the change of the screen (E13).
-        var gameWindows = new WindowsGameWindowController();
-        var status = new SessionStatusReader(store);
-        var gameNames = new GameNameResolver(playniteGame, new WindowsGameProcessLookup(), diagnosticLog);
-        var gameTargets = new PauseTargetResolver(gameNames, new WindowsGameProcessSearch());
-        var pause = new GamePauseService(
-            gameWindows,
-            new WindowsProcessPauser(),
-            new FileSessionSnapshotStore(paths.Paused),
-            settings,
-            status,
-            TimeProvider.System,
-            diagnosticLog,
-            new WindowsElevatedGameCloser(),
-            targets: gameTargets);
-        var resumed = await pause.ResumeAsync("found paused when the app started", cancellationToken).ConfigureAwait(false);
+        var resumed = await services.GetRequiredService<GamePauseService>()
+            .ResumeAsync("found paused when the app started", cancellationToken).ConfigureAwait(false);
         progress?.Resumed(resumed);
 
         // A session left behind by a crash or a reboot is put back before anything can
         // start a new one. The status reader then shows whatever could not be undone.
+        var orchestrator = services.GetRequiredService<SessionOrchestrator>();
         var restore = await (keepsPlaynite
             ? orchestrator.RestoreAsync(LauncherModule.WithItsStores, cancellationToken)
             : orchestrator.RestoreAsync(cancellationToken)).ConfigureAwait(false);
@@ -428,102 +333,19 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         // restore goes to the log and the report only.
         problems.AddRange(restore.Problems);
 
-        // E5g: the same screen, with a file of its own, for the trial of the assistant. An app that died during one left it changed.
-        var trialScreen = new SessionOrchestrator(
-            offline ? [] : [streamDisplay],
-            new FileSessionSnapshotStore(Path.Combine(Path.GetDirectoryName(paths.Snapshot)!, "screen-trial.json")),
-            new UptimeBootIdentityProvider());
-        var trialRestore = await trialScreen.RestoreAsync(cancellationToken).ConfigureAwait(false);
+        // E5g: an app that died during the trial of the assistant left the screen changed.
+        var trialRestore = await services.GetRequiredKeyedService<SessionOrchestrator>(AppServices.ScreenTrial)
+            .RestoreAsync(cancellationToken).ConfigureAwait(false);
         problems.AddRange(trialRestore.Problems);
         progress?.PutBack(SessionRestoreResult.Together(restore, trialRestore));
 
         // For the Devices screen and the offer of a profile (E26); a missing or broken devices.json just starts a new list.
-        var devices = new DeviceRegistry(new FileSettingsFileStore(), paths.Devices, TimeProvider.System, diagnosticLog);
-        await devices.LoadAsync(cancellationToken).ConfigureAwait(false);
+        await services.GetRequiredService<DeviceRegistry>().LoadAsync(cancellationToken).ConfigureAwait(false);
 
-        // One owner for what is known of the stream (ADR 0069): the curtain and whoever closes a game share it.
-        var live = new LiveSessionOwner(diagnosticLog);
-
-        // CE1: one wait for the game that was asked to close, whoever asked it.
-        var leavingGame = new LeavingGameWait(
-            gameWindows,
-            new WindowsProcessController(),
-            new WindowsElevatedGameCloser(),
-            new WindowsGameProcessSearch(),
-            settings,
-            live,
-            () => pause.FrozenProcess,
-            TimeProvider.System,
-            diagnosticLog);
-
-        // M35: "Quit" in Moonlight asks the game Playnite opened to close.
-        var quitCloser = new QuitGameCloser(
-            gameTargets,
-            gameWindows,
-            new WindowsProcessController(),
-            new WindowsElevatedGameCloser(),
-            settings,
-            live,
-            TimeProvider.System,
-            diagnosticLog,
-            leavingGame);
-        var playniteReturn = new PlayniteDesktopReturn(playniteDesktop, TimeProvider.System, Task.Delay, diagnosticLog);
-        var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers, offline ? null : playniteReturn, new GatedAppCheck(new TriggerFiles(), settings));
-        var pipeServer = new NamedPipeChannelServer(handler, diagnosticLog);
-
-        // T1: the session report, written off the channel's thread so the end of a session never waits for it.
-        // PF2: the cost of the session (CPU and memory of this process), sampled only while a stream is on.
-        var costSampler = new CostSampler(ReadOwnProcess, diagnosticLog, TimeProvider.System, Environment.ProcessorCount);
-        handler.SessionStartApplied += costSampler.Start;
-        handler.SessionStartApplied += () => Task.Run(() => WarmUpElevatedTask(diagnosticLog))
-            .Observe(diagnosticLog, "overlay", "warm up the administrator task");
-        // E25c: only reads Windows' rule and writes it in the log (P8: detecting never changes).
-        handler.SessionStartApplied += new GameDoNotDisturbReport(new WindowsGameDoNotDisturbSource(), diagnosticLog).Write;
-        handler.SessionEndAnswered += costSampler.Stop;
-        handler.SessionEndAnswered += () => Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath))
-            .Observe(diagnosticLog, "diagnostics", "write the session report");
-        // E4a: next to the settings, so a test's host never touches the person's folder.
-        var fixedPrograms = new FixedProgramsService(
-            new FixedProgramFiles(AppContext.BaseDirectory, Path.Combine(Path.GetDirectoryName(paths.Settings)!, FixedProgramRule.FolderName)),
-            new FeatureFlags(settings),
-            () => IsStreamOn(store),
-            TimeProvider.System,
-            diagnosticLog,
-            InstalledCopy.IsThisOne);
-        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets, live, playniteGame, fixedPrograms)
+        var host = new AppHost(services, problems)
         {
-            SettingsFile = paths.Settings,
             SettingsNotices = settingsNotices,
             RestoreNotices = [.. restore.Notices, .. trialRestore.Notices],
-            TrialScreen = trialScreen,
-            PlayniteMuteNote = muteNote,
-            LeavingGame = leavingGame,
-            StreamDisplay = offline ? null : streamDisplay,
-            SessionCovers = blackBackdrop is null ? [hideTaskbar, hideCursor] : [hideTaskbar, blackBackdrop, hideCursor],
-            EndSession = offline
-                ? null
-                : new EndSessionService(
-                    quitCloser,
-                    new WindowsEndSessionPlaynite(),
-                    playniteGame,
-                    status,
-                    TimeProvider.System,
-                    Task.Delay,
-                    diagnosticLog,
-                    new StreamLeftovers(
-                        new WindowsStreamGroup(StreamGroupFile.DefaultPath),
-                        new WindowsEndSessionPlaynite(),
-                        gameWindows,
-                        settings,
-                        live,
-                        gameNames.Display,
-                        TimeProvider.System,
-                        Task.Delay,
-                        diagnosticLog)),
-            NowPlaying = new NowPlayingReader(
-                playniteGame,
-                new CurtainCoverStore(CoverFolder(paths.Settings), diagnosticLog),
-                gameNames.ConfirmedProcessId),
         };
 
         if (offline)
@@ -533,38 +355,13 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         }
 
         // Q4b: a mute this app left behind (crash) is undone at start and when Playnite plays again.
-        await playniteAudio.RecoverAsync().ConfigureAwait(false);
+        await host.Piece<PlayniteAudioModule>().RecoverAsync().ConfigureAwait(false);
         if (restoreOnly)
         {
             return host;
         }
 
-        var audioWatcher = new PlayniteAudioSessionWatcher(() =>
-        {
-            // F-10: the log tells whether the event arrived (the recovery then logs what it did).
-            diagnosticLog.Write(DiagnosticLevel.Info, "audio", DiagnosticEvents.AudioNewSession, "Nova sessão de áudio do Playnite.");
-            RecoverAudioAsync().Observe(diagnosticLog, "audio", "recover the sound of Playnite");
-        });
-
-        // Its own task, so an error does not go back to Windows, which is the one calling, and get lost.
-        async Task RecoverAudioAsync() => await playniteAudio.RecoverAsync().ConfigureAwait(false);
-        int watchedDevices = await audioWatcher.StartAsync().ConfigureAwait(false);
-        diagnosticLog.Write(
-            DiagnosticLevel.Info,
-            "audio",
-            DiagnosticEvents.AudioWatcherStarted,
-            watchedDevices > 0
-                ? $"Vigia do áudio do Playnite ligada em {watchedDevices} saída(s) de som."
-                : "Vigia do áudio do Playnite não iniciou (nenhuma saída de som ativa).");
-        if (watchedDevices > 0)
-        {
-            host._audioWatcher = audioWatcher;
-        }
-        else
-        {
-            audioWatcher.Dispose();
-        }
-
+        await host.StartAudioWatcherAsync().ConfigureAwait(false);
         if (uiTestGamepad is not null)
         {
             // --ui-test (TA5): a scripted controller, and nothing that would end the stand-in stream
@@ -575,20 +372,42 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             return host;
         }
 
-        pipeServer.Start();
+        host.Piece<NamedPipeChannelServer>().Start();
         host.StartPlayniteRescue();
         host.StartLogMonitor();
         host.StartWatchdog();
         host.StartPlayniteClosedWatch();
-        host.StartSilentLaunchers(silentLaunchers);
+        host.StartSilentLaunchers();
         host.StartControllerWatcher();
         return host;
     }
 
-    private static AppPaths UserPaths => new(SettingsPath, FileSessionSnapshotStore.DefaultPath(), PausedGamePath, DevicesPath);
+    /// <summary>A broken or unreadable settings.json must not stop the app: it runs with no
+    /// profiles (so nothing is applied) and says why.</summary>
+    private static async Task<AppSettings> ReadSettingsAsync(
+        SettingsService service, string path, List<string> problems, List<UserNotice> notices, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var loaded = await service.LoadAsync(path, cancellationToken).ConfigureAwait(false);
+            if (loaded.Validation.IsValid)
+            {
+                return loaded.Settings;
+            }
 
-    /// <summary>Where the files of one host live: the user's own folders, or a test folder.</summary>
-    private sealed record AppPaths(string Settings, string Snapshot, string Paused, string Devices);
+            problems.AddRange(loaded.Validation.Errors);
+            notices.Add(new UserNotice(UserNotice.SettingsInvalid));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            problems.Add($"Não foi possível ler settings.json: {ex.Message}");
+            notices.Add(new UserNotice(UserNotice.SettingsUnreadable));
+        }
+
+        return AppSettings.CreateDefault();
+    }
+
+    private static AppPaths UserPaths => new(SettingsPath, FileSessionSnapshotStore.DefaultPath(), PausedGamePath, DevicesPath);
 
     internal static ProcessReading ReadOwnProcess()
     {

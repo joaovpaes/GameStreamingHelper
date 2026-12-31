@@ -56,6 +56,25 @@ abertura restaura (passo 2). Reverter ao sair pode ser decidido depois.
 Um `Mutex` nomeado impede abrir o app duas vezes: a segunda cópia não conseguiria abrir
 o pipe e brigaria pelo snapshot. A segunda cópia simplesmente fecha.
 
+## Adendo 1 (2026-12-30, dentro da E7 autorizada pelo autor): a lista de peças (M15)
+
+**Problema:** uma função de 245 linhas criava à mão todas as peças do `AppHost` e passava 16 delas ao construtor. Cada peça nova
+pedia mudar os três lugares, e várias eram criadas mais de uma vez.
+
+**Decisão:**
+
+- `AppServices` tem a lista das peças. Cada peça diz no construtor do que precisa, e a injeção de dependência entrega.
+- Existe **uma** de cada, criada quando alguém pede pela primeira vez e encerrada com o `AppHost`, da última para a primeira.
+- A **ordem da inicialização não muda** e continua escrita no `AppHost`: a lista não liga nada sozinha.
+- A ordem dos módulos na lista é a ordem da sessão. Sem conexão com o PC (testes de tela), os que mudam o PC não estão na lista.
+- Saúde, Programas, Sunshine e Atualizações continuam montados nos `Prepare…`, que os testes trocam por versões falsas.
+
+**Dependência:** `Microsoft.Extensions.DependencyInjection` (MIT). O plano citava o `Microsoft.Extensions.Hosting`, que a inclui e
+traz também configuração, log e ciclo de vida próprios. O app já tem os três, e o pacote maior só gastaria memória (P13).
+
+**Risco aceito:** faltar uma peça deixa de ser erro de compilação. O `AppServicesTests` cria todas, confere que há uma de cada e
+compara a ordem da sessão.
+
 ## O que fica para depois (9c)
 
 Tela Geral: idioma (campo em `settings.json`), caminho do log do Sunshine, aviso de nível

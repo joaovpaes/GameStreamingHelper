@@ -2,6 +2,7 @@ using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.DesktopWindows;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Features;
+using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Overlay;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Application.Session;
@@ -11,8 +12,6 @@ using GameStreamingHelper.Infrastructure.CloseGame;
 using GameStreamingHelper.Infrastructure.DesktopWindows;
 using GameStreamingHelper.Infrastructure.Diagnostics;
 using GameStreamingHelper.Infrastructure.Fps;
-using GameStreamingHelper.Infrastructure.Launcher;
-using GameStreamingHelper.Infrastructure.Playnite;
 using GameStreamingHelper.Protocol;
 
 namespace GameStreamingHelper.App.Services;
@@ -42,33 +41,33 @@ internal sealed partial class AppHost
     public WindowActionService WindowActions => _windowActions ??= new WindowActionService(
         new WindowsDesktopWindowList(),
         _gameWindows,
-        new WindowsProcessController(),
+        Piece<IProcessController>(),
         Settings,
         Status,
-        new WindowsElevatedGameCloser(),
+        Piece<IElevatedGameCloser>(),
         _diagnosticLog);
 
     /// <summary>Brings the overlay to the front through the administrator task when a game that runs
     /// as administrator keeps the app from doing it (docs/adr/0017-fechar-jogo-de-administrador.md,
     /// section 7). Created on first use; UI thread only.</summary>
     public OverlayFrontService OverlayFront => _overlayFront ??= new OverlayFrontService(
-        new WindowsElevatedGameCloser(),
+        Piece<IElevatedGameCloser>(),
         OwnProcess.Identity,
         _diagnosticLog,
         _gameWindows.ProbeWindow);
 
     /// <summary>Keeps the overlay's buttons away from Playnite (D-OVERLAY-PLAYNITE-ENTRADA). Created on first use.</summary>
     public PlayniteOverlayQuiet? PlayniteQuiet => _playniteQuiet ??= new PlayniteOverlayQuiet(
-        new WindowsPlayniteWindowFinder(),
+        Piece<IPlayniteWindowFinder>(),
         _gameWindows.GetForeground,
-        new WindowsPlayniteActivation(),
+        Piece<IPlayniteActivation>(),
         Settings,
         _diagnosticLog);
 
     /// <inheritdoc/>
-    public bool PlayniteMuted => PlayniteMuteNote?.Exists() == true;
+    public bool PlayniteMuted => PlayniteMuteNote.Exists();
 
-    public Task<OverlayGame?> CurrentGameAsync() => NowPlaying?.ReadAsync() ?? Task.FromResult<OverlayGame?>(null);
+    public Task<OverlayGame?> CurrentGameAsync() => NowPlaying.ReadAsync();
 
     public Task<RtssWarning> ReadRtssAsync() => Task.Run(() => RtssStartTask.IsRunning() ? RtssWarning.None
         : RtssStartTask.CanStart() ? RtssWarning.CanOpen : RtssWarning.CannotOpen);

@@ -35,6 +35,9 @@
     <!-- Windows event logs for the diagnostic package (ADR 0038). -->
     <PackageVersion Include="System.Diagnostics.EventLog" Version="11.0.1" />
 
+    <!-- The list of the pieces of the app (M15, ADR 0006, addendum 1). MIT, ships inside the app. -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+
     <!-- Installer and updates (ADR 0028). MIT, ships inside the app. The packer (vpk, in .config/dotnet-tools.json) has to be on the same
          version: a test holds them together. -->
     <PackageVersion Include="Velopack" Version="1.2.161" />

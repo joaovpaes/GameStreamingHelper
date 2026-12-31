@@ -45,7 +45,7 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 **Armadilhas:**
 - `null` é "não sei", nunca "não"; nada disso vai para o disco
 - O dono não chama ninguém de volta (fechar o jogo espera a cortina, parado). Quem age confere o processo de novo
-- O app cria um dono só, no `AppHost`. A cortina anota e lê; quem fecha o jogo só anota o pedido; cortina, overlay, aviso de fechar e aviso do controle anotam
+- O app cria um dono só, na lista de peças (`App/Services/AppServices.cs`). A cortina anota e lê; quem fecha o jogo só anota o pedido; cortina, overlay, aviso de fechar e aviso do controle anotam
   quando entram e saem da tela
 - Uma janela nunca pergunta a outra o que está na tela: lê do dono (o teste de arquitetura acusa)
 
@@ -452,7 +452,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 **Armadilhas:**
 - A DLL da extensão e o banco do Playnite ficam trancados com ele aberto; PID nem sempre válido
 - O Playnite recusa plugin com SDK mais novo que o dele: ficar no `PlayniteSDK` 6.20
-- O app cria um leitor só do `playnite-game.json`, no `AppHost`; o porteiro lê por conta própria, porque é outro programa
+- O app cria um leitor só do `playnite-game.json`, na lista de peças (`AppServices.cs`); o porteiro lê por conta própria, porque é outro programa
 
 ### Porteiro (abre o Playnite)
 
@@ -508,7 +508,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 
 ### Telas, tema e idioma
 
-- `App/App.xaml.cs`; `App/Services/AppHost.cs` cria as peças e as liga, com uma parte por assunto (REF5): `App/Services/AppHost.Running.cs` (o que fica ligado: laços,
+- `App/App.xaml.cs`; `App/Services/AppServices.cs` é a lista das peças (M15, uma de cada); `App/Services/AppHost.cs` as liga em ordem, com uma parte por assunto (REF5): `App/Services/AppHost.Running.cs` (o que fica ligado: laços,
   controle, vigias, devolver o PC e fechar), `App/Services/AppHost.Overlay.cs` (o que o overlay pede), `App/Services/AppHost.Curtain.cs` (cortina e cartões) e
   `App/Services/AppHost.Files.cs` (versão, caminhos, gravar ajustes, texto do relatório)
 - Janela principal: `App/MainWindow.xaml`, `App/MainWindow.xaml.cs` (menu, gravar ajustes e o cartão de fechar o jogo) e uma parte por tela ou aba, `App/MainWindow.*.cs`
@@ -522,7 +522,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 **Testes:** `D.T/Ui/` (tema, contraste e textos), `D.T/Localization/`, `I.T/Startup/`, `App.T/Rendering/`, `tools/ui/` (L1: tokens e galeria, no job `rapido`)
 **Antes de mexer:** ADRs 0005, 0006, 0007, 0009, 0033; `sunrise-ds`; `docs/regras/desempenho-e-dados.md`
 **Armadilhas:**
-- O dono da sessão e o leitor do Playnite só nascem no `AppHost.cs` (testes de arquitetura conferem); o que fica ligado entra no `AppHost.Running.cs`
+- O dono da sessão e o leitor do Playnite só nascem no `AppServices.cs` (testes de arquitetura conferem); o que fica ligado entra no `AppHost.Running.cs`
 - Nada de valor visual literal (P12); textos em pt-BR e en; nomes ambíguos entre WPF e WinForms
 
 ### Settings e migração

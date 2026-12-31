@@ -1,9 +1,9 @@
+using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Features;
 using GameStreamingHelper.Application.Health;
 using GameStreamingHelper.Application.Sunshine;
 using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Infrastructure.Components;
-using GameStreamingHelper.Infrastructure.Diagnostics;
 using GameStreamingHelper.Infrastructure.Display;
 using GameStreamingHelper.Infrastructure.Health;
 using GameStreamingHelper.Infrastructure.Playnite;
@@ -30,7 +30,7 @@ internal sealed partial class AppHost
         var probe = new WindowsHealthProbe();
         var reader = new HealthReader(
             new WindowsInstalledComponents(() => Settings.Current.Playnite.Folder),
-            new WindowsSystemFactsReader(),
+            Piece<ISystemFactsReader>(),
             probe,
             () => Settings.Current,
             LookAtSunshineNow,
@@ -44,8 +44,8 @@ internal sealed partial class AppHost
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             () => Settings.Current,
             UpdateSettingsAsync);
-        UseHealth(new HealthService(reader.ReadAsync, fixes.RunAsync, () => IsStreamOn(_store), TimeProvider.System, _diagnosticLog));
-        UseAssistant(fixes.RunAsync, new WindowsStartupRegistration(), WindowsScreenResolutions.Current, WindowsScreenResolutions.List, () => IsStreamOn(_store));
+        UseHealth(new HealthService(reader.ReadAsync, fixes.RunAsync, IsStreamOn, TimeProvider.System, _diagnosticLog));
+        UseAssistant(fixes.RunAsync, new WindowsStartupRegistration(), WindowsScreenResolutions.Current, WindowsScreenResolutions.List, IsStreamOn);
 
         FixedPrograms.Arrived += CheckHealth;
         components.Changed += () =>
