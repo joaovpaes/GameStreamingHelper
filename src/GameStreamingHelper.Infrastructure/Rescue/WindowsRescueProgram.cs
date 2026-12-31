@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using GameStreamingHelper.Application.Rescue;
 using GameStreamingHelper.Domain;
+using Microsoft.Win32.SafeHandles;
 
 namespace GameStreamingHelper.Infrastructure.Rescue;
 
@@ -90,18 +91,12 @@ public sealed partial class WindowsRescueProgram(Func<string?> findApp, string f
         }
 
         error = 0;
-        try
-        {
-            // Opened while the handle of the creation keeps the number from being used again.
-            _rescue = Process.GetProcessById((int)started[2]);
-            _ = _rescue.SafeHandle;
-        }
-        finally
-        {
-            _ = CloseHandle(started[0]);
-            _ = CloseHandle(started[1]);
-        }
+        using var process = new SafeProcessHandle(started[0], ownsHandle: true);
+        using var thread = new SafeWaitHandle(started[1], ownsHandle: true);
 
+        // Opened while the handle of the creation keeps the number from being used again.
+        _rescue = Process.GetProcessById((int)started[2]);
+        _ = _rescue.SafeHandle;
         return true;
     }
 
@@ -119,9 +114,4 @@ public sealed partial class WindowsRescueProgram(Func<string?> findApp, string f
         string folder,
         [In] nint[] startup,
         [In, Out] nint[] started);
-
-    [LibraryImport("kernel32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool CloseHandle(nint handle);
 }
