@@ -9,7 +9,7 @@
 5. **Where the decisions live:** the ADRs (architecture decision records) are in [`docs/adr/`](docs/adr/README.md). Project state is in [`docs/ESTADO.md`](docs/ESTADO.md), and the plan is in [`docs/plano/ROADMAP.md`](docs/plano/ROADMAP.md). Most docs are in Portuguese; English is fine in issues and PRs.
 6. **Out-of-scope PRs:** scope and goals are in [ADR 0065](docs/adr/0065-visao-e-objetivos-ate-a-primeira-versao-estavel.md). A PR outside them is not a rejection of the idea: the maintainer will point to the ADR, and the scope can be revisited with evidence of use. Open an issue first if you are unsure.
 7. **Bringing a new area:** if you bring an area that is outside the scope today (another launcher, Linux as the host, ...), you become its owner: code, tests and upkeep.
-8. **Good first issues** and **test reports** are welcome; see [`docs/validacao/`](docs/validacao/modelos-de-issue.md) for the templates.
+8. **Good first issues** and **test reports** are welcome. For a test report, follow the [10-minute test](docs/wiki/10-minute-test.md); the text for a good first issue is in [`docs/validacao/`](docs/validacao/modelos-de-issue.md).
 
 ## Fluxo
 

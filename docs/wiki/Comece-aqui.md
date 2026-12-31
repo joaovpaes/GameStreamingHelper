@@ -14,6 +14,8 @@ Ele é gratuito, de código aberto, e não altera o Sunshine nem o Moonlight.
 | Configurar cada aparelho e usar o menu do controle | [Perfis e overlay](Perfis-e-overlay.md) |
 | Escolher uma versão, atualizar ou voltar | [Baixar, atualizar e testar](Baixar-atualizar-e-testar.md) |
 | Saber o que acontece numa queda de energia ou travamento | [Se o PC desligar](Se-o-PC-desligar.md) |
+| Resolver algo que não funcionou ou tirar uma dúvida | [Problemas e perguntas](Problemas-e-perguntas.md) |
+| Ajudar o projeto com um teste rápido | [Teste de 10 minutos](Teste-de-10-minutos.md) |
 | Deixar um jogo bonito e fluido no seu aparelho | [Ajuste por jogo](../ajuste-por-jogo.md) |
 | Levar suas bibliotecas, capas e um tema ao Playnite | [Guia do Playnite](../guia-playnite.md) |
 

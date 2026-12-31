@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: "Troubleshooting and FAQ / Problemas e perguntas"
+    url: https://github.com/joaovpaes/GameStreamingHelper/wiki
+    about: "The answer may already be in the wiki. / A resposta pode já estar na wiki."

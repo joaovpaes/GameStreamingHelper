@@ -1,30 +1,10 @@
 # Modelos de issue (para o João copiar para `.github/ISSUE_TEMPLATE/`)
 
-Nada em `.github/` foi criado: estes são os textos. Em inglês, para quem vem de fora.
+Só o "Good first issue" ainda não foi criado: este é o texto. Em inglês, para quem vem de fora.
 
 ## Test report
 
-```markdown
----
-name: Test report
-about: Tell us how a test version worked (or didn't) on your setup
-labels: test-report
----
-
-**Device** (model and OS):
-**Client** (Moonlight app and version):
-**Network** (Wi-Fi 5 GHz / cable; router if relevant):
-**Host PC** (GPU, monitor and refresh rate; Sunshine version):
-**Test version** (e.g. v0.1.0-preview.24):
-
-**What you did** (steps):
-
-**Result** (worked / partly / failed) and what you saw:
-
-**Did you have to go to the PC to fix something afterwards?** (yes / no; what)
-
-**Diagnostic package** (attach if something failed):
-```
+Já existe, em inglês e português: `.github/ISSUE_TEMPLATE/test-report.yml` (E36c).
 
 ## Good first issue
 

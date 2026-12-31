@@ -51,6 +51,5 @@ turn it off at any time. If nothing is in testing in your version, the card does
 
 ## Help test
 
-You do not need to know how to program. Play as you usually do and tell what happened, good or bad, in an
-[issue](https://github.com/joaovpaes/GameStreamingHelper/issues/new/choose). A report from a device the author does not have is worth a lot. The ones
+You do not need to know how to program. Follow the [10-minute test](10-minute-test.md) and tell what happened, good or bad. A report from a device the author does not have is worth a lot. The ones
 already tested are in the [README](../../README.md#tested-devices).

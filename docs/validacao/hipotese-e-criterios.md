@@ -36,4 +36,5 @@ vez no último mês. Com menos de 5 respostas, ainda não há resultado.
 ## Como registrar
 
 Cada relato vira uma issue ou discussão (modelos em `modelos-de-issue.md`); a revisão do escopo cita os relatos que a
-motivaram. Roteiro para testadores de fora: `roteiro-de-teste-em-ingles.md`.
+motivaram. Roteiro para testadores de fora: páginas "10-minute test" e
+"Teste de 10 minutos" da wiki (`docs/wiki/`), com o formulário **Test report**; a pergunta 3 é a "Did you have to go to the PC?".

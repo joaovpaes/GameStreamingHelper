@@ -14,6 +14,8 @@ It is free and open source, and it does not change Sunshine or Moonlight.
 | Set up each device and use the menu on the controller | [Profiles and overlay](Profiles-and-overlay.md) |
 | Choose a version, update or go back | [Download, update and test](Download-update-and-test.md) |
 | Know what happens in a power cut or a crash | [If the PC shuts down](If-the-PC-shuts-down.md) |
+| Fix something that did not work, or ask a question | [Troubleshooting and FAQ](Troubleshooting-and-FAQ.md) |
+| Help the project with a quick test | [10-minute test](10-minute-test.md) |
 | Get a game to look and run well on your device | [Per-game tuning](../ajuste-por-jogo.md) |
 | Bring your libraries, covers and a theme to Playnite | [Playnite guide](../guia-playnite.md) |
 
