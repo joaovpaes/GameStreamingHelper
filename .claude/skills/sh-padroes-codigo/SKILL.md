@@ -48,7 +48,7 @@ modo professor): **Bloqueio** (ID) · **Pergunta** objetiva · **Opções** A e 
   escolha o "melhor ajuste" por jogo ou aparelho. A ideia vira sugestão (fora do escopo); critério de aceite nunca
   depende de "ficar bom em um jogo".
 - **Erros:** `catch (Exception)` só na borda (handler de interface, ponto de entrada, utilitário de disparo), sempre
-  com log e código de evento. No resto, capture o tipo específico.
+  com log e código de evento (sem nenhum dos dois nem comentário, o `SilentCatchTests` reprova). No resto, capture o tipo específico.
 - **Nulos:** `Nullable` ligado; sem `!` para calar aviso sem comentário do motivo.
 - **Log:** `LoggerMessage` gerado, com `EventId` da faixa da área (ex.: overlay 2000–2099) e campos nomeados; nada de
   dado sensível (P11).

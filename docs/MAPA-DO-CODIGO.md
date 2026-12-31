@@ -63,7 +63,7 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 **Antes de mexer:** ADRs 0002, 0010, 0011, 0013, 0018, 0023, 0045; `sh-padroes-codigo`; `docs/regras/desempenho-e-dados.md`
 **Armadilhas:**
 - Toda mudança no PC passa por Capture/Apply/Revert (P2); HDR antes da resolução (0010); falha de um módulo vira aviso (0011)
-- Erro pego no orquestrador ou no overlay deixa o motivo no log (`orchestrator#1011` a `#1015`) ou um comentário que o dispensa: o teste de arquitetura acusa (REF3)
+- Erro pego no orquestrador ou no overlay deixa o motivo no log (`orchestrator#1011` a `#1015`) ou um comentário que o dispensa: o teste de arquitetura acusa (REF3); no programa inteiro, todo `catch` de qualquer erro (E7)
 
 ### Modo resgate (`--rescue`)
 

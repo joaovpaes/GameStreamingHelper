@@ -208,6 +208,17 @@ public sealed class SunshineSessionMonitor
             .ConfigureAwait(false);
     }
 
+    /// <summary>Without the profile, a disconnect puts nothing back: the log says why.</summary>
+    private (string? ClientName, ClientProfile? Profile) NotRead(Exception ex)
+    {
+        _log.Write(
+            DiagnosticLevel.Warning,
+            "monitor",
+            DiagnosticEvents.SnapshotNotRead,
+            $"snapshot not read, so this disconnect puts nothing back: {ex.GetType().Name}: {ex.Message}");
+        return (null, null);
+    }
+
     private async Task<(string? ClientName, ClientProfile? Profile)> ReadActiveSessionAsync(
         CancellationToken cancellationToken)
     {
@@ -216,9 +227,9 @@ public sealed class SunshineSessionMonitor
         {
             json = await _store.ReadAsync(cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return (null, null);
+            return NotRead(ex);
         }
 
         if (json is null)
@@ -231,9 +242,9 @@ public sealed class SunshineSessionMonitor
         {
             snapshot = SessionSnapshotSerializer.Deserialize(json);
         }
-        catch (SnapshotFormatException)
+        catch (SnapshotFormatException ex)
         {
-            return (null, null);
+            return NotRead(ex);
         }
 
         var profile = snapshot.ProfileId is null

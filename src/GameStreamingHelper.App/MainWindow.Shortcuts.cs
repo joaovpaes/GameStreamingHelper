@@ -124,11 +124,12 @@ public partial class MainWindow
 
         _loadingShortcut = true;
         ShortcutNameBox.Text = shortcut is null ? string.Empty : ShortcutNames.Of(shortcut, Text);
-        var keys = shortcut?.Keys ?? Array.Empty<string>();
-        ShortcutCtrlBox.IsChecked = keys.Contains("Ctrl");
-        ShortcutAltBox.IsChecked = keys.Contains("Alt");
-        ShortcutShiftBox.IsChecked = keys.Contains("Shift");
-        ShortcutWinBox.IsChecked = keys.Contains("Win");
+        // A file edited by hand may say "ctrl": without its own spelling the key would not show here, and saving would lose it.
+        string?[] keys = [.. (shortcut?.Keys ?? []).Select(KeyCatalog.Canonical)];
+        ShortcutCtrlBox.IsChecked = keys.Contains("Ctrl", StringComparer.Ordinal);
+        ShortcutAltBox.IsChecked = keys.Contains("Alt", StringComparer.Ordinal);
+        ShortcutShiftBox.IsChecked = keys.Contains("Shift", StringComparer.Ordinal);
+        ShortcutWinBox.IsChecked = keys.Contains("Win", StringComparer.Ordinal);
         ShortcutKeyBox.SelectedItem = keys.FirstOrDefault(key => !KeyCatalog.IsModifier(key));
         _loadingShortcut = false;
 

@@ -139,6 +139,9 @@ public static class DiagnosticEvents
     /// <summary>Windows did not say which start of the PC this is, so a restart would go unnoticed (REF3).</summary>
     public static DiagnosticEvent BootNotIdentified { get; } = new(1015, "boot-not-identified");
 
+    /// <summary>A start or an end of a stream failed in a way nobody expected, told even when the Trigger had already stopped waiting (E7).</summary>
+    public static DiagnosticEvent RequestFailed { get; } = new(1016, "request-failed");
+
     public static DiagnosticEvent ControllerReadFailed { get; } = new(2101, "controller-read-failed");
 
     public static DiagnosticEvent ControllerProfileReadFailed { get; } = new(2102, "controller-profile-read-failed");

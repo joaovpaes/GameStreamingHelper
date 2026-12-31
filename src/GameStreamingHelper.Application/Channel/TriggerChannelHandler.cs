@@ -279,6 +279,12 @@ public sealed partial class TriggerChannelHandler : IDisposable
         }
         catch (Exception ex)
         {
+            if (!serverLifetime.IsCancellationRequested)
+            {
+                // After a timeout nobody reads the answer any more, and the reason would be lost.
+                _log.Write(DiagnosticLevel.Error, "channel", DiagnosticEvents.RequestFailed, $"request failed: op '{request.Op}', {ex.GetType().Name}: {ex.Message}");
+            }
+
             return new ChannelResponse { Ok = false, State = ChannelState.Failed, Error = ex.Message };
         }
         finally

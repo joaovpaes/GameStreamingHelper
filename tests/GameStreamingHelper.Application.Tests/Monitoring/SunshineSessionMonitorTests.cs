@@ -320,6 +320,27 @@ public class SunshineSessionMonitorTests
             && entry.Message.Contains("broken", StringComparison.Ordinal));
     }
 
+    // E7: nothing told why a disconnect left the PC as the stream had it.
+    [Theory]
+    [InlineData(true, "IOException: in use")]
+    [InlineData(false, "SnapshotFormatException")]
+    public async Task Desconexao_com_a_sessao_ilegivel_nao_devolve_nada_e_diz_por_que(bool inUse, string reason)
+    {
+        var test = new OrchestratorTest();
+        var log = new ListDiagnosticLog();
+        var profile = TestProfiles.FollowClient() with { RevertOnDisconnect = true };
+        using var handler = NewHandler(test, profile, out var settingsProvider);
+        var monitor = new SunshineSessionMonitor(new FakeSunshineLogSource([]), handler, test.Store, settingsProvider, log);
+        await test.Orchestrator.ApplyAsync(profile, TestProfiles.Request(), TestContext.Current.CancellationToken);
+        test.Store.ThrowOnRead = inUse ? new IOException("in use") : null;
+        test.Store.Content = "not a session";
+
+        await FeedAsync(monitor, SunshineSessionEvent.ClientDisconnected, SunshineSessionEvent.SessionEnded);
+
+        test.Store.Exists().ShouldBeTrue();
+        log.Lines(DiagnosticEvents.SnapshotNotRead).ShouldHaveSingleItem().ShouldContain(reason);
+    }
+
     /// <summary>Hands the monitor each event in the order Sunshine logs them.</summary>
     private static async Task FeedAsync(SunshineSessionMonitor monitor, params SunshineSessionEvent[] events)
     {
