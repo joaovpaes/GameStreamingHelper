@@ -16,10 +16,7 @@ public partial class OverlayWindow
             PanelHost.Children.Add(BuildNote(Text("Overlay.Shortcuts.None"), OverlayNoteKind.Info));
         }
 
-        for (int i = 0; i < shortcuts.Shortcuts.Count; i++)
-        {
-            PanelHost.Children.Add(BuildShortcutRow(shortcuts.Shortcuts[i], i == shortcuts.SelectedIndex));
-        }
+        AddRows(shortcuts.Shortcuts.Count, shortcuts.SelectedIndex, (i, selected) => BuildShortcutRow(shortcuts.Shortcuts[i], selected));
 
         AddNote(view);
 

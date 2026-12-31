@@ -2,10 +2,10 @@
 Última atualização: 2026-12-31 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: 3 problemas do teste no Xbox**, um PR por vez, antes da E53: D-JOGO-ERRADO-NA-ABERTURA (feito, falta testar),
-  D-OVERLAY-ATALHOS-SEM-ROLAGEM, D-CORTINA-AVISO-CEDO-NA-CONEXAO. Briefing: `PR_TESTE-XBOX-2026-12-31.md`
+- **Próximo: 3 problemas do teste no Xbox**, um PR por vez, antes da E53: D-JOGO-ERRADO-NA-ABERTURA e
+  D-OVERLAY-ATALHOS-SEM-ROLAGEM (feitos, falta testar), D-CORTINA-AVISO-CEDO-NA-CONEXAO. Briefing: `PR_TESTE-XBOX-2026-12-31.md`
 - **E7, E20 e E26 prontas** (ADR 0023); E26 desligada, testada
-- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado** em 2026-12-30
+- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. Testado em 2026-12-30
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado** em 2026-12-29
 - **Instalar e atualizar (E4, T8, E21, E52):** cartões na tela Geral, cada um com interruptor desligado de fábrica: `app.updates`,

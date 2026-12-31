@@ -184,6 +184,26 @@ public partial class OverlayWindow
         };
     }
 
+    /// <summary>The rows of a list, with the selected one always on the panel, and an arrow where there are more.</summary>
+    private void AddRows(int count, int selected, Func<int, bool, UIElement> build)
+    {
+        var rows = VisibleRows.Around(selected, count);
+        if (rows.MoreAbove)
+        {
+            PanelHost.Children.Add(Block("▲", FS.Body, _dim, margin: Mar(24, 0, 24, 4)));
+        }
+
+        for (int i = rows.First; i < rows.End; i++)
+        {
+            PanelHost.Children.Add(build(i, i == selected));
+        }
+
+        if (rows.MoreBelow)
+        {
+            PanelHost.Children.Add(Block("▼", FS.Body, _dim, margin: Mar(24, 0, 24, 4)));
+        }
+    }
+
     private void AddNote(OverlayView view)
     {
         if (view.Note is { Length: > 0 } note)

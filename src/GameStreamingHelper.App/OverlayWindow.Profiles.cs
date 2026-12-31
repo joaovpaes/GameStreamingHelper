@@ -18,15 +18,12 @@ public partial class OverlayWindow
             PanelHost.Children.Add(BuildNote(Text("Overlay.Profiles.None"), OverlayNoteKind.Info));
         }
 
-        for (int i = 0; i < entries.Count; i++)
-        {
-            PanelHost.Children.Add(BuildProfileRow(entries[i], i == profiles.SelectedIndex));
-        }
-
-        if (profiles.NewProfileDevice is { } device)
-        {
-            PanelHost.Children.Add(BuildNewProfileRow(device, profiles.IsCreateSelected));
-        }
+        // The row that makes a profile, when there is one, is the last of the list.
+        string? device = profiles.NewProfileDevice;
+        AddRows(
+            entries.Count + (device is null ? 0 : 1),
+            profiles.SelectedIndex,
+            (i, selected) => i < entries.Count ? BuildProfileRow(entries[i], selected) : BuildNewProfileRow(device!, selected));
 
         AddNote(view);
 
