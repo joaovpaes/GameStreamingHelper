@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace GameStreamingHelper.Infrastructure.CloseGame;
 
@@ -10,39 +11,31 @@ namespace GameStreamingHelper.Infrastructure.CloseGame;
 internal static partial class ProcessTree
 {
     private const uint SnapProcess = 0x00000002;
-    private const nint InvalidHandle = -1;
 
     /// <summary>The PIDs of every process started by <paramref name="rootId"/>, children and
     /// their children (the root itself is not included). Empty when the snapshot fails.</summary>
     public static IReadOnlyList<int> DescendantsOf(int rootId)
     {
         var childrenOf = new Dictionary<int, List<int>>();
-        nint snapshot = CreateToolhelp32Snapshot(SnapProcess, 0);
-        if (snapshot == InvalidHandle || snapshot == 0)
+        using SafeFileHandle snapshot = CreateToolhelp32Snapshot(SnapProcess, 0);
+        if (snapshot.IsInvalid)
         {
             return [];
         }
 
-        try
+        var entry = new ProcessEntry { Size = (uint)Marshal.SizeOf<ProcessEntry>() };
+        bool more = Process32FirstW(snapshot, ref entry);
+        while (more)
         {
-            var entry = new ProcessEntry { Size = (uint)Marshal.SizeOf<ProcessEntry>() };
-            bool more = Process32FirstW(snapshot, ref entry);
-            while (more)
+            int parent = (int)entry.ParentProcessId;
+            if (!childrenOf.TryGetValue(parent, out List<int>? list))
             {
-                int parent = (int)entry.ParentProcessId;
-                if (!childrenOf.TryGetValue(parent, out List<int>? list))
-                {
-                    list = [];
-                    childrenOf[parent] = list;
-                }
-
-                list.Add((int)entry.ProcessId);
-                more = Process32NextW(snapshot, ref entry);
+                list = [];
+                childrenOf[parent] = list;
             }
-        }
-        finally
-        {
-            CloseHandle(snapshot);
+
+            list.Add((int)entry.ProcessId);
+            more = Process32NextW(snapshot, ref entry);
         }
 
         var result = new List<int>();
@@ -76,50 +69,39 @@ internal static partial class ProcessTree
     public static unsafe IReadOnlyDictionary<int, (int ParentId, string Name)> ReadAll()
     {
         var all = new Dictionary<int, (int ParentId, string Name)>();
-        nint snapshot = CreateToolhelp32Snapshot(SnapProcess, 0);
-        if (snapshot == InvalidHandle || snapshot == 0)
+        using SafeFileHandle snapshot = CreateToolhelp32Snapshot(SnapProcess, 0);
+        if (snapshot.IsInvalid)
         {
             return all;
         }
 
-        try
+        var entry = new ProcessEntry { Size = (uint)Marshal.SizeOf<ProcessEntry>() };
+        bool more = Process32FirstW(snapshot, ref entry);
+        while (more)
         {
-            var entry = new ProcessEntry { Size = (uint)Marshal.SizeOf<ProcessEntry>() };
-            bool more = Process32FirstW(snapshot, ref entry);
-            while (more)
+            string name = new(entry.ExeFile);
+            if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
             {
-                string name = new(entry.ExeFile);
-                if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                {
-                    name = name[..^4];
-                }
-
-                all[(int)entry.ProcessId] = ((int)entry.ParentProcessId, name);
-                more = Process32NextW(snapshot, ref entry);
+                name = name[..^4];
             }
-        }
-        finally
-        {
-            CloseHandle(snapshot);
+
+            all[(int)entry.ProcessId] = ((int)entry.ParentProcessId, name);
+            more = Process32NextW(snapshot, ref entry);
         }
 
         return all;
     }
 
     [LibraryImport("kernel32.dll")]
-    private static partial nint CreateToolhelp32Snapshot(uint flags, uint processId);
+    private static partial SafeFileHandle CreateToolhelp32Snapshot(uint flags, uint processId);
 
     [LibraryImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool Process32FirstW(nint snapshot, ref ProcessEntry entry);
+    private static partial bool Process32FirstW(SafeFileHandle snapshot, ref ProcessEntry entry);
 
     [LibraryImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool Process32NextW(nint snapshot, ref ProcessEntry entry);
-
-    [LibraryImport("kernel32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool CloseHandle(nint handle);
+    private static partial bool Process32NextW(SafeFileHandle snapshot, ref ProcessEntry entry);
 
     /// <summary>PROCESSENTRY32W. Only the process and parent ids are read; the rest keeps
     /// the layout right.</summary>

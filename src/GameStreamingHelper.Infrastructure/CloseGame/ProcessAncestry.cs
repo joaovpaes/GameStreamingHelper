@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace GameStreamingHelper.Infrastructure.CloseGame;
 
@@ -102,23 +103,12 @@ public static partial class ProcessAncestry
     /// open (the launch-wait gate does it for Playnite). Null when it still runs, is gone or cannot be read.</summary>
     public static int? EndedParentOf(int processId)
     {
-        nint handle = OpenProcess(QueryLimitedInformation, false, (uint)processId);
-        if (handle == 0)
-        {
-            return null;
-        }
-
-        try
-        {
-            return NtQueryInformationProcess(handle, ProcessBasicInformation, out ProcessBasics basics, (uint)Marshal.SizeOf<ProcessBasics>(), 0) >= 0
-                && basics.ExitStatus != StillRunning
-                    ? (int)basics.ParentProcessId
-                    : null;
-        }
-        finally
-        {
-            CloseHandle(handle);
-        }
+        using SafeProcessHandle handle = OpenProcess(QueryLimitedInformation, false, (uint)processId);
+        return !handle.IsInvalid
+            && NtQueryInformationProcess(handle, ProcessBasicInformation, out ProcessBasics basics, (uint)Marshal.SizeOf<ProcessBasics>(), 0) >= 0
+            && basics.ExitStatus != StillRunning
+                ? (int)basics.ParentProcessId
+                : null;
     }
 
     private static string Label(string name, int id) => name + " " + Id(id);
@@ -128,35 +118,19 @@ public static partial class ProcessAncestry
     /// <summary>When the process started (FILETIME), or null when Windows does not say.</summary>
     private static long? StartOf(int processId)
     {
-        nint handle = OpenProcess(QueryLimitedInformation, false, (uint)processId);
-        if (handle == 0)
-        {
-            return null;
-        }
-
-        try
-        {
-            return GetProcessTimes(handle, out long created, out _, out _, out _) ? created : null;
-        }
-        finally
-        {
-            CloseHandle(handle);
-        }
+        using SafeProcessHandle handle = OpenProcess(QueryLimitedInformation, false, (uint)processId);
+        return !handle.IsInvalid && GetProcessTimes(handle, out long created, out _, out _, out _) ? created : null;
     }
 
     [LibraryImport("kernel32.dll")]
-    private static partial nint OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint processId);
+    private static partial SafeProcessHandle OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint processId);
 
     [LibraryImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetProcessTimes(nint process, out long created, out long exited, out long kernel, out long user);
-
-    [LibraryImport("kernel32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool CloseHandle(nint handle);
+    private static partial bool GetProcessTimes(SafeProcessHandle process, out long created, out long exited, out long kernel, out long user);
 
     [LibraryImport("ntdll.dll")]
-    private static partial int NtQueryInformationProcess(nint process, int informationClass, out ProcessBasics information, uint length, nint returnedLength);
+    private static partial int NtQueryInformationProcess(SafeProcessHandle process, int informationClass, out ProcessBasics information, uint length, nint returnedLength);
 
     /// <summary>PROCESS_BASIC_INFORMATION. Only the exit status and the parent are read; the rest keeps the layout right.</summary>
     [StructLayout(LayoutKind.Sequential)]

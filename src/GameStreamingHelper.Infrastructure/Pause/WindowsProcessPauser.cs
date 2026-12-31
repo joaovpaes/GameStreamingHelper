@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using GameStreamingHelper.Application.Pause;
 using GameStreamingHelper.Domain.Session;
+using Microsoft.Win32.SafeHandles;
 
 namespace GameStreamingHelper.Infrastructure.Pause;
 
@@ -41,8 +42,8 @@ public sealed partial class WindowsProcessPauser : IProcessPauser
             return ProcessPauseResult.Gone;
         }
 
-        nint handle = OpenProcess(ProcessSuspendResume | ProcessQueryLimitedInformation, inheritHandle: false, (uint)process.Id);
-        if (handle == 0)
+        using SafeProcessHandle handle = OpenProcess(ProcessSuspendResume | ProcessQueryLimitedInformation, inheritHandle: false, (uint)process.Id);
+        if (handle.IsInvalid)
         {
             return Marshal.GetLastPInvokeError() switch
             {
@@ -52,56 +53,45 @@ public sealed partial class WindowsProcessPauser : IProcessPauser
             };
         }
 
-        try
+        if (!GetProcessTimes(handle, out long creation, out _, out _, out _))
         {
-            if (!GetProcessTimes(handle, out long creation, out _, out _, out _))
-            {
-                return ProcessPauseResult.Failed;
-            }
-
-            if ((DateTimeOffset.FromFileTime(creation) - process.StartedAt).Duration() > _startTimeTolerance)
-            {
-                // The PID now belongs to another process.
-                return ProcessPauseResult.Gone;
-            }
-
-            if (!GetExitCodeProcess(handle, out uint exitCode) || exitCode != StillActive)
-            {
-                return ProcessPauseResult.Gone;
-            }
-
-            int status = suspend ? NtSuspendProcess(handle) : NtResumeProcess(handle);
-            if (status >= 0)
-            {
-                return ProcessPauseResult.Done;
-            }
-
-            return status == StatusAccessDenied ? ProcessPauseResult.Denied : ProcessPauseResult.Failed;
+            return ProcessPauseResult.Failed;
         }
-        finally
+
+        if ((DateTimeOffset.FromFileTime(creation) - process.StartedAt).Duration() > _startTimeTolerance)
         {
-            _ = CloseHandle(handle);
+            // The PID now belongs to another process.
+            return ProcessPauseResult.Gone;
         }
+
+        if (!GetExitCodeProcess(handle, out uint exitCode) || exitCode != StillActive)
+        {
+            return ProcessPauseResult.Gone;
+        }
+
+        int status = suspend ? NtSuspendProcess(handle) : NtResumeProcess(handle);
+        if (status >= 0)
+        {
+            return ProcessPauseResult.Done;
+        }
+
+        return status == StatusAccessDenied ? ProcessPauseResult.Denied : ProcessPauseResult.Failed;
     }
 
     [LibraryImport("kernel32.dll", SetLastError = true)]
-    private static partial nint OpenProcess(uint desiredAccess, [MarshalAs(UnmanagedType.Bool)] bool inheritHandle, uint processId);
+    private static partial SafeProcessHandle OpenProcess(uint desiredAccess, [MarshalAs(UnmanagedType.Bool)] bool inheritHandle, uint processId);
 
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetProcessTimes(nint process, out long creationTime, out long exitTime, out long kernelTime, out long userTime);
+    private static partial bool GetProcessTimes(SafeProcessHandle process, out long creationTime, out long exitTime, out long kernelTime, out long userTime);
 
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetExitCodeProcess(nint process, out uint exitCode);
-
-    [LibraryImport("kernel32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool CloseHandle(nint handle);
+    private static partial bool GetExitCodeProcess(SafeProcessHandle process, out uint exitCode);
 
     [LibraryImport("ntdll.dll")]
-    private static partial int NtSuspendProcess(nint process);
+    private static partial int NtSuspendProcess(SafeProcessHandle process);
 
     [LibraryImport("ntdll.dll")]
-    private static partial int NtResumeProcess(nint process);
+    private static partial int NtResumeProcess(SafeProcessHandle process);
 }

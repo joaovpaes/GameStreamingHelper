@@ -2,7 +2,7 @@
 Última atualização: 2026-12-30 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E7b**
+- **Próximo: E7c**
 - **E26 pronta** (ADR 0023), desligada. **Testada pelo João** (Fire TV, 2026-12-30): ok
 - **E20 pronta**: visual **aprovado**
 - **Cortina que piscava ao fechar o overlay: corrigida** (#703) e provada no Xbox
