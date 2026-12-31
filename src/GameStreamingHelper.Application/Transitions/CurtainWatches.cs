@@ -36,9 +36,21 @@ internal sealed class CurtainWatches
     /// not.</summary>
     public DateTimeOffset? GameSilentSince { get; private set; }
 
-    public void GameIsSilent(DateTimeOffset at) => GameSilentSince = at;
+    /// <summary>True when its window went while the overlay held the game: the time to come back counts from the moment it was
+    /// let go (D-CORTINA-COM-OVERLAY-ABERTO).</summary>
+    public bool GameWasHeld { get; private set; }
 
-    public void GameAnswers() => GameSilentSince = null;
+    public void GameIsSilent(DateTimeOffset at, bool held = false)
+    {
+        GameSilentSince = at;
+        GameWasHeld = held;
+    }
+
+    public void GameAnswers()
+    {
+        GameSilentSince = null;
+        GameWasHeld = false;
+    }
 
     public void WatchGame(ProcessIdentity process, nint window)
     {
@@ -54,7 +66,7 @@ internal sealed class CurtainWatches
 
     public void StopWatchingGame()
     {
-        GameSilentSince = null;
+        GameAnswers();
         _live.GameUnwatched();
         _watchingGame?.Dispose();
         _watchingGame = null;

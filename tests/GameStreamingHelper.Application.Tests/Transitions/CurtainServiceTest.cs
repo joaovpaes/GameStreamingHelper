@@ -55,6 +55,9 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
     private protected readonly FakeSignal _signal = new();
     private protected readonly FakeStorePrograms _programs = new();
     private protected bool _gate = true;
+
+    /// <summary>The overlay is open and keeps the game frozen.</summary>
+    private protected bool _held;
     private protected readonly GameNameResolver _names;
     private protected readonly SessionCursor _cursor = new(new SessionCursorTests.FakeCursor());
 
@@ -80,7 +83,8 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
             new LauncherIdentifier(_programs),
             _live,
             () => _gate,
-            _cursor);
+            _cursor,
+            () => _held ? _game : null);
         _cursor.Arm();
         _cursor.Hide();
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _start);
