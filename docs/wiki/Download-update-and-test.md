@@ -33,7 +33,7 @@ a new version of the app is out** on the **General** screen, under **Features in
 
 ### Coming from SunshineHelper
 
-Until `v0.2.0-rc.1` the app was called SunshineHelper, and the change needs a few more steps, once. They are in the
+SunshineHelper is the old name of this app, used until `v0.2.0-rc.1`. Coming from it takes a few more steps, once: they are in the
 [notes of `v0.2.0`](../releases/v0.2.0.md#how-to-update).
 
 ## Go back to the previous version

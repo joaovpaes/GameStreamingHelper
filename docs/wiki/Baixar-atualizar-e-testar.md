@@ -33,7 +33,7 @@ sair uma versão nova do app** na tela **Geral**, em **Recursos em teste**. O ap
 
 ### Vindo do SunshineHelper
 
-Até a `v0.2.0-rc.1` o app se chamava SunshineHelper, e a troca pede alguns passos a mais, uma vez só. Eles estão nas
+SunshineHelper é o nome antigo deste app, usado até a `v0.2.0-rc.1`. Vir dele pede alguns passos a mais, uma vez só: eles estão nas
 [notas da `v0.2.0`](../releases/v0.2.0.md#como-atualizar).
 
 ## Voltar à versão anterior
