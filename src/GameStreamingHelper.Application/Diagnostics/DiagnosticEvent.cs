@@ -416,6 +416,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent CostSample { get; } = new(9001, "cost-sample");
 
+    /// <summary>The memory of the app before and after it gave back what a stream left (ADR 0043, addendum 5).</summary>
+    public static DiagnosticEvent SpareMemoryGivenBack { get; } = new(9011, "spare-memory-given-back");
+
     /// <summary>What came from the folder of the app's old name on the first start (ADR 0071).</summary>
     public static DiagnosticEvent OldDataBrought { get; } = new(9007, "old-data-brought");
 
@@ -607,6 +610,7 @@ public static class DiagnosticEvents
         ProblemMarkNotSaved,
         ProblemMarked,
         CostSample,
+        SpareMemoryGivenBack,
         OldDataBrought,
         OldAppOpen,
         Uninstalling,

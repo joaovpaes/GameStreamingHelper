@@ -558,6 +558,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 - O que entra nele: `A/Diagnostics/DiagnosticState.cs`, `I/Diagnostics/StateSource.cs`, `I/Diagnostics/PlayniteSource.cs`, `A/Diagnostics/LastSessionWindow.cs`,
   `A/Diagnostics/WindowsEvents.cs`, `I/Diagnostics/WindowsEventLogReader.cs`, `A/Diagnostics/SystemFacts.cs`, `I/Diagnostics/WindowsSystemFactsReader.cs`,
   `I/Diagnostics/InstalledVersions.cs`, `A/Diagnostics/SessionSummaryReading.cs` (sessões no resumo, E43)
+- Memória devolvida um minuto depois da transmissão (E7f, ADR 0043, adendo 5): `A/Diagnostics/SpareMemory.cs`
 - Relatórios: `A/Diagnostics/DiagnosticReport.cs`; o de sessão (T1): `A/Diagnostics/SessionReport.cs`, `A/Diagnostics/CostSampler.cs` (seção Custo, PF2),
   `I/Diagnostics/SessionReportFile.cs`
 - Marcar problema (T3a, T3b): `A/Diagnostics/ProblemMarker.cs`, `I/Diagnostics/FileProblemStore.cs`, `I/Diagnostics/WindowsScreenCapture.cs`,

@@ -96,3 +96,19 @@ simuladas. Memória residente, lida de fora do processo, página por página.
 Bloco JR1 do teste no tablet (2 transmissões, 1 jogo), memória lida a cada 10 s: 216 MB recém-aberto, pico de 342 MB
 (privada 396 MB) e **281 MB** parado no fim (privada 277 MB). Não é a mesma condição dos 440 a 524 MB da
 `v0.2.0-preview.5` (14 horas aberta, muitas sessões): falta a leitura depois de um dia de uso.
+
+### O que fica depois de uma transmissão (E7f, 2026-12-30)
+
+App real parado, 1 hora depois de transmitir: **251 MB** (privada 184 MB). O .NET usava 7 MB e guardava 30 MB; o resto é da placa de
+vídeo, do Windows e do próprio programa. Medidor temporário, com as janelas reais numa tela invisível (2560x1440):
+
+| Momento | Memória | Privada | Identificadores |
+|---|---|---|---|
+| Janela principal aberta e escondida | 167 MB | 104 MB | 1219 |
+| Depois de 8 aberturas do overlay | 268 MB | 264 MB | 1232 |
+| Depois de 24 aberturas do overlay | 273 MB | 268 MB | 1225 |
+| Parado, depois de 6 aberturas | 235 MB | 281 a 312 MB | 1225 |
+| O mesmo, com a sobra devolvida | 174 e 181 MB | 220 e 228 MB | 1225 |
+
+- Não há vazamento: a memória e os identificadores param de crescer. Cerca de 860 identificadores nascem com a primeira janela.
+- Abertura do overlay logo depois de devolver a memória: 6 a 17 ms; sem devolver: 6 a 25 ms (16 aberturas de cada).

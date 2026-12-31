@@ -149,11 +149,19 @@ internal static class AppServices
             Environment.ProcessorCount));
         services.AddSingleton<GameDoNotDisturbReport>();
 
+        // E7f: what the stream left in memory, given back once the app is still again.
+        services.AddSingleton(all => new SpareMemory(
+            AppHost.ReadOwnProcess,
+            GiveMemoryBack,
+            () => IsStreamOn(all),
+            all.GetRequiredService<TimeProvider>(),
+            all.GetRequiredService<IDiagnosticLog>()));
+
         services.AddSingleton<IFixedPrograms>(all => new FixedProgramFiles(AppContext.BaseDirectory, all.GetRequiredService<AppPaths>().FixedPrograms));
         services.AddSingleton(all => new FixedProgramsService(
             all.GetRequiredService<IFixedPrograms>(),
             all.GetRequiredService<IFeatureFlags>(),
-            () => all.GetRequiredService<ISessionSnapshotStore>().Exists() || all.GetRequiredService<IEndSessionPlaynite>().GateRunning(),
+            () => IsStreamOn(all),
             all.GetRequiredService<TimeProvider>(),
             all.GetRequiredService<IDiagnosticLog>(),
             InstalledCopy.IsThisOne));
@@ -170,6 +178,18 @@ internal static class AppServices
         services.AddSingleton<SessionCursor>();
         services.AddSingleton<HideTaskbarModule>();
         services.AddSingleton<HideCursorModule>();
+    }
+
+    private static bool IsStreamOn(IServiceProvider all) =>
+        all.GetRequiredService<ISessionSnapshotStore>().Exists() || all.GetRequiredService<IEndSessionPlaynite>().GateRunning();
+
+    /// <summary>The first pass finds the pictures nobody uses, which only let go of their memory afterwards; the second gives it all
+    /// back to Windows.</summary>
+    private static void GiveMemoryBack()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
     }
 
     /// <summary>The game in progress: which one it is, pausing it and closing it.</summary>
