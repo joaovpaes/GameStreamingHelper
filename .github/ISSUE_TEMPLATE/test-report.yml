@@ -1,0 +1,67 @@
+name: "Test report / Relato de teste"
+description: "How the app worked with your device / Como o app funcionou com o seu aparelho"
+labels: ["test-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Portuguese. The 10-minute guide: [English](https://github.com/joaovpaes/GameStreamingHelper/wiki/10-minute-test).
+        Escreva em português ou inglês. O guia de 10 minutos: [português](https://github.com/joaovpaes/GameStreamingHelper/wiki/Teste-de-10-minutos).
+  - type: input
+    id: device
+    attributes:
+      label: "Device and Moonlight version / Aparelho e versão do Moonlight"
+      placeholder: "Fire TV Stick 4K, Moonlight 12.1"
+    validations:
+      required: true
+  - type: input
+    id: network
+    attributes:
+      label: "Network / Rede"
+      description: "Cable or Wi-Fi, on the PC and on the device / Cabo ou Wi-Fi, no PC e no aparelho"
+    validations:
+      required: true
+  - type: input
+    id: pc
+    attributes:
+      label: "PC: graphics card, Windows and Sunshine versions / PC: placa de vídeo, versões do Windows e do Sunshine"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Game Streaming Helper version / Versão do Game Streaming Helper"
+      placeholder: "v0.2.0"
+    validations:
+      required: true
+  - type: checkboxes
+    id: steps
+    attributes:
+      label: "What worked / O que funcionou"
+      options:
+        - label: "The profile was applied when I connected / O perfil foi aplicado quando conectei"
+        - label: "The game opened in front, and the controller worked / O jogo abriu na frente, e o controle funcionou"
+        - label: "The overlay opened and closed over the game / O overlay abriu e fechou sobre o jogo"
+        - label: "The game closed from the overlay / O jogo fechou pelo overlay"
+        - label: "The stream ended from the overlay / A transmissão terminou pelo overlay"
+        - label: "The PC went back to how it was / O PC voltou a ser como era"
+  - type: dropdown
+    id: walked
+    attributes:
+      label: "Did you have to go to the PC to fix something? / Você teve que ir ao PC arrumar algo?"
+      options:
+        - "No / Não"
+        - "Yes, during the stream / Sim, durante a transmissão"
+        - "Yes, after the stream / Sim, depois da transmissão"
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: "What happened / O que aconteceu"
+      description: "What failed, what surprised you, what you had to fix / O que falhou, o que surpreendeu, o que você teve que arrumar"
+  - type: textarea
+    id: diagnose
+    attributes:
+      label: "Diagnostic package, if something failed / Pacote de diagnóstico, se algo falhou"
+      description: "Log screen › Generate report, then drag the file here. The app hides secrets, but read the file first. Do not paste raw Sunshine logs (they have keys and IPs). / Tela Log › Gerar relatório, e arraste o arquivo para cá. O app oculta segredos, mas leia o arquivo antes. Não cole logs brutos do Sunshine (têm chaves e IPs)."

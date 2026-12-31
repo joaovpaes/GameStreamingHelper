@@ -74,6 +74,15 @@ class Conferir(Pasta):
         self.assertEqual(self.erros(), [])
 
 
+    def test_link_de_fora_para_pagina_da_wiki_que_nao_existe(self):
+        self.escrever("README.md", f"[a]({g.REPOSITORIO}/wiki/Install#the-steps) [b]({g.REPOSITORIO}/wiki) [c]({g.REPOSITORIO}/wiki/Gone)\n")
+        self.assertEqual(self.erros(), ["README.md: página da wiki que não existe: Gone"])
+
+    def test_link_de_fora_para_secao_que_nao_existe(self):
+        self.escrever(".github/ISSUE_TEMPLATE/bug.yml", f"value: {g.REPOSITORIO}/wiki/Install#gone\n")
+        self.assertEqual(self.erros(), [".github/ISSUE_TEMPLATE/bug.yml: seção da wiki que não existe: Install#gone"])
+
+
 class Gerar(Pasta):
     def test_link_entre_paginas_perde_o_md(self):
         self.assertIn("[install](Install#the-steps)", self.paginas()["Home.md"])

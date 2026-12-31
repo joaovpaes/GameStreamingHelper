@@ -1,64 +1,60 @@
-name: "Problema / Bug"
-description: Algo não funcionou como esperado
+name: "Problem / Problema"
+description: "Something did not work as expected / Algo não funcionou como esperado"
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Portuguese. The answer may already be here: [Troubleshooting](https://github.com/joaovpaes/GameStreamingHelper/wiki/Troubleshooting-and-FAQ).
+        Escreva em português ou inglês. A resposta pode já estar aqui: [Problemas e perguntas](https://github.com/joaovpaes/GameStreamingHelper/wiki/Problemas-e-perguntas).
   - type: dropdown
     id: severity
     attributes:
-      label: "Gravidade"
+      label: "How bad is it / Gravidade"
       options:
-        - "bloqueante"
-        - "importante"
-        - "menor"
-    validations:
-      required: true
-  - type: dropdown
-    id: device
-    attributes:
-      label: "Aparelho"
-      options:
-        - "AP1"
-        - "AP2"
-        - "AP3"
-        - "AP4"
-        - "AP5"
-        - "AP6"
-        - "no PC"
+        - "I cannot stream or play / Não consigo transmitir ou jogar (bloqueante)"
+        - "It gets in the way, but I can go on / Atrapalha, mas dá para seguir (importante)"
+        - "A detail / Um detalhe (menor)"
     validations:
       required: true
   - type: input
-    id: windows
+    id: device
     attributes:
-      label: "Windows: versão e build"
-      description: "Copie de Configurações › Sistema › Sobre."
+      label: "Device and Moonlight version / Aparelho e versão do Moonlight"
+      description: "Or \"on the PC\" if it happens without a stream / Ou \"no PC\", se acontece sem transmissão"
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Versão do Game Streaming Helper
+      label: "Game Streaming Helper version / Versão do Game Streaming Helper"
+      description: "General screen, at the end / Tela Geral, no fim"
     validations:
       required: true
   - type: input
     id: env
     attributes:
-      label: Windows, Sunshine, Moonlight e RTSS (versões)
+      label: "Versions of Windows (with the build), Sunshine and RTSS / Versões do Windows (com a build), do Sunshine e do RTSS"
+      description: "Windows: Settings › System › About / Configurações › Sistema › Sobre"
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Passos para reproduzir / Steps to reproduce
+      label: "What you did, step by step / O que você fez, passo a passo"
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: "O que eu esperava"
+      label: "What you expected and what happened / O que você esperava e o que aconteceu"
     validations:
       required: true
   - type: textarea
     id: diagnose
     attributes:
-      label: "Pacote de diagnóstico (tela Log › Gerar pacote de diagnóstico, ou GameStreamingHelper.exe --diagnose)"
-      description: O app oculta segredos, mas leia o arquivo antes de anexar. Não cole logs brutos do Sunshine (contêm chaves e IPs).
+      label: "Diagnostic package / Pacote de diagnóstico"
+      description: "Log screen › Generate report, then drag the file here. The app hides secrets, but read the file first. Do not paste raw Sunshine logs (they have keys and IPs). / Tela Log › Gerar relatório, e arraste o arquivo para cá. O app oculta segredos, mas leia o arquivo antes. Não cole logs brutos do Sunshine (têm chaves e IPs)."
+      placeholder: "If you could not make it, say why / Se não conseguiu gerar, diga por quê"
+    validations:
+      required: true

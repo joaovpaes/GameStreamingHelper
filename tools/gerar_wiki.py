@@ -12,7 +12,7 @@ Toda página existe em inglês e em português (P9), com as mesmas seções. Os 
 páginas, sem cópia do texto. O menu, o rodapé e a troca de língua são gerados.
 Código: 0 certo; 1 página, link, seção ou tradução errada.
 """
-import os, posixpath, re, shutil, sys, urllib.parse
+import glob, os, posixpath, re, shutil, sys, urllib.parse
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 REPOSITORIO = "https://github.com/joaovpaes/GameStreamingHelper"
@@ -25,12 +25,17 @@ PARES = (
     ("Profiles-and-overlay", "Perfis-e-overlay"),
     ("Download-update-and-test", "Baixar-atualizar-e-testar"),
     ("If-the-PC-shuts-down", "Se-o-PC-desligar"),
+    ("Troubleshooting-and-FAQ", "Problemas-e-perguntas"),
+    ("10-minute-test", "Teste-de-10-minutos"),
 )
 # (arquivo, inglês, português): o português vem primeiro no arquivo e o inglês começa no segundo título "# ".
 GUIAS = (
     ("docs/ajuste-por-jogo.md", "Per-game-tuning", "Ajuste-por-jogo"),
     ("docs/guia-playnite.md", "Playnite-guide", "Guia-do-Playnite"),
 )
+# Onde o repositório aponta para a wiki: mudar o nome de uma página reprova o PR que esquecer um destes.
+DE_FORA = ("README.md", ".github/ISSUE_TEMPLATE/*.yml", "src/GameStreamingHelper.App/Localization/*.xaml")
+PARA_A_WIKI = re.compile(re.escape(REPOSITORIO) + r"/wiki/([\w-]+)(?:#([\w%-]+))?")
 LINK = re.compile(r"(\]\(\s*)([^)\s]+)((?:\s+\"[^\"]*\")?\s*\))")
 TITULO = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 EXTERNO = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
@@ -160,6 +165,19 @@ class Wiki:
                     saida.append(erro)
                 return link
             trocar_links(texto, conferir)
+        return saida + self.erros_de_fora()
+
+    def erros_de_fora(self):
+        saida = []
+        for padrao in DE_FORA:
+            for arquivo in sorted(glob.glob(padrao, root_dir=self.raiz)):
+                arquivo = arquivo.replace(os.sep, "/")
+                for pagina, secao in PARA_A_WIKI.findall(self.ler(arquivo) or ""):
+                    secao = urllib.parse.unquote(secao)
+                    if pagina not in self.fontes:
+                        saida.append(f"{arquivo}: página da wiki que não existe: {pagina}")
+                    elif secao and secao not in ancoras(self.fontes[pagina][0]):
+                        saida.append(f"{arquivo}: seção da wiki que não existe: {pagina}#{secao}")
         return saida
 
     def menu(self):

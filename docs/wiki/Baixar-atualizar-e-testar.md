@@ -52,6 +52,5 @@ quando você quiser. Se a sua versão não tem nada em teste, o cartão não apa
 
 ## Ajudar a testar
 
-Não é preciso saber programar. Jogue como sempre e conte o que aconteceu, de bom ou de ruim, numa
-[issue](https://github.com/joaovpaes/GameStreamingHelper/issues/new/choose). O relato de um aparelho que o autor não tem vale muito. Os já testados estão
+Não é preciso saber programar. Siga o [Teste de 10 minutos](Teste-de-10-minutos.md) e conte o que aconteceu, de bom ou de ruim. O relato de um aparelho que o autor não tem vale muito. Os já testados estão
 na [matriz de aparelhos](../matriz-dispositivos.md).
