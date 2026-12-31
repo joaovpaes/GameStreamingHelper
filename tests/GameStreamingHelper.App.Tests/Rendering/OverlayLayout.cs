@@ -25,12 +25,14 @@ internal static class OverlayLayout
     private static ProcessIdentity Game => new(10, "ashen_keep", _streamStart.AddMinutes(1));
 
     /// <summary>The overlay window on <paramref name="screenName"/>; its <c>PanelBorder</c> is the panel. The start note
-    /// is what did not work when the stream began (PV10); null in the reference pictures.</summary>
-    public static OverlayWindow Open(string screenName, OverlayNowPlaying? nowPlaying = null, string? startNote = null, string note = "Profile applied", double width = 768)
+    /// is what did not work when the stream began (PV10); null in the reference pictures. <paramref name="rows"/> fills the lists
+    /// with that many items, and <paramref name="down"/> is how many times Down is pressed.</summary>
+    public static OverlayWindow Open(string screenName, OverlayNowPlaying? nowPlaying = null, string? startNote = null, string note = "Profile applied", double width = 768,
+        int rows = 0, int down = 0, string language = "en", bool longer = false)
     {
         // The overlay is always dark and always asks the app for its texts: put both in place, whatever ran before.
         Sta.UseTheme("Dark");
-        Sta.UseTexts(longer: false);
+        Sta.UseTexts(longer, language);
         var window = new OverlayWindow();
         window.PanelHost.LayoutTransform = Transform.Identity;
         window.FooterHost.LayoutTransform = Transform.Identity;
@@ -38,7 +40,7 @@ internal static class OverlayLayout
         window.PanelBorder.Width = width;
 
         var view = new OverlayView("Streaming to Tablet", false, note, OverlayNoteKind.Ok, false, true, true, nowPlaying, Game, startNote);
-        window.Render(Model(screenName), view);
+        window.Render(Model(screenName, rows, down), view);
 
         var content = (FrameworkElement)window.Content;
         content.Measure(_screen);
@@ -68,9 +70,14 @@ internal static class OverlayLayout
     public static IReadOnlyList<Border> Rows(OverlayWindow window) =>
         [.. window.PanelHost.Children.OfType<Border>().Where(b => b.Tag as string == OverlayWindow.RowTag)];
 
-    private static OverlayModel Model(string screenName)
+    private static OverlayModel Model(string screenName, int rows, int down)
     {
         ClientProfile[] profiles = [Profile("tv-4k", "TV 4K", ProfileValueMode.Fixed), Profile("tablet", "Tablet", ProfileValueMode.FollowClient)];
+        if (rows > 0)
+        {
+            profiles = [.. Enumerable.Range(1, rows).Select(i => Profile(i == 1 ? "tv-4k" : "p" + i, "Row " + i, ProfileValueMode.Fixed))];
+        }
+
         var model = new OverlayModel();
         model.Configure(
             new ProfilesModel(profiles, null, "tv-4k", "tv-4k"),
@@ -83,7 +90,9 @@ internal static class OverlayLayout
             model.ConfigureNewProfile("tv-4k");
         }
 
-        model.ConfigureShortcuts(new ShortcutsModel(ShortcutsSettings.FactoryDefaults));
+        model.ConfigureShortcuts(new ShortcutsModel(rows == 0
+            ? ShortcutsSettings.FactoryDefaults
+            : [.. Enumerable.Range(1, rows).Select(i => ShortcutsSettings.FactoryDefaults[0] with { Name = "Row " + i })]));
         model.ConfigurePackage();
         model.ConfigureMarkProblem();
         model.ConfigureBackToPlaynite();
@@ -95,7 +104,7 @@ internal static class OverlayLayout
         model.ShowRtssOsd(true);
         model.ConfigureMouse();
         model.ShowCursor(true);
-        model.ConfigureWindows(Windows());
+        model.ConfigureWindows(Windows(rows));
 
         // The Controle tab only where it is drawn: configured, it also lights up its icon in the row.
         if (screenName.StartsWith("Control", StringComparison.Ordinal))
@@ -128,12 +137,17 @@ internal static class OverlayLayout
             model.Handle(press);
         }
 
+        for (int i = 0; i < down; i++)
+        {
+            model.Handle(NavInput.Down);
+        }
+
         model.Screen.ShouldBe(path.Screen);
         return model;
     }
 
     /// <summary>The four windows of screen 30 of the prototype.</summary>
-    private static WindowsModel Windows()
+    private static WindowsModel Windows(int rows)
     {
         DesktopWindow[] windows =
         [
@@ -142,6 +156,11 @@ internal static class OverlayLayout
             new(3, "Neon Coast GT", new(12, "neon_coast", _streamStart.AddMinutes(1)), true, false),
             new(4, "Discord", new(13, "Discord", _streamStart.AddHours(-1)), false, false),
         ];
+        if (rows > 0)
+        {
+            windows = [.. Enumerable.Range(1, rows).Select(i => new DesktopWindow(i, "Row " + i, new(20 + i, "program", _streamStart.AddMinutes(1)), true, true))];
+        }
+
         var settings = AppSettings.CreateDefault() with { Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] } };
         return new WindowsModel(windows, new WindowRules(settings, _streamStart));
     }

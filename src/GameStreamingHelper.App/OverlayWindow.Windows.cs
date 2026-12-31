@@ -10,9 +10,6 @@ namespace GameStreamingHelper.App;
 /// like Alt+Tab, with A to bring one to the front, X to close it and Y to end its program.</summary>
 public partial class OverlayWindow
 {
-    /// <summary>How many lines fit on the panel; the list scrolls around the selected one.</summary>
-    private const int WindowRowsShown = 8;
-
     private static readonly WindowTags[] _tagOrder =
     [
         WindowTags.Elevated,
@@ -33,22 +30,7 @@ public partial class OverlayWindow
             PanelHost.Children.Add(BuildNote(Text("Overlay.Windows.None"), OverlayNoteKind.Info));
         }
 
-        int first = Math.Clamp(windows.SelectedIndex - (WindowRowsShown / 2), 0, Math.Max(0, list.Count - WindowRowsShown));
-        int last = Math.Min(list.Count, first + WindowRowsShown);
-        if (first > 0)
-        {
-            PanelHost.Children.Add(Block("▲", FS.Body, _dim, margin: Mar(24, 0, 24, 4)));
-        }
-
-        for (int i = first; i < last; i++)
-        {
-            PanelHost.Children.Add(BuildWindowRow(windows, list[i], i == windows.SelectedIndex, view.FrozenProcess));
-        }
-
-        if (last < list.Count)
-        {
-            PanelHost.Children.Add(Block("▼", FS.Body, _dim, margin: Mar(24, 0, 24, 4)));
-        }
+        AddRows(list.Count, windows.SelectedIndex, (i, selected) => BuildWindowRow(windows, list[i], selected, view.FrozenProcess));
 
         if (windows.Refused != WindowActionBlock.None)
         {

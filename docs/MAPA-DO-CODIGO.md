@@ -240,6 +240,7 @@ Uma peça por assunto (REF2); trabalho novo entra na peça do assunto, não na `
   `D/Session/DeviceProfileRule.cs`); `A/Overlay/OverlayNewDevice.cs`: a mesma pergunta já aberta para o aparelho novo (E26; quem recebe: `A/Devices/NewDeviceOffer.cs`)
 - `A/Overlay/OverlayFeatureRows.cs`: telemetria do RTSS (I32), aviso "RTSS fechado" (E27b, `I/Fps/RtssStartTask.cs`) e linha do mouse;
   `A/Overlay/RtssOsdModule.cs` (snapshot `rtss-osd`) com `I/Fps/RtssOsd.cs`
+- `A/Overlay/VisibleRows.cs`: a parte de uma lista longa que cabe no painel (Perfis, Janelas e Atalhos)
 - `A/Overlay/OverlayWindowsTab.cs`: a aba Janelas e o Voltar ao Playnite (E19c-1); `A/Overlay/OverlayControlTab.cs`: gravar e salvar um combo;
   `A/Overlay/OverlayProblemTab.cs`: pacote e marcar problema
 - `A/Overlay/OverlayLeaving.cs`: o que fecha o overlay antes de agir: fechar o jogo (E19c-2, e X ou Y nele na aba Janelas), encerrar a sessão e atalhos. Nos dois primeiros o jogo só volta a
