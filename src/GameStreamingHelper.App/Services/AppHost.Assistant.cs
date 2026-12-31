@@ -2,7 +2,6 @@ using System.IO;
 using System.Security;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Health;
-using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Setup;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Infrastructure.Startup;
@@ -15,9 +14,6 @@ internal sealed partial class AppHost
     /// <summary>One for as long as the app is open: closing its window does not stop what it is doing. Null until <see cref="PrepareHealth"/>.</summary>
     internal SetupAssistant? Assistant { get; private set; }
 
-    /// <summary>Changes the main screen, and nothing else, with a file of its own for the way back (E5g).</summary>
-    private SessionOrchestrator? TrialScreen { get; init; }
-
     private ScreenTrial? _screenTrial;
     private bool _assistantOpened;
 
@@ -25,7 +21,7 @@ internal sealed partial class AppHost
     private string AssistantOpenedFile => Path.Combine(Path.GetDirectoryName(SettingsFile)!, "state", "assistant-opened");
 
     /// <summary>The first time the main window shows with the switch on, the assistant opens by itself; never over a stream (P1).</summary>
-    internal bool OpensAssistantAlone => Assistant is not null && HealthOn && !_assistantOpened && !IsStreamOn(_store) && !File.Exists(AssistantOpenedFile);
+    internal bool OpensAssistantAlone => Assistant is not null && HealthOn && !_assistantOpened && !IsStreamOn() && !File.Exists(AssistantOpenedFile);
 
     internal void AssistantOpened()
     {
@@ -55,8 +51,7 @@ internal sealed partial class AppHost
         Func<IReadOnlyList<Resolution>> screenSizes,
         Func<bool> streamOn)
     {
-        if (Components is not { } components || Sunshine is not { } sunshine || Health is not { } health || _together is not { } together
-            || TrialScreen is not { } screen)
+        if (Components is not { } components || Sunshine is not { } sunshine || Health is not { } health || _together is not { } together)
         {
             return;
         }
@@ -70,7 +65,7 @@ internal sealed partial class AppHost
             streamOn,
             TimeProvider.System,
             _diagnosticLog);
-        _screenTrial = new ScreenTrial(screen, _handler.RunInTurnAsync, screenNow, screenSizes, streamOn, TimeProvider.System, _diagnosticLog);
+        _screenTrial = new ScreenTrial(ScreenTrialSession, _handler.RunInTurnAsync, screenNow, screenSizes, streamOn, TimeProvider.System, _diagnosticLog);
         _handler.SessionStarting = _screenTrial.GiveWayAsync;
         Assistant = new SetupAssistant(health, components, sunshine, () => StartsWithWindows(startup), runner, _screenTrial, TimeProvider.System);
     }

@@ -32,7 +32,7 @@ internal sealed partial class AppHost
             new PlayniteInstaller(new FilePlayniteFiles().IsPlayniteOpen),
             administrator,
             administrator,
-            () => IsStreamOn(_store));
+            IsStreamOn);
     }
 
     internal void UseComponents(

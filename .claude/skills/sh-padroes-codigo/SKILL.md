@@ -39,6 +39,8 @@ modo professor): **Bloqueio** (ID) · **Pergunta** objetiva · **Opções** A e 
 | **Script de ferramenta** | `tools/` | Python sem dependências externas ou PowerShell; saída curta (até 20 linhas); nunca falha por arquivo ausente: avisa | Teste rápido com pasta temporária no próprio PR |
 
 ## Regras transversais
+- **Peça nova do app** (serviço ou adaptador que vive enquanto o app está aberto): uma linha em `AppServices.cs` e o que ela
+  precisa no construtor; nada de `new` no `AppHost` (ADR 0006, adendo 1; o `AppServicesTests` confere).
 - **Async:** nada de `async void`, exceto handler de evento da interface, que chama um utilitário de disparo seguro
   que registra exceções. Nada de `.Result` ou `.Wait()`. Tarefa disparada sem `await` só pelo utilitário, o `SafeFire`:
   `Observe` para a tarefa; `Run` para o que um relógio (`CreateTimer`) ou um aviso do Windows chama (erro ali **fecha o

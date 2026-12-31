@@ -29,6 +29,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The list of the pieces of the app (ADR 0006, addendum 1). -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <!-- The installer and, later, the updates (ADR 0028). -->
     <PackageReference Include="Velopack" />
   </ItemGroup>

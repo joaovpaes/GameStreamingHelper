@@ -1,7 +1,7 @@
 using GameStreamingHelper.Application.DesktopMode;
+using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Transitions;
 using GameStreamingHelper.Infrastructure.DesktopWindows;
-using GameStreamingHelper.Infrastructure.Launcher;
 using GameStreamingHelper.Infrastructure.Transitions;
 
 namespace GameStreamingHelper.App.Services;
@@ -13,7 +13,7 @@ internal sealed partial class AppHost
     private DesktopModeService? _desktopMode;
 
     /// <summary>What the session hides of Windows.</summary>
-    internal IReadOnlyList<ISessionCover> SessionCovers { get; init; } = [];
+    internal IReadOnlyList<ISessionCover> SessionCovers { get; }
 
     /// <summary>Makes the mode, with its card. Called once, on the UI thread; without it the mode never opens.</summary>
     internal DesktopModeCardHost StartDesktopMode()
@@ -28,7 +28,7 @@ internal sealed partial class AppHost
             Windows = _gameWindows,
             Focus = new WindowsCurtainWindows(),
             Targets = GameTargets,
-            Processes = new WindowsProcessController(),
+            Processes = Piece<IProcessController>(),
             Covers = SessionCovers,
             Turn = _handler.RunInTurnAsync,
             Card = card,

@@ -2,13 +2,12 @@ using System.IO;
 using GameStreamingHelper.Application.Controller;
 using GameStreamingHelper.Application.Devices;
 using GameStreamingHelper.Application.Launcher;
+using GameStreamingHelper.Application.Pause;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Application.Transitions;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Infrastructure.Display;
-using GameStreamingHelper.Infrastructure.Launcher;
-using GameStreamingHelper.Infrastructure.Pause;
 using GameStreamingHelper.Infrastructure.Playnite;
 using GameStreamingHelper.Infrastructure.Transitions;
 
@@ -37,7 +36,7 @@ internal sealed partial class AppHost
     }
 
     /// <summary>The resolution of the stream; null when the app changes nothing on this PC (offline).</summary>
-    internal PrimaryDisplayModule? StreamDisplay { get; init; }
+    internal PrimaryDisplayModule? StreamDisplay { get; }
 
     /// <summary>A game closed and the stream goes on (D-TELA-VOLTA-APOS-JOGO). Off the UI thread, and with no start, change or end
     /// of a stream next to it: the resolution can never be set again after the PC was put back (P2).</summary>
@@ -62,7 +61,7 @@ internal sealed partial class AppHost
     internal CurtainService CreateCurtain(ICurtainSurface surface, Action<Action> post, out IPlayniteNoticeSource notices)
     {
         var covers = new CurtainCoverStore(
-            CoverFolder(SettingsFile),
+            _paths.Covers,
             _diagnosticLog,
             cards: CardFolder(SettingsFile));
         notices = new FilePlayniteNoticeSource();
@@ -71,8 +70,8 @@ internal sealed partial class AppHost
             new WindowsWindowCoverage(),
             new WindowsCurtainWindows(),
             _gameWindows,
-            new WindowsProcessController(),
-            new WindowsGameProcessSearch(),
+            Piece<IProcessController>(),
+            Piece<IGameProcessSearch>(),
             GameTargets,
             Settings,
             notices,
@@ -81,9 +80,9 @@ internal sealed partial class AppHost
             _diagnosticLog,
             new WindowsGameWindowWatch(post),
             _playniteGame,
-            new LauncherIdentifier(new WindowsLauncherPrograms()),
+            new LauncherIdentifier(Piece<ILauncherPrograms>()),
             Live,
-            new WindowsEndSessionPlaynite().GateRunning,
+            _gate.GateRunning,
             _sessionCursor);
     }
 
@@ -97,18 +96,15 @@ internal sealed partial class AppHost
 
     /// <summary>The profile's own picture, when its card uses one and the file is still there.</summary>
     internal string? CardImage(ProfileCurtainSettings curtain) => curtain is { Kind: CurtainCardKind.Image, ImageFile: { } file }
-        ? new CurtainCoverStore(CoverFolder(SettingsFile), _diagnosticLog, cards: CardFolder(SettingsFile)).CardImage(file)
+        ? new CurtainCoverStore(_paths.Covers, _diagnosticLog, cards: CardFolder(SettingsFile)).CardImage(file)
         : null;
 
     /// <summary>Copies the picture chosen for a card into the app's folder and returns the copy's name; null when it
     /// cannot be used.</summary>
     internal string? ImportCardImage(string path) =>
-        new CurtainCoverStore(CoverFolder(SettingsFile), _diagnosticLog, cards: CardFolder(SettingsFile)).ImportCard(path);
+        new CurtainCoverStore(_paths.Covers, _diagnosticLog, cards: CardFolder(SettingsFile)).ImportCard(path);
 
     /// <summary>The user's own pictures for the profiles' cards: not a cache, never deleted by the app's limits.</summary>
     private static string CardFolder(string settingsFile) =>
         Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, OldDataHandover.CardsFolder);
-
-    private static string CoverFolder(string settingsFile) =>
-        Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cache", "capas");
 }

@@ -9,6 +9,7 @@ app can download for you from its own makers.
 |---|---|---|---|
 | [.NET runtime](https://github.com/dotnet/runtime) and [WPF](https://github.com/dotnet/wpf) | Running the app and its small programs; nothing to install apart | MIT ([notices of the runtime](https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT)) | .NET Foundation and Contributors |
 | [System.Diagnostics.EventLog](https://www.nuget.org/packages/System.Diagnostics.EventLog) | Reading Windows events for the diagnostic package | MIT | .NET Foundation and Contributors |
+| [Microsoft.Extensions.DependencyInjection](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection) | Putting the parts of the app together | MIT | .NET Foundation and Contributors |
 | [Velopack](https://github.com/velopack/velopack) | Installer and updates of the app | MIT | 2021 Caelan Sayler; 2024 Velopack Ltd. |
 | [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) | Icons of the screens | MIT | 2020 Microsoft Corporation |
 

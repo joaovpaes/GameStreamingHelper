@@ -12,7 +12,7 @@ public sealed class OneLiveSessionTests
 {
     [Fact]
     public void The_app_makes_a_single_owner_and_hands_it_to_everyone() =>
-        SourceCode.FilesThatMake<LiveSessionOwner>().ShouldBe(["AppHost.cs"]);
+        SourceCode.FilesThatMake<LiveSessionOwner>().ShouldBe(["AppServices.cs"]);
 
     /// <summary>What is on the screen is asked to the owner. The windows once asked one another, each through a function wired by
     /// hand when the app starts, and every new question needed one more (REF9d).</summary>

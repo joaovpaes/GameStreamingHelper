@@ -40,7 +40,7 @@ internal sealed partial class AppHost
     public static string DevicesPath { get; } = AppDataFolder.In("devices.json");
 
     /// <summary>The settings file this host reads and saves: the user's own, or a test folder's.</summary>
-    public string SettingsFile { get; private init; } = SettingsPath;
+    public string SettingsFile => _paths.Settings;
 
     /// <summary>
     /// Saves a settings change to settings.json and puts it into use: the pipe handler and
@@ -66,7 +66,7 @@ internal sealed partial class AppHost
 
             // Saved before it is used: a failed write must not leave the app running with
             // settings that the next start would not find.
-            await _settingsService.SaveAsync(SettingsFile, updated, cancellationToken).ConfigureAwait(false);
+            await Piece<SettingsService>().SaveAsync(SettingsFile, updated, cancellationToken).ConfigureAwait(false);
             Settings.Publish(updated);
 
             if (!string.Equals(previous.SunshineLogPath, updated.SunshineLogPath, StringComparison.Ordinal))

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using GameStreamingHelper.Application.Audio;
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Controller;
 using GameStreamingHelper.Application.Diagnostics;
@@ -13,7 +14,6 @@ using GameStreamingHelper.Domain.Monitoring;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Infrastructure.Audio;
-using GameStreamingHelper.Infrastructure.CloseGame;
 using GameStreamingHelper.Infrastructure.Launcher;
 using GameStreamingHelper.Infrastructure.Monitoring;
 using GameStreamingHelper.Infrastructure.Playnite;
@@ -78,8 +78,9 @@ internal sealed partial class AppHost
 
     /// <summary>The delayed close of the launchers the app opened (E24), also for a close left over from a run that
     /// ended before it was due.</summary>
-    private void StartSilentLaunchers(SilentLaunchersModule module)
+    private void StartSilentLaunchers()
     {
+        var module = Piece<SilentLaunchersModule>();
         var token = _stopping.Token;
         _silentLaunchersTask = SafeFire.RunLoopAsync(() => module.RunAsync(token), _diagnosticLog, "launcher", "close the launchers the app opened");
     }
@@ -141,13 +142,13 @@ internal sealed partial class AppHost
         _watcher = watcher;
         var closeGame = new CloseGameService(
             _gameWindows,
-            new WindowsProcessController(),
+            Piece<IProcessController>(),
             Settings,
             Status,
             Live,
             TimeProvider.System,
             _diagnosticLog,
-            new WindowsElevatedGameCloser(),
+            Piece<IElevatedGameCloser>(),
             LeavingGame);
         CloseGame = closeGame;
         closeGame.StuckSettled += (process, result) =>
@@ -237,6 +238,37 @@ internal sealed partial class AppHost
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // The app is shutting down.
+        }
+    }
+
+    /// <summary>Hears that Playnite opened a new sound session, to undo a mute this app left behind (Q4b).</summary>
+    private async Task StartAudioWatcherAsync()
+    {
+        var playniteAudio = Piece<PlayniteAudioModule>();
+        var audioWatcher = new PlayniteAudioSessionWatcher(() =>
+        {
+            // F-10: the log tells whether the event arrived (the recovery then logs what it did).
+            _diagnosticLog.Write(DiagnosticLevel.Info, "audio", DiagnosticEvents.AudioNewSession, "Nova sessão de áudio do Playnite.");
+            Fire(RecoverAsync(), "audio", "recover the sound of Playnite");
+        });
+
+        // Its own task, so an error does not go back to Windows, which is the one calling, and get lost.
+        async Task RecoverAsync() => await playniteAudio.RecoverAsync().ConfigureAwait(false);
+        int watchedDevices = await audioWatcher.StartAsync().ConfigureAwait(false);
+        _diagnosticLog.Write(
+            DiagnosticLevel.Info,
+            "audio",
+            DiagnosticEvents.AudioWatcherStarted,
+            watchedDevices > 0
+                ? $"Vigia do áudio do Playnite ligada em {watchedDevices} saída(s) de som."
+                : "Vigia do áudio do Playnite não iniciou (nenhuma saída de som ativa).");
+        if (watchedDevices > 0)
+        {
+            _audioWatcher = audioWatcher;
+        }
+        else
+        {
+            audioWatcher.Dispose();
         }
     }
 
@@ -338,12 +370,11 @@ internal sealed partial class AppHost
         }
 
         _desktopMode?.Dispose();
-        await _pipeServer.DisposeAsync().ConfigureAwait(false);
-        _handler.Dispose();
-        Devices.Dispose();
+
+        // The last piece made is the first to go: the channel, before what it calls.
+        await _services.DisposeAsync().ConfigureAwait(false);
         _updateGate.Dispose();
         Health?.Dispose();
-        Pause.Dispose();
         _audioWatcher?.Dispose();
         _rescueWatch?.Dispose();
         _stopping.Dispose();
