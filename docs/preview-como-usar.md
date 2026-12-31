@@ -161,7 +161,7 @@ Moonlight e do Sunshine tem capacidades diferentes. Espere **configurar e testar
 - **No próprio Sunshine:** só se a imagem ou o som não ficarem bons.
 
 Automatizar o ajuste por jogo está **fora do escopo, por decisão do projeto**. O Game Streaming Helper entrega os controles
-(um perfil por aparelho e um overlay para mudar do sofá) e um guia: [Guia de ajuste](https://github.com/joaovpaes/GameStreamingHelper/blob/main/docs/ajuste-por-jogo.md).
+(um perfil por aparelho e um overlay para mudar do sofá) e um guia: [Guia de ajuste](https://github.com/joaovpaes/GameStreamingHelper/wiki/Ajuste-por-jogo).
 
 **Um exemplo real (o setup do autor).** Um PC com monitor QHD 180 Hz com HDR (FPS travado em 171 no RTSS, jogos no
 máximo e com geração de quadros quando existe) transmitido para uma TV 4K 60 Hz pelo Moonlight no Xbox (4K 60 Hz,
@@ -322,7 +322,7 @@ O assistente junta num lugar só o que a tela Saúde conserta item por item. Nad
 4. Em **Verificar**, clique em **Testar**: a tela principal muda para 1280 × 720 por 10 segundos e volta sozinha, como numa transmissão. Deu certo se você viu a
    troca; clique em **Sim, mudou**. O teste é opcional.
 5. A conclusão diz se falta algo que só você pode fazer, e se atualiza quando você volta para ela. Dali também saem o tema Solaris (opcional) e o
-   [guia do Playnite](https://github.com/joaovpaes/GameStreamingHelper/blob/main/docs/guia-playnite.md): bibliotecas, capas, controle e extensões.
+   [guia do Playnite](https://github.com/joaovpaes/GameStreamingHelper/wiki/Guia-do-Playnite): bibliotecas, capas, controle e extensões.
 
 O assistente também abre sozinho uma vez, na primeira vez que a janela do app aparece com a opção marcada.
 

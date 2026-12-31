@@ -150,7 +150,7 @@ public sealed class ProfilesPageTests : IDisposable
 
             seen.IsDrawn.ShouldBeTrue();
             seen.Title.ShouldBe("A profile changes the PC, not the game");
-            environment.Calls.ShouldBe(["OpenLink " + MainWindow.TuningGuide.AbsoluteUri]);
+            environment.Calls.ShouldBe(["OpenLink https://github.com/joaovpaes/GameStreamingHelper/wiki/Per-game-tuning"]);
         }
         finally
         {

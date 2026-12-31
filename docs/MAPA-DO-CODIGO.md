@@ -199,8 +199,8 @@ transmissão (P3)
   `A/Setup/PcSetupRequest.cs`: o lado do app; `A/Setup/TogetherInstaller.cs`: a instalação que leva junto o ajuste do Sunshine
 - O limite declarado (ADR 0052) fica em `GuideCallout`, no Detectar e na Conclusão; nas telas Geral e Perfis, no `App/MainWindow.xaml`; no aparelho
   novo, na resposta de quem cria o perfil dele (`App/MainWindow.Profiles.cs` e `A/Overlay/OverlayProfileSaving.cs`; `App.T/Rendering/NewDeviceTests.cs`)
-- A Conclusão confere o PC de novo quando a janela volta à frente (`SetupAssistant.LookAgainAsync`) e leva ao `docs/guia-playnite.md`; os endereços ficam em
-  `App/MainWindow.xaml.cs`. Mudou um menu do Playnite: conferir o guia
+- A Conclusão confere o PC de novo quando a janela volta à frente (`SetupAssistant.LookAgainAsync`) e leva ao `docs/guia-playnite.md`, pela página dele na wiki; o nome da
+  página de cada idioma fica nos textos do app (`Guide.*.Page`) e o endereço é montado no `WikiPage` do `App/RowParts.cs`. Mudou um menu do Playnite: conferir o guia
 - `App/AssistantWindow.xaml(.cs)` só desenha. Peças comuns com os cartões: `App/RowParts.cs`, `App/SunshineChangeRow.cs`, `App/HealthLook.cs`, `App/LoadingRing.cs` (o anel de "procurando", também na Saúde e no Resgate)
 
 **Testes:** `A.T/Setup/`, `El.T/Setup/`, `App.T/Rendering/AssistantWindowTests.cs`; `I.T/Setup/PcSetupTrialTests.cs` instala e configura de verdade numa

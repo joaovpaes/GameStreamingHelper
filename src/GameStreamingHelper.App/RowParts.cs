@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using GameStreamingHelper.Domain;
 using GameStreamingHelper.Protocol;
 
 namespace GameStreamingHelper.App;
@@ -14,6 +15,11 @@ internal static class RowParts
 {
     /// <summary>The UI string, or its own key when it is missing.</summary>
     public static string Words(this FrameworkElement owner, string key) => owner.TryFindResource(key) as string ?? key;
+
+    /// <summary>A page of the wiki, which has one per language (E36).</summary>
+    /// <param name="owner">Where the strings are looked up.</param>
+    /// <param name="key">The UI string with the name of the page.</param>
+    public static Uri WikiPage(this FrameworkElement owner, string key) => new(ProductName.RepositoryUrl + "/wiki/" + owner.Words(key));
 
     public static Thickness Space(this FrameworkElement owner, string key) => (Thickness)owner.FindResource(key);
 
