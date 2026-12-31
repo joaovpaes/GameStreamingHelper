@@ -1,0 +1,50 @@
+---
+name: Wiki sync
+
+# E36 (ADR 0036): the wiki is generated from docs/wiki, so there is a single source. The pages are checked in every pull
+# request by tools/test_gerar_wiki.py (CI, job "rapido"); here they are only published.
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/wiki/**
+      - docs/ajuste-por-jogo.md
+      - docs/guia-playnite.md
+      - tools/gerar_wiki.py
+      - scripts/ci-wiki-sync.sh
+      - .github/workflows/wiki-sync.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # the only permission that reaches the wiki; nothing here pushes to the repository itself
+    defaults:
+      run:
+        shell: bash # with pipefail: a failure before "| tee" fails the job
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Generate the pages
+        run: python3 tools/gerar_wiki.py "$RUNNER_TEMP/wiki-pages" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          bash scripts/ci-wiki-sync.sh "$RUNNER_TEMP/wiki-pages" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.wiki.git" |
+            tee -a "$GITHUB_STEP_SUMMARY"

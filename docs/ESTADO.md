@@ -2,7 +2,7 @@
 Última atualização: 2026-12-31 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E36** (wiki). A E54 espera a validação com usuários; a E55, o teste do monitor pelo João
+- **Próximo: E36** (wiki): falta a E36b. A E54 espera a validação com usuários; a E55, o teste do monitor pelo João
 - **E53 pronta** (`docs/plano/e53-resultado.md`): dá para importar, por tradução. #717 a #720 provados no Xbox
 - **E7, E20 e E26 prontas** (ADR 0023); E26 desligada, testada
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. Testado em 2026-12-30
