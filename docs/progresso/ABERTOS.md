@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 20**
+**Em aberto: 19**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -24,6 +24,5 @@ cada ID; a história inteira está no log.
 | CI-RTSS-SERVIDOR-FORA | 2026-12-29 | 2026-12-30 | 2 | Instabilidade que vai e volta: o servidor do RTSS (ftp.nluug.nl) voltou em 2026-12-30, mas o Joao percebeu que ele cai de vez em quando. Fica aberto de proposito: se a CI falhar so nesse download, na… | HTTP 200 em 2026-12-30 21:27 UTC, 17998383 bytes |
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-29 | 2026-12-29 | 1 | Menor, so da conferencia no PC. Voltou 1 vez, agora nos testes da Infrastructure: 501 de 501, mas um nome sumiu (WindowsElevatedCloseSetupTests.Remover_sem_o_auxiliar_falha_sem_pedir_UAC). Sozinho el… | conferencia local do ramo feat/e40-new-device, 2026-12-29 |
 | CI-INSTALADOR-POR-CIMA | 2026-12-30 | 2026-12-30 | 1 | No PR #696, que nao mexe no instalador, a versao seguinte instalada por cima, com o app aberto, saiu com codigo 1 em 4 s. O motivo so fica no log do proprio instalador, que o script nao guardava; ago… | run 52731005055 |
-| D-JOGO-ERRADO-NA-ABERTURA | 2026-12-30 | 2026-12-31 | 2 | REPETIU no Xbox em 2026-12-31 (Joao pediu a correcao): em 2 aberturas do mesmo jogo o alvo foi o programa intermediario que o abre, e nao o jogo que estava na frente. Efeitos: a cortina de inicio nao… | app.log 2026-12-31: 00:04:39 abertura, 00:05:23.817 pause#3003 tree, 00:05:39.374 curtain#6303, 00:… |
-| D-CORTINA-AVISO-CEDO-NA-CONEXAO | 2026-12-31 | 2026-12-31 | 1 | Joao, Xbox, 2026-12-31: ao abrir a transmissao, o aviso Esta demorando mais que o normal aparece pouco antes de o Playnite abrir; quer mais tempo, so nessa abertura. O aviso entra aos 15 s. Medido no… | curtain#6310 (Connect): 2026-12-29 09:18:58 e 21:43:10, 2026-12-30 00:23:26 e 21:02:16; CurtainTimi… |
-| D-OVERLAY-ATALHOS-SEM-ROLAGEM | 2026-12-31 | 2026-12-31 | 1 | Joao, Xbox, 2026-12-31: com muitos atalhos (17 na configuracao dele) a lista passa do fim do painel do overlay e nao rola; os ultimos nao aparecem. A aba Janelas ja resolve isso mostrando 8 linhas em… | OverlayWindow.Shortcuts.cs (RenderShortcuts) x OverlayWindow.Windows.cs (WindowRowsShown) |
+| CI-RESGATE-PROCESSO-RAPIDO | 2026-12-31 | 2026-12-31 | 1 | WindowsRescueProgram.Start: o programa criado pode terminar antes de Process.GetProcessById, que falha com ArgumentException. Visto 1 vez na conferencia local com o PC ocupado; 5 de 5 passaram sozinh… | WindowsRescueProgramTests.The_answer_of_the_rescue_is_its_exit_code, 2026-12-31 |
+| D-CORTINA-COM-OVERLAY-ABERTO | 2026-12-31 | 2026-12-31 | 1 | corrigido no codigo: jogo congelado pelo overlay nao abre mais a cortina; os 3 s de espera contam de quando o overlay solta o jogo (ADR 0034). Fecha quando o Joao provar no Xbox | CurtainHeldGameTests |

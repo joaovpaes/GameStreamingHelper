@@ -83,7 +83,8 @@ internal sealed partial class AppHost
             new LauncherIdentifier(Piece<ILauncherPrograms>()),
             Live,
             _gate.GateRunning,
-            _sessionCursor);
+            _sessionCursor,
+            () => Pause.FrozenProcess);
     }
 
     /// <summary>The "waiting for the controller" card's rules (I33), over the real controllers.</summary>

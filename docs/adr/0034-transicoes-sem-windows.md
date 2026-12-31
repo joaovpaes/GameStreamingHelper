@@ -240,6 +240,18 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   cortina entra como antes. O prazo existe por causa do jogo que trava ao sair, que continua coberto e com a pergunta de encerrar (CE1).
 - **Registro:** `curtain#6307` "the game does not answer yet; in front: dwm" e "the game answers again".
 
+### Adendo D-CORTINA-COM-OVERLAY-ABERTO (jogo congelado pelo overlay, 2026-12-31)
+- **Problema (`app.log` de 2026-12-31, 4 de 4 aberturas longas):** com o overlay aberto, 5 a 14 s depois de o jogo ser congelado, a cortina "jogo parou"
+  aparecia por cima, e o app ainda oferecia encerrar o jogo. Ao fechar o overlay, tudo voltava.
+- **Causa:** a mesma janela escondida pelo Windows do adendo anterior, mas com o **overlay** à frente, não a cópia do `dwm`; a proteção só olhava a cópia.
+- **Decisão:** um jogo congelado pelo app não consegue esconder nem fechar a própria janela. Enquanto `GamePauseService.FrozenProcess` for o jogo vigiado,
+  a janela que some não conclui nada, esteja quem estiver à frente. Os 3 s de `FrozenGameGrace` contam a partir da hora em que o overlay solta o jogo.
+  Nesse prazo basta a janela dele voltar a aparecer, mesmo atrás de outra; o Playnite à frente e um segundo aviso não decidem. Não voltou: a cortina entra.
+- **Playnite:** é congelado junto com o jogo; a janela dele que some nessa hora também não é a pessoa saindo.
+- **Efeito aceito:** jogo encerrado à força com o overlay aberto ganha a cortina só depois de o overlay fechar.
+- **Não explicado:** em outras noites o mesmo congelamento longo não trouxe a cortina. A regra nova não depende do motivo.
+- **Registro:** `curtain#6307` "the overlay holds the game: its window is hidden until it is let go" e "the game answers again".
+
 ### Adendo D-CORTINA-FECHAR-DEMORADO (jogo que demora a sair, 2026-12-16, decisão do autor: opção A)
 - **Problema (`app.log` de 2026-12-16):** o Khazan sai cerca de 30 s depois do pedido; a cortina de fechar saía aos 5 s
   ("o jogo não fechou") e voltava como "jogo parou", já com o Playnite à vista.

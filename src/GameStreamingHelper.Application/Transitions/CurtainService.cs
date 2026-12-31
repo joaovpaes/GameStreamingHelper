@@ -56,6 +56,8 @@ public sealed partial class CurtainService
     private readonly IPlayniteGameReader _playniteGame;
     private readonly LiveSessionOwner _live;
     private readonly Func<bool>? _gateRunning;
+    private readonly Func<ProcessIdentity?>? _heldGame;
+    private readonly IGameWindowController _windows;
     private readonly ICurrentSettingsProvider _settings;
     private readonly CurtainNotices _notices;
     private readonly CurtainForeground _foreground;
@@ -85,7 +87,8 @@ public sealed partial class CurtainService
         LauncherIdentifier launchers,
         LiveSessionOwner live,
         Func<bool>? gateRunning = null,
-        SessionCursor? cursor = null)
+        SessionCursor? cursor = null,
+        Func<ProcessIdentity?>? heldGame = null)
     {
         _surface = surface;
         _processes = processes;
@@ -96,6 +99,8 @@ public sealed partial class CurtainService
         _playniteGame = playniteGame;
         _live = live;
         _gateRunning = gateRunning;
+        _heldGame = heldGame;
+        _windows = windows;
         _notices = new CurtainNotices(notices, time, live, log);
         _watches = new CurtainWatches(gameWatch, live, GameWindowGone, PlayniteWindowGone);
         _foreground = new CurtainForeground(windows, coverage, search, targets, launchers, settings, time, live, _watches, CurtainTimings.Default);
@@ -503,12 +508,12 @@ public sealed partial class CurtainService
     }
 
     /// <summary>Playnite's window went. With no game open and the gate there, that is the end of the stream, some seconds
-    /// away. Ending the session from the overlay already has its curtain.</summary>
+    /// away. Ending the session from the overlay already has its curtain, and a Playnite held with the game did not leave.</summary>
     private void PlayniteWindowGone()
     {
         LiveSession known = _live.Current;
         if (!Streaming || !On || known.Ending is not null || known.Game.FollowedByPlaynite == true || known.WatchedGame() is not null
-            || _gateRunning?.Invoke() != true)
+            || _heldGame?.Invoke() is not null || _gateRunning?.Invoke() != true)
         {
             return;
         }
@@ -528,8 +533,19 @@ public sealed partial class CurtainService
             return;
         }
 
+        if (IsHeld(game))
+        {
+            if (!_watches.GameWasHeld)
+            {
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameGone, "the overlay holds the game: its window is hidden until it is let go");
+            }
+
+            _watches.GameIsSilent(_time.GetUtcNow(), held: true);
+            return;
+        }
+
         ForegroundWindow seen = _foreground.Read();
-        if (seen.Process?.Id == game.Process.Id)
+        if (seen.Process?.Id == game.Process.Id || _watches.GameWasHeld)
         {
             return;
         }
@@ -549,17 +565,30 @@ public sealed partial class CurtainService
     /// all (D-CORTINA-PISCA-APOS-AJUSTE).</summary>
     private void LookForSilentGame(DateTimeOffset since)
     {
+        LiveGameWindow? watched = _live.Current.WatchedGame();
+        if (watched is not null && IsHeld(watched))
+        {
+            _watches.GameIsSilent(_time.GetUtcNow(), held: true);
+            return;
+        }
+
+        // Let go by the overlay: the game may come back behind another window, and Playnite in front says nothing yet.
+        bool wasHeld = _watches.GameWasHeld;
         ForegroundWindow seen = _foreground.Read();
-        if (_live.Current.WatchedGame() is not { } game || seen.Process?.Id == game.Process.Id)
+        if (watched is not { } game || seen.Process?.Id == game.Process.Id || (wasHeld && _windows.HasShownWindow(game.Process)))
         {
             _watches.GameAnswers();
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameGone, "the game answers again");
         }
-        else if (_foreground.IsPlaynite(seen) || _time.GetUtcNow() - since >= FrozenGameGrace)
+        else if ((!wasHeld && _foreground.IsPlaynite(seen)) || _time.GetUtcNow() - since >= FrozenGameGrace)
         {
             GameLeft(game, seen);
         }
     }
+
+    /// <summary>Whether the overlay keeps this game frozen. Such a game can neither hide nor close its window: Windows hides it
+    /// after some seconds without an answer, whatever is in front (D-CORTINA-COM-OVERLAY-ABERTO).</summary>
+    private bool IsHeld(LiveGameWindow game) => _heldGame?.Invoke()?.Id == game.Process.Id;
 
     private void GameLeft(LiveGameWindow game, ForegroundWindow seen)
     {
