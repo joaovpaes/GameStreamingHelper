@@ -132,6 +132,8 @@ public enum CurtainActions
 /// <param name="ConfirmReads">Readings in a row with the target in front before the curtain leaves.</param>
 /// <param name="Exit">How long before the way out shows up; null while its switch is off (CE2). Of 1303 curtains measured, 60
 /// lasted longer.</param>
+/// <param name="ConnectExit">The same while connecting, when Playnite may be opening from nothing. Of 132 measured, 5 took longer than
+/// <paramref name="Exit"/> and the slowest took 18.1 s.</param>
 /// <param name="AfterStore">The most a start waits for the game once the store the person went to see left the front; null for a
 /// whole limit again, while that switch is off. Of 401 starts measured, 1 took longer than this from its beginning.</param>
 /// <param name="StreamStays">How long the stream has to end once everything is closed, before the curtain says it did not; null while
@@ -157,7 +159,8 @@ public sealed record CurtainTimings(
     int ConfirmReads,
     TimeSpan? Exit = null,
     TimeSpan? AfterStore = null,
-    TimeSpan? StreamStays = null)
+    TimeSpan? StreamStays = null,
+    TimeSpan? ConnectExit = null)
 {
     /// <summary>The value of <see cref="StreamStays"/>. Of 12 endings measured, the 11 that went well took up to 0.2 s.</summary>
     public static TimeSpan StreamStaysFor { get; } = TimeSpan.FromSeconds(15);
@@ -184,6 +187,7 @@ public sealed record CurtainTimings(
     public static CurtainTimings WithExit { get; } = Default with
     {
         Exit = TimeSpan.FromSeconds(15),
+        ConnectExit = TimeSpan.FromSeconds(25),
         LauncherQuiet = TimeSpan.FromSeconds(15),
         AfterStore = TimeSpan.FromSeconds(30),
     };

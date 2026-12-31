@@ -376,6 +376,13 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   dele, sem cortina, e a janela dele não é vigiada. "Ver a tela" pode mostrar o Windows: a pessoa escolheu.
 - **PRs:** CE2a (itens 5 e 6), CE2b (itens 1, 2 e 4) e CE2c (item 3).
 
+### Ajuste D-CORTINA-AVISO-CEDO-NA-CONEXAO (saída mais tarde ao conectar, 2026-12-31, pedido do autor)
+- **Problema:** ao abrir a transmissão, "Está demorando mais que o normal" aparecia pouco antes de o Playnite abrir.
+- **Medido (`app.log` guardados até 2026-12-31):** 132 aberturas que terminaram no Playnite: mediana 7,3 s, mais lenta 18,1 s. Cinco passaram de 15 s; em
+  quatro o aviso apareceu, e o Playnite veio até 3,1 s depois.
+- **Ajuste:** só na cortina de conectar, a saída aparece aos **25 s** (`CurtainTimings.ConnectExit`). As outras não mudam, e o limite segue em 60 s.
+- **Custo aceito:** se o Playnite não abrir, a pessoa espera 10 s a mais pela saída.
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;

@@ -144,7 +144,9 @@ public sealed class CurtainExitTests : CurtainServiceTest
     {
         Connect();
         _env.Focus(_env.Start(301, "setup", _start));
-        Wait(15);
+        Wait(24.75);
+        _view!.Exit.ShouldBeNull("Playnite may still be opening");
+        Wait(0.25);
         _view!.Exit.ShouldBe(CurtainExit.SeeScreen);
         _env.Calls.Clear();
 
@@ -162,7 +164,7 @@ public sealed class CurtainExitTests : CurtainServiceTest
     public void The_profile_applied_after_that_does_not_bring_the_curtain_back()
     {
         Connect();
-        Wait(15);
+        Wait(25);
         Press(GamepadButtons.B);
         _screen.Clear();
 

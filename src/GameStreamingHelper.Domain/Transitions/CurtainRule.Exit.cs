@@ -60,7 +60,8 @@ public static partial class CurtainRule
     /// <summary>Going back to Playnite is already the way out, and its limit is as short as this wait.</summary>
     private static DateTimeOffset? ExitTime(CurtainKind kind, DateTimeOffset now, CurtainTimings timings) => kind switch
     {
-        CurtainKind.Connect or CurtainKind.Launch or CurtainKind.GameEnded => now + timings.Exit,
+        CurtainKind.Connect => now + timings.ConnectExit,
+        CurtainKind.Launch or CurtainKind.GameEnded => now + timings.Exit,
         CurtainKind.Close => now + timings.Exit + _afterTheGameQuestion,
         _ => null,
     };
