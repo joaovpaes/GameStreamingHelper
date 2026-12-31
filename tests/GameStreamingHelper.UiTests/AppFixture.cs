@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Definitions;
 using FlaUI.UIA3;
 using Xunit;
 
@@ -122,6 +123,43 @@ public sealed partial class AppFixture : IAsyncLifetime
         while (DateTime.UtcNow < deadline);
 
         return null;
+    }
+
+    /// <summary>The window of the app, other than the main one, that has the element with this automation id: Windows shows a
+    /// window that belongs to another one inside it.</summary>
+    public Window WindowWith(string automationId, int seconds = 30)
+    {
+        AutomationElement? found = null;
+        Until(
+            () => (found = Main!.FindFirstDescendant(cf => cf.ByAutomationId(automationId))
+                ?? _app!.GetAllTopLevelWindows(_automation!).Select(window => window.FindFirstDescendant(cf => cf.ByAutomationId(automationId))).FirstOrDefault(element => element is not null))
+                is not null,
+            seconds);
+        var walker = _automation!.TreeWalkerFactory.GetControlViewWalker();
+        var element = found ?? throw new InvalidOperationException($"No window with the id '{automationId}'.");
+        while (element.ControlType != ControlType.Window)
+        {
+            element = walker.GetParent(element) ?? throw new InvalidOperationException($"'{automationId}' is in no window.");
+        }
+
+        return element.AsWindow();
+    }
+
+    /// <summary>Waits for what the app does off the thread of the window; false when the time is over.</summary>
+    public static bool Until(Func<bool> condition, int seconds = 30)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(seconds);
+        while (!condition())
+        {
+            if (DateTime.UtcNow >= deadline)
+            {
+                return false;
+            }
+
+            Thread.Sleep(100);
+        }
+
+        return true;
     }
 
     /// <summary>Deletes the profile with this name through the editor and answers the app's own
