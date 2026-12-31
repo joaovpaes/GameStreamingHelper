@@ -48,6 +48,32 @@ public sealed class ShortcutsPageTests : IDisposable
         }
     }
 
+    // E7 (M34): the app takes "ctrl" from a settings.json edited by hand, but the editor showed no key ticked and saving lost them.
+    [Fact]
+    public async Task The_editor_shows_the_keys_however_the_file_spells_them()
+    {
+        var settings = AppSettings.CreateDefault();
+        var shortcut = new KeyShortcut { Id = "typed", Name = "Typed", Keys = ["ctrl", "SHIFT", "f4"] };
+        var host = await AppHost.StartOfflineAsync(settings with { Shortcuts = settings.Shortcuts with { Items = [shortcut] } }, _folder);
+        try
+        {
+            var seen = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Shortcuts");
+                ((Panel)content.FindName("ShortcutsList")).Children.OfType<Button>().Single().RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                bool Ticked(string box) => ((System.Windows.Controls.CheckBox)content.FindName(box)).IsChecked == true;
+                return (Ticked("ShortcutCtrlBox"), Ticked("ShortcutAltBox"), Ticked("ShortcutShiftBox"), Ticked("ShortcutWinBox"),
+                    ((System.Windows.Controls.ComboBox)content.FindName("ShortcutKeyBox")).SelectedItem as string);
+            });
+
+            seen.ShouldBe((true, false, true, false, "F4"));
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
     [Fact]
     public async Task A_new_shortcut_has_nothing_to_move_or_delete()
     {

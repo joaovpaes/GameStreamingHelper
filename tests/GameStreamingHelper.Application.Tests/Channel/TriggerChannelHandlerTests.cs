@@ -171,6 +171,27 @@ public class TriggerChannelHandlerTests
         response.Error.ShouldNotBeNullOrEmpty();
     }
 
+    // E7: the answer had already gone out as a timeout, so the reason of the failure was read by nobody.
+    [Fact]
+    public async Task Falha_inesperada_depois_do_timeout_deixa_o_motivo_no_log()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var gated = new GatedApplyModule();
+        var log = new ListDiagnosticLog();
+        var profile = TestProfiles.FollowClient();
+        using var handler = new TriggerChannelHandler(
+            new SessionOrchestrator([gated], new FakeSessionSnapshotStore(), new FakeBootIdentityProvider()),
+            new FakeCurrentSettingsProvider(Settings(defaultProfileId: profile.Id, profile)),
+            log);
+        handler.SessionApplyFinished += _ => throw new InvalidOperationException("broken");
+
+        (await handler.HandleAsync(StartRequest(waitMs: 10), cancellationToken)).State.ShouldBe(ChannelState.Timeout);
+        gated.Release();
+
+        await log.WaitForAsync(DiagnosticLevel.Error, "request failed").WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+        log.Lines(DiagnosticEvents.RequestFailed).ShouldBe(["request failed: op 'session-start', InvalidOperationException: broken"]);
+    }
+
     [Fact]
     public async Task SessionStart_estourando_o_waitMs_responde_timeout_mas_o_trabalho_real_continua()
     {

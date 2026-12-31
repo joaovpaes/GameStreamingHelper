@@ -22,6 +22,7 @@ internal static class StreamStop
         }
         catch (Exception) when (streamCame && !cancellationToken.IsCancellationRequested)
         {
+            // Of any kind: work cut in the middle ends in its own way, and the caller hears that a stream stopped it.
             return false;
         }
         finally
