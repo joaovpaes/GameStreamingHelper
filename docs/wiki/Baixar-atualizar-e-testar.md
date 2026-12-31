@@ -31,7 +31,7 @@ Faça sem transmissão no ar. Suas configurações e seus perfis ficam.
 **Com o instalador (a partir da 0.3):** baixe e abra o `Setup.exe` da versão nova. Para ser avisado quando sair uma versão estável, ligue **Avisar quando
 sair uma versão nova do app** na tela **Geral**, em **Recursos em teste**. O app só baixa e instala quando você clica.
 
-### Vindo do SunshineHelper
+### Vindo do nome antigo, SunshineHelper
 
 SunshineHelper é o nome antigo deste app, usado até a `v0.2.0-rc.1`. Vir dele pede alguns passos a mais, uma vez só: eles estão nas
 [notas da `v0.2.0`](../releases/v0.2.0.md#como-atualizar).

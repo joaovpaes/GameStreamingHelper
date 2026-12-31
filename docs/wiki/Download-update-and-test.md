@@ -31,7 +31,7 @@ Do it with no stream on. Your settings and profiles stay.
 **With the installer (from 0.3):** download and open the `Setup.exe` of the new version. To be told when a stable version is out, turn on **Tell me when
 a new version of the app is out** on the **General** screen, under **Features in testing**. The app only downloads and installs when you click.
 
-### Coming from SunshineHelper
+### Coming from the old name, SunshineHelper
 
 SunshineHelper is the old name of this app, used until `v0.2.0-rc.1`. Coming from it takes a few more steps, once: they are in the
 [notes of `v0.2.0`](../releases/v0.2.0.md#how-to-update).
