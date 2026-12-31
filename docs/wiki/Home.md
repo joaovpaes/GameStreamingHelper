@@ -11,6 +11,9 @@ It is free and open source, and it does not change Sunshine or Moonlight.
 | You want to | Read |
 |---|---|
 | Put it on the PC and make the first stream | [Install and first steps](Install-and-first-steps.md) |
+| Set up each device and use the menu on the controller | [Profiles and overlay](Profiles-and-overlay.md) |
+| Choose a version, update or go back | [Download, update and test](Download-update-and-test.md) |
+| Know what happens in a power cut or a crash | [If the PC shuts down](If-the-PC-shuts-down.md) |
 | Get a game to look and run well on your device | [Per-game tuning](../ajuste-por-jogo.md) |
 | Bring your libraries, covers and a theme to Playnite | [Playnite guide](../guia-playnite.md) |
 

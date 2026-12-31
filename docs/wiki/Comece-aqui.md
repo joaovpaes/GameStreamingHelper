@@ -11,6 +11,9 @@ Ele é gratuito, de código aberto, e não altera o Sunshine nem o Moonlight.
 | Você quer | Leia |
 |---|---|
 | Pôr o app no PC e fazer a primeira transmissão | [Instalar e primeiros passos](Instalar-e-primeiros-passos.md) |
+| Configurar cada aparelho e usar o menu do controle | [Perfis e overlay](Perfis-e-overlay.md) |
+| Escolher uma versão, atualizar ou voltar | [Baixar, atualizar e testar](Baixar-atualizar-e-testar.md) |
+| Saber o que acontece numa queda de energia ou travamento | [Se o PC desligar](Se-o-PC-desligar.md) |
 | Deixar um jogo bonito e fluido no seu aparelho | [Ajuste por jogo](../ajuste-por-jogo.md) |
 | Levar suas bibliotecas, capas e um tema ao Playnite | [Guia do Playnite](../guia-playnite.md) |
 
