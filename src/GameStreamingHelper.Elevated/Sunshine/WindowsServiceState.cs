@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace GameStreamingHelper.Elevated.Sunshine;
 
@@ -20,39 +21,33 @@ internal static partial class WindowsServiceState
     /// <summary>Null when there is no such service, or it cannot be asked about.</summary>
     public static ServiceState? Of(string service)
     {
-        nint manager = OpenSCManager(null, null, Connect);
-        if (manager == 0)
+        using ServiceHandle manager = OpenSCManager(null, null, Connect);
+        if (manager.IsInvalid)
         {
             return null;
         }
 
-        nint handle = OpenService(manager, service, QueryStatus);
-        try
-        {
-            return handle != 0 && QueryServiceStatus(handle, out var status) != 0 ? (ServiceState)status.CurrentState : null;
-        }
-        finally
-        {
-            if (handle != 0)
-            {
-                _ = CloseServiceHandle(handle);
-            }
-
-            _ = CloseServiceHandle(manager);
-        }
+        using ServiceHandle handle = OpenService(manager, service, QueryStatus);
+        return !handle.IsInvalid && QueryServiceStatus(handle, out var status) != 0 ? (ServiceState)status.CurrentState : null;
     }
 
     [LibraryImport("advapi32.dll", EntryPoint = "OpenSCManagerW", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial nint OpenSCManager(string? machine, string? database, uint access);
+    private static partial ServiceHandle OpenSCManager(string? machine, string? database, uint access);
 
     [LibraryImport("advapi32.dll", EntryPoint = "OpenServiceW", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial nint OpenService(nint manager, string name, uint access);
+    private static partial ServiceHandle OpenService(ServiceHandle manager, string name, uint access);
 
     [LibraryImport("advapi32.dll")]
-    private static partial int QueryServiceStatus(nint service, out ServiceStatus status);
+    private static partial int QueryServiceStatus(ServiceHandle service, out ServiceStatus status);
 
     [LibraryImport("advapi32.dll")]
     private static partial int CloseServiceHandle(nint handle);
+
+    /// <summary>The service manager, or a service: Windows closes both with a call of their own.</summary>
+    private sealed class ServiceHandle() : SafeHandleZeroOrMinusOneIsInvalid(ownsHandle: true)
+    {
+        protected override bool ReleaseHandle() => CloseServiceHandle(handle) != 0;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct ServiceStatus
