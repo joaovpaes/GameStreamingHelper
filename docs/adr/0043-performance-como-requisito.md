@@ -83,6 +83,22 @@ e continua em 120 MB (`PerfBudget.IdleMemoryMb`). Com 350 MB ele deixaria passar
 **Limites:** falta a leitura depois de um dia de uso com transmissões. O pico de 342 MB durante o teste fica perto do
 limite, mas o limite vale para o app parado.
 
+## Adendo 5 (2026-12-30, dentro da E7 autorizada pelo autor): a sobra de uma transmissão volta para o Windows
+
+**Problema:** o .NET só limpa a memória quando precisa de espaço, e o app parado nunca precisa. O que a transmissão usou (imagens do
+jogo congelado, janelas fechadas) ficava preso até a seguinte. Com as janelas reais, numa tela invisível: 268 MB depois de 8
+aberturas do overlay e 273 MB depois de 24. Não cresce a cada abertura, mas também não volta.
+
+**Decisão:** um minuto depois do fim da transmissão, uma vez só, o app faz a limpeza completa e devolve a memória (`SpareMemory`). Com
+transmissão no ar, não faz nada. O registro ganha uma linha (`perf#9011`) com a memória antes e depois.
+
+**Medido:** de 235 para 174 a 182 MB, em 8 a 24 ms; a abertura seguinte do overlay não ficou mais lenta (números em
+`docs/desempenho/linha-de-base.md`).
+
+**O que não muda:** o limite de 350 MB. Quem o revê é o autor, agora com o número do app real em cada transmissão.
+
+**Descartado:** pedir ao Windows que encolha o conjunto de trabalho. O número cai, mas a memória continua ocupada.
+
 ## Alternativas consideradas
 
 - **Medir só quando alguém reclamar:** o custo aparece tarde e é difícil de atribuir.

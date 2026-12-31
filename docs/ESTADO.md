@@ -2,10 +2,9 @@
 Última atualização: 2026-12-30 · estável `v0.2.0` · nenhuma candidata aberta
 
 ## Agora
-- **Próximo: E7f**
-- **E26 pronta** (ADR 0023), desligada. **Testada pelo João** (Fire TV, 2026-12-30): ok
-- **E20 pronta**: visual **aprovado**
-- **Cortina que piscava ao fechar o overlay: corrigida** (#703) e provada no Xbox
+- **Próximo: E53**
+- **E7 pronta**: limpeza interna; memória devolvida 1 min após a transmissão (`perf#9011`)
+- **E20 e E26 prontas** (ADR 0023); E26 desligada. **Testada pelo João** (Fire TV, 2026-12-30): ok
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. **Testado** em 2026-12-30
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado pelo João** em 2026-12-29: ok

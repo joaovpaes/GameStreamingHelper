@@ -103,6 +103,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         // E25c: only reads Windows' rule and writes it in the log (P8: detecting never changes).
         _handler.SessionStartApplied += Piece<GameDoNotDisturbReport>().Write;
         _handler.SessionEndAnswered += costSampler.Stop;
+        _handler.SessionEndAnswered += Piece<SpareMemory>().StreamEnded;
 
         // T1: the session report, written off the channel's thread so the end of a session never waits for it.
         _handler.SessionEndAnswered += () => Fire(Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath)), "diagnostics", "write the session report");
