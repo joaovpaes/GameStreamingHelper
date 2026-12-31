@@ -1,11 +1,11 @@
 # Estado do projeto
-Última atualização: 2026-12-31 · estável `v0.2.0` · nenhuma candidata aberta
+Última atualização: 2026-12-31 · estável `v0.2.0` · preview `v0.3.0-preview.1` a publicar
 
 ## Agora
-- **Próximo: a primeira preview da 0.3** (só com "pode publicar"). A E54 espera a validação com usuários; a E55, o
-  teste do monitor pelo João
+- **Próximo: publicar a `v0.3.0-preview.1`** (notas e issue de teste prontas; só com "pode publicar"). A E54 espera a
+  validação com usuários; a E55, o teste do monitor pelo João
 - **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); E26 desligada, testada.
-  #717 a #720 provados no Xbox
+  #717 a #720 provados no Xbox. Wiki no ar
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. Testado em 2026-12-30
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
   com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado** em 2026-12-29
@@ -15,14 +15,14 @@
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4 (80 aberturas, pior 47 ms).
   Fechar após 2 testes completos sem a parada rara
 - **Tela que caía ao fechar o jogo: corrigida (PR #656) e provada pelo João** no notebook. Piscadas com o jogo aberto não
-  serão tratadas (decisão dele, ADR 0010). As correções saem na próxima versão
-- **`v0.2.0` publicada em 2026-12-28**. NB1 decidido: ouvir 5 pessoas (opção A)
+  serão tratadas (decisão dele, ADR 0010). Saem na preview
+- NB1 decidido: ouvir 5 pessoas (opção A)
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
   `overlay.desktopMode` (0070)
 - **O app publicado são dois arquivos** (`GameStreamingHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: a `main` 4b38e516 (PR #716, E7), com todos os interruptores ligados, em `C:\Projetos\GameStreamingHelper-App`, dados em
+- App de uso do João: a `main` 5fee1c65 (PR #720), com todos os interruptores ligados, em `C:\Projetos\GameStreamingHelper-App`, dados em
   `%LOCALAPPDATA%\GameStreamingHelper`, extensão 1.7.0; para voltar: `C:\Projetos\Histórico\app-antes-da-E7-2026-12-31`
 - Bloqueios: nenhum. Em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
