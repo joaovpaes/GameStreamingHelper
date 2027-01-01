@@ -482,3 +482,4 @@
 2027-01-01 | - | CI-RESGATE-PROCESSO-RAPIDO | feito | #730 | - | fix(rescue): Wait for the app by the handle of its creation | 64 | 0 | nao
 2027-01-01 | - | E56 | feito | #731 | - | refactor(features): Remove the five switches of the closed state control (E56) | 611 | 2 | nao
 2027-01-01 | - | E57 | feito | #732 | - | feat(features): Turn on the seven proven 0.3 features by default (E57) | 211 | 0 | nao
+2027-01-01 | - | CI-INSTALADOR-POR-CIMA | feito | #733 | - | ci(installer): Tell the runner's own program from a real holder | 106 | 0 | nao

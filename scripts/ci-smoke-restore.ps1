@@ -72,10 +72,22 @@ function Test-Running($Process) {
     @($Process.Threads | Where-Object { $_.ThreadState -eq 'Wait' -and $_.WaitReason -eq 'Suspended' }).Count -eq 0
 }
 
+Add-Type -Namespace RescueSmoke -Name ErrorMode -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern uint GetErrorMode();
+[DllImport("kernel32.dll")] public static extern uint SetErrorMode(uint mode);
+'@
+
 # Starts the app on the scenario and waits until it says the game is frozen and the stream is on.
 function Start-FrozenStream([string]$Stop) {
     Remove-Item $result -ErrorAction SilentlyContinue
-    $app = Start-Process $AppExe -ArgumentList '--minimized', '--ui-test', "`"$GameExe`"", '--ui-test-stop', $Stop -PassThru
+    # D-CI-FATAL-NAO-SAI-20S: Windows' error report (WerFault) holds a program that went down, on the runner for up to 41 s, with the PC
+    # already put back. What is measured here is the app, so it is born without the report: it inherits that from this script, and
+    # only when opened straight from it (Start-Process goes through the shell, which gives a new program the default). The
+    # "Disabled" value of the registry does not keep WerFault from running.
+    $null = [RescueSmoke.ErrorMode]::SetErrorMode([RescueSmoke.ErrorMode]::GetErrorMode() -bor 2) # SEM_NOGPFAULTERRORBOX
+    $info = [System.Diagnostics.ProcessStartInfo]::new($AppExe, "--minimized --ui-test `"$GameExe`" --ui-test-stop $Stop")
+    $info.UseShellExecute = $false
+    $app = [System.Diagnostics.Process]::Start($info)
     $null = $app.Handle
     Assert-That (Wait-Until { Test-Path $result } 60) "the app ($Stop) wrote its scenario result"
     $json = Get-Content $result -Raw
@@ -144,13 +156,6 @@ function Start-AppNormally {
     Assert-That $open 'the app opened again and is listening'
     $app
 }
-
-# D-CI-FATAL-NAO-SAI-20S: Windows' error report (WerFault) held the process that went down for up to 37 s on the
-# runner, with the PC already put back. What is measured here is the app, so the report is off while this runs.
-$werKey = 'HKCU:\Software\Microsoft\Windows\Windows Error Reporting'
-$werBefore = (Get-ItemProperty $werKey -Name Disabled -ErrorAction SilentlyContinue).Disabled
-if (-not (Test-Path $werKey)) { New-Item $werKey -Force | Out-Null }
-Set-ItemProperty $werKey -Name Disabled -Value 1 -Type DWord
 
 Stop-Leftovers
 try {
@@ -311,5 +316,4 @@ finally {
     # False: it was not touched.
     if ($null -eq $settingsBefore) { Remove-Item $settings -ErrorAction SilentlyContinue }
     elseif ($settingsBefore -is [string]) { Set-Content $settings $settingsBefore -Encoding utf8 -NoNewline }
-    if ($null -eq $werBefore) { Remove-ItemProperty $werKey -Name Disabled } else { Set-ItemProperty $werKey -Name Disabled -Value $werBefore }
 }

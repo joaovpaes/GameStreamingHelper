@@ -3,13 +3,13 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 14**
+**Em aberto: 13**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
 | D-E2E-PLAYNITE-SAFEMODE | 2026-12-15 | 2026-12-15 | 1 | Queda de energia deixou o Playnite com a pergunta de modo seguro aberta: ele ignora --shutdown e o roteiro falha com sintomas enganosos (controle recusado, PC fora da lista). O roteiro deveria avisar… | app.log 2026-12-15 21:39:30 e 21:41:47 not reopening ... did not close within 15 s; janela Startup… |
 | D-CI-FATAL-NAO-SAI-20S | 2026-12-16 | 2026-12-29 | 4 | Voltou no PR #668, sem relacao com ele: WerFault segurou o processo por 41 s, com o PC ja devolvido em 0,02 s; a repeticao do mesmo commit passou. O ajuste do #647 (HKCU, Windows Error Reporting, Dis… | run 52520607105, job 162489015713: others=WerFault#4836, left after 41 s; runs 52443760876 e 524461… |
-| CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2027-01-01 | 8 | Voltou na main em 2026-12-31: mediana 227 ms (limite 150), 1a abertura 525; congelar o jogo falso levou 166 ms numa das tres. Em 30 CIs verdes, de 49 a 95 ms. Limite mantido | run 52973105035, job 164013717963 |
+| CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2027-01-01 | 9 | Causa provada: congelar o jogo leva ate 1 ms; o tempo vai quase todo para gravar o paused.json e esperar o disco fisico confirmar. Com a maquina livre, 7 ms (mediana) e 13 (p90); com o disco ocupado,… | ramo ci/instalador-pasta-debug, run 53201652899, 428 congelamentos medidos passo a passo |
 | D-E2E-ACORDAR-PLAYNITE | 2026-12-23 | 2026-12-23 | 1 | O teste do tablet segue sem guarda para o D-JOGO-ABRE-SOZINHO (corrigido no PR 585 e provado no uso). O caso acordava o Playnite atras do jogo com mensagens do Windows e conferia se ele ouvia o contr… | contraprova-20261223-140148 e e2e-20261223-143941 (19-JR2 e 03-JR2; playnite.log sem linhas de 14:4… |
 | D-OVERLAY-TRANCO-PLAYNITE | 2026-12-25 | 2026-12-31 | 7 | 1 de 2 testes completos sem a parada rara, com a v0.3.0-preview.1: 85 casos, nenhum quadro acima de 67 ms fora da troca de resolucao ou HDR. Fecha com mais um | e2e-20261231-122532 (briefings/teste-v0.3.0-preview.1-2026-12-31), metricas do summary.md |
 | D-TELEMETRIA-SOME-TROCA-JOGO | 2026-12-26 | 2026-12-27 | 2 | Menor. Visto uma vez pelo João no Xbox (2026-12-26): estatísticas do RTSS ligadas em um jogo sumiram em outro aberto depois, com o overlay dizendo que estavam ligadas; desligar e ligar trouxe de volt… | app.log 2026-12-26 02:58:23.169 e 03:01:28.088; 2026-12-27 14:43:29.207 e 14:43:29.737 |
@@ -19,5 +19,4 @@ cada ID; a história inteira está no log.
 | CI-INSTALADOR-PASTA | 2026-12-29 | 2027-01-01 | 2 | Sem prova ainda: nao voltou em 216 desinstalacoes seguidas na maquina da CI, mesmo com o provjobd (programa do proprio GitHub, que examina programa recem-aberto) usando o app em parte delas. A prova… | ramo ci/instalador-pasta-debug, runs 53192224481 e 53193790559 |
 | CI-RTSS-SERVIDOR-FORA | 2026-12-29 | 2027-01-01 | 3 | Voltou no PR #731: download do RTSS passou do tempo; unica falha da prova components | CI 53185625534 |
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-29 | 2026-12-29 | 1 | Menor, so da conferencia no PC. Voltou 1 vez, agora nos testes da Infrastructure: 501 de 501, mas um nome sumiu (WindowsElevatedCloseSetupTests.Remover_sem_o_auxiliar_falha_sem_pedir_UAC). Sozinho el… | conferencia local do ramo feat/e40-new-device, 2026-12-29 |
-| CI-INSTALADOR-POR-CIMA | 2026-12-30 | 2027-01-01 | 2 | Voltou na main (#731), agora com o log do instalador: ele encerra o app e, no mesmo segundo, tenta renomear a pasta 5 vezes em 4 s; acesso negado em todas, e a versao nova nao entra. Nenhum programa… | run 53187357901, job 164704666174 |
 | D-E2E-RESGATE-FUNDO | 2026-12-31 | 2026-12-31 | 1 | So do roteiro do tablet: com o modo resgate ligado, Restaurar o PC pelo menu do Playnite fecha o app e abre outro, e o registro so diz que o modulo session-backdrop foi desfeito; o caso 10d procurava… | e2e-20261231-122532 (briefings/teste-v0.3.0-preview.1-2026-12-31), caso 10d |
