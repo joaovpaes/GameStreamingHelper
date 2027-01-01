@@ -488,6 +488,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 ### RTSS
 
 - `I/Fps/RtssFpsLimitModule.cs`, `I/Fps/RtssProfileAccess.cs`, `I/Fps/RtssInstallLocator.cs`, `I/Fps/RtssHooks.cs`
+- `I/Fps/RtssSharedMemory.cs`: só lê o que o RTSS sabe de um programa (`A/Overlay/RtssGameView.cs`), para o log `overlay#2014`
 - FL1: alvo `KeepWpfVisibleToRtss` no `App/GameStreamingHelper.App.csproj` (o RTSS não limita o overlay)
 
 **Testes:** `I.T/Fps/`; passo de consumo do `.github/workflows/ci.yml`

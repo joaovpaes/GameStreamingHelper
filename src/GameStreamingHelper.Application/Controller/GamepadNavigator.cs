@@ -30,6 +30,9 @@ public enum NavInput
     NextTab,
 }
 
+/// <summary>A direction that was let go after it repeated: how long the overlay took it as held, and how many presses it added.</summary>
+public sealed record RepeatedHold(NavInput Direction, TimeSpan Held, int Repeats);
+
 /// <summary>
 /// Turns "which buttons are held now" into navigation presses: each button press counts once
 /// (not for as long as it is held), and the D-pad repeats while it is held, like a menu on a
@@ -67,7 +70,14 @@ public sealed class GamepadNavigator
         | GamepadButtons.LeftShoulder | GamepadButtons.RightShoulder;
 
     private readonly TimeSpan[] _nextRepeat = new TimeSpan[_directions.Length];
+    private readonly TimeSpan[] _heldSince = new TimeSpan[_directions.Length];
+    private readonly int[] _repeats = new int[_directions.Length];
+    private readonly List<RepeatedHold> _ended = [];
     private readonly PressLatch _latch = new();
+
+    /// <summary>The directions let go in the last <see cref="Update(GamepadChanges, TimeSpan)"/> that had repeated. Only for the log
+    /// (D-AJUSTE-VALOR-A-MAIS): a tap taken as held walks one value too many.</summary>
+    public IReadOnlyList<RepeatedHold> EndedHolds => _ended;
 
     /// <summary>Takes what is held right now as already pressed, so the buttons still down
     /// when the overlay opens (the combo that opened it) do not count as presses, nor repeat until they are let go.</summary>
@@ -75,6 +85,8 @@ public sealed class GamepadNavigator
     {
         _latch.Reset(held);
         Array.Fill(_nextRepeat, TimeSpan.MaxValue);
+        Array.Clear(_repeats);
+        _ended.Clear();
     }
 
     /// <summary>The presses since the last call, for a reader that only tells what is held: the repeats first, then the
@@ -95,16 +107,27 @@ public sealed class GamepadNavigator
         }
 
         var presses = new List<NavInput>();
+        _ended.Clear();
         for (int i = 0; i < _directions.Length; i++)
         {
             var (button, input) = _directions[i];
-            if (!HeldButtons.AllReleased(pressed, button))
+            bool again = !HeldButtons.AllReleased(pressed, button);
+            bool held = !HeldButtons.AllReleased(_latch.Held, button);
+            if (_repeats[i] > 0 && (again || !held))
             {
+                _ended.Add(new RepeatedHold(input, now - _heldSince[i], _repeats[i]));
+                _repeats[i] = 0;
+            }
+
+            if (again)
+            {
+                _heldSince[i] = now;
                 _nextRepeat[i] = now + RepeatDelay;
             }
-            else if (!HeldButtons.AllReleased(_latch.Held, button) && now >= _nextRepeat[i])
+            else if (held && now >= _nextRepeat[i])
             {
                 presses.Add(input);
+                _repeats[i]++;
                 _nextRepeat[i] = now + RepeatInterval;
             }
         }

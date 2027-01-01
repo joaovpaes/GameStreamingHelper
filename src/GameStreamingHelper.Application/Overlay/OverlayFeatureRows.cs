@@ -34,6 +34,7 @@ internal sealed class OverlayFeatureRows
     private readonly OverlayPresenter _screen;
     private TimeSpan _nextRtssRead;
     private TimeSpan _nextOsdRead;
+    private bool _gameTold;
 
     public OverlayFeatureRows(IOverlayServices host, IOverlayClock clock, OverlayPresenter screen)
     {
@@ -49,6 +50,7 @@ internal sealed class OverlayFeatureRows
     {
         _nextRtssRead = TimeSpan.Zero;
         _nextOsdRead = TimeSpan.Zero;
+        _gameTold = false;
     }
 
     public async Task RefreshRtssAsync(SessionStatus status)
@@ -124,7 +126,28 @@ internal sealed class OverlayFeatureRows
         if (_clock.Elapsed >= _nextOsdRead)
         {
             _nextOsdRead = _clock.Elapsed + _rtssInterval;
-            _screen.Model.ShowRtssOsd(await _host.ReadRtssOsdAsync());
+            bool? shown = await _host.ReadRtssOsdAsync();
+            _screen.Model.ShowRtssOsd(shown);
+            if (shown == true)
+            {
+                await TellGameAsync();
+            }
+        }
+    }
+
+    /// <summary>Once in an opening, with the statistics on: what RTSS knows of the paused game. RTSS saying "on" does not mean it
+    /// draws in this game (D-TELEMETRIA-SOME-TROCA-JOGO).</summary>
+    private async Task TellGameAsync()
+    {
+        if (_gameTold || _host.Pause.FrozenProcess is not { } game)
+        {
+            return;
+        }
+
+        _gameTold = true;
+        if (await _host.SeeInRtssAsync(game.Id) is { } view)
+        {
+            _host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.RtssOsdGame, "rtss-osd: statistics on; '" + game.Name + "': " + view.Describe());
         }
     }
 
