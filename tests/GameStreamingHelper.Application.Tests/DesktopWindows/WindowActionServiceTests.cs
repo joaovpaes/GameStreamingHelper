@@ -5,7 +5,6 @@ using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Tests.Channel;
 using GameStreamingHelper.Application.Tests.CloseGame;
 using GameStreamingHelper.Application.Tests.Session;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using Shouldly;
@@ -52,17 +51,13 @@ public class WindowActionServiceTests
         return window;
     }
 
-    /// <summary>Turns <c>overlay.endOpenedBefore</c> on (CE4) and shows the program that was open before the stream.</summary>
+    /// <summary>Shows the program that was open before the stream (CE4).</summary>
     private DesktopWindow ShowOpenedBefore(bool? inWindowsFolder = false)
     {
-        SwitchOpenedBefore(true);
         var window = Show(_chrome) with { InWindowsFolder = inWindowsFolder };
         _desktop.Windows[^1] = window;
         return window;
     }
-
-    private void SwitchOpenedBefore(bool on) =>
-        _settings.Current = _settings.Current with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, on) };
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -262,13 +257,9 @@ public class WindowActionServiceTests
     }
 
     [Fact]
-    public async Task O_interruptor_e_a_pasta_do_programa_sao_conferidos_de_novo_na_hora()
+    public async Task A_pasta_do_programa_e_conferida_de_novo_na_hora()
     {
         var window = ShowOpenedBefore();
-        SwitchOpenedBefore(false);
-        (await _service.EndAsync(window, Token)).Block.ShouldBe(WindowActionBlock.StartedBeforeSession);
-
-        SwitchOpenedBefore(true);
         _desktop.Windows[^1] = window with { InWindowsFolder = true };
         (await _service.EndAsync(window, Token)).Block.ShouldBe(WindowActionBlock.WindowsProgram);
 
@@ -278,7 +269,6 @@ public class WindowActionServiceTests
     [Fact]
     public async Task Y_em_administrador_aberto_antes_nem_chega_na_tarefa()
     {
-        SwitchOpenedBefore(true);
         _env.AllowTask();
 
         var outcome = await _service.EndAsync(Show(_chrome, elevated: true), Token);

@@ -27,7 +27,7 @@
 - Saída: só quando o destino (jogo ou Playnite) está à frente com foco confirmado; senão, após o limite de tempo, com
   aviso.
 - Launcher pedindo atenção (atualização, login): aviso na própria cortina — **A** mostra o launcher (a cortina se recolhe
-  e volta sozinha), **B** volta ao Playnite; esperar não pede botão (`transitions.curtainExit` desligado: B continua esperando).
+  e volta sozinha), **B** volta ao Playnite; esperar não pede botão.
   Nunca fechar janelas por conta própria.
 - **Saída escrita (CE2):** cortina que passa de 15 s mostra no rodapé a mesma barra da tela 38, só com o **B**: "Voltar ao Playnite" ou, ao
   conectar, "Ver a tela". Uma barra por vez; a pergunta sobre o jogo toma o lugar dela. A cortina que volta

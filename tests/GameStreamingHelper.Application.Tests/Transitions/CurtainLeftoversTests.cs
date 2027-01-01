@@ -1,9 +1,7 @@
 using GameStreamingHelper.Application.CloseGame;
 using GameStreamingHelper.Application.Diagnostics;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Gamepad;
 using GameStreamingHelper.Domain.Session;
-using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Domain.Transitions;
 using Shouldly;
 using Xunit;
@@ -19,7 +17,6 @@ public sealed class CurtainLeftoversTests : CurtainServiceTest
 
     public CurtainLeftoversTests()
     {
-        SwitchIs(true);
         _editor = _env.Start(700, "editor", _start);
         _service.HolderAnswered += answer =>
         {
@@ -27,8 +24,6 @@ public sealed class CurtainLeftoversTests : CurtainServiceTest
             _live.EndingAnswered();
         };
     }
-
-    private void SwitchIs(bool on) => _settings.Current = Settings() with { Features = new FeatureSettings().With(FeatureCatalog.EndLeftoversKey, on) };
 
     /// <summary>A game and Playnite closed, and the editor did not.</summary>
     private void Closing()
@@ -44,7 +39,6 @@ public sealed class CurtainLeftoversTests : CurtainServiceTest
     private void LeavingByPlaynite()
     {
         WatchingPlaynite();
-        SwitchIs(true);
         PlayniteCloses();
     }
 
@@ -217,21 +211,6 @@ public sealed class CurtainLeftoversTests : CurtainServiceTest
 
         _service.IsActive.ShouldBeTrue();
         TickAfter(30);
-        _screen[^2..].ShouldBe(["timeout", "hide"]);
-    }
-
-    [Fact]
-    public void With_the_switch_off_the_curtain_ends_as_before()
-    {
-        SwitchIs(false);
-        StreamingWithoutCurtain();
-        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
-        Ended();
-
-        TickAfter(89);
-        _view!.Exit.ShouldBeNull();
-        _service.NeedsController.ShouldBeFalse();
-        TickAfter(1);
         _screen[^2..].ShouldBe(["timeout", "hide"]);
     }
 

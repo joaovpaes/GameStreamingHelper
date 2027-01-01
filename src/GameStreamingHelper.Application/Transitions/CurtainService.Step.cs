@@ -72,7 +72,7 @@ public sealed partial class CurtainService
             else
             {
                 // The one in front or, with none there, the last one hidden (QuietAsk).
-                _question.Ask(_live.Current.Store, _state.Exit ? _time.GetUtcNow() + AnswerGrace : _time.GetUtcNow());
+                _question.Ask(_live.Current.Store, _time.GetUtcNow() + AnswerGrace);
                 _log.Write(
                     DiagnosticLevel.Info,
                     Area,

@@ -283,20 +283,6 @@ public sealed class LeavingGameWaitTests : StuckGameTest
     }
 
     [Fact]
-    public async Task Turning_the_switch_off_leaves_the_game_alone_at_once()
-    {
-        WindowGoes();
-        Task<LeavingGameResult> wait = Ask();
-        _waits.Advance(43);
-
-        _settings.Current = Settings(on: false);
-        _waits.Advance(2);
-
-        (await Over(wait)).ShouldBe(LeavingGameResult.StillOpen);
-        GameRuns.ShouldBeTrue();
-    }
-
-    [Fact]
     public async Task The_rest_of_the_app_knows_since_when_the_window_is_gone_only_while_it_counts()
     {
         Task<LeavingGameResult> wait = Ask();
@@ -363,7 +349,6 @@ public sealed class LeavingGameWaitTests : StuckGameTest
 
         await Task.Delay(TimeSpan.FromMilliseconds(300), TestContext.Current.CancellationToken);
         int looks = _env.Calls.Count;
-        _settings.Current = Settings(on: false);
         await stop.CancelAsync();
 
         looks.ShouldBe(1);

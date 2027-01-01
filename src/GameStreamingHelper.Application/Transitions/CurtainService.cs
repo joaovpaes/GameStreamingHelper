@@ -5,7 +5,6 @@ using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Pause;
 using GameStreamingHelper.Application.Playnite;
 using GameStreamingHelper.Application.Session;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Gamepad;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
@@ -58,7 +57,6 @@ public sealed partial class CurtainService
     private readonly Func<bool>? _gateRunning;
     private readonly Func<ProcessIdentity?>? _heldGame;
     private readonly IGameWindowController _windows;
-    private readonly ICurrentSettingsProvider _settings;
     private readonly CurtainNotices _notices;
     private readonly CurtainForeground _foreground;
     private readonly CurtainWatches _watches;
@@ -93,7 +91,6 @@ public sealed partial class CurtainService
         _surface = surface;
         _processes = processes;
         _targets = targets;
-        _settings = settings;
         _time = time;
         _log = log;
         _playniteGame = playniteGame;
@@ -103,7 +100,7 @@ public sealed partial class CurtainService
         _windows = windows;
         _notices = new CurtainNotices(notices, time, live, log);
         _watches = new CurtainWatches(gameWatch, live, GameWindowGone, PlayniteWindowGone);
-        _foreground = new CurtainForeground(windows, coverage, search, targets, launchers, settings, time, live, _watches, CurtainTimings.Default);
+        _foreground = new CurtainForeground(windows, coverage, search, targets, launchers, settings, time, live, _watches, Timings);
         _picture = new CurtainPicture(covers, live, log);
         _actions = new CurtainWindowActions(actions, processes, _foreground, live, cursor, log);
     }
@@ -125,15 +122,7 @@ public sealed partial class CurtainService
 
     private bool On => _live.Current.CurtainOn();
 
-    private CurtainTimings Timings
-    {
-        get
-        {
-            FeatureSettings features = _settings.Current.Features;
-            CurtainTimings timings = features.IsEnabled(FeatureCatalog.CurtainExitKey) ? CurtainTimings.WithExit : CurtainTimings.Default;
-            return features.IsEnabled(FeatureCatalog.EndLeftoversKey) ? timings with { StreamStays = CurtainTimings.StreamStaysFor } : timings;
-        }
-    }
+    private static CurtainTimings Timings => CurtainTimings.Default;
 
     private bool Streaming => _live.Current.Stream is not null;
 
@@ -177,11 +166,6 @@ public sealed partial class CurtainService
         else if (pressed.HasFlag(GamepadButtons.B) && _state.Exit)
         {
             TakeExit();
-        }
-        else if (pressed.HasFlag(GamepadButtons.B))
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainLauncher, "keeps waiting (B)");
-            Do(CurtainRule.PressB(_state), "the person keeps waiting");
         }
     }
 

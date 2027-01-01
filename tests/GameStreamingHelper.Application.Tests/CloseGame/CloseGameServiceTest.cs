@@ -29,7 +29,7 @@ public abstract class CloseGameServiceTest
     {
         _store.Content = SessionSnapshotSerializer.Serialize(
             SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _sessionStart, [], "tv-4k", "Sala").WithState(SessionState.Applied));
-        _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, _time, _log, _env);
+        _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, QuitFakes.Leaving(_env, _settings, _live, _time), _time, _log, _env);
 
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
         _game = _env.Start(200, "Charlie", _sessionStart.AddMinutes(1));

@@ -52,6 +52,9 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
     /// <summary>When set, <see cref="WaitForExitAsync"/> waits for it before answering.</summary>
     public TaskCompletionSource? WaitGate { get; set; }
 
+    /// <summary>Told how long a wait for a program that stays took, for the clock of the test to follow.</summary>
+    public Action<TimeSpan>? WhileWaiting { get; set; }
+
     public List<string> Calls { get; } = [];
 
     public ProcessIdentity Start(int id, string name, DateTimeOffset startedAt)
@@ -205,7 +208,18 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
             Running.Remove(process);
         }
 
-        return !Running.Contains(process);
+        return Waited(process, timeout);
+    }
+
+    private bool Waited(ProcessIdentity process, TimeSpan timeout)
+    {
+        bool gone = !Running.Contains(process);
+        if (!gone)
+        {
+            WhileWaiting?.Invoke(timeout);
+        }
+
+        return gone;
     }
 
     public Task<bool> KillTreeAsync(ProcessIdentity process, CancellationToken cancellationToken)
@@ -263,7 +277,7 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
             await WaitGate.Task.WaitAsync(cancellationToken);
         }
 
-        return !Running.Contains(process);
+        return Waited(process, timeout);
     }
 
     private void Act(ElevatedCloseOperation operation, ProcessIdentity process)

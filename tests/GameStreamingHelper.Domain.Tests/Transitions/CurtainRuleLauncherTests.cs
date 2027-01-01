@@ -84,20 +84,6 @@ public sealed class CurtainRuleLauncherTests : CurtainRuleTest
     }
 
     [Fact]
-    public void B_na_atencao_continua_esperando_e_nao_pergunta_de_novo()
-    {
-        var state = LauncherFor(_timings.LauncherAttention);
-
-        var step = CurtainRule.PressB(state);
-        step.Actions.ShouldBe(CurtainActions.HideAttention);
-        step.State.Phase.ShouldBe(CurtainPhase.Covering);
-
-        var later = CurtainRule.Tick(step.State, CurtainFront.KnownLauncher, _t0.AddSeconds(40), _timings);
-        later.Actions.ShouldBe(CurtainActions.MinimizeFront);
-        later.State.Phase.ShouldBe(CurtainPhase.Covering);
-    }
-
-    [Fact]
     public void Loja_que_espera_o_Jogar_pergunta_na_hora_ao_abrir_um_jogo()
     {
         var step = CurtainRule.Tick(Open(CurtainKind.Launch), CurtainFront.WaitingLauncher, _t0.AddSeconds(1), _timings);
@@ -121,17 +107,6 @@ public sealed class CurtainRuleLauncherTests : CurtainRuleTest
         step.State.Phase.ShouldBe(CurtainPhase.Retracted);
     }
 
-    [Fact]
-    public void Loja_que_espera_o_Jogar_e_minimizada_depois_do_B_e_nao_pergunta_de_novo()
-    {
-        var asked = CurtainRule.Tick(Open(CurtainKind.Launch), CurtainFront.WaitingLauncher, _t0.AddSeconds(1), _timings).State;
-
-        var step = CurtainRule.Tick(CurtainRule.PressB(asked).State, CurtainFront.WaitingLauncher, _t0.AddSeconds(3), _timings);
-
-        step.Actions.ShouldBe(CurtainActions.MinimizeFront);
-        step.State.Phase.ShouldBe(CurtainPhase.Covering);
-    }
-
     [Theory]
     [InlineData(CurtainKind.Connect)]
     [InlineData(CurtainKind.Close)]
@@ -147,7 +122,7 @@ public sealed class CurtainRuleLauncherTests : CurtainRuleTest
     {
         var state = LauncherFor(_timings.LauncherAttention);
 
-        var step = CurtainRule.Tick(state, CurtainFront.Other, _t0.AddSeconds(20), _timings);
+        var step = CurtainRule.Tick(state, CurtainFront.Other, _t0.AddSeconds(14), _timings);
 
         step.Actions.ShouldBe(CurtainActions.HideAttention);
         step.State.Phase.ShouldBe(CurtainPhase.Covering);
@@ -212,12 +187,11 @@ public sealed class CurtainRuleLauncherTests : CurtainRuleTest
     }
 
     [Fact]
-    public void A_e_B_fora_da_atencao_nao_fazem_nada()
+    public void A_fora_da_atencao_nao_faz_nada()
     {
         var state = Open(CurtainKind.Launch);
 
         CurtainRule.PressA(state, _t0).Actions.ShouldBe(CurtainActions.None);
-        CurtainRule.PressB(state).Actions.ShouldBe(CurtainActions.None);
     }
 
     [Fact]
@@ -239,9 +213,9 @@ public sealed class CurtainRuleLauncherTests : CurtainRuleTest
 
         var step = CurtainRule.Tick(state, CurtainFront.Other, now, _timings);
 
-        step.Actions.ShouldBe(CurtainActions.Show);
+        step.Actions.ShouldBe(CurtainActions.Show | CurtainActions.ShowAttention);
         step.State.Phase.ShouldBe(CurtainPhase.Covering);
-        step.State.Deadline.ShouldBe(now + _timings.Launch);
+        step.State.Deadline.ShouldBe(now + _timings.AfterStore);
     }
 
     [Fact]
@@ -255,7 +229,7 @@ public sealed class CurtainRuleLauncherTests : CurtainRuleTest
         gap.State.Phase.ShouldBe(CurtainPhase.Retracted);
 
         var gone = CurtainRule.Tick(gap.State, CurtainFront.Other, seen + _timings.LauncherGone + TimeSpan.FromSeconds(0.25), _timings);
-        gone.Actions.ShouldBe(CurtainActions.Show);
+        gone.Actions.ShouldBe(CurtainActions.Show | CurtainActions.ShowAttention);
     }
 
     [Fact]
@@ -295,11 +269,11 @@ public sealed class CurtainRuleLauncherTests : CurtainRuleTest
     }
 
     [Fact]
-    public void Loja_escondida_e_20_segundos_sem_o_jogo_faz_a_pergunta()
+    public void Loja_escondida_e_15_segundos_sem_o_jogo_faz_a_pergunta()
     {
         var state = Hidden();
 
-        CurtainRule.Tick(state, CurtainFront.Other, _t0.AddSeconds(19.75), _timings).Actions.ShouldBe(CurtainActions.None);
+        CurtainRule.Tick(state, CurtainFront.Other, _t0.AddSeconds(14.75), _timings).Actions.ShouldBe(CurtainActions.None);
         var step = CurtainRule.Tick(state, CurtainFront.Other, _t0 + _timings.LauncherQuiet, _timings);
 
         step.Actions.ShouldBe(CurtainActions.ShowAttention);
@@ -325,17 +299,6 @@ public sealed class CurtainRuleLauncherTests : CurtainRuleTest
         step.Actions.ShouldBe(CurtainActions.HideAttention | CurtainActions.Retract | CurtainActions.RestoreLauncher);
         var next = CurtainRule.Tick(step.State, CurtainFront.Other, _t0.AddSeconds(25.25), _timings);
         next.State.Phase.ShouldBe(CurtainPhase.Retracted);
-    }
-
-    [Fact]
-    public void B_na_pergunta_da_loja_escondida_nao_pergunta_de_novo()
-    {
-        var waiting = CurtainRule.PressB(Quiet()).State;
-
-        var step = CurtainRule.Tick(waiting, CurtainFront.Other, _t0.AddSeconds(30), _timings);
-
-        step.Actions.ShouldBe(CurtainActions.None);
-        step.State.Phase.ShouldBe(CurtainPhase.Covering);
     }
 
     [Theory]

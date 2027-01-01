@@ -58,25 +58,24 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   do início da sessão até o jogo fechar; menos de 50 ms (3 quadros) vira nota. Vigia que parou ou ficou mais de 0,5 s sem
   olhar também reprova. Três voltas seguidas com falha param aquele jogo. Rode antes com `-Rounds 1`.
 - **Bloco `saida` (CE2, adendo do ADR 0034):** fora da lista padrão; `-Only saida`, cerca de 4 min, sem abrir jogo: o roteiro só finge o aviso
-  de "jogo iniciando", e a cortina espera uma janela que não vem. Precisa do interruptor `transitions.curtainExit` ligado (os cinco do CE vêm ligados: só uma
-  chave `false` no `settings.json` os desliga, e o bloco avisa) e, no caso da loja,
+  de "jogo iniciando", e a cortina espera uma janela que não vem. Precisa, no caso da loja,
   da Steam aberta em segundo plano. Confere a saída aos 15 s, o B, a cortina que volta depois da loja e a volta sozinha aos 30 s.
 - **Bloco `encerrar` (CE3, adendo do ADR 0068):** fora da lista padrão; `-Only encerrar`, cerca de 8 min, sem abrir jogo nem loja: o roteiro põe um
-  programa de teste dentro do grupo da transmissão, como se o Playnite o tivesse aberto (ele se fecha sozinho em 4 min). Precisa do interruptor
-  `closeGame.endLeftovers` ligado. Confere "Encerrar sessão" com programa sem janela e com janela (A e B na pergunta), a saída pelo Playnite com uma
+  programa de teste dentro do grupo da transmissão, como se o Playnite o tivesse aberto (ele se fecha sozinho em 4 min).
+  Confere "Encerrar sessão" com programa sem janela e com janela (A e B na pergunta), a saída pelo Playnite com uma
   "loja" aberta e, com jogo aberto, que nada é fechado. Em todos, a transmissão tem de acabar sozinha.
 - **Bloco `preso` (CE1, adendo 14 do ADR 0016):** fora da lista padrão; `-Only preso`, cerca de 8 min, com um "jogo" de mentira que o roteiro abre como se
-  fosse o Playnite. Precisa do interruptor `closeGame.endStuck` ligado. Confere a pergunta da cortina aos 15 s (A e B), o jogo sem janela encerrado aos 45 s, o mesmo
+  fosse o Playnite. Confere a pergunta da cortina aos 15 s (A e B), o jogo sem janela encerrado aos 45 s, o mesmo
   em "Encerrar sessão" e a pergunta quando a pessoa sai pelo menu do jogo e ele fica preso.
-- **Bloco `antes` (CE4, adendo 9 do ADR 0021):** fora da lista padrão; `-Only antes`, cerca de 5 min, com um programa de mentira aberto antes da transmissão. Precisa
-  do interruptor `overlay.endOpenedBefore` ligado. Só confirma uma pergunta depois de ler nela o nome do programa do teste: nos seus programas, a resposta é sempre B.
+- **Bloco `antes` (CE4, adendo 9 do ADR 0021):** fora da lista padrão; `-Only antes`, cerca de 5 min, com um programa de mentira aberto antes da transmissão.
+  Só confirma uma pergunta depois de ler nela o nome do programa do teste: nos seus programas, a resposta é sempre B.
 - **Bloco `aba-janelas` (adendo 10 do ADR 0021):** fora da lista padrão; `-Only aba-janelas`, cerca de 4 min (e 5 de espera das lojas), com o jogo de mentira. X e Y no próprio jogo:
   o overlay sai antes de o jogo ser fechado, e o Playnite volta à frente e responde ao controle.
 - **Bloco `sair-cedo` (adendo 15 do ADR 0062):** fora da lista padrão; `-Only sair-cedo -DesktopFirst`, cerca de 5 min, sem abrir jogo. Três vezes: abre a
   transmissão e sai logo, com o Playnite ainda começando. O modo janela, aberto antes, tem de voltar, e sem a pergunta de modo seguro.
   Nem sempre o Playnite ainda está fechando na hora do "Sair": o bloco avisa quando isso não aconteceu, e aí ele não prova a espera.
 - **Bloco `desktop` (CE5, ADR 0070):** fora da lista padrão; `-Only desktop`, cerca de 5 min, sem abrir jogo; `-Only desktop-JR1` (3 min) é o modo com o jogo
-  aberto, e `desktop-JR2` confere que jogo de administrador não abre o modo. Precisa do interruptor `overlay.desktopMode` ligado. Confere a barra, o fundo e o mouse na
+  aberto, e `desktop-JR2` confere que jogo de administrador não abre o modo. Confere a barra, o fundo e o mouse na
   ida e na volta, o cartão clicado pelo tablet (toque, e controle no modo mouse do Moonlight), o Gerenciador de Tarefas e as saídas sozinhas (jogo, pausa e fim).
 - **Bloco `copia` (ADR 0017, seção 9):** fora da lista padrão; `-Only copia-JR2`, cerca de 4 min, com o jogo de administrador. Só vale na **primeira
   transmissão do dia**, com o Playnite fechado e a cópia de segurança automática dele ligada: ele faz a cópia, abre outro dele mesmo e sai. Confere que o

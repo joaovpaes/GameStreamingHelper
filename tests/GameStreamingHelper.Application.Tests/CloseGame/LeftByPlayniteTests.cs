@@ -5,7 +5,6 @@ using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Tests.Channel;
 using GameStreamingHelper.Application.Tests.Session;
 using GameStreamingHelper.Application.Tests.Settings;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using Shouldly;
@@ -33,7 +32,7 @@ public sealed class LeftByPlayniteTests
 
     public LeftByPlayniteTests()
     {
-        _settings = new FakeCurrentSettingsProvider(AppSettings.CreateDefault() with { Features = new FeatureSettings().With(FeatureCatalog.EndLeftoversKey, true) });
+        _settings = new FakeCurrentSettingsProvider(AppSettings.CreateDefault());
         _playnite.NotRunning();
         _store.Content = SessionSnapshotSerializer.Serialize(
             SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _start, [], "tv-4k", "Sala").WithState(SessionState.Applied));
@@ -113,18 +112,6 @@ public sealed class LeftByPlayniteTests
         _told.ShouldBe(["ClosingPlaynite", "ClosingLeftovers", "end:StreamKept"]);
         _playnite.Released.ShouldBe(1);
         _log.Coded[^1].Message.ShouldBe("the person left by Playnite; the gate was told; what was left: Kept");
-    }
-
-    [Fact]
-    public async Task With_the_switch_off_the_gate_goes_at_once_and_nothing_is_written()
-    {
-        _settings.Current = _settings.Current with { Features = new FeatureSettings().With(FeatureCatalog.EndLeftoversKey, false) };
-        Open(5604, "Battle.net");
-
-        await FollowAsync();
-
-        NothingHappened(released: 1);
-        _log.Coded.ShouldBeEmpty();
     }
 
     // Playnite still says a game runs, also one that has no window yet.

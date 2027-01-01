@@ -8,15 +8,13 @@ namespace GameStreamingHelper.Domain.Tests.Transitions;
 /// <summary>CE2: the way out written on the curtain, on B (addendum of docs/adr/0034-transicoes-sem-windows.md).</summary>
 public sealed class CurtainRuleExitTests : CurtainRuleTest
 {
-    private static readonly CurtainTimings _on = CurtainTimings.WithExit;
-
-    private static CurtainState Opened(CurtainKind kind) => CurtainRule.Open(CurtainState.Hidden, kind, _t0, _on).State;
+    private static CurtainState Opened(CurtainKind kind) => CurtainRule.Open(CurtainState.Hidden, kind, _t0, _timings).State;
 
     private static CurtainStep At(CurtainState state, double seconds, CurtainFront front = CurtainFront.Other) =>
-        CurtainRule.Tick(state, front, _t0.AddSeconds(seconds), _on);
+        CurtainRule.Tick(state, front, _t0.AddSeconds(seconds), _timings);
 
     /// <summary>A close request that lasts longer than the polite round.</summary>
-    private static CurtainState Closing() => CurtainRule.Linger(Opened(CurtainKind.Close), _on);
+    private static CurtainState Closing() => CurtainRule.Linger(Opened(CurtainKind.Close), _timings);
 
     private static CurtainState WithExit(CurtainKind kind = CurtainKind.Launch) => kind switch
     {
@@ -42,7 +40,7 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     [Theory]
     [InlineData(CurtainKind.Launch)]
     [InlineData(CurtainKind.GameEnded)]
-    public void The_way_out_shows_up_after_15_seconds_and_only_once(CurtainKind kind)
+    public void The_way_out_shows_up_after_15_seconds_and_timingsly_timingsce(CurtainKind kind)
     {
         CurtainState state = Opened(kind);
 
@@ -76,40 +74,22 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     }
 
     [Theory]
-    [InlineData(CurtainKind.Connect)]
-    [InlineData(CurtainKind.Launch)]
-    [InlineData(CurtainKind.Close)]
-    [InlineData(CurtainKind.GameEnded)]
-    public void With_the_switch_off_no_way_out_shows_up(CurtainKind kind)
-    {
-        CurtainState state = Open(kind) with { Deadline = _t0.AddMinutes(5) };
-
-        CurtainRule.Tick(state, CurtainFront.Other, _t0.AddSeconds(50), _timings).Actions.ShouldBe(CurtainActions.None);
-    }
-
-    [Fact]
-    public void A_switch_turned_off_before_the_way_out_shows_up_keeps_it_away()
-    {
-        CurtainRule.Tick(Opened(CurtainKind.Launch), CurtainFront.Other, _t0.AddSeconds(30), _timings).Actions.ShouldBe(CurtainActions.None);
-    }
-
-    [Theory]
     [InlineData(CurtainKind.Launch)]
     [InlineData(CurtainKind.Close)]
     [InlineData(CurtainKind.GameEnded)]
     public void B_goes_back_to_Playnite_with_the_curtain_up_until_it_is_there(CurtainKind kind)
     {
-        CurtainStep step = CurtainRule.TakeExit(WithExit(kind), _t0.AddSeconds(20), _on);
+        CurtainStep step = CurtainRule.TakeExit(WithExit(kind), _t0.AddSeconds(20), _timings);
 
         step.Actions.ShouldBe(CurtainActions.FocusPlaynite | CurtainActions.UpdateContent);
         (step.State.Phase, step.State.Kind, step.State.Exit).ShouldBe((CurtainPhase.Covering, CurtainKind.BackToPlaynite, false));
-        step.State.Deadline.ShouldBe(_t0.AddSeconds(20) + _on.BackToPlaynite);
+        step.State.Deadline.ShouldBe(_t0.AddSeconds(20) + _timings.BackToPlaynite);
     }
 
     [Fact]
     public void Playnite_is_asked_again_while_another_window_keeps_the_front()
     {
-        CurtainState back = CurtainRule.TakeExit(WithExit(), _t0.AddSeconds(20), _on).State;
+        CurtainState back = CurtainRule.TakeExit(WithExit(), _t0.AddSeconds(20), _timings).State;
 
         At(back, 20.75).Actions.ShouldBe(CurtainActions.None);
         At(back, 21).Actions.ShouldBe(CurtainActions.FocusPlaynite);
@@ -118,17 +98,17 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     [Fact]
     public void B_while_connecting_shows_the_screen()
     {
-        CurtainStep step = CurtainRule.TakeExit(WithExit(CurtainKind.Connect), _t0.AddSeconds(30), _on);
+        CurtainStep step = CurtainRule.TakeExit(WithExit(CurtainKind.Connect), _t0.AddSeconds(30), _timings);
 
         step.ShouldBe(new CurtainStep(CurtainState.Hidden, CurtainActions.Hide));
     }
 
     [Fact]
-    public void Without_the_way_out_on_screen_B_does_nothing()
+    public void Without_the_way_out_timings_screen_B_does_nothing()
     {
         CurtainState state = Opened(CurtainKind.Launch);
 
-        CurtainRule.TakeExit(state, _t0.AddSeconds(3), _on).ShouldBe(new CurtainStep(state, CurtainActions.None));
+        CurtainRule.TakeExit(state, _t0.AddSeconds(3), _timings).ShouldBe(new CurtainStep(state, CurtainActions.None));
     }
 
     [Theory]
@@ -150,7 +130,7 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     }
 
     [Fact]
-    public void The_limit_still_ends_the_wait_with_the_way_out_on_screen()
+    public void The_limit_still_ends_the_wait_with_the_way_out_timings_screen()
     {
         CurtainStep step = At(WithExit(), 60);
 
@@ -162,7 +142,7 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     [Fact]
     public void Another_transition_starts_without_the_way_out_and_counts_again()
     {
-        CurtainState state = CurtainRule.Open(WithExit(), CurtainKind.GameEnded, _t0.AddSeconds(20), _on).State;
+        CurtainState state = CurtainRule.Open(WithExit(), CurtainKind.GameEnded, _t0.AddSeconds(20), _timings).State;
 
         state.Exit.ShouldBeFalse();
         At(state, 34.75).Actions.ShouldBe(CurtainActions.None);
@@ -171,7 +151,7 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
 
     // The store.
     [Fact]
-    public void A_store_that_comes_to_the_front_is_still_minimized_with_the_way_out_on_screen()
+    public void A_store_that_comes_to_the_front_is_still_minimized_with_the_way_out_timings_screen()
     {
         CurtainStep step = At(WithExit(), 16, CurtainFront.KnownLauncher);
 
@@ -186,7 +166,7 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     }
 
     [Fact]
-    public void A_hidden_store_is_asked_about_at_the_same_15_seconds_with_the_way_out_on_B()
+    public void A_hidden_store_is_asked_about_at_the_same_15_seconds_with_the_way_out_timings_B()
     {
         CurtainState hidden = At(Opened(CurtainKind.Launch), 1, CurtainFront.KnownLauncher).State;
 
@@ -200,29 +180,21 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     [Theory]
     [InlineData(CurtainKind.Launch)]
     [InlineData(CurtainKind.GameEnded)]
-    public void B_on_the_question_about_a_store_is_the_way_out_too(CurtainKind kind)
+    public void B_timings_the_question_about_a_store_is_the_way_out_too(CurtainKind kind)
     {
         CurtainState asked = AskedAboutAStore(kind);
 
         asked.Exit.ShouldBeTrue();
-        CurtainStep step = CurtainRule.TakeExit(asked, _t0.AddSeconds(10), _on);
+        CurtainStep step = CurtainRule.TakeExit(asked, _t0.AddSeconds(10), _timings);
 
         step.Actions.ShouldBe(CurtainActions.HideAttention | CurtainActions.FocusPlaynite | CurtainActions.UpdateContent);
         step.State.Kind.ShouldBe(CurtainKind.BackToPlaynite);
     }
 
-    [Fact]
-    public void With_the_switch_off_the_question_about_a_store_has_no_way_out()
-    {
-        CurtainState state = Open(CurtainKind.Launch);
-
-        CurtainRule.Tick(state, CurtainFront.WaitingLauncher, _t0.AddSeconds(1), _timings).State.Exit.ShouldBeFalse();
-    }
-
     [Theory]
     [InlineData(12, CurtainActions.HideAttention, false)]
     [InlineData(16, CurtainActions.ShowAttention, true)]
-    public void The_store_that_leaves_by_itself_leaves_the_way_out_once_its_time_came(double seconds, CurtainActions actions, bool exit)
+    public void The_store_that_leaves_by_itself_leaves_the_way_out_timingsce_its_time_came(double seconds, CurtainActions actions, bool exit)
     {
         CurtainStep step = At(AskedAboutAStore(CurtainKind.Launch), seconds);
 
@@ -270,7 +242,7 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     [InlineData(CurtainKind.Connect)]
     [InlineData(CurtainKind.GameEnded)]
     public void Only_a_start_has_the_shorter_limit_after_the_store(CurtainKind kind) =>
-        At(SeeingTheStore(kind), 60).State.Deadline.ShouldBe(_t0.AddSeconds(60) + _on.LimitOf(kind));
+        At(SeeingTheStore(kind), 60).State.Deadline.ShouldBe(_t0.AddSeconds(60) + _timings.LimitOf(kind));
 
     [Fact]
     public void The_game_that_opens_after_the_store_takes_the_curtain()
@@ -301,7 +273,7 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     {
         CurtainState back = At(SeeingTheStore(CurtainKind.Launch), 60).State;
 
-        CurtainRule.TakeExit(back, _t0.AddSeconds(62), _on).State.Kind.ShouldBe(CurtainKind.BackToPlaynite);
+        CurtainRule.TakeExit(back, _t0.AddSeconds(62), _timings).State.Kind.ShouldBe(CurtainKind.BackToPlaynite);
     }
 
     [Fact]
@@ -312,33 +284,23 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
         (step.Actions, step.State.Exit).ShouldBe((CurtainActions.Show, false));
     }
 
-    [Fact]
-    public void With_the_switch_off_the_curtain_after_the_store_is_the_one_of_before()
-    {
-        CurtainStep step = CurtainRule.Tick(SeeingTheStore(CurtainKind.Launch), CurtainFront.Other, _t0.AddSeconds(60), _timings);
-
-        step.Actions.ShouldBe(CurtainActions.Show);
-        (step.State.Exit, step.State.Deadline).ShouldBe((false, _t0.AddSeconds(60) + _timings.Launch));
-        CurtainRule.Tick(step.State, CurtainFront.Other, _t0.AddSeconds(110), _timings).Actions.ShouldBe(CurtainActions.None);
-    }
-
     // The game that does not close (CE1).
     [Fact]
     public void The_question_about_the_game_takes_the_place_of_the_way_out()
     {
-        CurtainStep step = CurtainRule.AskAboutGame(WithExit(CurtainKind.GameEnded), StuckUntil(75), _t0.AddSeconds(45), _on);
+        CurtainStep step = CurtainRule.AskAboutGame(WithExit(CurtainKind.GameEnded), StuckUntil(75), _t0.AddSeconds(45), _timings);
 
         step.Actions.ShouldBe(CurtainActions.ShowAttention);
         (step.State.AboutGame, step.State.Exit).ShouldBe((GameQuestion.Stuck, false));
-        CurtainRule.TakeExit(step.State, _t0.AddSeconds(46), _on).Actions.ShouldBe(CurtainActions.None);
+        CurtainRule.TakeExit(step.State, _t0.AddSeconds(46), _timings).Actions.ShouldBe(CurtainActions.None);
     }
 
     [Fact]
     public void Once_the_person_ends_the_game_the_way_out_waits_again()
     {
-        CurtainState asked = CurtainRule.AskAboutGame(WithExit(CurtainKind.GameEnded), StuckUntil(75), _t0.AddSeconds(45), _on).State;
+        CurtainState asked = CurtainRule.AskAboutGame(WithExit(CurtainKind.GameEnded), StuckUntil(75), _t0.AddSeconds(45), _timings).State;
 
-        CurtainState ended = CurtainRule.AnswerAboutGame(asked, end: true, _t0.AddSeconds(50), _on).State;
+        CurtainState ended = CurtainRule.AnswerAboutGame(asked, end: true, _t0.AddSeconds(50), _timings).State;
 
         ended.ExitAt.ShouldBe(_t0.AddSeconds(65));
         At(ended, 50.25, CurtainFront.NotInTheWay).Actions.ShouldBe(CurtainActions.None);
@@ -347,9 +309,9 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     [Fact]
     public void A_question_that_goes_away_by_itself_brings_the_way_out_back()
     {
-        CurtainState asked = CurtainRule.AskAboutGame(WithExit(CurtainKind.Close), new LiveGameQuestion(GameQuestion.StillOpen, _t0.AddSeconds(45)), _t0.AddSeconds(19), _on).State;
+        CurtainState asked = CurtainRule.AskAboutGame(WithExit(CurtainKind.Close), new LiveGameQuestion(GameQuestion.StillOpen, _t0.AddSeconds(45)), _t0.AddSeconds(19), _timings).State;
 
-        CurtainState on = CurtainRule.AskAboutGame(asked, question: null, _t0.AddSeconds(25), _on).State;
+        CurtainState on = CurtainRule.AskAboutGame(asked, question: null, _t0.AddSeconds(25), _timings).State;
 
         At(on, 25.25).Actions.ShouldBe(CurtainActions.ShowAttention);
     }

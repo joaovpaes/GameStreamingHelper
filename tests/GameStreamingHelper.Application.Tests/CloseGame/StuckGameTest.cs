@@ -5,7 +5,6 @@ using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Tests.Channel;
 using GameStreamingHelper.Application.Tests.Session;
 using GameStreamingHelper.Application.Tests.Settings;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using Xunit;
@@ -13,7 +12,7 @@ using Xunit;
 namespace GameStreamingHelper.Application.Tests.CloseGame;
 
 /// <summary>The base of the tests of a game that does not leave (CE1, addendum 14 of docs/adr/0016-fechar-jogo-pelo-controle.md):
-/// a stream is on, the game runs from the folder Playnite told, and the switch is on.</summary>
+/// a stream is on, and the game runs from the folder Playnite told.</summary>
 public abstract class StuckGameTest
 {
     private protected const string Folder = @"D:\Games\Delta";
@@ -48,11 +47,10 @@ public abstract class StuckGameTest
         _env.Focus(_game);
     }
 
-    private protected static AppSettings Settings(bool on = true, bool force = false, string[]? protectedNames = null) =>
+    private protected static AppSettings Settings(bool force = false, string[]? protectedNames = null) =>
         AppSettings.CreateDefault() with
         {
             Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
-            Features = new FeatureSettings().With(FeatureCatalog.EndStuckGameKey, on),
             Controller = new ControllerSettings
             {
                 CloseGame = new CloseGameSettings { Enabled = true, ForceWithoutConfirm = force, PoliteTimeoutMs = 5000, ProtectedNames = protectedNames ?? [] },

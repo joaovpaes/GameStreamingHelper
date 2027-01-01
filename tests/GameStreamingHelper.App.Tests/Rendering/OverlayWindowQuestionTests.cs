@@ -4,7 +4,6 @@ using System.Windows.Media;
 using GameStreamingHelper.Application.Controller;
 using GameStreamingHelper.Application.DesktopWindows;
 using GameStreamingHelper.Application.Overlay;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using Shouldly;
@@ -62,7 +61,7 @@ public sealed class OverlayWindowQuestionTests
     {
         Sta.UseTheme("Dark");
         Sta.UseTexts(longer: false, language);
-        var settings = AppSettings.CreateDefault() with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, true) };
+        var settings = AppSettings.CreateDefault();
         var browser = new DesktopWindow(1, "News", new ProcessIdentity(20, "chrome", startedAt), false, false) { InWindowsFolder = false };
         var model = new OverlayModel();
         model.ConfigureWindows(new WindowsModel([browser], new WindowRules(settings, _streamStart)));

@@ -1,8 +1,6 @@
 using GameStreamingHelper.Application.DesktopMode;
 using GameStreamingHelper.Application.Overlay;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Gamepad;
-using GameStreamingHelper.Domain.Settings;
 using Shouldly;
 using Xunit;
 
@@ -12,13 +10,12 @@ namespace GameStreamingHelper.App.Tests.Overlay;
 public sealed class OverlayDesktopModeTests : OverlayHostTest
 {
     [Theory]
-    [InlineData(true, true, false, true)]
-    [InlineData(false, true, false, false)] // The switch is off.
-    [InlineData(true, false, false, false)] // Not Playnite's stream: Windows is on the screen already.
-    [InlineData(true, true, true, false)] // In the mode: the way out is "Back to Playnite".
-    public void The_row_is_there_only_when_it_has_something_to_show(bool on, bool gate, bool already, bool there)
+    [InlineData(true, false, true)]
+    [InlineData(false, false, false)] // Not Playnite's stream: Windows is on the screen already.
+    [InlineData(true, true, false)] // In the mode: the way out is "Back to Playnite".
+    public void The_row_is_there_only_when_it_has_something_to_show(bool gate, bool already, bool there)
     {
-        OpenProblem(on, gate, already);
+        OpenProblem(gate, already);
 
         Surface.Model!.IsVisible(OverlayItem.DesktopMode).ShouldBe(there);
         Press(GamepadButtons.DPadDown);
@@ -109,10 +106,9 @@ public sealed class OverlayDesktopModeTests : OverlayHostTest
         Surface.Model.IsVisible(OverlayItem.DesktopMode).ShouldBeFalse();
     }
 
-    private void OpenProblem(bool on = true, bool gate = true, bool already = false)
+    private void OpenProblem(bool gate = true, bool already = false)
     {
         Start();
-        Services.Settings.Publish(Services.Settings.Current with { Features = new FeatureSettings().With(FeatureCatalog.DesktopModeKey, on) });
         Services.CanEnd = gate;
         Services.Live.StreamStarting("Sala", "tv-4k", curtain: true);
         if (already)

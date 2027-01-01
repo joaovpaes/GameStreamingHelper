@@ -61,7 +61,7 @@ public sealed class OverlayActionFailureTests : OverlayHostTest
 
         Press(GamepadButtons.A);
 
-        Services.CloseGameAlert!.Snapshot().Result.ShouldBe(CloseGameResult.Closed);
+        Eventually(() => Services.CloseGameAlert!.Snapshot().Result == CloseGameResult.Closed);
         Env.Calls.ShouldNotContain(call => call.StartsWith("kill", StringComparison.Ordinal));
     }
 

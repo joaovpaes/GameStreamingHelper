@@ -60,7 +60,7 @@ public sealed partial class CloseGameService
     private readonly IDiagnosticLog _log;
     private readonly IElevatedGameCloser _elevated;
     private readonly CloseConfirmation _confirmation;
-    private readonly LeavingGameWait? _leaving;
+    private readonly LeavingGameWait _leaving;
 
     private int _busy;
 
@@ -70,16 +70,17 @@ public sealed partial class CloseGameService
         ICurrentSettingsProvider settings,
         SessionStatusReader session,
         LiveSessionOwner live,
+        LeavingGameWait leaving,
         TimeProvider? timeProvider = null,
         IDiagnosticLog? log = null,
-        IElevatedGameCloser? elevated = null,
-        LeavingGameWait? leaving = null)
+        IElevatedGameCloser? elevated = null)
     {
         ArgumentNullException.ThrowIfNull(windows);
         ArgumentNullException.ThrowIfNull(processes);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(live);
+        ArgumentNullException.ThrowIfNull(leaving);
 
         _windows = windows;
         _processes = processes;

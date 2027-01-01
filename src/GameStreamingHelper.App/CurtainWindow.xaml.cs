@@ -232,7 +232,7 @@ public partial class CurtainWindow : Window
                 a: Text("Curtain.Question.End"),
                 b: Text(text + ".Leave"));
         }
-        else if (view.Attention is { } launcher)
+        else if (view.Attention is { } launcher && exit is not null)
         {
             string name = Text("Curtain.Launcher." + launcher);
             string lead = Text(
@@ -241,9 +241,9 @@ public partial class CurtainWindow : Window
                 : "Curtain.Attention.Lead.Launch");
             Ask(
                 Format("Curtain.Attention.Title", name),
-                exit is null ? lead : lead + " " + Text("Curtain.Exit.Lead"),
+                lead + " " + Text("Curtain.Exit.Lead"),
                 a: Format("Curtain.Attention.Show", name),
-                b: exit ?? Text("Curtain.Attention.Wait"));
+                b: exit);
         }
         else if (exit is not null && CurtainRule.EndsSession(view.Kind))
         {

@@ -18,7 +18,7 @@ public sealed class AskAboutGameTests : StuckGameTest
 
     public AskAboutGameTests()
     {
-        _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, _time, _log, _env, _leaving);
+        _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, _leaving, _time, _log, _env);
         _service.Closing += process => _said.Add("closing:" + process);
         _service.Closed += result => _said.Add("closed:" + result);
         _service.StuckSettled += (process, result) => _said.Add("card:" + result);
@@ -159,17 +159,6 @@ public sealed class AskAboutGameTests : StuckGameTest
     }
 
     [Fact]
-    public async Task With_the_switch_off_nobody_is_asked()
-    {
-        _settings.Current = Settings(on: false);
-
-        (await AskOnceAsync(until: 40)).OnCurtain.ShouldBeFalse();
-
-        Asking.ShouldBeFalse();
-        Kills.ShouldBe(0);
-    }
-
-    [Fact]
     public async Task An_answer_about_another_game_changes_nothing()
     {
         await AskOnceAsync();
@@ -256,7 +245,7 @@ public sealed class AskAboutGameTests : StuckGameTest
     public async Task Quit_in_Moonlight_never_asks()
     {
         var resolver = new PauseTargetResolver(new GameNameResolver(_fakes.Source, _fakes.Lookup), _fakes.Search, _fakes.Coverage);
-        var closer = new QuitGameCloser(resolver, _env, _env, _env, _settings, _live, _time, _log, _leaving);
+        var closer = new QuitGameCloser(resolver, _env, _env, _env, _settings, _live, _leaving, _time, _log);
         Task<QuitCloseResult> closing = closer.CloseAsync(closer.Choose(_streamStart)!, TestContext.Current.CancellationToken);
 
         _waits.Advance(40);

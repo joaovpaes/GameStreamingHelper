@@ -82,7 +82,7 @@ modo professor): **Bloqueio** (ID) · **Pergunta** objetiva · **Opções** A e 
   ligada. **Versão estável seguinte:** a chave e o caminho antigo são removidos (registre no ROADMAP como limpeza).
 - Desligar a chave volta exatamente ao comportamento anterior, sem reiniciar o app.
 - **Registro obrigatório** em `docs/interruptores.md` (uma linha por chave): chave, tipo (`lançamento`, removida depois;
-  ou `permanente`, preferência do usuário), o que liga, criada em (versão), **remover até** (versão estável seguinte),
+  ou `permanente`, preferência do usuário), o que liga, criada em (versão), **remover até** (versão estável seguinte, sempre em número: `v0.4.0`),
   estado (desligada / ligada / removida). Chave sem linha no registro não entra no PR.
 - O fluxo semanal avisa chave de lançamento vencida (versão estável já publicada e chave ainda no código).
 - Interruptor não serve para mudança só visual (essa vai por PR com aprovação visual).

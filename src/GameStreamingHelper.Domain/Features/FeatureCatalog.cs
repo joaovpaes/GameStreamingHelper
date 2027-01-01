@@ -3,7 +3,8 @@ namespace GameStreamingHelper.Domain.Features;
 /// <summary>Where a switch sits on the General screen (PV0b, addendum of docs/adr/0039-processo-de-codigo.md).</summary>
 public enum FeatureGroup
 {
-    /// <summary>A launch switch already proven on a device: on by default, off the screen, removed by PV13.</summary>
+    /// <summary>A launch switch already proven on a device: on by default, off the screen, removed by the version in
+    /// docs/interruptores.md.</summary>
     Proven,
 
     /// <summary>A launch switch still waiting for the device test: off by default, in "Features in testing".</summary>
@@ -58,25 +59,6 @@ public static class FeatureCatalog
     /// pointers come back at the end (I41, docs/adr/0066-ocultar-o-mouse-na-transmissao.md).</summary>
     public const string HideCursorKey = "transitions.hideCursor";
 
-    /// <summary>A game the person asked to close and that has had no window for 45 s is ended (CE1, addendum 14 of
-    /// docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
-    public const string EndStuckGameKey = "closeGame.endStuck";
-
-    /// <summary>A curtain that takes long shows a way out, on B (CE2, addendum of docs/adr/0034-transicoes-sem-windows.md).</summary>
-    public const string CurtainExitKey = "transitions.curtainExit";
-
-    /// <summary>What Playnite opened in the stream and keeps it open after "End session" is closed too (CE3, addendum CE3 of
-    /// docs/adr/0068-encerrar-sessao-pelo-overlay.md).</summary>
-    public const string EndLeftoversKey = "closeGame.endLeftovers";
-
-    /// <summary>Y on the overlay's Windows tab also ends a program that was open before the stream, after its own question (CE4,
-    /// addendum 9 of docs/adr/0021-tela-janelas-do-overlay.md).</summary>
-    public const string EndOpenedBeforeKey = "overlay.endOpenedBefore";
-
-    /// <summary>"Desktop mode" on the overlay's Problem tab: shows Windows during the stream, to fix an error (CE5,
-    /// docs/adr/0070-modo-desktop-para-corrigir-erros.md).</summary>
-    public const string DesktopModeKey = "overlay.desktopMode";
-
     /// <summary>The app keeps the Trigger and the gate in a folder no update touches, for Sunshine to run them from there (E4a,
     /// docs/adr/0028-instalador-e-atualizacao-com-velopack.md, section 2).</summary>
     public const string FixedProgramFolderKey = "programs.fixedFolder";
@@ -114,11 +96,6 @@ public static class FeatureCatalog
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
-        new FeatureDefinition(EndStuckGameKey, "Feature.EndStuckGame", OnByDefault: true),
-        new FeatureDefinition(CurtainExitKey, "Feature.CurtainExit", OnByDefault: true),
-        new FeatureDefinition(EndLeftoversKey, "Feature.EndLeftovers", OnByDefault: true),
-        new FeatureDefinition(EndOpenedBeforeKey, "Feature.EndOpenedBefore", OnByDefault: true),
-        new FeatureDefinition(DesktopModeKey, "Feature.DesktopMode", OnByDefault: true),
         new FeatureDefinition(FixedProgramFolderKey, "Feature.FixedProgramFolder", Group: FeatureGroup.Testing),
         new FeatureDefinition(AppUpdatesKey, "Feature.AppUpdates", Group: FeatureGroup.Testing),
         new FeatureDefinition(ComponentsKey, "Feature.Components", Group: FeatureGroup.Testing),

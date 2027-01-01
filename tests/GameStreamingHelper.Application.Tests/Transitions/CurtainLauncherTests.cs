@@ -89,7 +89,7 @@ public sealed class CurtainLauncherTests : CurtainServiceTest
     }
 
     [Fact]
-    public void B_keeps_waiting_and_drops_the_question()
+    public void B_goes_back_to_Playnite_and_drops_the_question()
     {
         AskAboutSteam();
 
@@ -122,21 +122,19 @@ public sealed class CurtainLauncherTests : CurtainServiceTest
     }
 
     [Fact]
-    public void A_hidden_store_is_asked_about_after_20_seconds_and_A_restores_its_window()
+    public void A_hidden_store_is_asked_about_after_15_seconds_and_A_restores_its_window()
     {
-        WithoutTheWayOut();
         StreamingWithoutCurtain();
         Notice("starting");
         _env.Focus(_env.Start(300, "steam", _start));
         _service.Tick();
         _env.Focus(_playnite);
 
-        _time.Now += TimeSpan.FromSeconds(20);
+        _time.Now += TimeSpan.FromSeconds(15);
         _service.Tick();
 
         _view!.Attention.ShouldBe(CurtainLauncher.Steam);
-        _service.Buttons(GamepadButtons.None);
-        _service.Buttons(GamepadButtons.A);
+        Press(GamepadButtons.A);
 
         _restored.ShouldBe(1);
         _screen.TakeLast(2).ShouldBe(["hide", "retracted"]);

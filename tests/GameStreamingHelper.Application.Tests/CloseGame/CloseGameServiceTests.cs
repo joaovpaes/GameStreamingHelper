@@ -108,11 +108,13 @@ public sealed class CloseGameServiceTests : CloseGameServiceTest
     public void Construtor_recusa_nulos()
     {
         var reader = new SessionStatusReader(_store);
+        LeavingGameWait leaving = QuitFakes.Leaving(_env, _settings, _live, _time);
 
-        Should.Throw<ArgumentNullException>(() => new CloseGameService(null!, _env, _settings, reader, _live));
-        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, null!, _settings, reader, _live));
-        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, null!, reader, _live));
-        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, _settings, null!, _live));
-        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, _settings, reader, null!));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(null!, _env, _settings, reader, _live, leaving));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, null!, _settings, reader, _live, leaving));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, null!, reader, _live, leaving));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, _settings, null!, _live, leaving));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, _settings, reader, null!, leaving));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, _settings, reader, _live, null!));
     }
 }

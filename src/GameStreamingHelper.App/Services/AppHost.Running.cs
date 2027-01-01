@@ -146,10 +146,10 @@ internal sealed partial class AppHost
             Settings,
             Status,
             Live,
+            LeavingGame,
             TimeProvider.System,
             _diagnosticLog,
-            Piece<IElevatedGameCloser>(),
-            LeavingGame);
+            Piece<IElevatedGameCloser>());
         CloseGame = closeGame;
         closeGame.StuckSettled += (process, result) =>
         {

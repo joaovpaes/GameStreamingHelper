@@ -18,18 +18,16 @@
 #   sair-cedo  quits right after the stream opened, 3 times; needs -DesktopFirst, never run by default: about 5 min, with no game
 #   jogos   finds every reference game on Playnite's list and opens none (about 4 min). It also runs first, by itself,
 #           whenever a game is going to be opened: one that is not found stops the test there
-#   saida   the way out of a curtain that takes long (CE2), never run by default: about 4 min, with no game. Needs the switch
-#           transitions.curtainExit on, and Steam open in the background for its second case
+#   saida   the way out of a curtain that takes long (CE2), never run by default: about 4 min, with no game. Needs
+#           Steam open in the background for its second case
 #   encerrar  what keeps the stream open after Playnite closed (CE3), never run by default: about 8 min, with no game and no store: a
-#           program of pretend is left open in the stream (tablet_leftovers.ps1). Needs the switch closeGame.endLeftovers on
-#   preso   a game that does not leave (CE1), never run by default: about 8 min, with a game of pretend (tablet_stuck.ps1). Needs the
-#           switch closeGame.endStuck on
-#   antes   ends a program that was open before the stream (CE4), never run by default: about 5 min, with programs of pretend. Needs the
-#           switch overlay.endOpenedBefore on
+#           program of pretend is left open in the stream (tablet_leftovers.ps1).
+#   preso   a game that does not leave (CE1), never run by default: about 8 min, with a game of pretend (tablet_stuck.ps1).
+#   antes   ends a program that was open before the stream (CE4), never run by default: about 5 min, with programs of pretend.
 #   aba-janelas  closes the game on the Windows tab of the overlay (addendum 10 of ADR 0021), never run by default: about 4 min, with a game
 #           of pretend
-#   desktop  the desktop mode (CE5), never run by default: about 5 min, with no game. Needs the switch overlay.desktopMode on; with
-#           transitions.curtainExit on the third case is shorter. "desktop-JR1" is the mode over that game, about 3 min
+#   desktop  the desktop mode (CE5), never run by default: about 5 min, with no game.
+#           "desktop-JR1" is the mode over that game, about 3 min
 #   copia-JR2  the first stream of the day (ADR 0017, section 9), never run by default: about 4 min, with that game. Playnite makes its automatic
 #           backup and opens itself again, and the app must still freeze and close the administrator game. It runs before the finding of the
 #           games, which would spend that stream; the game is found by its id here too. With no backup to make it opens nothing and fails

@@ -3,8 +3,8 @@ using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Pause;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Tests.Channel;
-using GameStreamingHelper.Application.Tests.Controller;
 using GameStreamingHelper.Application.Tests.Session;
+using GameStreamingHelper.Application.Tests.Settings;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using Shouldly;
@@ -22,7 +22,8 @@ public sealed class EndSessionServiceTests
     private readonly FakeGameEnvironment _env = new();
     private readonly QuitFakes _fakes = new();
     private readonly FakeSessionSnapshotStore _store = new();
-    private readonly ManualTimeProvider _time = new();
+    private readonly FakeTimeProvider _time = new(_streamStart.AddMinutes(10));
+    private readonly LiveSessionOwner _live = new(NullDiagnosticLog.Instance);
     private readonly FakePlaynite _playnite = new();
     private readonly FakeSignal _signal = new();
     private readonly ListDiagnosticLog _log = new();
@@ -40,8 +41,10 @@ public sealed class EndSessionServiceTests
             Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
             Controller = new ControllerSettings { CloseGame = new CloseGameSettings { ForceWithoutConfirm = true, ProtectedNames = ["protegido"] } },
         };
+        var current = new FakeCurrentSettingsProvider(settings);
+        _env.WhileWaiting = by => _time.Now += by;
         _service = new EndSessionService(
-            _fakes.NewCloser(_env, new FakeCurrentSettingsProvider(settings)),
+            _fakes.NewCloser(_env, current, _live, _time),
             _playnite,
             _signal,
             new SessionStatusReader(_store),
@@ -49,11 +52,12 @@ public sealed class EndSessionServiceTests
             (wait, _) =>
             {
                 _waits.Add(wait);
-                _time.AdvanceMilliseconds((int)wait.TotalMilliseconds);
+                _time.Now += wait;
                 _onDelay?.Invoke();
                 return Task.CompletedTask;
             },
-            _log);
+            _log,
+            EndSessionFakes.NothingLeft(_env, current, _live, _time));
     }
 
     private void StreamIs(string id) => _store.Content = SessionSnapshotSerializer.Serialize(
@@ -96,7 +100,7 @@ public sealed class EndSessionServiceTests
         (await EndAsync()).Result.ShouldBe(EndSessionResult.Ended);
 
         _env.Calls.ShouldContain("closeWindow:900:9000");
-        _env.Calls.ShouldContain("wait:900:15000");
+        _env.Calls.ShouldContain("wait:900:2000");
         readings.ShouldBe(4);
         _playnite.Asked.ShouldBe(1);
         NothingWasForced();
@@ -130,11 +134,20 @@ public sealed class EndSessionServiceTests
     [Fact]
     public async Task Jogo_que_ja_escondeu_a_janela_ganha_ate_45_s()
     {
-        _env.LeavesSlowly.Add(OpenGame().Id);
+        ProcessIdentity game = OpenGame();
+        DateTimeOffset leaves = _time.Now.AddSeconds(30);
+        _env.OnCloseWindow = () => _env.WithoutWindow.Add(game.Id);
+        _env.WhileWaiting = by =>
+        {
+            _time.Now += by;
+            if (_time.Now >= leaves)
+            {
+                _env.Running.Remove(game);
+            }
+        };
 
         (await EndAsync()).Result.ShouldBe(EndSessionResult.Ended);
 
-        _env.Calls.Where(call => call.StartsWith("wait:", StringComparison.Ordinal)).ShouldBe(["wait:900:15000", "wait:900:30000"]);
         _playnite.Asked.ShouldBe(1);
         NothingWasForced();
     }
@@ -143,10 +156,11 @@ public sealed class EndSessionServiceTests
     public async Task Jogo_com_a_janela_aberta_para_nos_15_s()
     {
         OpenGame();
+        DateTimeOffset asked = _time.Now;
 
         await EndAsync();
 
-        _env.Calls.Where(call => call.StartsWith("wait:", StringComparison.Ordinal)).ShouldBe(["wait:900:15000"]);
+        (_time.Now - asked).ShouldBeInRange(EndSessionService.GameTimeout, EndSessionService.GameTimeout + LeavingGameWait.Reading);
     }
 
     [Fact]
@@ -172,13 +186,15 @@ public sealed class EndSessionServiceTests
     }
 
     [Fact]
-    public async Task Jogo_sem_janela_para_ali()
+    public async Task Jogo_preso_sem_janela_e_encerrado_e_a_sessao_segue()
     {
-        OpenGame(window: false);
+        ProcessIdentity game = OpenGame(window: false);
+        _env.WithoutWindow.Add(game.Id);
 
-        (await EndAsync()).Result.ShouldBe(EndSessionResult.GameStillOpen);
+        (await EndAsync()).Result.ShouldBe(EndSessionResult.Ended);
 
-        _playnite.Asked.ShouldBe(0);
+        _env.Running.ShouldNotContain(game);
+        _playnite.Asked.ShouldBe(1);
     }
 
     [Theory]
@@ -307,7 +323,7 @@ public sealed class EndSessionServiceTests
 
         (await EndAsync()).Result.ShouldBe(EndSessionResult.Ended);
 
-        _log.Entries.ShouldContain(entry => entry.Message.EndsWith("the gate was not told and waits by itself", StringComparison.Ordinal));
+        _log.Entries.ShouldContain(entry => entry.Message.Contains("the gate was not told and waits by itself", StringComparison.Ordinal));
     }
 
     private List<string> Listen()
@@ -337,7 +353,6 @@ public sealed class EndSessionServiceTests
     public void The_limits_of_ending_the_session_are_these()
     {
         EndSessionService.GameTimeout.ShouldBe(TimeSpan.FromSeconds(15));
-        EndSessionService.GameLeavingTimeout.ShouldBe(TimeSpan.FromSeconds(45));
         EndSessionService.RecordTimeout.ShouldBe(TimeSpan.FromSeconds(5));
         EndSessionService.PlayniteTimeout.ShouldBe(TimeSpan.FromSeconds(15));
     }
@@ -372,7 +387,7 @@ public sealed class EndSessionServiceTests
 
         _playnite.Asked.ShouldBe(0);
         _playnite.Released.ShouldBe(1);
-        _log.Coded.ShouldBe([(DiagnosticEvents.EndSessionDone, DiagnosticLevel.Info, "Playnite closed in 0 ms; the gate was told")]);
+        _log.Coded.ShouldBe([(DiagnosticEvents.EndSessionDone, DiagnosticLevel.Info, "Playnite closed in 0 ms; the gate was told; what was left: NoAnswer")]);
     }
 
     [Theory]

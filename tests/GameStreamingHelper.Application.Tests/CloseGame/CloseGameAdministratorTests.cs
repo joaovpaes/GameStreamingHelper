@@ -40,7 +40,7 @@ public sealed class CloseGameAdministratorTests : CloseGameServiceTest
     [Fact]
     public async Task Sem_o_fechador_de_administrador_o_jogo_de_administrador_nao_e_tocado()
     {
-        var service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, _time, _log);
+        var service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, QuitFakes.Leaving(_env, _settings, _live, _time), _time, _log);
         _env.AllowTask();
         _env.FocusElevated(_game);
 

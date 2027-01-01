@@ -5,7 +5,6 @@ using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Tests.Channel;
 using GameStreamingHelper.Application.Tests.Session;
 using GameStreamingHelper.Application.Tests.Settings;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Domain.Transitions;
@@ -36,7 +35,6 @@ public sealed class StreamLeftoversTests
         _group = new FakeGroup(_env);
         AppSettings settings = AppSettings.CreateDefault() with
         {
-            Features = new FeatureSettings().With(FeatureCatalog.EndLeftoversKey, true),
             Controller = new ControllerSettings { CloseGame = new CloseGameSettings { ProtectedNames = ["protegido"] } },
         };
         long began = _time.GetTimestamp();
@@ -547,19 +545,16 @@ public sealed class StreamLeftoversTests
             .ShouldBeLessThan(LaunchWaitService.LeaveLastTimeout);
 
     // The way in: "End session" itself.
-    [Theory]
-    [InlineData(true, 0, "nobody holds the stream and the gate left")]
-    [InlineData(false, 1, "the gate was told")]
-    public async Task End_session_closes_what_is_left_only_with_the_switch_on(bool on, int released, string line)
+    [Fact]
+    public async Task End_session_closes_what_is_left()
     {
         Open(5604, "Battle.net", closes: true);
-        _settings.Current = _settings.Current with { Features = new FeatureSettings().With(FeatureCatalog.EndLeftoversKey, on) };
 
         (await EndSessionAsync()).Result.ShouldBe(EndSessionResult.Ended);
 
-        _env.Calls.Contains("closeWindow:5604:56040").ShouldBe(on);
-        _playnite.Released.ShouldBe(released);
-        _log.Coded[^1].ShouldBe((DiagnosticEvents.EndSessionDone, DiagnosticLevel.Info, "Playnite closed in 0 ms; " + line));
+        _env.Calls.ShouldContain("closeWindow:5604:56040");
+        _playnite.Released.ShouldBe(0);
+        _log.Coded[^1].ShouldBe((DiagnosticEvents.EndSessionDone, DiagnosticLevel.Info, "Playnite closed in 0 ms; nobody holds the stream and the gate left"));
     }
 
     [Fact]

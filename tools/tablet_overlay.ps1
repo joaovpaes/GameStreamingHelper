@@ -280,16 +280,10 @@ function Test-PictureStays([int]$Start) {
 
 # ---- Overlay functions -------------------------------------------------------------------------------------------------
 
-# A switch as the app reads it: the file only has the keys the person changed, and one it does not mention is on, as in FeatureCatalog (PV0).
-function Test-FeatureOn([string]$Key) { $settings.features.flags.$Key -ne $false }
-
-# "Desktop mode" is the second row of the Problem tab, only with its switch on: the rows below it go down by one (CE5).
-function Get-ProblemRow([int]$Row) { if (Test-FeatureOn 'overlay.desktopMode') { $Row + 1 } else { $Row } }
-
 function Test-Package {
     $folder = Join-Path $appData 'diagnosticos'
     $count = @(Get-ChildItem $folder -ErrorAction SilentlyContinue).Count
-    Open-Tab 6; Press down -Times (Get-ProblemRow 1); Press a
+    Open-Tab 6; Press down -Times 2; Press a
     Check 'diagnostic package made' (Wait-Until { @(Get-ChildItem $folder -ErrorAction SilentlyContinue).Count -gt $count } 30)
     Start-Sleep 2; Close-Tab
 }
@@ -327,7 +321,7 @@ function Test-SaveToProfile {
 
 function Test-ProblemTab {
     $mark = Get-LogMark
-    Open-Tab 6; Press down -Times (Get-ProblemRow 2)
+    Open-Tab 6; Press down -Times 3
     Press a
     Check 'Mark problem answered in the log' (Wait-Until { (Get-LogSince $mark) -match '(?i)problem|evidence' } 15)
     Start-Sleep 2; Close-Tab

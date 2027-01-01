@@ -39,9 +39,6 @@ public enum QuitChoiceReason
 
     /// <summary>It is protected, or was open before the stream: it stays open on purpose.</summary>
     StaysOpen,
-
-    /// <summary>It runs, but has no window to ask.</summary>
-    NoWindow,
 }
 
 /// <summary>The game to ask to close, or why there is none.</summary>
@@ -80,7 +77,7 @@ public sealed class QuitGameCloser
     private readonly LiveSessionOwner _live;
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
-    private readonly LeavingGameWait? _leaving;
+    private readonly LeavingGameWait _leaving;
 
     public QuitGameCloser(
         PauseTargetResolver resolver,
@@ -89,9 +86,9 @@ public sealed class QuitGameCloser
         IElevatedGameCloser elevated,
         ICurrentSettingsProvider settings,
         LiveSessionOwner live,
+        LeavingGameWait leaving,
         TimeProvider? timeProvider = null,
-        IDiagnosticLog? log = null,
-        LeavingGameWait? leaving = null)
+        IDiagnosticLog? log = null)
     {
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(windows);
@@ -99,6 +96,7 @@ public sealed class QuitGameCloser
         ArgumentNullException.ThrowIfNull(elevated);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(live);
+        ArgumentNullException.ThrowIfNull(leaving);
 
         _resolver = resolver;
         _windows = windows;
@@ -154,12 +152,6 @@ public sealed class QuitGameCloser
             return new QuitChoice(null, QuitChoiceReason.StaysOpen, game.Process.Name);
         }
 
-        if (!game.Elevated && game.Window == 0 && _leaving is not { On: true })
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitSkipped, "quit: '" + game.Process.Name + "' has no window to ask; nothing was closed");
-            return new QuitChoice(null, QuitChoiceReason.NoWindow, game.Process.Name);
-        }
-
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: will ask '" + game.Process.Name + "' to close (source " + found.Source + ")");
         return new QuitChoice(game, QuitChoiceReason.Chosen, game.Process.Name);
     }
@@ -174,14 +166,16 @@ public sealed class QuitGameCloser
         Running.Observe(_log, Area, "asking the game to close after quit");
     }
 
-    /// <summary>Asks <paramref name="game"/> to close and waits for it.</summary>
+    /// <summary>Asks <paramref name="game"/> to close and waits for it, after "Quit" in Moonlight: nobody is there to be asked (CE1).</summary>
     public Task<QuitCloseResult> CloseAsync(GameCandidate game, CancellationToken cancellationToken) =>
-        CloseAsync(game, TimeSpan.FromMilliseconds(_settings.Current.Controller.CloseGame.PoliteTimeoutMs), cancellationToken);
+        CloseAsync(game, LeavingGameRule.RequestHolds, askAfter: null, cancellationToken);
 
-    /// <summary>Asks <paramref name="game"/> to close and waits up to <paramref name="timeout"/>. A game whose
-    /// window is gone by then is on its way out and asks nothing: it gets up to <paramref name="leavingTimeout"/> in all
-    /// (D-ENCERRAR-JOGO-DEMORADO: Khazan takes ~30 s).</summary>
-    public async Task<QuitCloseResult> CloseAsync(GameCandidate game, TimeSpan timeout, CancellationToken cancellationToken, TimeSpan? leavingTimeout = null)
+    /// <summary>Asks <paramref name="game"/> to close and follows it with <see cref="LeavingGameWait"/>.</summary>
+    /// <param name="game">The game.</param>
+    /// <param name="shownLimit">How long a game that keeps its window is waited for, when the person cannot be asked.</param>
+    /// <param name="askAfter">When the person is asked about it; null when nobody is in front of the curtain.</param>
+    /// <param name="cancellationToken">Stops the wait and leaves the game as it is.</param>
+    public async Task<QuitCloseResult> CloseAsync(GameCandidate game, TimeSpan shownLimit, TimeSpan? askAfter, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(game);
 
@@ -207,43 +201,16 @@ public sealed class QuitGameCloser
 
         DateTimeOffset askedAt = _time.GetUtcNow();
         _live.CloseRequested(process, askedAt);
-        LeavingGameWait? leaving = _leaving is { On: true } ? _leaving : null;
-
-        // "End session" has the person in front of the curtain; "Quit" in Moonlight has nobody (CE1).
-        TimeSpan? askAfter = leavingTimeout is null ? null : LeavingGameRule.AskAfter;
-        TimeSpan shownLimit = leaving is null || leavingTimeout is not null ? timeout : LeavingGameRule.RequestHolds;
-        string timeoutText = ((int)shownLimit.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
-        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: asked '" + process.Name + "' to close; waiting up to " + timeoutText + " ms");
-        if (leaving is not null)
+        string limitText = ((int)shownLimit.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: asked '" + process.Name + "' to close; waiting up to " + limitText + " ms");
+        LeavingGameResult left = await _leaving.RunAsync(process, elevated, askedAt, shownLimit, askAfter, cancellationToken).ConfigureAwait(false);
+        return left switch
         {
-            LeavingGameResult left = await leaving.RunAsync(process, elevated, askedAt, shownLimit, askAfter, cancellationToken).ConfigureAwait(false);
-            return left switch
-            {
-                LeavingGameResult.Left or LeavingGameResult.Ended => Closed(process),
-                LeavingGameResult.EndChosen when await EndChosenAsync(process, elevated, cancellationToken).ConfigureAwait(false) => Closed(process),
-                LeavingGameResult.Kept => QuitCloseResult.Kept,
-                _ => StillOpen(process),
-            };
-        }
-
-        Task<bool> ExitedAsync(TimeSpan wait) => elevated
-            ? _elevated.WaitForExitAsync(process, wait, cancellationToken)
-            : _processes.WaitForExitAsync(process, wait, cancellationToken);
-
-        bool exited = await ExitedAsync(timeout).ConfigureAwait(false);
-        if (!exited && leavingTimeout is { } whole && whole > timeout && !_windows.HasShownWindow(process))
-        {
-            string more = (whole - timeout).TotalMilliseconds.ToString(CultureInfo.InvariantCulture);
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: '" + process.Name + "' has no window any more and is still leaving; waiting up to " + more + " ms more");
-            exited = await ExitedAsync(whole - timeout).ConfigureAwait(false);
-        }
-
-        if (!exited)
-        {
-            return StillOpen(process);
-        }
-
-        return Closed(process);
+            LeavingGameResult.Left or LeavingGameResult.Ended => Closed(process),
+            LeavingGameResult.EndChosen when await EndChosenAsync(process, elevated, cancellationToken).ConfigureAwait(false) => Closed(process),
+            LeavingGameResult.Kept => QuitCloseResult.Kept,
+            _ => StillOpen(process),
+        };
     }
 
     /// <summary>The person chose on the curtain to end the game that keeps its window: the game goes with what it started or, when

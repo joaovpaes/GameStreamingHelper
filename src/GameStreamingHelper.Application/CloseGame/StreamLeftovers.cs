@@ -3,7 +3,6 @@ using GameStreamingHelper.Application.Channel;
 using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Session;
 using GameStreamingHelper.Application.Transitions;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Transitions;
 
@@ -45,7 +44,7 @@ public enum StreamLeftoversResult
 /// <summary>
 /// Closes what keeps the stream open after Playnite closed (CE3, D-ENCERRAR-NAO-TERMINA): a store Playnite opened, for example. What to do
 /// is <see cref="StreamLeftoverRule"/>; nothing that was open before the stream is ever in the list. The curtain shows the name and asks
-/// the question that are left in <see cref="LiveSessionOwner"/> (CE3b). Behind the switch <c>closeGame.endLeftovers</c>.
+/// the question that are left in <see cref="LiveSessionOwner"/> (CE3b).
 /// </summary>
 /// <remarks>One at a time: only <see cref="EndSessionService"/> calls it, and it never runs twice at once.</remarks>
 public sealed class StreamLeftovers(
@@ -74,8 +73,6 @@ public sealed class StreamLeftovers(
 
     /// <summary>The question on screen; null when there is none.</summary>
     private volatile Question? _question;
-
-    public bool On => settings.Current.Features.IsEnabled(FeatureCatalog.EndLeftoversKey);
 
     /// <summary>One of the programs left may be a game: Playnite still says one runs, also before it has a window, or its window is being
     /// watched (Playnite can say "stopped" of a game of the Xbox store that goes on).</summary>

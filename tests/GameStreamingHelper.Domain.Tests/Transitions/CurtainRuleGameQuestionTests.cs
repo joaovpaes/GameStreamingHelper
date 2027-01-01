@@ -116,7 +116,7 @@ public sealed class CurtainRuleGameQuestionTests : CurtainRuleTest
         CurtainStep step = Answer(Asking(), end: true);
 
         step.Actions.ShouldBe(CurtainActions.HideAttention);
-        step.State.ShouldBe(Closing());
+        step.State.ShouldBe(Closing() with { ExitAt = _at.AddSeconds(18) });
     }
 
     [Fact]
