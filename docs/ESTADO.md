@@ -2,8 +2,8 @@
 Última atualização: 2027-01-01 · estável `v0.2.0` · preview `v0.3.0-preview.1` **aprovada**
 
 ## Agora
-- **Próximo: problemas abertos** (`docs/plano/briefings/PR_PROBLEMAS-ABERTOS.md`), 4 PRs, um por vez: 1) instalador; 2) testes da CI que falham às
-  vezes (WerFault e tempo de abertura); 3) log do direcional repetido e do RTSS; 4) roteiro do tablet com o Playnite em modo seguro. Depois, decidir
+- **Próximo: problemas abertos** (`docs/plano/briefings/PR_PROBLEMAS-ABERTOS.md`), fila autorizada ("pode mesclar
+  a fila"), um por vez: 1) instalador (#733, mesclado); 2) relatório de erros do Windows na prova de queda; 3) log do direcional repetido e do RTSS; 4) roteiro do tablet com o Playnite em modo seguro. Depois, decidir
   o D-PLAYNITE-SURDO-DESBLOQUEIO com o João
 - **Em seguida:** 2º teste completo no AP4 (cartão de fechar, 10d e 18), E55 (teste do monitor), preview.2, rc e estável. **E54 saiu da 0.3**
 - **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); Wiki no ar
@@ -32,6 +32,7 @@
 - 2027-01-01 · **teste livre do João no celular** (issue #727): tudo ok; só o cartão de fechar (ADR 0016, adendo 17)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
+- CI-UITEST-TEMPO-ABERTURA · gravar o `paused.json` sem esperar o disco físico (muda o ADR 0019) · DECISÃO · não bloqueia
 - RV1, RV2 e RV5 · recomendações da revisão 40 · DECISÃO · não bloqueia
 - ADR 0050 e limpeza pós-0.1 · proposta a revisar e restos · DECISÃO · não bloqueia
 - ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
