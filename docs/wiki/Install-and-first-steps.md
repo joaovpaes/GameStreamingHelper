@@ -84,11 +84,11 @@ Before you play for real, prepare each game once, on the PC: see [Per-game tunin
 
 The assistant checks the PC, installs what is missing and sets up Sunshine, with a single administrator prompt. Nothing changes before you see it.
 
-1. On the **General** screen, under **Features in testing**, turn on **Check whether the PC is ready to stream**. The **Health** screen shows up in
-   the menu.
-2. Open **Health** and click **Run the assistant**.
-3. Follow the steps and click **Apply**. Windows asks for permission once: choose **Yes**.
-4. In **Check**, click **Test**. The screen changes for 10 seconds and comes back by itself.
+It opens by itself once, the first time the app's window shows. To open it again:
+
+1. In the menu, open **Health** and click **Run the assistant**.
+2. Follow the steps and click **Apply**. Windows asks for permission once: choose **Yes**.
+3. In **Check**, click **Test**. The screen changes for 10 seconds and comes back by itself.
 
 To undo what was changed in Sunshine, click **Undo** on the Sunshine line of the assistant, or on the **Sunshine settings** card, on the
 **General** screen.

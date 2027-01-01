@@ -12,8 +12,8 @@ namespace GameStreamingHelper.UiTests;
 /// One real GameStreamingHelper.exe for all the screen tests (ROADMAP TA6). The window is found by UI Automation;
 /// every control the tests touch is a WPF element whose <c>x:Name</c> is its automation id.
 /// Runs only where <c>GAMESTREAMINGHELPER_UI_TESTS=1</c> (the CI runner): the app writes the real settings.json of
-/// whoever runs it, so a dev PC skips. At the end the settings.json that was there is put back, and what the switches of the
-/// tests made next to it goes away: the next steps of the CI start from a PC where nobody turned them on.
+/// whoever runs it, so a dev PC skips. At the end the settings.json that was there is put back, and what the app
+/// made next to it goes away: the next steps of the CI start from a PC where nobody opened its window.
 /// </summary>
 public sealed partial class AppFixture : IAsyncLifetime
 {
@@ -30,17 +30,23 @@ public sealed partial class AppFixture : IAsyncLifetime
     public static string SettingsPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GameStreamingHelper", "settings.json");
 
-    /// <summary>What the assistant's switch makes in the app's folder: the covers for Moonlight, next to the fixed programs, and the
+    /// <summary>The app notes here that the assistant was opened once.</summary>
+    public static string AssistantOpenedPath { get; } = Path.Combine(Path.GetDirectoryName(SettingsPath)!, "state", "assistant-opened");
+
+    /// <summary>What the app makes in its folder by itself: the covers for Moonlight, next to the fixed programs, and the
     /// note that the assistant was opened once.</summary>
     private static string[] MadeByTheAssistant { get; } =
     [
         Path.Combine(Path.GetDirectoryName(SettingsPath)!, "bin"),
-        Path.Combine(Path.GetDirectoryName(SettingsPath)!, "state", "assistant-opened"),
+        AssistantOpenedPath,
     ];
 
     public static bool Enabled => Environment.GetEnvironmentVariable(EnableVariable) == "1";
 
     public Window? Main { get; private set; }
+
+    /// <summary>Whether the assistant opened by itself over the main window, on a PC where it never had (E5f, E57).</summary>
+    public bool AssistantOpenedAlone { get; private set; }
 
     public ValueTask InitializeAsync()
     {
@@ -67,6 +73,12 @@ public sealed partial class AppFixture : IAsyncLifetime
         try
         {
             Main = _app.GetMainWindow(_automation, _wait);
+            if (_madeByTheTests.Contains(AssistantOpenedPath))
+            {
+                // The screens are behind it: the tests start with it closed.
+                WindowWith("GoOnButton").Close();
+                AssistantOpenedAlone = Until(() => FindOrNull("GoOnButton", seconds: 0) is null);
+            }
         }
         catch (Exception)
         {

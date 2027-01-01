@@ -85,10 +85,11 @@ Antes de jogar para valer, prepare cada jogo uma vez, no PC: veja [Ajuste por jo
 
 O assistente confere o PC, instala o que falta e ajusta o Sunshine, com um único pedido de administrador. Nada muda antes de você ver.
 
-1. Na tela **Geral**, em **Recursos em teste**, ligue **Conferir se o PC está pronto para transmitir**. A tela **Saúde** aparece no menu.
-2. Abra **Saúde** e clique em **Rodar o assistente**.
-3. Siga os passos e clique em **Aplicar**. O Windows pede permissão uma vez: escolha **Sim**.
-4. Em **Verificar**, clique em **Testar**. A tela muda por 10 segundos e volta sozinha.
+Ele abre sozinho uma vez, na primeira vez que a janela do app aparece. Para abrir de novo:
+
+1. No menu, abra **Saúde** e clique em **Rodar o assistente**.
+2. Siga os passos e clique em **Aplicar**. O Windows pede permissão uma vez: escolha **Sim**.
+3. Em **Verificar**, clique em **Testar**. A tela muda por 10 segundos e volta sozinha.
 
 Para desfazer o que mudou no Sunshine, clique em **Desfazer** na linha do Sunshine, no assistente, ou no cartão **Configuração do Sunshine**, na tela
 **Geral**.

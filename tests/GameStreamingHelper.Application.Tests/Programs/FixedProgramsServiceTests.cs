@@ -289,8 +289,15 @@ public class FixedProgramsServiceTests
     private FixedProgramsService NewService(bool installed = false) =>
         new(_programs, new FeatureFlags(_settings), () => _streamOn, TimeProvider.System, _log, installed);
 
+    /// <summary>The card of Sunshine keeps the folder too, and the assistant keeps the card: both are off here.</summary>
     private void Switch(bool on) =>
-        _settings.Current = _settings.Current with { Features = _settings.Current.Features.With(FeatureCatalog.FixedProgramFolderKey, on) };
+        _settings.Current = _settings.Current with
+        {
+            Features = new FeatureSettings()
+                .With(FeatureCatalog.SetupAssistantKey, false)
+                .With(FeatureCatalog.SunshineSetupKey, false)
+                .With(FeatureCatalog.FixedProgramFolderKey, on),
+        };
 
     private sealed class FakePrograms : IFixedPrograms
     {

@@ -14,6 +14,7 @@ using GameStreamingHelper.Application.Tests.Components;
 using GameStreamingHelper.Application.Tests.Setup;
 using GameStreamingHelper.Application.Tests.Sunshine;
 using GameStreamingHelper.Domain.Components;
+using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Infrastructure.Startup;
 using GameStreamingHelper.Infrastructure.Sunshine;
@@ -32,8 +33,11 @@ public sealed class AssistantWindowTests : IDisposable
 {
     private const string Programs = @"C:\Users\Someone\AppData\Local\GameStreamingHelper\bin";
 
-    /// <summary>Tall enough for the longest step, so the pictures have all of it.</summary>
+    /// <summary>Tall enough for every step but the proposal, so the pictures have all of it.</summary>
     private static readonly Size _tallWindow = new(1000, 1500);
+
+    /// <summary>The same for the proposal, the longest step.</summary>
+    private static readonly Size _tallestWindow = new(1000, 1750);
 
     /// <summary>The size it opens with.</summary>
     private static readonly Size _window = new(1000, 800);
@@ -214,9 +218,9 @@ public sealed class AssistantWindowTests : IDisposable
     {
         await GoToAsync(assistant, SetupStep.Propose);
 
-        // 5 pieces, the application of Playnite with its commands and 3 options in Sunshine, the log and the start with Windows.
+        // 5 pieces, the applications of Playnite and of the rescue mode with their commands and 3 options in Sunshine, the log and the start with Windows.
         See(host, assistant).ShouldSatisfyAllConditions(
-            seen => seen.Buttons.ShouldBe(["[Back]", "[Apply 12 changes]"]),
+            seen => seen.Buttons.ShouldBe(["[Back]", "[Apply 14 changes]"]),
             seen => seen.AsksForAdministrator.ShouldBeTrue());
 
         Sta.Run(() =>
@@ -238,6 +242,10 @@ public sealed class AssistantWindowTests : IDisposable
     public async Task On_a_ready_PC_there_is_nothing_to_change() => await WithAssistantAsync(async (host, assistant) =>
     {
         MakeReady();
+        _sunshine.Files = _sunshine.Files! with
+        {
+            Apps = SunshineSetup.Plan(string.Empty, """{"apps":[]}""", Programs, SunshineParts.App | SunshineParts.Rescue)!.Apps,
+        };
         await GoToAsync(assistant, SetupStep.Components);
         Sta.Run(() => Toggles(Open(host, assistant)).Select(toggle => toggle.Visibility).ToArray()).ShouldAllBe(shown => shown == Visibility.Hidden);
 
@@ -352,7 +360,7 @@ public sealed class AssistantWindowTests : IDisposable
     [Theory]
     [InlineData("Dark")]
     [InlineData("Light")]
-    public async Task The_cover_of_Playnite_is_chosen_with_the_changes(string theme) => await WithAssistantAsync(withCovers: true, check: async (host, assistant) =>
+    public async Task The_cover_of_Playnite_is_chosen_with_the_changes(string theme) => await WithAssistantAsync(withCovers: true, rescueOn: false, check: async (host, assistant) =>
     {
         await GoToAsync(assistant, SetupStep.Propose);
         int count = assistant.State.Work!.Count;
@@ -439,7 +447,7 @@ public sealed class AssistantWindowTests : IDisposable
         "On your device, open Moonlight, choose this PC and then Playnite. If something gets stuck, choose Resgate (Rescue).",
         "Playnite, Resgate (Rescue)")]
     public async Task The_conclusion_tells_of_the_rescue_mode_when_it_is_there(bool isThere, string expected, string strong) =>
-        await WithAssistantAsync(withCovers: true, check: async (host, assistant) =>
+        await WithAssistantAsync(withCovers: true, rescueOn: isThere, check: async (host, assistant) =>
         {
             if (isThere)
             {
@@ -623,7 +631,7 @@ public sealed class AssistantWindowTests : IDisposable
 
         string? problem = Sta.Run(() =>
         {
-            var picture = PageLayout.Picture(Open(host, assistant, theme), dpi);
+            var picture = PageLayout.Picture(Open(host, assistant, theme, step == SetupStep.Propose ? _tallestWindow : _tallWindow), dpi);
             return ReferencePictures.Compare($"assistant-{step.ToString().ToLowerInvariant()}-{theme.ToLowerInvariant()}-{dpi * 100 / 96}", picture);
         });
 
@@ -892,9 +900,10 @@ public sealed class AssistantWindowTests : IDisposable
 
     private static void Press(FrameworkElement content, string button) => ((Button)content.FindName(button)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 
-    private async Task WithAssistantAsync(Func<AppHost, SetupAssistant, Task> check, bool withCovers = false)
+    private async Task WithAssistantAsync(Func<AppHost, SetupAssistant, Task> check, bool withCovers = false, bool rescueOn = true)
     {
-        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        var settings = AppSettings.CreateDefault();
+        var host = await AppHost.StartOfflineAsync(settings with { Features = settings.Features.With(FeatureCatalog.RescueKey, rescueOn) }, _folder);
         try
         {
             var forThePc = new FakeInstaller(_installed);

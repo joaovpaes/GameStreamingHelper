@@ -47,8 +47,7 @@ Tente nesta ordem. Cada um é mais forte que o anterior:
 3. Overlay › **Problema** › **Modo desktop**: mostra o Windows, para você responder a uma mensagem ou a um login. Não abra jogos por ali.
 4. Overlay › **Problema** › **Restaurar agora**: devolve a resolução, o HDR e o limite de FPS sem encerrar a transmissão.
 5. **A partir da 0.3, o modo resgate:** encerre a transmissão no Moonlight e abra **Resgate (Rescue)**, ao lado do Playnite. Funciona até com este app
-   travado. Ligue-o antes de precisar, na tela **Geral**, com **Modo resgate pelo Moonlight** e **Ajustar o Sunshine para este app**, e clique em
-   **Aplicar** no cartão **Configuração do Sunshine**.
+   travado. Ponha-o no Moonlight antes de precisar: na tela **Geral**, no cartão **Configuração do Sunshine**, clique em **Aplicar**.
 
 ### O jogo ficou escondido atrás da tela de espera
 
@@ -117,7 +116,8 @@ Pode ter, mas o app só cuida do principal.
 
 ### Ele envia meus dados para algum lugar?
 
-Não. Não há telemetria. Ele só usa a internet se você ligar a procura por versões novas ou pedir para baixar um programa.
+Não. Não há telemetria. O app instalado pelo `Setup.exe` consulta a página do projeto no GitHub uma vez por dia, só para saber se
+saiu uma versão nova, sem mandar nada sobre você ou o PC. Fora isso, ele só usa a internet quando você pede para baixar um programa.
 
 ### Por que o Windows avisa sobre o app?
 

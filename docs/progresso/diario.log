@@ -480,3 +480,4 @@
 2026-12-31 | - | E36 | feito | #725 | - | feat(guides): Open the wiki page in the language of the app (E36d) | 62 | 0 | nao
 2027-01-01 | - | D-CARTAO-FECHAR-CORTINA | feito | #729 | - | fix(overlay): Let only the curtain say that the game closed | 76 | 0 | nao
 2027-01-01 | - | CI-RESGATE-PROCESSO-RAPIDO | feito | #730 | - | fix(rescue): Wait for the app by the handle of its creation | 64 | 0 | nao
+2027-01-01 | - | E56 | feito | #731 | - | refactor(features): Remove the five switches of the closed state control (E56) | 611 | 2 | nao

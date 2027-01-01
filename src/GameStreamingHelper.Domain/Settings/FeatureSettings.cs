@@ -1,7 +1,7 @@
 namespace GameStreamingHelper.Domain.Settings;
 
 /// <summary>
-/// The release switches ("Recursos em teste", PC3, docs/adr/0039-processo-de-codigo.md):
+/// The release switches (PC3, docs/adr/0039-processo-de-codigo.md):
 /// each key is on or off. A key that is missing, or that this build does not know, counts as off,
 /// so an old or hand-edited file never turns a feature on by accident. Optional in the file, so
 /// older files load unchanged (no schema bump).

@@ -36,14 +36,13 @@ O instalador põe o app no lugar certo, cria o atalho no Menu Iniciar e aparece 
 1. Em **Assets**, baixe o arquivo que termina em `Setup.exe` e abra-o. Se o Windows mostrar "O Windows protegeu o computador", clique em
    "Mais informações" e "Executar assim mesmo", se você confia na origem.
 2. Se você usava o zip, feche antes o app dele (bandeja, **Sair**). Deu certo se o app abre com os seus perfis.
-3. Confira os comandos do Sunshine: eles devem apontar para a pasta fixa, como no passo 3 da seção "Pasta fixa para o Trigger e o porteiro". Nunca
+3. Confira os comandos do Sunshine: eles devem apontar para a pasta fixa, como no passo 2 da seção "Pasta fixa para o Trigger e o porteiro". Nunca
    aponte o Sunshine para a pasta `GameStreamingHelperApp`: ela é trocada a cada versão. Depois de uma transmissão completa, você pode apagar
    a pasta do zip.
 
 **Para passar a uma versão mais nova**, há dois caminhos. As configurações e os perfis continuam iguais nos dois.
 
-- **Pelo app:** em **Geral**, no cartão **Recursos em teste**, ligue **Avisar quando sair uma versão nova do app**. Uma vez por dia, fora da transmissão, ele
-  procura uma versão estável mais nova e avisa perto do relógio. Na linha **Atualizações**, também em **Geral**, clique em **Baixar** e depois em **Atualizar
+- **Pelo app:** uma vez por dia, fora da transmissão, ele procura uma versão estável mais nova na página do projeto no GitHub e avisa perto do relógio. Na linha **Atualizações**, também em **Geral**, clique em **Baixar** e depois em **Atualizar
   agora**: o app fecha e abre de novo sozinho. Deu certo se aparece o aviso "App atualizado". Se a versão nova não entrar, a sua continua funcionando.
 - **À mão:** baixe e abra o `Setup.exe` da versão nova, sem transmissão no ar. Preview nova é sempre à mão: o app só avisa de versão estável.
 
@@ -93,10 +92,11 @@ Na tela **Geral**, estes recursos têm uma chave. Ela vale na hora, sem reinicia
   mouse.
 - **Lojas de jogos:** quais lojas o app abre em silêncio no começo da transmissão. Só a Steam vem ligada.
 - **Debug:** ferramentas para investigar um problema.
-- **Recursos em teste:** só aparece quando há um recurso novo que ainda não terminou os testes. Nesta versão são sete, todos
-  desligados: a pasta fixa para os programas que o Sunshine abre, o aviso de versão nova, os cartões **Programas** e
-  **Configuração do Sunshine**, a tela **Saúde** com o assistente, o modo resgate e o perfil para aparelho novo. Cada um tem a
-  sua explicação ao lado da chave, e os principais têm uma seção abaixo.
+- **Recursos em teste:** só aparece quando há um recurso novo que ainda não terminou os testes. Agora não há nenhum.
+
+Os sete que estavam ali na `v0.3.0-preview.1` terminaram os testes e vêm ligados: a pasta fixa para os programas que o Sunshine abre, o aviso de
+versão nova, os cartões **Programas** e **Configuração do Sunshine**, a tela **Saúde** com o assistente, o modo resgate e o perfil para aparelho
+novo. Os principais têm uma seção abaixo. Nenhum instala programas ou muda o Sunshine sem o seu clique. Quem tinha desligado um deles continua com ele desligado.
 
 A lista completa, com o que cada chave faz, fica em `docs/interruptores.md`, no GitHub.
 
@@ -277,45 +277,38 @@ Para voltar ao que era, recoloque no campo **Command** só o caminho do Playnite
 linha `launchWait:` ao abrir e outra ao sair. Se o Playnite não aparecer em 30 s, ele sai e a transmissão acaba. Se
 você mover a pasta do app, corrija o caminho no Sunshine.
 
-## Pasta fixa para o Trigger e o porteiro (em teste, opcional)
+## Pasta fixa para o Trigger e o porteiro
 
-Hoje o Sunshine abre o Trigger e o porteiro na pasta em que você descompactou o app. Se você muda a pasta a cada versão, precisa corrigir os
-comandos no Sunshine. Com este recurso, o app guarda uma cópia dos dois numa pasta que não muda e a atualiza sozinho, nunca durante a
-transmissão. Você muda o Sunshine uma vez só.
+O app guarda uma cópia do Trigger e do porteiro numa pasta que não muda e a atualiza sozinho, nunca durante a transmissão. Com os comandos do
+Sunshine apontando para ela, você não precisa corrigi-los a cada versão. O cartão **Configuração do Sunshine** faz essa troca por você; para fazer à mão:
 
-Quem instalou pelo `Setup.exe` já tem a pasta fixa, com a opção marcada ou não: comece pelo passo 2.
-
-1. Na tela **Geral**, em **Recursos em teste**, marque **Pasta fixa para os programas que o Sunshine abre**.
-2. Espere uns segundos, aperte **Windows + R**, cole `%LOCALAPPDATA%\GameStreamingHelper\bin` e tecle **Enter**. Deu certo se a pasta tem o
+1. Com o app aberto, aperte **Windows + R**, cole `%LOCALAPPDATA%\GameStreamingHelper\bin` e tecle **Enter**. Deu certo se a pasta tem o
    `GameStreamingHelper.Trigger.exe` e o `GameStreamingHelper.LaunchWait.exe`. Se ela não abrir, espere a transmissão acabar e tente de novo.
-3. No Sunshine, em **Applications**, clique em **Edit** no app que abre o Playnite, troque a pasta nos comandos (use o nome do seu usuário), deixe a
+2. No Sunshine, em **Applications**, clique em **Edit** no app que abre o Playnite, troque a pasta nos comandos (use o nome do seu usuário), deixe a
    caixa **Elevated** (coluna **Run as Admin**) desmarcada e clique em **Save**:
    - **Do:** `"C:\Users\SEU_USUARIO\AppData\Local\GameStreamingHelper\bin\GameStreamingHelper.Trigger.exe" start`
    - **Undo:** `"C:\Users\SEU_USUARIO\AppData\Local\GameStreamingHelper\bin\GameStreamingHelper.Trigger.exe" end`
    - **Command**, se você usa o porteiro: `"C:\Users\SEU_USUARIO\AppData\Local\GameStreamingHelper\bin\GameStreamingHelper.LaunchWait.exe"`,
      seguido do caminho do Playnite, como já estava.
 
-Para voltar atrás, primeiro volte os comandos para a pasta do app e só depois desmarque a opção. Desmarcada, a cópia continua lá, mas deixa de ser
-atualizada.
+Para voltar atrás, volte os comandos para a pasta do app. A cópia pode continuar lá.
 
-## Conferir se o PC está pronto: tela Saúde (em teste, opcional)
+## Conferir se o PC está pronto: tela Saúde
 
 A tela **Saúde** diz, item por item, o que está certo e o que falta para transmitir, com um botão para corrigir.
 
-1. Na tela **Geral**, em **Recursos em teste**, marque **Conferir se o PC está pronto para transmitir**. Deu certo se aparece **Saúde** no menu, entre
-   **Atalhos** e **Geral**. Os cartões **Programas** e **Configuração do Sunshine** ligam junto, porque os botões levam a eles.
-2. Abra **Saúde**. Um número amarelo no menu diz quantos itens precisam de atenção. Um item azul é só informação: nada está errado.
-3. Clique no botão do item. **Corrigir**, **Instalar** e **Atualizar** resolvem ali mesmo; **Ver mudanças** abre o cartão do Sunshine, com o antes e o depois;
+1. Abra **Saúde**, no menu, entre **Atalhos** e **Geral**. Um número amarelo no menu diz quantos itens precisam de atenção. Um item azul é só informação: nada está errado.
+2. Clique no botão do item. **Corrigir**, **Instalar** e **Atualizar** resolvem ali mesmo; **Ver mudanças** abre o cartão do Sunshine, com o antes e o depois;
    **Abrir o Playnite** leva ao que só você pode escolher lá dentro: a configuração inicial ou o controle da tela cheia. Deu certo se o item passa a mostrar **Ok**.
 
 O app confere ao abrir, quando você abre a tela, depois de cada conserto e 10 segundos depois de cada transmissão. Durante a transmissão, nada é conferido nem
 mudado. "Não deu para conferir" não é um problema: só diz que o Windows não respondeu.
 
-## Deixar o PC pronto de uma vez: assistente (em teste, opcional)
+## Deixar o PC pronto de uma vez: assistente (opcional)
 
 O assistente junta num lugar só o que a tela Saúde conserta item por item. Nada muda antes de você clicar em **Aplicar**.
 
-1. Marque a mesma opção da seção anterior, abra **Saúde** e clique em **Rodar o assistente**. Deu certo se abre a janela **Vamos deixar tudo pronto**.
+1. Abra **Saúde** e clique em **Rodar o assistente**. Deu certo se abre a janela **Vamos deixar tudo pronto**.
 2. Siga os passos **Detectar**, **Componentes** e **Propor**. Eles mostram o que foi achado, o que falta e o que mudaria no Sunshine, com o valor de hoje e o novo.
    Se nenhum aplicativo do Sunshine abre o Playnite, o assistente propõe criar um: é ele que aparece no Moonlight.
 3. Clique em **Aplicar** e responda **Sim** ao Windows. Ele pergunta uma vez só. Deu certo se cada linha termina com **Pronto**.
@@ -325,7 +318,7 @@ O assistente junta num lugar só o que a tela Saúde conserta item por item. Nad
 5. A conclusão diz se falta algo que só você pode fazer, e se atualiza quando você volta para ela. Dali também saem o tema Solaris (opcional) e o
    [guia do Playnite](https://github.com/joaovpaes/GameStreamingHelper/wiki/Guia-do-Playnite): bibliotecas, capas, controle e extensões.
 
-O assistente também abre sozinho uma vez, na primeira vez que a janela do app aparece com a opção marcada.
+O assistente também abre sozinho uma vez, na primeira vez que a janela do app aparece. Feche-o se não quiser usá-lo agora: nada muda.
 
 **Desfazer**, na linha do Sunshine, devolve a configuração de antes. Os programas instalados ficam; para tirar um deles, use os Aplicativos instalados do Windows.
 Se uma parte não funcionar, a linha diz o motivo. Clique em **Voltar** e aplique de novo: o app só repete o que falta.
@@ -344,12 +337,11 @@ O HDR precisa de três partes, e a linha **HDR** da tela Saúde só informa a pr
 
 Cores lavadas ou escuras demais? Desligue o HDR no Moonlight e compare. O app não mexe no codificador de vídeo do Sunshine.
 
-## Instalar e atualizar Playnite, Sunshine, controle virtual e RTSS (em teste, opcional)
+## Instalar e atualizar Playnite, Sunshine, controle virtual e RTSS (opcional)
 
 O app pode instalar os quatro programas com que trabalha e avisar quando sair uma versão nova já conferida pelo projeto.
 
-1. Na tela **Geral**, em **Recursos em teste**, marque **Instalar e atualizar os programas que o app usa**. Deu certo se aparece o cartão **Programas**, logo
-   abaixo de **Mais opções**.
+1. Na tela **Geral**, ache o cartão **Programas**, logo abaixo de **Mais opções**.
 2. Falta algum? Clique em **Instalar** na linha dele, ou em **Instalar o que falta**. Se o Windows pedir permissão de administrador, escolha **Sim**. Deu
    certo se a linha mostra **Instalado**.
 3. Se o Sunshine foi instalado agora, clique em **Abrir a página** e crie o usuário e a senha dele. O navegador avisa que a página não é segura: é normal,
@@ -364,12 +356,11 @@ instalados mesmo assim; tente de novo mais tarde.
 **O que o app não faz:** não desinstala esses programas (use **Aplicativos**, nas Configurações do Windows), não troca um Sunshine que veio do instalador
 antigo e não atualiza um Playnite portátil. Nesses dois casos, a linha explica o que fazer.
 
-## Deixar o app ajustar o Sunshine (em teste, opcional)
+## Deixar o app ajustar o Sunshine (opcional)
 
 O app mostra o que falta mudar no Sunshine para os dois trabalharem juntos, com o valor de antes e o de depois, e faz a mudança quando você clica.
 
-1. Na tela **Geral** do app, em **Recursos em teste**, marque **Ajustar o Sunshine para este app**. Deu certo se aparece o cartão **Configuração do
-   Sunshine**, em **Mais opções**.
+1. Na tela **Geral** do app, ache o cartão **Configuração do Sunshine**, em **Mais opções**.
 2. Leia o que muda e desligue o que você não quiser. Clique em **Aplicar** e escolha **Sim** no aviso do Windows. O Sunshine fecha e abre de novo. Deu
    certo se o cartão diz **Tudo certo**.
 3. No aparelho, abra o Moonlight e escolha **Playnite**. Deu certo se ele abre em tela cheia.
@@ -389,16 +380,15 @@ escolher outra, e o botão **Escolher imagem…** aceita uma sua (PNG, JPG ou We
 antiga continuar lá, feche o Moonlight e abra de novo.
 
 **Para voltar atrás:** clique em **Desfazer** no mesmo cartão. O que você mudou no Sunshine depois continua como está. Uma cópia dos arquivos de antes fica
-em `C:\Program Files\GameStreamingHelper\sunshine` até você desfazer. Clique em **Desfazer** antes de desligar esta opção.
+em `C:\Program Files\GameStreamingHelper\sunshine` até você desfazer.
 
 Nada é mudado durante a transmissão. Se o Sunshine não voltar a abrir com a mudança, o app devolve os arquivos sozinho e avisa.
 
-## Travou e você está longe do PC: modo resgate (em teste, opcional)
+## Travou e você está longe do PC: modo resgate (opcional)
 
 O modo resgate é um segundo aplicativo na lista do Moonlight, para quando o jogo, o Playnite ou este app trava. Ele devolve o PC ao normal mesmo com o app travado.
 
-1. Na tela **Geral** do app, em **Recursos em teste**, marque **Ajustar o Sunshine para este app** e **Modo resgate pelo Moonlight**. Deu certo se o cartão
-   **Configuração do Sunshine** mostra **Pôr o modo resgate no Moonlight**.
+1. Na tela **Geral** do app, no cartão **Configuração do Sunshine**, deixe ligado **Pôr o modo resgate no Moonlight**.
 2. Clique em **Aplicar** e escolha **Sim** no aviso do Windows. Deu certo se o Moonlight mostra **Resgate (Rescue)** ao lado do Playnite.
 3. Travou? No Moonlight, **encerre** a transmissão que está aberta e abra **Resgate (Rescue)**. Uma tela mostra cada passo; no fim, use o controle para
    abrir o Playnite, fechar o que travou, gerar um relatório ou sair.
@@ -406,7 +396,7 @@ O modo resgate é um segundo aplicativo na lista do Moonlight, para quando o jog
 **O que ele faz:** solta o jogo pausado, devolve a tela, o HDR, o som e o limite de quadros ao que eram, e abre o app de novo. Ele não fecha o seu jogo nem o Playnite
 sem você pedir. O item **Restaurar o PC**, no menu do Playnite (em tela cheia: **View** › **Extensões** › **Game Streaming Helper**), abre a mesma tela. **O que ele não faz:** não reinicia o PC e não conserta um Sunshine parado; sem o Sunshine, o Moonlight não conecta.
 
-**Para tirar:** clique em **Desfazer** no cartão **Configuração do Sunshine** antes de desligar a opção. O Desfazer tira tudo o que o app pôs no Sunshine.
+**Para tirar:** clique em **Desfazer** no cartão **Configuração do Sunshine**. O Desfazer tira tudo o que o app pôs no Sunshine.
 
 ## Resolução maior que a do monitor (Super Resolução)
 

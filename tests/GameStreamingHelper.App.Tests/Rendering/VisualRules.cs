@@ -159,7 +159,8 @@ internal static class VisualRules
         return (0.2126 * Linear(color.R)) + (0.7152 * Linear(color.G)) + (0.0722 * Linear(color.B));
     }
 
-    /// <summary>Tab must never jump back up the screen: the next stop is not above the previous one unless it starts a new column.</summary>
+    /// <summary>Tab must never jump back up the screen: the next stop is not above the previous one unless it starts a new column.
+    /// Leaving a list that scrolls, the stop below its edge counts where the focus brings it into view: inside the list.</summary>
     public static IReadOnlyList<string> FocusJumpsBack(FrameworkElement root)
     {
         var stops = Shown(root).OfType<Control>()
@@ -175,6 +176,12 @@ internal static class VisualRules
         {
             var (previous, before) = stops[i - 1];
             var (next, after) = stops[i];
+            if (ScrollOf(previous, root) is { } scroll && ScrollOf(next, root) != scroll)
+            {
+                double edge = scroll.TransformToAncestor(root).TransformBounds(new Rect(0, 0, scroll.ActualWidth, scroll.ActualHeight)).Bottom;
+                before.Offset(0, Math.Min(0, edge - before.Bottom));
+            }
+
             if (after.Bottom <= before.Top + 1 && after.Left < before.Right - 1)
             {
                 found.Add($"Tab goes up from {Describe(previous)} to {Describe(next)}");
@@ -182,6 +189,19 @@ internal static class VisualRules
         }
 
         return found;
+    }
+
+    private static ScrollViewer? ScrollOf(DependencyObject element, DependencyObject root)
+    {
+        for (var up = VisualTreeHelper.GetParent(element); up is not null && up != root; up = VisualTreeHelper.GetParent(up))
+        {
+            if (up is ScrollViewer scroll)
+            {
+                return scroll;
+            }
+        }
+
+        return null;
     }
 
     public static string Describe(FrameworkElement element)

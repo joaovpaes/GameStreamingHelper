@@ -1,6 +1,6 @@
 # E4b (ADR 0028, sections 1, 2 and 4): the real installer, with the published programs, on the CI runner.
 #   1. Installed on the PC of someone who uses the zip: the settings are not touched, and the start with Windows follows the new copy.
-#   2. Opened: the Trigger and the gate go to the fixed folder, with the switch of the feature off.
+#   2. Opened: the Trigger and the gate go to the fixed folder by themselves (E57).
 #   3. The next version installed over it (how people update before E4c): settings and fixed folder stay.
 #   4. Uninstalled with a stream on and the game frozen: the game goes on, the session is undone, the start with Windows is gone, and
 #      the settings and the fixed folder stay, with a Trigger that still exits 0.
@@ -105,7 +105,7 @@ try {
     $open = Start-Process $app -ArgumentList '--minimized' -PassThru
     $null = $open.Handle
     Wait-Until { [System.IO.Directory]::GetFiles('\\.\pipe\') -contains '\\.\pipe\GameStreamingHelper.v1' } 'the installed app opened and is listening'
-    Wait-Until { Test-FixedFolder } 'the trigger and the gate are in the fixed folder, with the switch off'
+    Wait-Until { Test-FixedFolder } 'the trigger and the gate are in the fixed folder by themselves'
     Assert-That ((Get-StartEntry) -eq "`"$app`" --minimized") 'the start with Windows opens the installed copy'
 
     # --- 3. The next version over it, with the app open -------------------------------------------

@@ -28,8 +28,8 @@ Do it with no stream on. Your settings and profiles stay.
 2. Unzip the new version over the app's folder, replacing everything, and open `GameStreamingHelper.exe`.
 3. On the **General** screen, if **Update** or **Reinstall** appears, click it. After updating the Playnite extension, restart Playnite.
 
-**With the installer (from 0.3):** download and open the `Setup.exe` of the new version. To be told when a stable version is out, turn on **Tell me when
-a new version of the app is out** on the **General** screen, under **Features in testing**. The app only downloads and installs when you click.
+**With the installer (from 0.3):** download and open the `Setup.exe` of the new version. When a stable version is
+out, the app tells you next to the clock. It only downloads and installs when you click.
 
 ### Coming from the old name, SunshineHelper
 

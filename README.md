@@ -190,7 +190,8 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
   requests and are reviewed by the maintainer before they are merged.
 - **Approvers:** [joaovpaes](https://github.com/joaovpaes). Every signing request is approved by hand.
 - **Privacy:** this program will not transfer any information to other networked systems unless specifically requested
-  by the user or the person installing or operating it. It has no telemetry. The diagnostic package is a local file,
+  by the user or the person installing or operating it. It has no telemetry. The app installed by
+  `Setup.exe` asks GitHub once a day whether a new version is out, and sends nothing about you or the PC. The diagnostic package is a local file,
   and you decide whether to share it.
 
 ## Uninstall
@@ -403,7 +404,8 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
   pull request e são revisadas por quem mantém o projeto antes de entrar.
 - **Quem aprova a assinatura:** [joaovpaes](https://github.com/joaovpaes). Cada pedido é aprovado à mão.
 - **Privacidade:** o programa não envia nenhuma informação a outros sistemas na rede, a não ser que você ou quem o
-  instala ou opera peça isso. Não há telemetria. O pacote de diagnóstico é um arquivo local, e você decide se o
+  instala ou opera peça isso. Não há telemetria. O app instalado pelo `Setup.exe` pergunta ao GitHub, uma vez por
+  dia, se saiu uma versão nova, sem mandar nada sobre você ou o PC. O pacote de diagnóstico é um arquivo local, e você decide se o
   compartilha.
 
 ### Desinstalar

@@ -156,6 +156,32 @@ public sealed class VisualRulesTests : IDisposable
         }
     }
 
+    // The assistant: a list that scrolls, and its buttons in a band below (E57) or, wrong, above.
+    [Theory]
+    [InlineData(Dock.Bottom, 0)]
+    [InlineData(Dock.Top, 1)]
+    public void A_stop_hidden_by_the_scroll_counts_inside_the_list(Dock band, int jumps)
+    {
+        var found = Sta.Run(() =>
+        {
+            var button = new Button { Content = "Apply", Width = 80, Height = 48, TabIndex = 9 };
+            DockPanel.SetDock(button, band);
+            var list = new StackPanel();
+            for (int row = 1; row <= 4; row++)
+            {
+                list.Children.Add(new CheckBox { Content = $"Row {row}", Height = 100, TabIndex = 1 });
+            }
+
+            var panel = new DockPanel { Children = { button, new ScrollViewer { Content = list, Focusable = false } } };
+            panel.Measure(new Size(200, 250));
+            panel.Arrange(new Rect(0, 0, 200, 250));
+            panel.UpdateLayout();
+            return VisualRules.FocusJumpsBack(panel);
+        });
+
+        found.Count.ShouldBe(jumps);
+    }
+
     private static Dictionary<string, IReadOnlyList<string>> CollectEverything(AppHost host)
     {
         var found = new Dictionary<string, IReadOnlyList<string>>();

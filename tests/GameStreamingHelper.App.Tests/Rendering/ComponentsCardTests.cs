@@ -280,7 +280,7 @@ public sealed class ComponentsCardTests : IDisposable
     private async Task WithHostAsync(bool switchOn, Func<AppHost, Task> check)
     {
         var settings = AppSettings.CreateDefault();
-        var host = await AppHost.StartOfflineAsync(settings with { Features = settings.Features.With(FeatureCatalog.ComponentsKey, switchOn) }, _folder);
+        var host = await AppHost.StartOfflineAsync(settings with { Features = settings.Features.With(FeatureCatalog.SetupAssistantKey, false).With(FeatureCatalog.ComponentsKey, switchOn) }, _folder);
         try
         {
             host.UseComponents(_installed, _downloads, _forThePerson, _forThePc, new FakePcSetup(_forThePc, new FakeSunshine(string.Empty)), () => false);

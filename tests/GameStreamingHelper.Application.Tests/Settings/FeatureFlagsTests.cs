@@ -35,20 +35,41 @@ public class FeatureFlagsTests
         foreach (var feature in FeatureCatalog.All)
         {
             empty.IsEnabled(feature.Key).ShouldBe(feature.OnByDefault);
-            empty.With(feature.Key, false).IsEnabled(feature.Key).ShouldBeFalse();
+            var off = empty.With(feature.Key, false);
+            off.IsEnabled(feature.Key).ShouldBe(off.IsKeptOn(feature.Key), feature.Key);
         }
 
-        // PV0 (decision of the author, 2026-12-21): every switch proven on a device comes on (CE1 to CE5 on 2026-12-25); "Mark
-        // problem", a tool for tests, stays off, and so does what still waits for a device.
-        FeatureCatalog.All.Where(f => !f.OnByDefault).Select(f => f.Key).ShouldBe(
-            [FeatureCatalog.MarkProblemKey, FeatureCatalog.FixedProgramFolderKey, FeatureCatalog.AppUpdatesKey, FeatureCatalog.ComponentsKey, FeatureCatalog.SunshineSetupKey, FeatureCatalog.SetupAssistantKey, FeatureCatalog.RescueKey, FeatureCatalog.OfferProfileKey]);
+        // PV0 (decision of the author, 2026-12-21) and E57 (2027-01-01): every switch proven on a device comes on; "Mark
+        // problem", a tool for tests, stays off.
+        FeatureCatalog.All.Where(f => !f.OnByDefault).Select(f => f.Key).ShouldBe([FeatureCatalog.MarkProblemKey]);
+    }
+
+    // E57: who turned one off before the update keeps it off. The two cards only go with the assistant off too.
+    [Theory]
+    [InlineData(FeatureCatalog.FixedProgramFolderKey)]
+    [InlineData(FeatureCatalog.AppUpdatesKey)]
+    [InlineData(FeatureCatalog.SetupAssistantKey)]
+    [InlineData(FeatureCatalog.RescueKey)]
+    [InlineData(FeatureCatalog.OfferProfileKey)]
+    [InlineData(FeatureCatalog.ComponentsKey, FeatureCatalog.SetupAssistantKey)]
+    [InlineData(FeatureCatalog.SunshineSetupKey, FeatureCatalog.SetupAssistantKey)]
+    public void Quem_desligou_antes_de_vir_ligado_continua_com_ele_desligado(params string[] turnedOff)
+    {
+        var features = turnedOff.Aggregate(new FeatureSettings(), (all, key) => all.With(key, false));
+
+        var loaded = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(SettingsSerializer.Serialize(AppSettings.CreateDefault() with { Features = features })));
+
+        turnedOff.ShouldAllBe(key => !loaded.Features.IsEnabled(key));
     }
 
     // E5: the Health screen and the assistant lead to those two cards.
     [Fact]
     public void O_assistente_ligado_mantem_ligados_os_cartoes_a_que_leva()
     {
-        var off = new FeatureSettings().With(FeatureCatalog.ComponentsKey, false);
+        var off = new FeatureSettings()
+            .With(FeatureCatalog.SetupAssistantKey, false)
+            .With(FeatureCatalog.ComponentsKey, false)
+            .With(FeatureCatalog.AppUpdatesKey, false);
         off.IsKeptOn(FeatureCatalog.ComponentsKey).ShouldBeFalse();
 
         var on = off.With(FeatureCatalog.SetupAssistantKey, true);
@@ -146,9 +167,9 @@ public class FeatureFlagsTests
         FeatureCatalog.InGroup(FeatureGroup.Stores).Select(f => f.Key).ShouldBe([FeatureCatalog.SilentLaunchersKey]);
         FeatureCatalog.InGroup(FeatureGroup.Debug).Select(f => f.Key).ShouldBe(
             [FeatureCatalog.MarkProblemKey, FeatureCatalog.EventIdsKey], ignoreOrder: true);
-        FeatureCatalog.InGroup(FeatureGroup.Testing).Select(f => f.Key).ShouldBe(
+        FeatureCatalog.InGroup(FeatureGroup.Testing).Select(f => f.Key).ShouldBeEmpty();
+        FeatureCatalog.InGroup(FeatureGroup.Proven).Select(f => f.Key).ShouldBe(
             [FeatureCatalog.FixedProgramFolderKey, FeatureCatalog.AppUpdatesKey, FeatureCatalog.ComponentsKey, FeatureCatalog.SunshineSetupKey, FeatureCatalog.SetupAssistantKey, FeatureCatalog.RescueKey, FeatureCatalog.OfferProfileKey]);
-        FeatureCatalog.InGroup(FeatureGroup.Proven).Select(f => f.Key).ShouldBeEmpty();
     }
 
     [Fact]

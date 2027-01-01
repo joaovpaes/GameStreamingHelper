@@ -46,9 +46,8 @@ Try in this order. Each one is stronger than the one before:
 2. Overlay › **Windows**: press **Y** on the stuck program to end it.
 3. Overlay › **Problem** › **Desktop mode**: shows Windows, for you to answer a message or a sign-in. Do not open games from there.
 4. Overlay › **Problem** › **Restore now**: puts the resolution, HDR and FPS limit back without ending the stream.
-5. **From 0.3, the rescue mode:** end the stream in Moonlight and open **Resgate (Rescue)**, next to Playnite. It works even with this app stuck. Turn it on
-   beforehand, on the **General** screen, with **Rescue mode from Moonlight** and **Set up Sunshine for this app**, and click **Apply** on the
-   **Sunshine settings** card.
+5. **From 0.3, the rescue mode:** end the stream in Moonlight and open **Resgate (Rescue)**, next to Playnite. It works even with this app stuck. Put it in
+   Moonlight beforehand: on the **General** screen, click **Apply** on the **Sunshine settings** card.
 
 ### The game is hidden behind the waiting screen
 
@@ -117,7 +116,8 @@ You can have them, but the app only takes care of the main one.
 
 ### Does it send my data anywhere?
 
-No. There is no telemetry. It only goes to the internet if you turn on the search for new versions or ask it to download a program.
+No. There is no telemetry. The app installed by `Setup.exe` asks the project's GitHub page once a day whether a new version is out,
+and sends nothing about you or the PC. Apart from that, it only goes to the internet when you ask it to download a program.
 
 ### Why does Windows warn about the app?
 
