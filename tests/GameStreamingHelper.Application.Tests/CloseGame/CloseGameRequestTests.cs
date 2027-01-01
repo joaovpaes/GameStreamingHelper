@@ -47,7 +47,8 @@ public sealed class CloseGameRequestTests : CloseGameServiceTest
 
         (await HoldAsync()).Result.ShouldBe(CloseGameResult.Forced);
 
-        Noted.ShouldBe(new LiveCloseRequest(_game, asked));
+        // Whoever follows the game may have noted by now that it left.
+        (Noted! with { LeftAt = null }).ShouldBe(new LiveCloseRequest(_game, asked));
     }
 
     [Fact]

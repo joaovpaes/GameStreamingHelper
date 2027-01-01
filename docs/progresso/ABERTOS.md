@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 19**
+**Em aberto: 18**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -24,5 +24,4 @@ cada ID; a história inteira está no log.
 | CI-RTSS-SERVIDOR-FORA | 2026-12-29 | 2026-12-30 | 2 | Instabilidade que vai e volta: o servidor do RTSS (ftp.nluug.nl) voltou em 2026-12-30, mas o Joao percebeu que ele cai de vez em quando. Fica aberto de proposito: se a CI falhar so nesse download, na… | HTTP 200 em 2026-12-30 21:27 UTC, 17998383 bytes |
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-29 | 2026-12-29 | 1 | Menor, so da conferencia no PC. Voltou 1 vez, agora nos testes da Infrastructure: 501 de 501, mas um nome sumiu (WindowsElevatedCloseSetupTests.Remover_sem_o_auxiliar_falha_sem_pedir_UAC). Sozinho el… | conferencia local do ramo feat/e40-new-device, 2026-12-29 |
 | CI-INSTALADOR-POR-CIMA | 2026-12-30 | 2026-12-30 | 1 | No PR #696, que nao mexe no instalador, a versao seguinte instalada por cima, com o app aberto, saiu com codigo 1 em 4 s. O motivo so fica no log do proprio instalador, que o script nao guardava; ago… | run 52731005055 |
-| CI-RESGATE-PROCESSO-RAPIDO | 2026-12-31 | 2026-12-31 | 1 | WindowsRescueProgram.Start: o programa criado pode terminar antes de Process.GetProcessById, que falha com ArgumentException. Visto 1 vez na conferencia local com o PC ocupado; 5 de 5 passaram sozinh… | WindowsRescueProgramTests.The_answer_of_the_rescue_is_its_exit_code, 2026-12-31 |
 | D-E2E-RESGATE-FUNDO | 2026-12-31 | 2026-12-31 | 1 | So do roteiro do tablet: com o modo resgate ligado, Restaurar o PC pelo menu do Playnite fecha o app e abre outro, e o registro so diz que o modulo session-backdrop foi desfeito; o caso 10d procurava… | e2e-20261231-122532 (briefings/teste-v0.3.0-preview.1-2026-12-31), caso 10d |
