@@ -1,5 +1,5 @@
 # E4a (ADR 0028, section 2): the app keeps the Trigger and the gate in a folder no update touches, on the CI runner.
-#   1. With the switch on, both published programs go to %LOCALAPPDATA%\GameStreamingHelper\bin, and that Trigger reaches the app.
+#   1. By itself (E57), both published programs go to %LOCALAPPDATA%\GameStreamingHelper\bin, and that Trigger reaches the app.
 #   2. The app of another version, opened later, updates the one that changed.
 #   3. A program that was there and is gone (the antivirus) is not put back.
 # It writes under %LOCALAPPDATA%\GameStreamingHelper and next to the app: only run it on a disposable machine (the CI runner).
@@ -63,12 +63,13 @@ function Test-NewLog([string]$Text) {
 }
 
 $settingsBefore = if (Test-Path $settingsPath) { Get-Content $settingsPath -Raw } else { $null }
-Assert-That (-not (Test-Path $fixed)) 'with the switch off, the earlier steps created no fixed folder'
+# What the apps of the earlier steps put there, with its note: this run starts from nothing.
+Remove-Item $fixed -Recurse -Force -ErrorAction SilentlyContinue
 try {
     Copy-Item $TriggerExe (Join-Path $appFolder $trigger)
     Copy-Item $GateExe (Join-Path $appFolder $gate)
     New-Item -ItemType Directory -Path $data -Force | Out-Null
-    '{ "schemaVersion": 2, "features": { "flags": { "programs.fixedFolder": true } } }' | Set-Content $settingsPath -Encoding utf8
+    '{ "schemaVersion": 2 }' | Set-Content $settingsPath -Encoding utf8
 
     # --- 1. Both go there, and Sunshine could run them from there --------------------------------
     Invoke-WithApp {

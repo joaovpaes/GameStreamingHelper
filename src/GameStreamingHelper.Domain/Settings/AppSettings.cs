@@ -47,7 +47,7 @@ public sealed record AppSettings
     /// <summary>The Playnite extension that gives the game's name (ADR 0022). Optional.</summary>
     public PlayniteSettings Playnite { get; init; } = new();
 
-    /// <summary>The release switches of the "Recursos em teste" group (PC3). Optional.</summary>
+    /// <summary>The release switches (PC3). Optional.</summary>
     public FeatureSettings Features { get; init; } = new();
 
     /// <summary>What a brand-new installation starts with: no profiles yet, schema

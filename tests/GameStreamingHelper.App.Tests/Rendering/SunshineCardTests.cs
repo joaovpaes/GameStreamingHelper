@@ -504,7 +504,7 @@ public sealed class SunshineCardTests : IDisposable
     private async Task WithHostAsync(bool switchOn, Func<AppHost, Task> check, bool rescueOn = false)
     {
         var settings = AppSettings.CreateDefault();
-        var features = settings.Features.With(FeatureCatalog.SunshineSetupKey, switchOn).With(FeatureCatalog.RescueKey, rescueOn);
+        var features = settings.Features.With(FeatureCatalog.SetupAssistantKey, false).With(FeatureCatalog.SunshineSetupKey, switchOn).With(FeatureCatalog.RescueKey, rescueOn);
         var host = await AppHost.StartOfflineAsync(settings with { Features = features }, _folder);
         try
         {

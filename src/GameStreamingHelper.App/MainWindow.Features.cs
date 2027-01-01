@@ -74,29 +74,5 @@ public partial class MainWindow
         {
             FillStores();
         }
-        else if (key == FeatureCatalog.AppUpdatesKey)
-        {
-            RefreshUpdates();
-        }
-        else if (key == FeatureCatalog.ComponentsKey)
-        {
-            LookAtComponents();
-        }
-        else if (key == FeatureCatalog.SunshineSetupKey)
-        {
-            LookAtSunshine();
-        }
-        else if (key == FeatureCatalog.RescueKey)
-        {
-            LookAtSunshine();
-            LookAtHealth();
-        }
-        else if (key == FeatureCatalog.SetupAssistantKey)
-        {
-            FillGroup(FeatureGroup.Testing, FeaturesPanel, FeaturesList);
-            LookAtComponents();
-            LookAtSunshine();
-            LookAtHealth();
-        }
     }
 }

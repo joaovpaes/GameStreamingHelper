@@ -69,7 +69,8 @@ public sealed class OfflineHostTests : IDisposable
     [Fact]
     public async Task A_new_device_is_offered_a_profile_only_with_the_switch_on()
     {
-        await using var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        var settings = AppSettings.CreateDefault();
+        await using var host = await AppHost.StartOfflineAsync(settings with { Features = settings.Features.With(FeatureCatalog.OfferProfileKey, false) }, _folder);
         await host.Devices.RecordConnectionAsync("Fire TV", "TV", default, TestContext.Current.CancellationToken);
         host.NewDevice.StreamStarting("Fire TV");
         host.NewDevice.Device.ShouldBeNull();

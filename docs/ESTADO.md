@@ -2,16 +2,14 @@
 Última atualização: 2027-01-01 · estável `v0.2.0` · preview `v0.3.0-preview.1` **aprovada**
 
 ## Agora
-- **Próximo: E57**, o último dos ajustes antes do teste (`docs/plano/briefings/PR_ANTES-DO-TESTE.md`).
-  Depois, em outro chat: problemas abertos (`briefings/PR_PROBLEMAS-ABERTOS.md`). Por fim: 2º teste completo no AP4 (cartão de fechar, 10d e 18),
+- **Próximo: problemas abertos** (`docs/plano/briefings/PR_PROBLEMAS-ABERTOS.md`), em outro chat. Depois: 2º teste completo no AP4 (cartão de fechar, 10d e 18),
   E55 (teste do monitor), preview.2, rc e estável. **E54 saiu da 0.3** (só com pedido de usuário)
-- **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); E26 desligada, testada.
-  Wiki no ar
-- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. Testado em 2026-12-30
+- **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); Wiki no ar
+- **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite. Testado em 2026-12-30
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
-  com 1 UAC (ADR 0017, seção 13); `app.setupAssistant` desligado de fábrica. **Testado** em 2026-12-29
-- **Instalar e atualizar (E4, T8, E21, E52):** cartões na tela Geral, cada um com interruptor desligado de fábrica: `app.updates`,
-  `app.components` e `app.sunshineSetup`; a pasta fixa (`programs.fixedFolder`) vale sempre no app instalado (ADRs 0017, 0027 e 0028)
+  com 1 UAC (ADR 0017, seção 13). **Testado** em 2026-12-29
+- **Instalar e atualizar (E4, T8, E21, E52):** cartões na tela Geral (ADRs 0017, 0027 e 0028)
+- **Os 7 recursos da 0.3 vêm ligados de fábrica** e fora da tela Geral (E57; ADR 0039)
 - **Entrada lenta do overlay em jogo a 60: limitação conhecida** (João, 2026-12-28; ADR 0029, adendo 6).
 - **D-OVERLAY-TRANCO-PLAYNITE em observação:** relógio novo medido no AP4.
   Fechar após 2 testes completos sem a parada rara (1 feito)

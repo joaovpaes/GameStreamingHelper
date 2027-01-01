@@ -30,6 +30,7 @@ public class ScreenTests(AppFixture app) : PicturedTest
             ("NavDevices", "DevicesMessage"),
             ("NavController", "ControllerStatusText"),
             ("NavShortcuts", "AddShortcutButton"),
+            ("NavHealth", "AssistantButton"),
             ("NavLog", "LogViewBox"),
             ("NavGeneral", "LanguageBox"),
         };

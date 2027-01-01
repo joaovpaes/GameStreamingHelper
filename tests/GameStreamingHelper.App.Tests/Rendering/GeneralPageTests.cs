@@ -126,10 +126,10 @@ public sealed class GeneralPageTests : IDisposable
             seen.Preferences.Length.ShouldBe(4);
             seen.Stores.ShouldBe(["transitions.silentLaunchers"]);
             seen.Debug.ShouldBe(["diagnostics.markProblem", "diagnostics.eventIds"]);
-            seen.Testing.ShouldBe(["programs.fixedFolder", "app.updates", "app.components", "app.sunshineSetup", "app.setupAssistant", "app.rescue", "overlay.offerProfile"]);
+            seen.Testing.ShouldBeEmpty();
             seen.PreferencesShown.ShouldBe(Visibility.Visible);
             seen.DebugShown.ShouldBe(Visibility.Visible);
-            seen.TestingShown.ShouldBe(Visibility.Visible);
+            seen.TestingShown.ShouldBe(Visibility.Collapsed, "nothing is waiting for a device (E57)");
             environment.Calls.ShouldBeEmpty("showing the page changes nothing");
         }
         finally

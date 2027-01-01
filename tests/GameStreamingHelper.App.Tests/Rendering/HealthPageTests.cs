@@ -16,7 +16,6 @@ using GameStreamingHelper.Protocol;
 using Shouldly;
 using Xunit;
 using Button = System.Windows.Controls.Button;
-using CheckBox = System.Windows.Controls.CheckBox;
 
 namespace GameStreamingHelper.App.Tests.Rendering;
 
@@ -70,14 +69,21 @@ public sealed class HealthPageTests : IDisposable
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task The_switch_keeps_the_two_cards_it_needs_on(bool switchOn) => await WithHostAsync(switchOn, host =>
+    public async Task The_switch_keeps_the_two_cards_it_needs_on(bool switchOn) => await WithHostAsync(switchOn, async host =>
     {
-        var boxes = Sta.Run(() => ((StackPanel)PageLayout.Open(host, _environment, "General").FindName("FeaturesList")).Children.OfType<CheckBox>()
-            .Where(box => box.Tag is FeatureCatalog.ComponentsKey or FeatureCatalog.SunshineSetupKey)
-            .Select(box => (On: box.IsChecked == true, CanChange: box.IsEnabled)).ToArray());
+        await host.UpdateSettingsAsync(
+            settings => settings with { Features = settings.Features.With(FeatureCatalog.ComponentsKey, false).With(FeatureCatalog.SunshineSetupKey, false) },
+            TestContext.Current.CancellationToken);
+        host.Components!.Look();
+        host.Sunshine!.Look();
 
-        boxes.ShouldBe([(switchOn, !switchOn), (switchOn, !switchOn)]);
-        return Task.CompletedTask;
+        var shown = Sta.Run(() =>
+        {
+            var content = PageLayout.Open(host, _environment, "General");
+            return (Components: IsShown(content, "ComponentsPanel"), Sunshine: IsShown(content, "SunshinePanel"));
+        });
+
+        shown.ShouldBe((switchOn, switchOn));
     });
 
     [Fact]
@@ -447,7 +453,7 @@ public sealed class HealthPageTests : IDisposable
             var installer = new FakeInstaller(installed);
             FakeSunshine sunshine = new(string.Empty);
             host.UseComponents(installed, new FakeDownloads(), installer, installer, new FakePcSetup(installer, sunshine), () => _streamOn);
-            host.UseSunshine(sunshine, string.Empty, () => true, () => _streamOn);
+            host.UseSunshine(sunshine, @"C:\bin", () => true, () => _streamOn);
             host.UseAssistant((_, _) => Task.FromResult(HealthAnswer.None), new WindowsStartupRegistration(@"Software\GameStreamingHelper.Tests\none", "app"), () => null, () => [], () => _streamOn);
             await check(host);
         }

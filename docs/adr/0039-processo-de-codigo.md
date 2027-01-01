@@ -41,6 +41,18 @@ sem chave dificultam revisar e voltar atrás.
   bate com o grupo.
 - **Risco aceito:** até o PV13, desligar uma chave provada só pelo `settings.json`. PR do PV0b.
 
+## Adendo (2027-01-01, decisão do autor): os sete recursos da 0.3 vêm ligados (E57)
+
+- **Problema:** os recursos novos da 0.3 já passaram no teste, mas continuavam desligados e escondidos em "Recursos em teste".
+- **Decisão:** `programs.fixedFolder`, `app.updates`, `app.components`, `app.sunshineSetup`, `app.setupAssistant`, `app.rescue` e
+  `overlay.offerProfile` passam a provados: ligados de fábrica e fora da tela, com remoção até a `v0.3.0`.
+- **O que fazem sem clique:** ler, avisar, copiar o Trigger e o porteiro para a pasta fixa do app e abrir o assistente uma vez. Instalar, mudar o Sunshine e
+  pedir administrador continuam só com o clique da pessoa (P8, ADRs 0027 e 0028).
+- **Internet:** o app instalado consulta o GitHub uma vez por dia (ADR 0028, seção 3), sem dado da pessoa (P11). O autor confirmou em
+  2027-01-01, sabendo que é sem pedido e sem chave na tela. README e wiki dizem isso.
+- **Quem atualiza:** quem nunca mexeu nas chaves passa a ver a tela Saúde, os cartões e o assistente. Quem desligou uma continua com ela desligada; os
+  cartões Programas e Configuração do Sunshine, porém, seguem o assistente (ADR 0027).
+
 ## Alternativas consideradas
 
 - **Só revisão humana:** o autor não é programador.

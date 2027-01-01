@@ -164,7 +164,7 @@ volta para apagar a pasta uns 3 s depois de terminar e leva o `Update.exe` de um
 - `A/Sunshine/ISunshineCovers.cs` e `I/Sunshine/SunshineCoverFiles.cs`: põe as capas (`I/Sunshine/Covers/`, de `tools/gerar_capas.py`) e a imagem da pessoa na pasta que o Sunshine lê;
   `App/CoverPicker.cs`: a escolha, no cartão e no assistente (E13h)
 - `A/Sunshine/SunshineSetupService.cs` e `SunshineSetupState.cs`: o que o cartão mostra e pede; `App/MainWindow.Sunshine.cs` e `App/Services/AppHost.Sunshine.cs`: o cartão
-  da tela Geral (`app.sunshineSetup`, desligado de fábrica)
+  da tela Geral (`app.sunshineSetup`)
 
 **Testes:** `A.T/Sunshine/`, `El.T/Sunshine/`, `I.T/Sunshine/`, `App.T/Rendering/SunshineCardTests.cs`; `SunshineTrialTests.cs` muda um Sunshine de verdade numa máquina limpa (fluxo semanal e PR que muda o
 auxiliar; nunca neste PC)
@@ -182,7 +182,7 @@ transmissão (P3)
 - `A/Health/HealthSource.cs`: a linha `health:` do pacote de diagnóstico, só com o que não está certo
 - `A/Health/HealthService.cs`: quando conferir (nunca com transmissão) e um conserto por vez; `A/Health/HealthFixes.cs`: o que cada botão faz, pelas peças que já faziam;
   `A/Health/IHealthActions.cs` e `I/Health/WindowsHealthActions.cs`: RTSS, permissões e abrir o Playnite; `A/Health/HealthRow.cs`: o botão e a resposta de cada linha
-- `App/MainWindow.Health.cs` só desenha a tela Saúde; `App/Services/AppHost.Health.cs` liga as peças (`app.setupAssistant`, desligado de fábrica)
+- `App/MainWindow.Health.cs` só desenha a tela Saúde; `App/Services/AppHost.Health.cs` liga as peças (`app.setupAssistant`)
 
 **Testes:** `A.T/Health/`, `I.T/Health/`, `I.T/Playnite/PlayniteOwnSettingsTests.cs`, `App.T/Rendering/HealthPageTests.cs`
 **Antes de mexer:** ADR 0027 (decisão do E5), 0041, 0042, 0051; `docs/regras/dependencias-e-plataforma.md`

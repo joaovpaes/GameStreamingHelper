@@ -96,13 +96,13 @@ public static class FeatureCatalog
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
-        new FeatureDefinition(FixedProgramFolderKey, "Feature.FixedProgramFolder", Group: FeatureGroup.Testing),
-        new FeatureDefinition(AppUpdatesKey, "Feature.AppUpdates", Group: FeatureGroup.Testing),
-        new FeatureDefinition(ComponentsKey, "Feature.Components", Group: FeatureGroup.Testing),
-        new FeatureDefinition(SunshineSetupKey, "Feature.SunshineSetup", Group: FeatureGroup.Testing),
-        new FeatureDefinition(SetupAssistantKey, "Feature.SetupAssistant", Group: FeatureGroup.Testing),
-        new FeatureDefinition(RescueKey, "Feature.Rescue", Group: FeatureGroup.Testing),
-        new FeatureDefinition(OfferProfileKey, "Feature.OfferProfile", Group: FeatureGroup.Testing),
+        new FeatureDefinition(FixedProgramFolderKey, "Feature.FixedProgramFolder", OnByDefault: true),
+        new FeatureDefinition(AppUpdatesKey, "Feature.AppUpdates", OnByDefault: true),
+        new FeatureDefinition(ComponentsKey, "Feature.Components", OnByDefault: true),
+        new FeatureDefinition(SunshineSetupKey, "Feature.SunshineSetup", OnByDefault: true),
+        new FeatureDefinition(SetupAssistantKey, "Feature.SetupAssistant", OnByDefault: true),
+        new FeatureDefinition(RescueKey, "Feature.Rescue", OnByDefault: true),
+        new FeatureDefinition(OfferProfileKey, "Feature.OfferProfile", OnByDefault: true),
     ];
 
     /// <summary>The switch that, on, keeps this one on whatever its own value is; null for none.</summary>
