@@ -5,8 +5,8 @@ import json, pathlib, re, tempfile, unittest
 from tablet_ps import SHELL, rodar
 
 
-def bloco(pasta, ligado="$true", steam="$true", app=""):
-    return rodar(FALSO.replace("PASTA", pasta).replace("LIGADO", ligado).replace("OPEN_STEAM", steam).replace("# APP", app)).splitlines()
+def bloco(pasta, steam="$true", app=""):
+    return rodar(FALSO.replace("PASTA", pasta).replace("OPEN_STEAM", steam).replace("# APP", app)).splitlines()
 
 
 @unittest.skipUnless(SHELL, "sem PowerShell")
@@ -19,12 +19,6 @@ class SaidaDaCortina(unittest.TestCase):
         self.assertEqual(len([l for l in linhas if l.startswith("PASS")]), 9, linhas)
         self.assertEqual((aviso["schemaVersion"], aviso["event"], aviso["installDirectory"]), (1, "starting", ""))
         self.assertRegex(aviso["at"], r"^\d{4}-\d\d-\d\dT[\d:.]+Z$")
-
-    def test_com_o_interruptor_desligado_nada_comeca(self):
-        with tempfile.TemporaryDirectory() as pasta:
-            linhas = bloco(pasta, ligado="$false")
-            self.assertEqual(list(pathlib.Path(pasta).iterdir()), [])
-        self.assertEqual([l.split(":")[0] for l in linhas], ["CASE 19", "NOTE transitions.curtainExit is off in settings.json"])
 
     def test_sem_a_steam_aberta_o_caso_da_loja_so_avisa(self):
         with tempfile.TemporaryDirectory() as pasta:
@@ -48,12 +42,11 @@ class SaidaDaCortina(unittest.TestCase):
 
 # As funções de verdade do bloco; o relógio, o controle, a Steam e o app são falsos. O app escreve no log o que a cortina escreveria.
 FALSO = r"""
-Get-ToolFunction 'Test-FeatureOn', 'Send-FalseStart', 'Test-ExitTaken', 'Invoke-ExitBlock', 'Get-LogTime' | ForEach-Object { . ([scriptblock]::Create($_)) }
+Get-ToolFunction 'Send-FalseStart', 'Test-ExitTaken', 'Invoke-ExitBlock', 'Get-LogTime' | ForEach-Object { . ([scriptblock]::Create($_)) }
 $tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $toolsFolder 'tablet_blocks.ps1'), [ref]$null, [ref]$null)
 $tree.FindAll({ param($n) $n -is [Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -match '^\$exit(Shown|Taken)$' }, $true) |
     ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
 $appData = 'PASTA'
-$settings = [pscustomobject]@{ features = [pscustomobject]@{ flags = [pscustomobject]@{ 'transitions.curtainExit' = LIGADO } } }
 $exitAfter = 15; $afterStore = 30; $deaf = $false; $backWithExit = $true
 # APP
 $script:now = [datetime]'2026-12-24T20:00:00'; $script:log = "before`n"; $script:events = @(); $script:mode = 'none'; $script:front = 'Playnite.FullscreenApp'

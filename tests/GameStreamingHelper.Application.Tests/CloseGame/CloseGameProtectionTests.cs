@@ -1,5 +1,4 @@
 using GameStreamingHelper.Application.CloseGame;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using Shouldly;
@@ -51,11 +50,9 @@ public class CloseGameProtectionTests
     }
 
     [Fact]
-    public void O_interruptor_da_aba_Janelas_nao_solta_o_combo_nem_o_Fechar_o_jogo()
+    public void O_Finalizar_da_aba_Janelas_nao_solta_o_combo_nem_o_Fechar_o_jogo()
     {
-        AppSettings on = _settings with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, true) };
-
-        CloseGameProtection.Check(new ProcessIdentity(2, "chrome", _start.AddHours(-1)), _start, on).ShouldBe(CloseGameProtectionReason.StartedBeforeSession);
+        CloseGameProtection.Check(new ProcessIdentity(2, "chrome", _start.AddHours(-1)), _start, _settings).ShouldBe(CloseGameProtectionReason.StartedBeforeSession);
     }
 
     [Theory]

@@ -113,10 +113,6 @@ function Test-StuckCase([string]$Id, [string]$Title, [scriptblock]$Steps) {
 }
 
 function Invoke-StuckBlock {
-    if (-not (Test-FeatureOn 'closeGame.endStuck')) {
-        Test-Case '23' 'jogo que não fecha (CE1)' { Note 'closeGame.endStuck is off in settings.json: take the key out first' }
-        return
-    }
     Test-StuckCase '23' 'jogo com janela que não fecha: B deixa aberto, A encerra' {
         Start-PretendGame 'keep'
         $mark = Get-LogMark
@@ -197,10 +193,6 @@ function Find-OldProgram([string]$Button, [string]$Name = 'ShTestOld') {
 function Test-OldRunning($Program) { [bool]($Program -and -not $Program.HasExited) }
 
 function Invoke-OldProgramBlock {
-    if (-not (Test-FeatureOn 'overlay.endOpenedBefore')) {
-        Test-Case '24' 'programa aberto antes da transmissão (CE4)' { Note 'overlay.endOpenedBefore is off in settings.json: take the key out first' }
-        return
-    }
     Test-Case '24' 'programa aberto antes da transmissão: X pede, Y pergunta e encerra só ele' {
         $script:old = $script:oldChild = $null
         try {

@@ -23,7 +23,8 @@ public sealed class QuitStuckGameTests : StuckGameTest
             new SessionStatusReader(_store),
             _time,
             (_, _) => Task.CompletedTask,
-            _log);
+            _log,
+            EndSessionFakes.NothingLeft(_env, _settings, _live, _time));
     }
 
     private Task<QuitCloseResult> QuitAsync() => _closer.CloseAsync(_closer.Choose(_streamStart)!, TestContext.Current.CancellationToken);
@@ -70,28 +71,6 @@ public sealed class QuitStuckGameTests : StuckGameTest
 
         (await Over(quit)).ShouldBe(QuitCloseResult.Closed);
         GameRuns.ShouldBeFalse();
-    }
-
-    [Fact]
-    public void With_the_switch_off_a_game_without_a_window_is_not_chosen()
-    {
-        _settings.Current = Settings(on: false);
-        WindowGoes();
-
-        _closer.Examine(_streamStart).Reason.ShouldBe(QuitChoiceReason.NoWindow);
-    }
-
-    [Fact]
-    public async Task With_the_switch_off_quit_only_asks()
-    {
-        _settings.Current = Settings(on: false);
-        HidesItsWindowWhenAsked();
-        Task<QuitCloseResult> quit = QuitAsync();
-
-        _waits.Advance(600);
-
-        (await Over(quit)).ShouldBe(QuitCloseResult.StillOpen);
-        GameRuns.ShouldBeTrue();
     }
 
     [Fact]
@@ -200,19 +179,6 @@ public sealed class QuitStuckGameTests : StuckGameTest
 
         (await Over(end)).Result.ShouldBe(EndSessionResult.Ended);
         GameRuns.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task With_the_switch_off_ending_the_session_never_asks()
-    {
-        _settings.Current = Settings(on: false);
-        CurtainUp();
-        Task<EndSessionOutcome> end = EndAsync();
-
-        _waits.Advance(16);
-
-        (await Over(end)).Result.ShouldBe(EndSessionResult.GameStillOpen);
-        Question.ShouldBeNull();
     }
 
     [Fact]

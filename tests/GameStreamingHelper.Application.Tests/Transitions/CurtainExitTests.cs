@@ -1,22 +1,16 @@
 using GameStreamingHelper.Application.Diagnostics;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Gamepad;
 using GameStreamingHelper.Domain.Session;
-using GameStreamingHelper.Domain.Settings;
 using GameStreamingHelper.Domain.Transitions;
 using Shouldly;
 using Xunit;
 
 namespace GameStreamingHelper.Application.Tests.Transitions;
 
-/// <summary>CE2: the way out written on the curtain, on B: when the controller is read, what B does in each curtain, and what stays as
-/// it was with the switch off (addendum of docs/adr/0034-transicoes-sem-windows.md).</summary>
+/// <summary>CE2: the way out written on the curtain, on B: when the controller is read, and what B does in each curtain
+/// (addendum of docs/adr/0034-transicoes-sem-windows.md).</summary>
 public sealed class CurtainExitTests : CurtainServiceTest
 {
-    public CurtainExitTests() => Switch(on: true);
-
-    private void Switch(bool on) => _settings.Current = Settings() with { Features = new FeatureSettings().With(FeatureCatalog.CurtainExitKey, on) };
-
     private void Wait(double seconds)
     {
         _time.Now += TimeSpan.FromSeconds(seconds);
@@ -48,20 +42,6 @@ public sealed class CurtainExitTests : CurtainServiceTest
         _view.Attention.ShouldBeNull();
         _service.NeedsController.ShouldBeTrue();
         _log.Lines(DiagnosticEvents.CurtainExit).ShouldBe(["shows the way out (Launch)"]);
-    }
-
-    [Fact]
-    public void With_the_switch_off_nothing_shows_up_and_the_controller_is_not_read()
-    {
-        Switch(on: false);
-
-        StartingForLong();
-        Wait(30);
-
-        _screen.ShouldBe(["show"]);
-        _view!.Exit.ShouldBeNull();
-        _service.NeedsController.ShouldBeFalse();
-        _log.Lines(DiagnosticEvents.CurtainExit).ShouldBeEmpty();
     }
 
     [Fact]
@@ -301,18 +281,5 @@ public sealed class CurtainExitTests : CurtainServiceTest
 
         _view.Kind.ShouldBe(CurtainKind.BackToPlaynite);
         _screen.ShouldContain("timeout");
-    }
-
-    // What is written on the screen is what the button does, whatever the switch says by then.
-    [Fact]
-    public void Turning_the_switch_off_with_the_way_out_on_screen_keeps_its_button()
-    {
-        StartingForLong();
-        Switch(on: false);
-        _service.Tick();
-
-        Press(GamepadButtons.B);
-
-        _view!.Kind.ShouldBe(CurtainKind.BackToPlaynite);
     }
 }

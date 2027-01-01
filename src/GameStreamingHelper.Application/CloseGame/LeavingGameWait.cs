@@ -4,7 +4,6 @@ using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Launcher;
 using GameStreamingHelper.Application.Pause;
 using GameStreamingHelper.Application.Session;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 
@@ -45,10 +44,10 @@ public enum GameAnswer
 /// <summary>
 /// Follows a game that was asked to close until it leaves, and ends it when <see cref="LeavingGameRule"/> says it is stuck (CE1,
 /// addendum 14 of docs/adr/0016-fechar-jogo-pelo-controle.md). The combo, the overlay, "End session" and "Quit" in Moonlight all
-/// wait here, so the rule is the same for the four. Behind the switch <c>closeGame.endStuck</c>.
+/// wait here, so the rule is the same for the four.
 /// </summary>
 /// <remarks>Reads only while a game is leaving. Whoever calls already checked that the game may be closed; what can change
-/// meanwhile (the process, its windows, the protected list, the switch) is checked again before ending it.</remarks>
+/// meanwhile (the process, its windows, the protected list) is checked again before ending it.</remarks>
 public sealed class LeavingGameWait(
     IGameWindowController windows,
     IProcessController processes,
@@ -71,10 +70,8 @@ public sealed class LeavingGameWait(
     /// <summary>The game the person is being asked about.</summary>
     private volatile Question? _question;
 
-    public bool On => settings.Current.Features.IsEnabled(FeatureCatalog.EndStuckGameKey);
-
     /// <summary>The curtain is on screen, and it is where the person is asked.</summary>
-    public bool CanAsk => On && live.Current.Screens.HasFlag(LiveScreens.Curtain);
+    public bool CanAsk => live.Current.Screens.HasFlag(LiveScreens.Curtain);
 
     /// <summary>The game runs as administrator, as far as the search by folder tells: stuck without a window, it cannot be ended.</summary>
     public bool RunsAsAdministrator(ProcessIdentity process) =>
@@ -162,7 +159,7 @@ public sealed class LeavingGameWait(
                         : windows.HasShownWindow(process) || AnotherPartShows(process, folder, askedAt) ? LeavingGameResult.StillOpen
                         : await EndAsync(process, elevated, "the person left it by its own menu and chose to end it", cancellationToken).ConfigureAwait(false);
                 }
-                else if (step == LeavingGameStep.StillOpen || !On)
+                else if (step == LeavingGameStep.StillOpen)
                 {
                     result = LeavingGameResult.StillOpen;
                 }

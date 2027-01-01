@@ -1,5 +1,4 @@
 using GameStreamingHelper.Application.CloseGame;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Settings;
 
 namespace GameStreamingHelper.Application.DesktopWindows;
@@ -35,8 +34,8 @@ public enum WindowActionBlock
     /// <summary>On the user's list of names to protect (End only; Close is allowed).</summary>
     Protected,
 
-    /// <summary>It was already running before the stream began (End only). With <c>overlay.endOpenedBefore</c> on,
-    /// only when the folder of its file could not be read.</summary>
+    /// <summary>It was already running before the stream began (End only), and
+    /// the folder of its file could not be read.</summary>
     StartedBeforeSession,
 
     /// <summary>No stream is on, so nothing counts as "opened during the stream" (End only, and
@@ -78,7 +77,7 @@ public sealed record WindowRules(AppSettings Settings, DateTimeOffset? SessionSt
 /// A works on every window. X works on every window but the fixed list and the launcher,
 /// including programs opened before the stream and the user's protected list, because the
 /// program decides (it may ask to save). Y follows the rules of the close-game combo
-/// (<see cref="CloseGameProtection.Check"/>) and, with <c>overlay.endOpenedBefore</c> on, also takes a program opened
+/// (<see cref="CloseGameProtection.Check"/>) and also takes a program opened
 /// before the stream (CE4, addendum 9). Only this screen does: there the person picks the program by name. Pure.
 /// </summary>
 public static class WindowActionPolicy
@@ -133,20 +132,15 @@ public static class WindowActionPolicy
         {
             CloseGameProtectionReason.None => WindowActionBlock.None,
             CloseGameProtectionReason.UserList => WindowActionBlock.Protected,
-            CloseGameProtectionReason.StartedBeforeSession => CheckOpenedBefore(window, rules.Settings),
+            CloseGameProtectionReason.StartedBeforeSession => CheckOpenedBefore(window),
             CloseGameProtectionReason.Launcher => WindowActionBlock.Launcher,
             _ => WindowActionBlock.Fixed,
         };
     }
 
     /// <summary>Y on a program that was open before the stream (CE4).</summary>
-    private static WindowActionBlock CheckOpenedBefore(DesktopWindow window, AppSettings settings)
+    private static WindowActionBlock CheckOpenedBefore(DesktopWindow window)
     {
-        if (!settings.Features.IsEnabled(FeatureCatalog.EndOpenedBeforeKey))
-        {
-            return WindowActionBlock.StartedBeforeSession;
-        }
-
         if (window.Elevated)
         {
             return WindowActionBlock.ElevatedOutsideStream;

@@ -1,5 +1,8 @@
+using GameStreamingHelper.Application.Channel;
 using GameStreamingHelper.Application.CloseGame;
+using GameStreamingHelper.Application.Diagnostics;
 using GameStreamingHelper.Application.Playnite;
+using GameStreamingHelper.Application.Session;
 
 namespace GameStreamingHelper.Application.Tests.CloseGame;
 
@@ -54,4 +57,19 @@ internal sealed class FakeSignal : IPlayniteGameReader
     public PlayniteGameRecord? GameThatMayBeOpen() => throw new NotSupportedException();
 
     public IDisposable Watch(Action changed) => throw new NotSupportedException();
+}
+
+/// <summary>What keeps the stream open, for the tests about the rest of "End session".</summary>
+internal static class EndSessionFakes
+{
+    /// <summary>The gate does not say, and is told to go.</summary>
+    public static StreamLeftovers NothingLeft(FakeGameEnvironment env, ICurrentSettingsProvider settings, LiveSessionOwner live, TimeProvider time) =>
+        new(new SilentGroup(), new FakePlaynite(), env, settings, live, name => name, time, (_, _) => Task.CompletedTask, NullDiagnosticLog.Instance);
+
+    private sealed class SilentGroup : IStreamGroup
+    {
+        public bool Ask() => false;
+
+        public IReadOnlyList<StreamGroupMember>? Read() => null;
+    }
 }

@@ -8,7 +8,6 @@ using GameStreamingHelper.Application.Tests.CloseGame;
 using GameStreamingHelper.Application.Tests.Session;
 using GameStreamingHelper.Application.Tests.Settings;
 using GameStreamingHelper.Application.Transitions;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Gamepad;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
@@ -202,10 +201,6 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
             : new FeatureSettings(),
     };
 
-    /// <summary>The curtain as it was before the way out (CE2): <c>transitions.curtainExit</c> off.</summary>
-    private protected void WithoutTheWayOut() =>
-        _settings.Current = Settings() with { Features = new FeatureSettings().With(FeatureCatalog.CurtainExitKey, false) };
-
     private protected string[] NoticeLines() =>
         [.. _log.Entries.Where(entry => entry.Message.StartsWith("notice", StringComparison.Ordinal)).Select(entry => entry.Message)];
 
@@ -315,7 +310,6 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
         _env.Waits = waits;
         _settings.Current = _settings.Current with
         {
-            Features = new FeatureSettings().With(FeatureCatalog.EndStuckGameKey, true),
             Controller = new ControllerSettings { CloseGame = new CloseGameSettings { Enabled = true } },
         };
         var store = new FakeSessionSnapshotStore
@@ -324,7 +318,7 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
                 SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _start.AddSeconds(-1), [], "tv-4k", "Sala").WithState(SessionState.Applied)),
         };
         var leaving = new LeavingGameWait(_env, _env, _env, _fakes.Search, _settings, _live, () => null, _time, _log);
-        var closer = new CloseGameService(_env, _env, _settings, new SessionStatusReader(store), _live, _time, _log, _env, leaving);
+        var closer = new CloseGameService(_env, _env, _settings, new SessionStatusReader(store), _live, leaving, _time, _log, _env);
         closer.Closing += process => _service.CloseStarted("Delta", process);
         closer.Closed += _ => beforeSettled?.Invoke();
         closer.Closed += result => _service.CloseSettled(
@@ -337,7 +331,8 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
         }
 
         var ending = new EndSessionService(
-            _fakes.NewCloser(_env, _settings, _live, _time, leaving), new FakePlaynite(), new FakeSignal(), new SessionStatusReader(store), _time, (_, _) => Task.CompletedTask, _log);
+            _fakes.NewCloser(_env, _settings, _live, _time, leaving), new FakePlaynite(), new FakeSignal(), new SessionStatusReader(store), _time, (_, _) => Task.CompletedTask, _log,
+            EndSessionFakes.NothingLeft(_env, _settings, _live, _time));
         return (closer, ending, waits);
     }
 }

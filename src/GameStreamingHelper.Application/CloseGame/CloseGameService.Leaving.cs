@@ -23,34 +23,23 @@ public sealed partial class CloseGameService
     /// new wait takes the place of the one before and goes on from its count.</summary>
     private void Follow(Target target, DateTimeOffset askedAt, CloseGameSettings closeGame)
     {
-        if (_leaving is { On: true } leaving)
-        {
-            // The round comes first, and with "end without confirming" there is nothing left to ask after it.
-            var round = TimeSpan.FromMilliseconds(closeGame.PoliteTimeoutMs);
-            TimeSpan? askAfter = closeGame.ForceWithoutConfirm ? null : round > LeavingGameRule.AskAfter ? round : LeavingGameRule.AskAfter;
-            Follow(target, stop => leaving.RunAsync(target.Process, target.Elevated, askedAt, LeavingGameRule.RequestHolds, askAfter, stop));
-        }
-        else
-        {
-            Follow(target, wait: null);
-        }
+        // The round comes first, and with "end without confirming" there is nothing left to ask after it.
+        var round = TimeSpan.FromMilliseconds(closeGame.PoliteTimeoutMs);
+        TimeSpan? askAfter = closeGame.ForceWithoutConfirm ? null : round > LeavingGameRule.AskAfter ? round : LeavingGameRule.AskAfter;
+        Follow(target, stop => _leaving.RunAsync(target.Process, target.Elevated, askedAt, LeavingGameRule.RequestHolds, askAfter, stop));
     }
 
-    /// <summary>One wait at a time for the same game, and none when <paramref name="wait"/> is null.</summary>
-    private void Follow(Target target, Func<CancellationToken, Task<LeavingGameResult>>? wait)
+    /// <summary>One wait at a time for the same game.</summary>
+    private void Follow(Target target, Func<CancellationToken, Task<LeavingGameResult>> wait)
     {
         if (_following is { } before && before.Target.Process == target.Process)
         {
             before.Stop.Cancel();
         }
 
-        _following = null;
-        if (wait is not null)
-        {
-            var stop = new CancellationTokenSource();
-            _following = new Following(target, wait(stop.Token), stop);
-            _following.Result.Observe(_log, Area, "follow the game that is leaving");
-        }
+        var stop = new CancellationTokenSource();
+        _following = new Following(target, wait(stop.Token), stop);
+        _following.Result.Observe(_log, Area, "follow the game that is leaving");
     }
 
     /// <summary>The window of the game went without a request: the person left by its own menu. Follows it like a game that was
@@ -58,7 +47,7 @@ public sealed partial class CloseGameService
     public async Task FollowLeftAsync(ProcessIdentity process, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(process);
-        if (_leaving is not { On: true } leaving || leaving.RunsAsAdministrator(process))
+        if (_leaving.RunsAsAdministrator(process))
         {
             return;
         }
@@ -74,7 +63,7 @@ public sealed partial class CloseGameService
 
         DateTimeOffset goneAt = _time.GetUtcNow();
         _live.CloseRequested(process, goneAt);
-        Follow(new Target(process, Elevated: false), stop => leaving.RunUnaskedAsync(process, goneAt, stop));
+        Follow(new Target(process, Elevated: false), stop => _leaving.RunUnaskedAsync(process, goneAt, stop));
         SettleLater();
     }
 

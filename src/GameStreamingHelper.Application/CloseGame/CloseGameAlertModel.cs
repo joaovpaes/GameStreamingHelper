@@ -83,7 +83,7 @@ public sealed class CloseGameAlertModel
 
     /// <summary>The same for "End session": longer than all its own limits together. The window of the game may go just before the
     /// limit of a game that keeps it, and only then its own time begins (CE1).</summary>
-    public static readonly TimeSpan EndingFor = LeavingGameRule.RequestHolds + EndSessionService.GameLeavingTimeout + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout + TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan EndingFor = LeavingGameRule.RequestHolds + LeavingGameRule.WithoutWindow + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout + TimeSpan.FromSeconds(10);
 
     /// <summary>How long the reason "End session" stopped stays: two sentences to read from the couch.</summary>
     public static readonly TimeSpan EndSessionStoppedFor = TimeSpan.FromSeconds(8);

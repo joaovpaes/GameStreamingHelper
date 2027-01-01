@@ -11,17 +11,6 @@ namespace GameStreamingHelper.Application.Tests.Transitions;
 /// <summary>REF8: a store in the way, the question about it, and the mouse pointer lent while the person answers.</summary>
 public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
 {
-    [Fact]
-    public void The_log_tells_the_visit_of_a_store_once_and_the_answer_B()
-    {
-        WithoutTheWayOut();
-        AskAboutSteam();
-        Press(GamepadButtons.B);
-
-        _minimized.ShouldBeGreaterThan(1);
-        _log.Lines(DiagnosticEvents.CurtainLauncher).ShouldBe(["minimized Steam", "asking about Steam", "keeps waiting (B)"]);
-    }
-
     [Theory]
     [InlineData(true, "minimized Steam", "restored Steam")]
     [InlineData(false, "could not minimize Steam", "could not restore Steam")]

@@ -19,7 +19,7 @@ public sealed class CloseGameStuckTests : StuckGameTest
     public CloseGameStuckTests()
     {
         _resolver = new PauseTargetResolver(new GameNameResolver(_fakes.Source, _fakes.Lookup), _fakes.Search, _fakes.Coverage);
-        _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, _time, _log, _env, _leaving);
+        _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, _leaving, _time, _log, _env);
         _service.Closed += _curtain.Add;
         _service.StuckSettled += (process, result) => _settled.Add((process, result));
     }
@@ -61,30 +61,6 @@ public sealed class CloseGameStuckTests : StuckGameTest
         _curtain.ShouldBe([CloseGameResult.AwaitingConfirmation, CloseGameResult.Forced]);
         _env.Calls.ShouldContain("front:Playnite.FullscreenApp");
         (await Over(watch)).ShouldBeNull();
-    }
-
-    [Fact]
-    public async Task With_the_switch_off_the_app_only_asks()
-    {
-        _settings.Current = Settings(on: false);
-        HidesItsWindowWhenAsked();
-        await AskOnceAsync();
-
-        _waits.Advance(600);
-
-        GameRuns.ShouldBeTrue();
-        await SettledAsync();
-        _settled.ShouldBeEmpty();
-        _live.Current.Game.CloseRequest!.GoneAt.ShouldBeNull();
-    }
-
-    [Fact]
-    public async Task With_the_switch_off_the_overlay_still_refuses_a_game_without_a_window()
-    {
-        _settings.Current = Settings(on: false);
-        WindowGoes();
-
-        (await Over(ChooseAsync())).Result.ShouldBe(CloseGameResult.NoTarget);
     }
 
     [Fact]

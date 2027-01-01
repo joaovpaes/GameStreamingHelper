@@ -29,7 +29,7 @@ public sealed class CurtainRenderingTests
     public static TheoryData<string, string> Matrix()
     {
         var data = new TheoryData<string, string>();
-        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "StillOpen", "Stuck", "EndSessionStillOpen", "Exit", "ExitConnect", "AttentionExit", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview", "EndSession", "ClosingLeftover", "HoldsStream", "NotOver", "NotOverHeld" })
+        foreach (string scene in new[] { "Connect", "Launch", "Close", "StillOpen", "Stuck", "EndSessionStillOpen", "Exit", "ExitConnect", "AttentionExit", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview", "EndSession", "ClosingLeftover", "HoldsStream", "NotOver", "NotOverHeld" })
         {
             data.Add(scene, "Dark");
             data.Add(scene, "Light");
@@ -215,10 +215,9 @@ public sealed class CurtainRenderingTests
             new(ClosingPlaynite, Running),
             new(EndingStream, Pending),
         ], Card: new("phone", 3, null)),
-        "Attention" => View("Launch") with { Attention = CurtainLauncher.Steam },
         "Exit" => View("Launch") with { Exit = CurtainExit.BackToPlaynite },
         "ExitConnect" => View("Connect") with { Exit = CurtainExit.SeeScreen },
-        "AttentionExit" => View("Attention") with { Exit = CurtainExit.BackToPlaynite },
+        "AttentionExit" => View("Launch") with { Attention = CurtainLauncher.Steam, Exit = CurtainExit.BackToPlaynite },
         "StillOpen" => View("Close") with
         {
             AboutGame = GameQuestion.StillOpen,

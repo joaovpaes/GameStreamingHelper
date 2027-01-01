@@ -4,8 +4,8 @@
 
 Uso (na raiz do repositório):
     python tools/checar_semanal.py
-Interruptor vencido: linha de docs/interruptores.md que não está "removida" e cuja versão em "remover até" já saiu como
-estável (etiqueta git vX.Y.Z). Links: só os relativos dos arquivos .md versionados (os externos não são visitados).
+Interruptor vencido: linha de lançamento de docs/interruptores.md que não está "removida" e cuja versão em "remover até" já
+saiu como estável (etiqueta git vX.Y.Z). A que não diz a versão também é avisada: um prazo só em texto nunca venceria (E56). Links: só os relativos dos arquivos .md versionados (os externos não são visitados).
 Só avisa: código de saída sempre 0.
 """
 import os, re, subprocess, sys, urllib.parse
@@ -30,18 +30,24 @@ def versao(txt):
     return tuple(int(g or 0) for g in m.groups()) if m else None
 
 
-def vencidos():
-    estaveis = [versao(t) for t in git(["tag", "--list", "v*"]) if re.fullmatch(r"v\d+\.\d+\.\d+", t)]
-    ultima = max(estaveis, default=None)
-    out = []
+def registro():
     with open(os.path.join(RAIZ, "docs", "interruptores.md"), encoding="utf-8-sig") as f:
-        for linha in f:
-            c = [x.strip() for x in linha.strip().strip("|").split("|")]
-            if not linha.startswith("|") or len(c) < 6 or c[0].lower() == "chave" or set(c[0]) <= set("-: "):
-                continue
-            limite = versao(c[4])
-            if ultima and limite and limite <= ultima and "removid" not in c[5].lower():
-                out.append(f"{c[0]}: remover até {c[4]} (estável atual {'.'.join(map(str, ultima))})")
+        return f.read()
+
+
+def vencidos(texto=None, etiquetas=None):
+    etiquetas = git(["tag", "--list", "v*"]) if etiquetas is None else etiquetas
+    ultima = max((versao(t) for t in etiquetas if re.fullmatch(r"v\d+\.\d+\.\d+", t)), default=None)
+    out = []
+    for linha in (registro() if texto is None else texto).splitlines():
+        c = [x.strip() for x in linha.strip().strip("|").split("|")]
+        if not linha.startswith("|") or len(c) < 6 or c[1].lower() != "lançamento" or "removid" in c[5].lower():
+            continue
+        limite = versao(c[4])
+        if not limite:
+            out.append(f"{c[0]}: sem versão em \"remover até\" (escreva vX.Y.Z)")
+        elif ultima and limite <= ultima:
+            out.append(f"{c[0]}: remover até {c[4]} (estável atual {'.'.join(map(str, ultima))})")
     return out
 
 

@@ -1,6 +1,4 @@
 using GameStreamingHelper.Application.DesktopMode;
-using GameStreamingHelper.Application.Features;
-using GameStreamingHelper.Domain.Features;
 
 namespace GameStreamingHelper.Application.Overlay;
 
@@ -32,8 +30,8 @@ internal sealed class OverlayDesktopMode
         _close = close;
     }
 
-    /// <summary>With the switch on, and not already in the mode: the way out is "Back to Playnite".</summary>
-    public bool Offered => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.DesktopModeKey) && !_host.Live.Current.Desktop;
+    /// <summary>Not already in the mode: the way out is "Back to Playnite".</summary>
+    public bool Offered => !_host.Live.Current.Desktop;
 
     public async Task OpenAsync()
     {

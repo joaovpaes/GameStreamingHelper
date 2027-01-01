@@ -17,7 +17,7 @@ public sealed class LeftByItsMenuTests : StuckGameTest
 
     public LeftByItsMenuTests()
     {
-        _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, _time, _log, _env, _leaving);
+        _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, _leaving, _time, _log, _env);
         _service.Closing += process => _said.Add("closing:" + process);
         _service.Closed += result => _said.Add("closed:" + result);
         _service.StuckSettled += (process, result) => _said.Add("card:" + result);
@@ -193,17 +193,6 @@ public sealed class LeftByItsMenuTests : StuckGameTest
 
         NothingHappens();
         GameRuns.ShouldBeTrue();
-    }
-
-    [Fact]
-    public async Task With_the_switch_off_nobody_follows_it()
-    {
-        _settings.Current = Settings(on: false);
-
-        await LeaveAsync();
-
-        _live.Current.Game.CloseRequest.ShouldBeNull();
-        NothingHappens();
     }
 
     // The scheduled task only ends a program with a window: there would be nothing to offer.

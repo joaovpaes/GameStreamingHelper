@@ -1,5 +1,4 @@
 using GameStreamingHelper.Application.DesktopWindows;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using Shouldly;
@@ -20,13 +19,6 @@ public class WindowActionPolicyTests
 
     private static readonly WindowRules _stream = new(_settings, _start);
     private static readonly WindowRules _noStream = new(_settings, null);
-
-    /// <summary>With <c>overlay.endOpenedBefore</c> on (CE4), as it comes, and off.</summary>
-    private static readonly WindowRules _endsOpenedBefore = Switched(true);
-    private static readonly WindowRules _keepsOpenedBefore = Switched(false);
-
-    private static WindowRules Switched(bool on) =>
-        _stream with { Settings = _settings with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, on) } };
 
     private static DesktopWindow Window(string name, int minutesAfterStart = 5, bool elevated = false, bool minimized = false) =>
         new(10, "Título", new ProcessIdentity(1, name, _start.AddMinutes(minutesAfterStart)), elevated, minimized);
@@ -60,22 +52,12 @@ public class WindowActionPolicyTests
     }
 
     [Fact]
-    public void Sem_o_interruptor_o_programa_aberto_antes_fecha_mas_nao_finaliza()
+    public void Programa_aberto_antes_fecha_e_finaliza()
     {
         var chrome = Window("chrome", minutesAfterStart: -30) with { InWindowsFolder = false };
 
-        WindowActionPolicy.Check(WindowAction.Close, chrome, _keepsOpenedBefore).ShouldBe(WindowActionBlock.None);
-        WindowActionPolicy.Check(WindowAction.End, chrome, _keepsOpenedBefore).ShouldBe(WindowActionBlock.StartedBeforeSession);
-    }
-
-    [Fact]
-    public void Com_o_interruptor_o_programa_aberto_antes_tambem_e_finalizado()
-    {
-        var chrome = Window("chrome", minutesAfterStart: -30) with { InWindowsFolder = false };
-
-        WindowActionPolicy.Check(WindowAction.End, chrome, _endsOpenedBefore).ShouldBe(WindowActionBlock.None);
-        WindowActionPolicy.Check(WindowAction.Close, chrome, _endsOpenedBefore).ShouldBe(WindowActionBlock.None);
-        WindowActionPolicy.Check(WindowAction.End, chrome, _stream).ShouldBe(WindowActionBlock.None, "it comes on (PV0)");
+        WindowActionPolicy.Check(WindowAction.End, chrome, _stream).ShouldBe(WindowActionBlock.None);
+        WindowActionPolicy.Check(WindowAction.Close, chrome, _stream).ShouldBe(WindowActionBlock.None);
     }
 
     [Fact]
@@ -84,18 +66,18 @@ public class WindowActionPolicyTests
         var windows = Window("TextInputHost", minutesAfterStart: -30) with { InWindowsFolder = true };
         var unreadable = Window("chrome", minutesAfterStart: -30);
 
-        WindowActionPolicy.Check(WindowAction.End, windows, _endsOpenedBefore).ShouldBe(WindowActionBlock.WindowsProgram);
-        WindowActionPolicy.Check(WindowAction.Close, windows, _endsOpenedBefore).ShouldBe(WindowActionBlock.None);
-        WindowActionPolicy.Check(WindowAction.End, unreadable, _endsOpenedBefore).ShouldBe(WindowActionBlock.StartedBeforeSession);
-        WindowActionPolicy.Check(WindowAction.End, Window("notepad") with { InWindowsFolder = true }, _endsOpenedBefore)
+        WindowActionPolicy.Check(WindowAction.End, windows, _stream).ShouldBe(WindowActionBlock.WindowsProgram);
+        WindowActionPolicy.Check(WindowAction.Close, windows, _stream).ShouldBe(WindowActionBlock.None);
+        WindowActionPolicy.Check(WindowAction.End, unreadable, _stream).ShouldBe(WindowActionBlock.StartedBeforeSession);
+        WindowActionPolicy.Check(WindowAction.End, Window("notepad") with { InWindowsFolder = true }, _stream)
             .ShouldBe(WindowActionBlock.None, "opened during the stream: as before");
     }
 
     [Fact]
-    public void Com_o_interruptor_as_outras_protecoes_continuam()
+    public void Programa_aberto_antes_mantem_as_outras_protecoes()
     {
         WindowActionBlock End(string name, bool elevated = false) => WindowActionPolicy.Check(
-            WindowAction.End, Window(name, minutesAfterStart: -30, elevated: elevated) with { InWindowsFolder = false }, _endsOpenedBefore);
+            WindowAction.End, Window(name, minutesAfterStart: -30, elevated: elevated) with { InWindowsFolder = false }, _stream);
 
         End("sunshine").ShouldBe(WindowActionBlock.Fixed);
         End("GameStreamingHelper").ShouldBe(WindowActionBlock.Fixed);
@@ -103,7 +85,7 @@ public class WindowActionPolicyTests
         End("Playnite.DesktopApp").ShouldBe(WindowActionBlock.Launcher);
         End("Discord").ShouldBe(WindowActionBlock.Protected);
         End("tool", elevated: true).ShouldBe(WindowActionBlock.ElevatedOutsideStream);
-        WindowActionPolicy.Check(WindowAction.End, Window("chrome", -30) with { InWindowsFolder = false }, _endsOpenedBefore with { SessionStartedAt = null })
+        WindowActionPolicy.Check(WindowAction.End, Window("chrome", -30) with { InWindowsFolder = false }, _stream with { SessionStartedAt = null })
             .ShouldBe(WindowActionBlock.NoSession);
     }
 

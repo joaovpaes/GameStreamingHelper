@@ -77,15 +77,12 @@ public sealed class EndSessionService(
     TimeProvider time,
     Func<TimeSpan, CancellationToken, Task> delay,
     IDiagnosticLog log,
-    StreamLeftovers? leftovers = null)
+    StreamLeftovers leftovers)
 {
     private const string Area = "endSession";
 
-    /// <summary>How long the game has to close after it was asked.</summary>
+    /// <summary>How long a game that keeps its window is waited for when the person cannot be asked.</summary>
     public static TimeSpan GameTimeout { get; } = TimeSpan.FromSeconds(15);
-
-    /// <summary>The same, in all, for a game whose window is already gone: it has nothing left to ask.</summary>
-    public static TimeSpan GameLeavingTimeout { get; } = TimeSpan.FromSeconds(45);
 
     /// <summary>How long Playnite has to record the end of the game, so the play time is not lost.</summary>
     public static TimeSpan RecordTimeout { get; } = TimeSpan.FromSeconds(5);
@@ -105,7 +102,7 @@ public sealed class EndSessionService(
     public event Action<EndSessionResult>? Finished;
 
     /// <summary>The person answered about what keeps the stream open (CE3).</summary>
-    public void AnswerAboutLeftovers(GameAnswer answer) => leftovers?.Answer(answer);
+    public void AnswerAboutLeftovers(GameAnswer answer) => leftovers.Answer(answer);
 
     /// <summary>Whether ending the session can work now. Reads the process list: call it off the UI thread.</summary>
     public bool Available() => playnite.GateRunning();
@@ -151,7 +148,7 @@ public sealed class EndSessionService(
                 return;
             }
 
-            if (leftovers is not { On: true } || await LeavesOpenAsync(leftovers, cancellationToken).ConfigureAwait(false))
+            if (await LeavesOpenAsync(cancellationToken).ConfigureAwait(false))
             {
                 playnite.ReleaseGate();
                 return;
@@ -173,11 +170,11 @@ public sealed class EndSessionService(
     }
 
     /// <summary>Whether what Playnite left behind is not to be closed; the log says why.</summary>
-    private async Task<bool> LeavesOpenAsync(StreamLeftovers left, CancellationToken cancellationToken)
+    private async Task<bool> LeavesOpenAsync(CancellationToken cancellationToken)
     {
         string? why = playnite.PlayniteRunning() ? "Playnite is open again"
             : (await status.ReadAsync(cancellationToken).ConfigureAwait(false)).Kind != SessionStatusKind.Active ? "there is no stream"
-            : left.GameOpen || games.GameOpen ? "a game is open"
+            : leftovers.GameOpen || games.GameOpen ? "a game is open"
             : null;
         if (why is not null)
         {
@@ -201,18 +198,15 @@ public sealed class EndSessionService(
         }
 
         QuitChoice choice = games.Examine(startedAt);
-        switch (choice.Reason)
+        if (choice.Reason == QuitChoiceReason.Ambiguous)
         {
-            case QuitChoiceReason.Ambiguous:
-                return Stop(EndSessionResult.AmbiguousGame);
-            case QuitChoiceReason.NoWindow:
-                return Stop(EndSessionResult.GameStillOpen, choice.ProcessName);
+            return Stop(EndSessionResult.AmbiguousGame);
         }
 
         if (choice.Game is { } game)
         {
             StageChanged?.Invoke(EndSessionStage.ClosingGame);
-            QuitCloseResult closed = await games.CloseAsync(game, GameTimeout, cancellationToken, GameLeavingTimeout).ConfigureAwait(false);
+            QuitCloseResult closed = await games.CloseAsync(game, GameTimeout, LeavingGameRule.AskAfter, cancellationToken).ConfigureAwait(false);
             if (closed != QuitCloseResult.Closed)
             {
                 return Stop(
@@ -270,15 +264,11 @@ public sealed class EndSessionService(
     /// <param name="cancellationToken">Leaves what is open as it is.</param>
     private async Task<EndSessionOutcome> CloseLeftoversAsync(string closed, CancellationToken cancellationToken)
     {
-        StreamLeftoversResult? left = leftovers is { On: true }
-            ? await leftovers.CloseAsync(() => StageChanged?.Invoke(EndSessionStage.ClosingLeftovers), cancellationToken).ConfigureAwait(false)
-            : null;
-        string gate = left switch
-        {
-            null => ReleaseGate(),
-            StreamLeftoversResult.Gone => "nobody holds the stream and the gate left",
-            _ => ReleaseGate() + "; what was left: " + left,
-        };
+        StreamLeftoversResult left = await leftovers
+            .CloseAsync(() => StageChanged?.Invoke(EndSessionStage.ClosingLeftovers), cancellationToken).ConfigureAwait(false);
+        string gate = left == StreamLeftoversResult.Gone
+            ? "nobody holds the stream and the gate left"
+            : ReleaseGate() + "; what was left: " + left;
         log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.EndSessionDone, closed + "; " + gate);
         if (left == StreamLeftoversResult.Kept)
         {

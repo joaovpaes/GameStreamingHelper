@@ -51,7 +51,7 @@ public sealed class CloseGameServiceOverlayTests
         };
 
     private CloseGameService NewService() =>
-        new(_env, _env, _settings, new SessionStatusReader(_store), _live, _time, _log, _env);
+        new(_env, _env, _settings, new SessionStatusReader(_store), _live, QuitFakes.Leaving(_env, _settings, _live, _time, _fakes.Search), _time, _log, _env);
 
     private ProcessIdentity GameInFolder(int id = 900, string name = "delta-shipping", DateTimeOffset? startedAt = null, bool elevated = false, bool window = true)
     {
@@ -127,22 +127,6 @@ public sealed class CloseGameServiceOverlayTests
         await ChooseAsync();
 
         _live.Current.Game.CloseRequest.ShouldBe(new LiveCloseRequest(game, _time.Now));
-    }
-
-    // D-FECHAR-SEM-JANELA: what CE1 will count from.
-    [Fact]
-    public async Task A_choice_that_finds_no_window_to_ask_keeps_the_hour_of_the_request_before()
-    {
-        ProcessIdentity game = GameInFolder();
-        DateTimeOffset asked = _time.Now;
-        await ChooseAsync();
-        _time.Now += TimeSpan.FromSeconds(59);
-        _fakes.Search.InFolder.Clear();
-        _fakes.Search.InFolder.Add(new FoundProcess(game, 0, Elevated: false));
-
-        (await ChooseAsync()).Result.ShouldBe(CloseGameResult.NoTarget);
-
-        _live.Current.Game.CloseRequest.ShouldBe(new LiveCloseRequest(game, asked));
     }
 
     [Fact]
@@ -285,21 +269,6 @@ public sealed class CloseGameServiceOverlayTests
 
         _log.Lines(DiagnosticEvents.CloseProtected).ShouldBe(["overlay: the game is protected (anti-cheat); nothing was closed"]);
         _env.Calls.ShouldBeEmpty();
-    }
-
-    // D-FECHAR-SEM-JANELA: this is what CE1 changes.
-    [Fact]
-    public async Task A_game_whose_window_is_gone_is_neither_asked_nor_ended()
-    {
-        ProcessIdentity game = GameInFolder(window: false);
-
-        CloseGameOutcome outcome = await ChooseAsync();
-
-        outcome.ShouldBe(new CloseGameOutcome(CloseGameResult.NoTarget, "delta-shipping"));
-        _service.PendingConfirmation.ShouldBeNull();
-        _env.Running.ShouldContain(game);
-        _env.Calls.ShouldBeEmpty();
-        _log.Lines(DiagnosticEvents.CloseIgnored).ShouldBe(["overlay: 'delta-shipping' has no window to ask; nothing was closed"]);
     }
 
     [Fact]

@@ -152,9 +152,8 @@ public sealed class OverlayLeavingTests : OverlayHostTest
 
         Press(GamepadButtons.A);
 
-        CloseGameAlertView alert = Services.CloseGameAlert!.Snapshot();
-        alert.Result.ShouldBe(CloseGameResult.Closed);
-        alert.GameName.ShouldBe("Delta");
+        Eventually(() => Services.CloseGameAlert!.Snapshot().Result == CloseGameResult.Closed);
+        Services.CloseGameAlert!.Snapshot().GameName.ShouldBe("Delta");
         Logged("close the game: AwaitingConfirmation").ShouldBeTrue();
     }
 

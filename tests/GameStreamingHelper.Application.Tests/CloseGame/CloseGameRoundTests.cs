@@ -46,7 +46,8 @@ public sealed class CloseGameRoundTests : IDisposable
             SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _sessionStart, [], "tv-4k", "Sala").WithState(SessionState.Applied));
         var status = new SessionStatusReader(_session);
         _pause = new GamePauseService(_env, _pauser, _paused, _settings, status, _time, _log, _env);
-        _close = new CloseGameService(_env, _env, _settings, status, new LiveSessionOwner(NullDiagnosticLog.Instance), _time, _log, _env);
+        var live = new LiveSessionOwner(NullDiagnosticLog.Instance);
+        _close = new CloseGameService(_env, _env, _settings, status, live, QuitFakes.Leaving(_env, _settings, live, _time), _time, _log, _env);
 
         _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
         _game = _env.Start(200, "Charlie", _sessionStart.AddMinutes(1));

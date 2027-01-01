@@ -151,10 +151,6 @@ function Test-BackOnPlaynite([string]$When) {
 }
 
 function Invoke-DesktopBlock {
-    if (-not (Test-FeatureOn 'overlay.desktopMode')) {
-        Test-Case '21' 'modo desktop (CE5)' { Note 'overlay.desktopMode is off in settings.json: take the key out first' }
-        return
-    }
     $before = Get-Covers
     Test-Case '21' 'modo desktop: abrir e voltar pelo cartão, com o controle como mouse' {
         Start-Stream

@@ -122,10 +122,6 @@ function Test-LeftoverCase([string]$Id, [string]$Title, [scriptblock]$Steps) {
 }
 
 function Invoke-LeftoversBlock {
-    if (-not (Test-FeatureOn 'closeGame.endLeftovers')) {
-        Test-Case '20' 'o que segura a transmissão (CE3)' { Note 'closeGame.endLeftovers is off in settings.json: take the key out first' }
-        return
-    }
     Test-LeftoverCase '20' 'Encerrar sessão com um programa sem janela aberto' {
         Start-Leftover 'ShTestLeft'
         $mark = Get-LogMark

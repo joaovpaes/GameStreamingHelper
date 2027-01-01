@@ -1,7 +1,6 @@
 using GameStreamingHelper.Application.Controller;
 using GameStreamingHelper.Application.DesktopWindows;
 using GameStreamingHelper.Application.Overlay;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using Shouldly;
@@ -60,8 +59,7 @@ public class WindowsModelTests
     [Fact]
     public void Y_no_que_ja_estava_aberto_tem_pergunta_propria()
     {
-        var rules = _rules with { Settings = _rules.Settings with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, true) } };
-        var model = new WindowsModel([_game, _chrome with { InWindowsFolder = false }], rules);
+        var model = new WindowsModel([_game, _chrome with { InWindowsFolder = false }], _rules);
 
         model.Handle(NavInput.Y);
         model.Confirming.ShouldBe(WindowAction.End);

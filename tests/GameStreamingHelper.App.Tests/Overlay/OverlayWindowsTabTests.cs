@@ -1,8 +1,6 @@
 using GameStreamingHelper.Application.DesktopWindows;
 using GameStreamingHelper.Application.Overlay;
-using GameStreamingHelper.Domain.Features;
 using GameStreamingHelper.Domain.Gamepad;
-using GameStreamingHelper.Domain.Settings;
 using Shouldly;
 using Xunit;
 
@@ -109,11 +107,10 @@ public sealed class OverlayWindowsTabTests : OverlayHostTest
         Windows.Windows.ShouldBeEmpty();
     }
 
-    /// <summary>Opens the tab on a program that was open before the stream, with the switch of CE4 as given.</summary>
-    private void OpenWithTheBrowser(bool on)
+    /// <summary>Opens the tab on a program that was open before the stream (CE4).</summary>
+    private void OpenWithTheBrowser()
     {
         OpenReady();
-        Services.Settings.Publish(Services.Settings.Current with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, on) });
         Services.WindowList.Windows.Add(new DesktopWindow(OtherWindow, "News", Other, false, false) { InWindowsFolder = false });
         GoTo(OverlayScreen.Windows);
         Journal.Clear();
@@ -122,7 +119,7 @@ public sealed class OverlayWindowsTabTests : OverlayHostTest
     [Fact]
     public void Y_ends_a_program_that_was_open_before_the_stream_and_the_game_stays_frozen()
     {
-        OpenWithTheBrowser(on: true);
+        OpenWithTheBrowser();
         Env.Children[Other.Id] = [Game];
 
         Press(GamepadButtons.Y);
@@ -138,20 +135,9 @@ public sealed class OverlayWindowsTabTests : OverlayHostTest
     }
 
     [Fact]
-    public void With_the_switch_off_Y_refuses_it_without_a_question()
-    {
-        OpenWithTheBrowser(on: false);
-
-        Press(GamepadButtons.Y);
-
-        Windows.Confirming.ShouldBeNull();
-        Windows.Refused.ShouldBe(WindowActionBlock.StartedBeforeSession);
-    }
-
-    [Fact]
     public void A_program_that_started_Playnite_is_refused_with_the_reason()
     {
-        OpenWithTheBrowser(on: true);
+        OpenWithTheBrowser();
         Env.Children[Other.Id] = [new(301, "Playnite.DesktopApp", Other.StartedAt)];
 
         AskAndConfirm(GamepadButtons.Y);

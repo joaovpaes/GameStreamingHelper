@@ -5,8 +5,8 @@ import concurrent.futures, unittest
 from tablet_ps import SHELL, rodar
 
 
-def bloco(ligado="$true", app="", chamada="Invoke-DesktopBlock"):
-    return rodar(FALSO.replace("LIGADO", ligado).replace("# APP", app) + "\n" + chamada).splitlines()
+def bloco(app="", chamada="Invoke-DesktopBlock"):
+    return rodar(FALSO.replace("# APP", app) + "\n" + chamada).splitlines()
 
 
 def do_caso(linhas, caso):
@@ -20,9 +20,6 @@ class ModoDesktop(unittest.TestCase):
         self.assertEqual([l for l in linhas if l.startswith("FAIL")], [])
         self.assertEqual([l for l in linhas if l.startswith("CASE")], [f"CASE 21{l}" for l in ("", "b", "c", "d", "e")])
         self.assertEqual([l for l in linhas if l.startswith("MOUSE")], ["MOUSE on", "MOUSE off"], "o controle volta a ser controle")
-
-    def test_com_o_interruptor_desligado_nada_comeca(self):
-        self.assertEqual([l.split(":")[0] for l in bloco(ligado="$false")], ["CASE 21", "NOTE overlay.desktopMode is off in settings.json"])
 
     def test_com_jogo_ele_sai_da_frente_pausado_e_o_de_administrador_recusa(self):
         for jogo in ("JR1", "JR2"):
@@ -61,7 +58,7 @@ class ModoDesktop(unittest.TestCase):
 
 # As funções de verdade dos blocos; o relógio, o controle, o cartão e o app são falsos. O app escreve no log o que o de verdade escreveria.
 FALSO = r"""
-Get-ToolFunction 'Test-FeatureOn', 'Test-Covers', 'Invoke-CardClick', 'Set-MouseMode', 'Open-DesktopMode', 'Test-DesktopShown', 'Test-ModeOver',
+Get-ToolFunction 'Test-Covers', 'Invoke-CardClick', 'Set-MouseMode', 'Open-DesktopMode', 'Test-DesktopShown', 'Test-ModeOver',
     'Test-BackOnPlaynite', 'Invoke-DesktopBlock', 'Invoke-DesktopGameBlock' | ForEach-Object { . ([scriptblock]::Create($_)) }
 foreach ($file in 'tablet_desktop.ps1', 'tablet_blocks.ps1') {
     $tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $toolsFolder $file), [ref]$null, [ref]$null)
@@ -69,7 +66,6 @@ foreach ($file in 'tablet_desktop.ps1', 'tablet_blocks.ps1') {
         ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
 }
 Add-Type -TypeDefinition 'public class ShBox { public int Right = 900, Top = 100; } public static class ShDesk { public static ShBox Front() { return new ShBox(); } public static int[] Pointer() { return new[] { 1, 1 }; } }'
-$settings = [pscustomobject]@{ features = [pscustomobject]@{ flags = [pscustomobject]@{ 'overlay.desktopMode' = LIGADO } } }
 $games = [pscustomobject]@{ 'um.exe' = 'JR1'; 'dois.exe' = 'JR2' }
 $jrMap = [pscustomobject]@{ JR1 = [pscustomobject]@{ right = 1 }; JR2 = [pscustomobject]@{ right = 2 } }
 $opens = $true; $stuck = ''; $returns = $false; $deafCard = $false; $leavesShown = $false; $noManager = $false; $staysOnGame = $false

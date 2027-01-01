@@ -75,6 +75,24 @@ public class FeatureFlagsTests
         loaded.Features.Flags.ShouldContainKeyAndValue("de-versao-futura", false);
     }
 
+    // E56: what CE1 to CE5 brought is always on. A file from before may still carry the keys, off.
+    [Theory]
+    [InlineData("closeGame.endStuck")]
+    [InlineData("transitions.curtainExit")]
+    [InlineData("closeGame.endLeftovers")]
+    [InlineData("overlay.endOpenedBefore")]
+    [InlineData("overlay.desktopMode")]
+    public void Chave_de_interruptor_removido_no_arquivo_nao_atrapalha(string key)
+    {
+        string file = SettingsSerializer.Serialize(AppSettings.CreateDefault() with { Features = new FeatureSettings().With(key, false) });
+
+        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(file));
+
+        SettingsValidator.Validate(settings).IsValid.ShouldBeTrue();
+        FeatureCatalog.All.ShouldNotContain(feature => feature.Key == key);
+        FeatureCatalog.All.ShouldAllBe(feature => settings.Features.IsEnabled(feature.Key) == feature.OnByDefault);
+    }
+
     [Fact]
     public void With_nao_altera_o_original_e_preserva_as_outras_chaves()
     {
@@ -130,8 +148,7 @@ public class FeatureFlagsTests
             [FeatureCatalog.MarkProblemKey, FeatureCatalog.EventIdsKey], ignoreOrder: true);
         FeatureCatalog.InGroup(FeatureGroup.Testing).Select(f => f.Key).ShouldBe(
             [FeatureCatalog.FixedProgramFolderKey, FeatureCatalog.AppUpdatesKey, FeatureCatalog.ComponentsKey, FeatureCatalog.SunshineSetupKey, FeatureCatalog.SetupAssistantKey, FeatureCatalog.RescueKey, FeatureCatalog.OfferProfileKey]);
-        FeatureCatalog.InGroup(FeatureGroup.Proven).Select(f => f.Key).ShouldBe(
-            [FeatureCatalog.EndStuckGameKey, FeatureCatalog.CurtainExitKey, FeatureCatalog.EndLeftoversKey, FeatureCatalog.EndOpenedBeforeKey, FeatureCatalog.DesktopModeKey]);
+        FeatureCatalog.InGroup(FeatureGroup.Proven).Select(f => f.Key).ShouldBeEmpty();
     }
 
     [Fact]

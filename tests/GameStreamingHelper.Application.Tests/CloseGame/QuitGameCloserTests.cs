@@ -27,6 +27,9 @@ public sealed class QuitGameCloserTests
         Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
     };
 
+    /// <summary>Nobody moves the clock here: waiting does.</summary>
+    public QuitGameCloserTests() => _env.WhileWaiting = by => _time.Now += by;
+
     private QuitGameCloser NewCloser() => _fakes.NewCloser(_env, new FakeCurrentSettingsProvider(_settings), _live, _time);
 
     /// <summary>A game in the install folder Playnite reports, with a window.</summary>
@@ -82,13 +85,13 @@ public sealed class QuitGameCloserTests
     }
 
     [Fact]
-    public void Sem_janela_nao_escolhe()
+    public void Sem_janela_tambem_e_escolhido_porque_pode_estar_preso()
     {
         ProcessIdentity game = _env.Start(900, "Game", StreamStart.AddMinutes(1));
         _fakes.Record(Folder);
         _fakes.Search.InFolder.Add(new FoundProcess(game, 0, Elevated: false));
 
-        NewCloser().Choose(StreamStart).ShouldBeNull();
+        NewCloser().Choose(StreamStart)!.Process.ShouldBe(game);
     }
 
     [Fact]
@@ -102,7 +105,7 @@ public sealed class QuitGameCloserTests
 
         result.ShouldBe(QuitCloseResult.Closed);
         _env.Calls.ShouldContain("closeWindow:900:9000");
-        _env.Calls.ShouldContain("wait:900:5000");
+        _env.Calls.ShouldContain("wait:900:2000");
     }
 
     [Fact]

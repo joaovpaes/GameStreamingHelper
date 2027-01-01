@@ -266,10 +266,6 @@ function Test-ExitTaken([int]$Mark) {
 }
 
 function Invoke-ExitBlock {
-    if (-not (Test-FeatureOn 'transitions.curtainExit')) {
-        Test-Case '19' 'cortina que demora: a saída no B (CE2)' { Note 'transitions.curtainExit is off in settings.json: take the key out first' }
-        return
-    }
     Test-Case '19' 'cortina que demora: a saída no B (CE2)' {
         Start-Stream
         $mark = Get-LogMark

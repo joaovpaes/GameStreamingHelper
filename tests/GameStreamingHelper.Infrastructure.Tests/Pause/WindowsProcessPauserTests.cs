@@ -56,7 +56,7 @@ public sealed class WindowsProcessPauserTests : IDisposable
     {
         var ping = StartPing(count: 1);
         var identity = IdentityOf(ping);
-        ping.WaitForExit(10_000).ShouldBeTrue();
+        ping.WaitForExit(60_000).ShouldBeTrue("a busy CI runner took more than 10 s");
 
         _pauser.Unfreeze(identity).ShouldBe(ProcessPauseResult.Gone);
     }
