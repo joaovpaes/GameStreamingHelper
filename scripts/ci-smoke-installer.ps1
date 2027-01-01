@@ -46,6 +46,48 @@ function Wait-Until([scriptblock]$Condition, [string]$Message, [int]$Seconds = 4
     Write-Host "ok: $Message"
 }
 
+# CI-INSTALADOR-POR-CIMA: the runner has a program of its own (provjobd) that looks into each program just opened, for 2 to 5 s. The
+# installer gives up after 4 s with the folder in use. Nobody has that program at home; any other one in the way still fails here.
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public static class FileUsers
+{
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr CreateFileW(string name, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
+    [DllImport("kernel32.dll")]
+    static extern bool CloseHandle(IntPtr handle);
+    [DllImport("ntdll.dll")]
+    static extern int NtQueryInformationFile(IntPtr file, IntPtr[] status, IntPtr buffer, int length, int kind);
+
+    // The processes that use a file or a folder, by the same question Windows asks for "file in use" (kind 47).
+    public static int[] Of(string path)
+    {
+        var ids = new List<int>();
+        IntPtr file = CreateFileW(path, 0x80, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero);
+        if (file == (IntPtr)(-1)) { return ids.ToArray(); }
+        IntPtr buffer = Marshal.AllocHGlobal(8192);
+        try
+        {
+            if (NtQueryInformationFile(file, new IntPtr[2], buffer, 8192, 47) == 0)
+            {
+                int count = Marshal.ReadInt32(buffer);
+                for (int i = 0; i < count; i++) { ids.Add((int)Marshal.ReadInt64(buffer, 8 + (i * 8))); }
+            }
+        }
+        finally { Marshal.FreeHGlobal(buffer); CloseHandle(file); }
+        return ids.ToArray();
+    }
+}
+'@
+
+# Who uses a file, without the app itself (the installer ends it) and this script.
+function Get-Holder([string]$Path) {
+    [FileUsers]::Of($Path) | Where-Object { $_ -ne $PID } | ForEach-Object { (Get-Process -Id $_ -ErrorAction SilentlyContinue).ProcessName } |
+        Where-Object { $_ -and $_ -ne 'GameStreamingHelper' } | Sort-Object -Unique
+}
+
 function Invoke-Program([string]$Path, [string[]]$Arguments, [string]$What) {
     $run = Start-Process $Path -ArgumentList $Arguments -PassThru
     $null = $run.Handle
@@ -53,14 +95,31 @@ function Invoke-Program([string]$Path, [string[]]$Arguments, [string]$What) {
     Assert-That ($run.ExitCode -eq 0) "$What (exit code $($run.ExitCode))"
 }
 
-# The installer says why it failed only in its own log (CI-INSTALADOR-POR-CIMA).
+# The installer says why it failed only in its own log.
 function Invoke-Installer([string]$Path, [string]$What) {
     $log = Join-Path ([System.IO.Path]::GetTempPath()) "gsh-setup-$([guid]::NewGuid().ToString('N')).log"
-    try { Invoke-Program $Path @('--silent', '--log', "`"$log`"") $What }
-    catch {
-        Get-Content $log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "setup: $_" }
-        Get-Process | Where-Object { $_.Path -like "$installed\*" } | ForEach-Object { Write-Host "running from it: $($_.Name) ($($_.Id))" }
-        throw
+    try {
+        foreach ($try in 1, 2) {
+            $holders = @()
+            $run = Start-Process $Path -ArgumentList '--silent', '--log', "`"$log`"" -PassThru
+            $null = $run.Handle
+            $deadline = (Get-Date).AddSeconds(120)
+            while (-not $run.WaitForExit(250)) {
+                if ((Get-Date) -gt $deadline) { $run.Kill(); throw "$What did not finish in 120 s." }
+                if (Test-Path $app) { $holders += @(Get-Holder $app) }
+            }
+            $holders = @($holders | Sort-Object -Unique)
+            if ($run.ExitCode -eq 0) { break }
+            Get-Content $log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "setup: $_" }
+            Get-Process | Where-Object { $_.Path -like "$installed\*" } | ForEach-Object { Write-Host "running from it: $($_.Name) ($($_.Id))" }
+            Write-Host "in use by: $($holders -join ', ')"
+            # Only the program of the runner was in the way: once it leaves, again, as the message of the installer tells the person to do.
+            if ($try -eq 2 -or -not $holders -or @($holders | Where-Object { $_ -notlike 'provjobd*' })) { break }
+            Assert-That (Test-Path $app) 'the version that was there is whole'
+            Wait-Until { -not (Get-Holder $app) } 'the program of the runner left the folder'
+            Remove-Item $log -ErrorAction SilentlyContinue
+        }
+        Assert-That ($run.ExitCode -eq 0) "$What (exit code $($run.ExitCode), try $try)"
     }
     finally { Remove-Item $log -ErrorAction SilentlyContinue }
 }
@@ -134,7 +193,7 @@ try {
     try { Wait-Until { -not (Test-Path $installed) } 'the app is gone, with its folder' }
     catch {
         # The uninstaller tries only once: say what was in its way (CI-INSTALADOR-PASTA).
-        Get-ChildItem $installed -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "left: $($_.FullName)" }
+        Get-Item $installed, "$installed\*", "$installed\*\*" -Force -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "left: $($_.FullName) in use by: $(@(Get-Holder $_.FullName) -join ', ')" }
         Get-Process | Where-Object { $_.Path -like "$installed\*" } | ForEach-Object { Write-Host "running from it: $($_.Name) ($($_.Id))" }
         throw
     }
