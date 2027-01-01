@@ -28,7 +28,7 @@ public sealed partial class WindowsRescueProgram(Func<string?> findApp, string f
     /// <summary>A little more than the Trigger itself takes at most (P3).</summary>
     private static readonly TimeSpan _triggerLimit = TimeSpan.FromSeconds(60);
 
-    private Process? _rescue;
+    private StartedProgram? _rescue;
 
     public RescueOpening Open()
     {
@@ -54,8 +54,18 @@ public sealed partial class WindowsRescueProgram(Func<string?> findApp, string f
             return RescueRequest.ExitFailed;
         }
 
-        await _rescue.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-        return _rescue.ExitCode;
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var wait = ThreadPool.RegisterWaitForSingleObject(_rescue, (_, _) => ended.TrySetResult(), null, Timeout.Infinite, executeOnlyOnce: true);
+        try
+        {
+            await ended.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            wait.Unregister(null);
+        }
+
+        return GetExitCodeProcess(_rescue.SafeWaitHandle, out int exitCode) ? exitCode : RescueRequest.ExitFailed;
     }
 
     public async Task<bool> TellStreamStartedAsync(CancellationToken cancellationToken)
@@ -91,12 +101,8 @@ public sealed partial class WindowsRescueProgram(Func<string?> findApp, string f
         }
 
         error = 0;
-        using var process = new SafeProcessHandle(started[0], ownsHandle: true);
-        using var thread = new SafeWaitHandle(started[1], ownsHandle: true);
-
-        // Opened while the handle of the creation keeps the number from being used again.
-        _rescue = Process.GetProcessById((int)started[2]);
-        _ = _rescue.SafeHandle;
+        _rescue = new StartedProgram(started[0]);
+        new SafeWaitHandle(started[1], ownsHandle: true).Dispose();
         return true;
     }
 
@@ -114,4 +120,15 @@ public sealed partial class WindowsRescueProgram(Func<string?> findApp, string f
         string folder,
         [In] nint[] startup,
         [In, Out] nint[] started);
+
+    [LibraryImport("kernel32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetExitCodeProcess(SafeWaitHandle process, out int exitCode);
+
+    /// <summary>The program by the handle of its creation, which answers even after it ended; looked up by number, a quick one is already gone.</summary>
+    private sealed class StartedProgram : WaitHandle
+    {
+        public StartedProgram(nint process) => SafeWaitHandle = new SafeWaitHandle(process, ownsHandle: true);
+    }
 }

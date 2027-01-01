@@ -121,6 +121,7 @@ As linhas estão na ordem de execução.
 | EV12, EV14 | Queda de Wi-Fi repetida; saúde do tablet no começo e no fim | medir "20 de 20 quedas"; falha suspeita de aparelho quente ou Wi-Fi fraco |
 | CI3, NB8 | Taxa semanal de testes instáveis; downloads por versão no relatório | houver quarentena; houver divulgação |
 | REF6 | Stryker.NET semanal | depois do refino |
+| E54 | Importar a configuração de quem vem do Apollo ou do Vibepollo, por tradução e com relatório (estudo pronto: `docs/plano/e53-resultado.md`); saiu do 0.3 por decisão do João em 2027-01-01 | o app estiver completo **e** houver issue ou pedido explícito de usuário |
 
 Feitos ou vencidos da revisão 40: CI4 (#506) e CI5 (a CI já pula o job do Windows em PR só de documentação e cancela a execução
 antiga); PV1 (#454, #486), PV4, PV5 e PV7 (fechados no `problemas.log`).
@@ -149,13 +150,14 @@ As linhas estão na ordem de execução.
 | E36 | **Wiki para usuários** gerada de `docs/wiki/` pelo fluxo `wiki-sync` (seção 23). Em 4 partes: E36a gerador, fluxo, página inicial e instalação; E36b perfis e overlay, versões e testes, desligamento e queda de energia; E36c problemas e FAQ, EXT1 e EXT2; E36d links do app e do README | E | 0.3 | Bloco B | feito | — | — | — |
 | E52 | **Assistente de configuração: princípios** (ADR 0027, adendo de 2026-12-08): ler antes de escrever; mudar o mínimo (só os `dd_*` e os comandos do Trigger; encoder, bitrate e rede ficam como o usuário deixou); mostrar a diferença antes de aplicar; cópia de segurança e desfazer, inclusive ao desinstalar; vale para `sunshine.conf` e `apps.json`. Base do E5 e do E22; em 3 partes, E52a a E52c | E | 0.3 | Bloco A | feito | — | 0027 | — |
 | E53 | **Estudo de formatos do Apollo e do Vibepollo** (`sunshine.conf` e apps), **sem código**: base para a importação por tradução (E54) | — | 0.3 | Bloco B | feito | — | 0027 | — |
-| E54 | **A validar com usuários · Importar configuração de derivados por tradução com relatório:** importa encoder, bitrate, rede e apps (sem duplicar); não importa tela, resolução nem HDR; lista e ignora chaves só do fork; marca para revisão comandos de preparação que chamem ferramentas do fork; nunca importa pareamento, credenciais nem o arquivo de estado. Só lê arquivos (testável com arquivos de exemplo) | E | 0.3 | Bloco B | a fazer | E53 | 0027 | — |
+| E56 | **Tirar os 5 interruptores do controle do estado fechado** (`closeGame.endStuck`, `transitions.curtainExit`, `closeGame.endLeftovers`, `overlay.endOpenedBefore`, `overlay.desktopMode`): os recursos ficam sempre ligados e o caminho antigo sai; prazo era a `v0.2.0`. A conferência semanal passa a achar prazo escrito em texto. Antes do 2º teste completo | E | 0.3 | Antes do teste | a fazer | — | — | — |
+| E57 | **Ligar de fábrica os 7 recursos novos da 0.3** (`programs.fixedFolder`, `app.updates`, `app.components`, `app.sunshineSetup`, `app.setupAssistant`, `app.rescue`, `overlay.offerProfile`), já testados; wiki, README e guia no mesmo PR. Antes do 2º teste completo | E | 0.3 | Antes do teste | a fazer | E56 | 0027, 0028, 0023 | — |
 | E55 | **A validar após o teste do João · Recomendar limites de FPS pela frequência e pelo VRR do monitor:** detectar a frequência e o VRR e sugerir limites que dividam a frequência quando não houver VRR (ADR 0024, adendo; teste do monitor de 180 Hz com FreeSync ligado × desligado em 60, 90 e 120). **Não implementar antes do teste** | E | 0.3 | Bloco B | a fazer | teste do João | 0024 | — |
 | S-VALOR-AMD | **Recomendar o ajuste de vídeo do João em placa AMD** (`amd_max_au_size = 6400000` e `av1_mode = 1`), como terceira parte do cartão Configuração do Sunshine, só com o codificador da AMD e sem trocar o que a pessoa já escolheu; NVIDIA e Intel ficam no padrão (ADR 0027, adendo de 2026-12-29) | E | 0.3 | Bloco A | feito | E52 | 0027 | — |
 
 ### Acréscimos da revisão 40 no 0.3
 
-Ordem proposta: S5 → E4, T8, E21 → E52, E5, E40 → E22, E13 → E20, E26 → E7 → E53, E54, E55, S-VALOR-AMD → E36.
+Ordem proposta: S5 → E4, T8, E21 → E52, E5, E40 → E22, E13 → E20, E26 → E7 → E53, E55, S-VALOR-AMD → E36 → E56, E57.
 
 | ID | O quê | Junto de |
 |---|---|---|
