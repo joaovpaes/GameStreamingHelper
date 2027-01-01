@@ -45,6 +45,9 @@ public sealed class RtssOsd : IRtssOsd
         }
     }
 
+    public RtssGameView? See(int processId) =>
+        RtssStartTask.IsRunning() ? RtssSharedMemory.See(processId, unchecked((uint)Environment.TickCount)) : null;
+
     private static bool Ready()
     {
         if (!RtssStartTask.IsRunning() || RtssInstallLocator.FindInstallDirectory() is not { } directory)

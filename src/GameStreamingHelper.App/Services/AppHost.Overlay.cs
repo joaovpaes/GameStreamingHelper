@@ -78,6 +78,8 @@ internal sealed partial class AppHost
 
     public Task<bool?> SetRtssOsdAsync(bool visible) => Task.Run(() => _rtssOsd.Change(visible));
 
+    public Task<RtssGameView?> SeeInRtssAsync(int processId) => Task.Run(() => _rtssOsd.See(processId));
+
     public bool? CursorHidden => _sessionCursor.State;
 
     public Task<bool?> SetCursorHiddenAsync(bool hidden) => Task.Run(() => _sessionCursor.Change(hidden));

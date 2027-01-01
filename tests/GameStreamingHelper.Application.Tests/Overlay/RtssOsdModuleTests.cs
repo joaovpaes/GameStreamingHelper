@@ -200,5 +200,7 @@ public sealed class RtssOsdModuleTests
 
             return Visible;
         }
+
+        public RtssGameView? See(int processId) => null;
     }
 }

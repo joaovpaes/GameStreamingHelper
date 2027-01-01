@@ -113,7 +113,15 @@ public sealed class OverlayInputGate
     {
         GamepadChanges changes = _changes;
         _changes = changes with { WentDown = [] };
-        return _navigator.Update(changes, now);
+        IReadOnlyList<NavInput> presses = _navigator.Update(changes, now);
+        foreach (RepeatedHold hold in _navigator.EndedHolds)
+        {
+            _host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayDirectionRepeated, string.Create(
+                System.Globalization.CultureInfo.InvariantCulture,
+                $"direction {hold.Direction} repeated {hold.Repeats}x: seen as held for {(int)hold.Held.TotalMilliseconds} ms"));
+        }
+
+        return presses;
     }
 
     /// <summary>The reading as a recording takes it.</summary>

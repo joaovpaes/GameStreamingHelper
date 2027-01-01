@@ -14,4 +14,7 @@ public interface IRtssOsd
     /// <summary>Asks RTSS to show or hide the statistics and returns what it reads afterwards (null while RTSS is
     /// closed or cannot be asked).</summary>
     bool? Change(bool visible);
+
+    /// <summary>What RTSS knows of a program; null while RTSS is closed or its memory cannot be read. Only reads.</summary>
+    RtssGameView? See(int processId);
 }

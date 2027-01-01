@@ -49,6 +49,35 @@ public sealed class OverlayRtssOsdTests : OverlayHostTest
         Logged("rtss-osd: statistics " + (before ? "off" : "on") + " from the overlay").ShouldBeTrue();
     }
 
+    /// <summary>D-TELEMETRIA-SOME-TROCA-JOGO: the statistics were on and did not show in one game, and the log did not say why.</summary>
+    [Fact]
+    public void With_the_statistics_on_the_log_says_once_what_RTSS_knows_of_the_paused_game()
+    {
+        Start();
+        Services.RtssOsd = true;
+        Services.RtssGame = new RtssGameView(false);
+        Host.Open();
+        Step();
+        Clock.Advance(TimeSpan.FromSeconds(3));
+        Step();
+
+        Services.SeenInRtss.ShouldBe([Services.Pause.FrozenProcess!.Id]);
+        Logged("RTSS is not in the game").ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(null)]
+    public void With_the_statistics_off_or_RTSS_closed_it_is_not_asked(bool? osd)
+    {
+        Start();
+        Services.RtssOsd = osd;
+        Host.Open();
+        Step();
+
+        Services.SeenInRtss.ShouldBeEmpty();
+    }
+
     [Fact]
     public void Rtss_that_does_not_take_it_is_a_warning()
     {

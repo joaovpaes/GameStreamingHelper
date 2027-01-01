@@ -100,6 +100,17 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         return Task.FromResult(RtssOsd);
     }
 
+    /// <summary>What RTSS knows of the game; null = its memory cannot be read.</summary>
+    public RtssGameView? RtssGame { get; set; }
+
+    public List<int> SeenInRtss { get; } = [];
+
+    public Task<RtssGameView?> SeeInRtssAsync(int processId)
+    {
+        SeenInRtss.Add(processId);
+        return Task.FromResult(RtssGame);
+    }
+
     public Task<bool?> SetRtssOsdAsync(bool visible)
     {
         _journal.Add("app:rtss-osd " + (visible ? "on" : "off"));

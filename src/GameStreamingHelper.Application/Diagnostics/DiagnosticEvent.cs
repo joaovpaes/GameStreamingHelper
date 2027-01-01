@@ -48,6 +48,12 @@ public static class DiagnosticEvents
     /// <summary>What a press asked for stopped halfway: the buttons were given back (D-OVERLAY-PRESO-NO-ERRO).</summary>
     public static DiagnosticEvent OverlayActionStopped { get; } = new(2012, "overlay-action-stopped");
 
+    /// <summary>A direction held in the overlay repeated, and for how long it was seen as held (D-AJUSTE-VALOR-A-MAIS).</summary>
+    public static DiagnosticEvent OverlayDirectionRepeated { get; } = new(2013, "overlay-direction-repeated");
+
+    /// <summary>With the statistics on, what RTSS knows of the paused game (D-TELEMETRIA-SOME-TROCA-JOGO).</summary>
+    public static DiagnosticEvent RtssOsdGame { get; } = new(2014, "rtss-osd-game");
+
     public static DiagnosticEvent PauseApplied { get; } = new(3001, "pause-applied");
 
     public static DiagnosticEvent PauseSkipped { get; } = new(3002, "pause-skipped");

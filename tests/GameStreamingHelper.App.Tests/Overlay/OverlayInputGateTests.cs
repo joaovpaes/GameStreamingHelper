@@ -72,6 +72,30 @@ public sealed class OverlayInputGateTests : OverlayHostTest
         PressesNow(gate).ShouldBe([NavInput.Down]);
     }
 
+    /// <summary>D-AJUSTE-VALOR-A-MAIS: a tap the overlay took as held walked one value too many, and the log did not say so.</summary>
+    [Fact]
+    public void Direcao_que_repetiu_vai_para_o_log_ao_soltar_e_um_toque_curto_nao()
+    {
+        var gate = NewGate();
+        gate.Start();
+        Services.Gamepad.Held = GamepadButtons.DPadRight;
+        PressesNow(gate);
+        Wait(TimeSpan.FromMilliseconds(100));
+        Services.Gamepad.Held = GamepadButtons.None;
+        PressesNow(gate);
+        Logged("direction ").ShouldBeFalse();
+
+        Services.Gamepad.Held = GamepadButtons.DPadRight;
+        PressesNow(gate);
+        Wait(TimeSpan.FromMilliseconds(410));
+        PressesNow(gate).ShouldBe([NavInput.Right]);
+        Wait(TimeSpan.FromMilliseconds(20));
+        Services.Gamepad.Held = GamepadButtons.None;
+        PressesNow(gate);
+
+        Logged("direction Right repeated 1x: seen as held for 430 ms").ShouldBeTrue();
+    }
+
     [Fact]
     public void Um_toque_perguntado_duas_vezes_no_mesmo_quadro_conta_uma_vez()
     {

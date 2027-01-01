@@ -82,6 +82,38 @@ public class GamepadNavigatorTests
         navigator.Update(GamepadButtons.DPadUp, At(500)).ShouldBeEmpty();
     }
 
+    /// <summary>D-AJUSTE-VALOR-A-MAIS: what the log needs to tell a hold from a tap whose release came late.</summary>
+    [Fact]
+    public void A_hold_that_repeated_is_told_once_when_it_ends()
+    {
+        var navigator = new GamepadNavigator();
+        navigator.Update(GamepadButtons.DPadRight, At(0));
+        navigator.Update(GamepadButtons.DPadRight, At(400)).ShouldBe([NavInput.Right]);
+        navigator.Update(GamepadButtons.DPadRight, At(520)).ShouldBe([NavInput.Right]);
+        navigator.EndedHolds.ShouldBeEmpty();
+
+        navigator.Update(GamepadButtons.None, At(530)).ShouldBeEmpty();
+        navigator.EndedHolds.ShouldBe([new RepeatedHold(NavInput.Right, TimeSpan.FromMilliseconds(530), 2)]);
+
+        navigator.Update(GamepadButtons.None, At(546));
+        navigator.EndedHolds.ShouldBeEmpty();
+    }
+
+    /// <summary>Let go and pressed again between two frames: the first hold ended, the second starts from nothing.</summary>
+    [Fact]
+    public void A_hold_that_ended_within_a_frame_is_told_too()
+    {
+        var navigator = new GamepadNavigator();
+        navigator.Update(GamepadButtons.DPadRight, At(0));
+        navigator.Update(GamepadButtons.DPadRight, At(400));
+
+        navigator.Update(new GamepadChanges(GamepadButtons.DPadRight, [GamepadButtons.DPadRight]), At(450)).ShouldBe([NavInput.Right]);
+        navigator.EndedHolds.ShouldBe([new RepeatedHold(NavInput.Right, TimeSpan.FromMilliseconds(450), 1)]);
+
+        navigator.Update(GamepadButtons.None, At(500));
+        navigator.EndedHolds.ShouldBeEmpty();
+    }
+
     [Fact]
     public void The_buttons_held_at_reset_are_not_presses()
     {

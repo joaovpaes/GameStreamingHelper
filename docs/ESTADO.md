@@ -3,8 +3,8 @@
 
 ## Agora
 - **Próximo: problemas abertos** (`docs/plano/briefings/PR_PROBLEMAS-ABERTOS.md`), fila autorizada ("pode mesclar
-  a fila"), um por vez: 1) instalador (#733, mesclado); 2) relatório de erros do Windows na prova de queda; 3) log do direcional repetido e do RTSS; 4) roteiro do tablet com o Playnite em modo seguro. Depois, decidir
-  o D-PLAYNITE-SURDO-DESBLOQUEIO com o João
+  a fila"), um por vez: 1) instalador (#733) e 2) prova de queda (#734), mesclados; 3) log do direcional repetido e
+  do RTSS; 4) roteiro do tablet com o Playnite em modo seguro. Depois, decidir o D-PLAYNITE-SURDO-DESBLOQUEIO com o João
 - **Em seguida:** 2º teste completo no AP4 (cartão de fechar, 10d e 18), E55 (teste do monitor), preview.2, rc e estável. **E54 saiu da 0.3**
 - **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); Wiki no ar
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite. Testado em 2026-12-30
