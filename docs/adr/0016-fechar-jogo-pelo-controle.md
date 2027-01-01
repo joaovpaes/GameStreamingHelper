@@ -365,6 +365,28 @@ Um programa de loja (`KnownLaunchers`) aberto pelo Playnite não conta quando h�
 nada fechava. Sem jogo, a loja continua podendo ser o alvo, como sempre: em 2026-12-21, "Fechar o jogo" foi a saída de uma abertura travada na janela
 da Xbox. A pausa é diferente e nunca pega a loja (ADR 0029, adendo 5).
 
+### 17. Adendo (2027-01-01, aceito pelo autor: opção A, D-CARTAO-FECHAR-CORTINA): com a cortina, só ela diz que o jogo fechou
+
+**Problema.** Ao fechar um jogo, o cartão do canto às vezes aparecia e às vezes não (teste livre do João, no celular). Ele e a cortina são janelas
+sempre por cima, e cobre a outra quem aparece por último. Em 99 fechamentos dos registros, o combo teve a cortina sobre o cartão nas 54 vezes; pelo
+overlay, 31 vezes a cortina ficou por cima e 14 vezes o cartão, com 14 a 56 ms entre os dois. O "fechado" dura 4 s e a cortina fica quase
+isso, então só se via o que sobrava.
+
+**Decisão.** Substitui, no item 3b, o "Fechando..." e o "fechado" quando o perfil tem cortina (fora do modo desktop):
+
+| Momento | Quem diz |
+|---|---|
+| Segurando o combo, ou soltou antes | O cartão, como antes |
+| O jogo está fechando, fechou ou foi encerrado a pedido | Só a cortina, como na tela 39 do protótipo |
+| O jogo fechou depois do "não fechou", com a cortina na tela | O cartão só sai |
+| Não fechou, é protegido, falta permissão, não achei o jogo | O cartão, como antes |
+| O app encerrou um jogo preso (item 14) | O cartão, por cima da cortina: ela só diz que o jogo fechou |
+| Perfil sem cortina, ou modo desktop | O cartão, como antes |
+
+**Alternativa recusada.** O cartão sempre por cima da cortina, com "fechado" por 4 s: diria duas vezes a mesma coisa.
+
+**Código.** `CloseGameAlertModel` (`covered`) e `LiveSession.HasCurtain`, que "Encerrar sessão" também usa. Sem interruptor: é conserto.
+
 ## Alternativas consideradas
 
 - **Encerrar direto, como o AutoHotkey:** mais simples, mas perde o progresso dos jogos que salvam ao fechar e

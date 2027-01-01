@@ -65,6 +65,34 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
         alert.FromOverlay.ShouldBeTrue();
     }
 
+    // D-CARTAO-FECHAR-CORTINA: in a profile with the curtain, only it says that the game is closing and that it closed.
+    [Theory]
+    [InlineData(true, false, CloseGameAlertKind.Hidden, CloseGameAlertKind.Hidden)]
+    [InlineData(true, true, CloseGameAlertKind.Working, CloseGameAlertKind.Result)]
+    [InlineData(false, false, CloseGameAlertKind.Working, CloseGameAlertKind.Result)]
+    public void The_alert_says_the_game_closed_only_when_the_curtain_does_not(bool curtain, bool desktop, CloseGameAlertKind during, CloseGameAlertKind after)
+    {
+        Start();
+        Services.Live.StreamStarting("Sala", "tv-4k", curtain);
+        if (desktop)
+        {
+            Services.Live.DesktopOpened();
+        }
+
+        PlayniteKnowsTheGame();
+        Env.ClosesPolitely.Add(Game.Id);
+        CloseGameAlertKind? meanwhile = null;
+        Env.OnCloseWindow = () => meanwhile = Services.CloseGameAlert!.Snapshot().Kind;
+        Host.Open();
+        Step();
+
+        Choose(OverlayItem.CloseGame);
+        Press(GamepadButtons.A);
+
+        meanwhile.ShouldBe(during);
+        Services.CloseGameAlert!.Snapshot().Kind.ShouldBe(after);
+    }
+
     [Fact]
     public void A_frame_250_ms_late_is_logged_once_every_5_seconds()
     {

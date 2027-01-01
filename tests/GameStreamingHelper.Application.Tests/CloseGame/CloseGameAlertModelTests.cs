@@ -468,6 +468,93 @@ public class CloseGameAlertModelTests
         _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.EndSessionStopped);
     }
 
+    // D-CARTAO-FECHAR-CORTINA: the card and the curtain both stay on top, and whichever came last covered the other. Now only the
+    // curtain says that the game is closing and that it closed.
+    [Theory]
+    [InlineData(false, CloseGameResult.Closed)]
+    [InlineData(false, CloseGameResult.Forced)]
+    [InlineData(true, CloseGameResult.Closed)]
+    [InlineData(true, CloseGameResult.Forced)]
+    public void The_curtain_alone_says_that_the_game_is_closing_and_closed(bool fromOverlay, CloseGameResult result)
+    {
+        StartUnderTheCurtain(fromOverlay);
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+        _model.IsActive.ShouldBeTrue();
+        _model.Completed(new CloseGameOutcome(result, "Game"));
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+        _model.IsActive.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(false, CloseGameResult.AwaitingConfirmation)]
+    [InlineData(false, CloseGameResult.Protected)]
+    [InlineData(false, CloseGameResult.AccessDenied)]
+    [InlineData(false, CloseGameResult.ForceFailed)]
+    [InlineData(true, CloseGameResult.NoTarget)]
+    [InlineData(true, CloseGameResult.ForceFailed)]
+    public void What_went_wrong_is_said_by_the_card_in_a_profile_with_the_curtain_too(bool fromOverlay, CloseGameResult result)
+    {
+        StartUnderTheCurtain(fromOverlay);
+
+        _model.Completed(new CloseGameOutcome(result, "Game"));
+
+        CloseGameAlertView view = _model.Snapshot();
+        view.Kind.ShouldBe(CloseGameAlertKind.Result);
+        view.Result.ShouldBe(result);
+    }
+
+    [Fact]
+    public void A_game_that_closes_late_under_the_curtain_only_takes_the_warning_away()
+    {
+        StartUnderTheCurtain(fromOverlay: false);
+        _model.Completed(new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, "Game"));
+
+        _model.ClosedLate("Game", covered: true);
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+    }
+
+    // The app ended it by itself (CE1): the curtain only says "closed", so the card says who did it.
+    [Fact]
+    public void A_stuck_game_that_the_app_ended_is_said_over_the_curtain()
+    {
+        StartUnderTheCurtain(fromOverlay: false);
+        _model.Completed(new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, "Game", OnCurtain: true));
+
+        _model.ClosedLate("Game", CloseGameResult.Forced, covered: true);
+
+        _model.Snapshot().Result.ShouldBe(CloseGameResult.Forced);
+    }
+
+    [Fact]
+    public void A_round_under_the_curtain_does_not_hide_the_card_of_the_next_one()
+    {
+        StartUnderTheCurtain(fromOverlay: false);
+        _model.Completed(new CloseGameOutcome(CloseGameResult.Closed, "Game"));
+
+        HoldUntilDone();
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Working);
+        _model.Completed(new CloseGameOutcome(CloseGameResult.Closed, "Game"));
+
+        _model.Snapshot().Result.ShouldBe(CloseGameResult.Closed);
+    }
+
+    private void StartUnderTheCurtain(bool fromOverlay)
+    {
+        if (fromOverlay)
+        {
+            _model.RoundStartedFromOverlay("Game", covered: true);
+            return;
+        }
+
+        _model.HoldStarted("Game", _hold);
+        Wait(5000);
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Holding);
+        _model.HoldCompleted(covered: true);
+    }
+
     [Fact]
     public void Do_combo_sem_alvo_continua_sem_aparecer()
     {

@@ -1,9 +1,9 @@
 # Estado do projeto
-Última atualização: 2026-12-31 · estável `v0.2.0` · preview `v0.3.0-preview.1` publicada
+Última atualização: 2027-01-01 · estável `v0.2.0` · preview `v0.3.0-preview.1` **aprovada**
 
 ## Agora
-- **Próximo: testar a `v0.3.0-preview.1`** (publicada em 2026-12-31; issue #727). A E54 espera a
-  validação com usuários; a E55, o teste do monitor pelo João
+- **Próximo: 2º teste completo no AP4 com a `main`** (fecha o D-OVERLAY-TRANCO-PLAYNITE; ver o cartão de fechar e os casos 10d e 18).
+  Depois: E54 (validação com usuários) e E55 (teste do monitor pelo João)
 - **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); E26 desligada, testada.
   #717 a #720 provados no Xbox. Wiki no ar
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite; `app.rescue` desligado de fábrica. Testado em 2026-12-30
@@ -30,7 +30,7 @@
 ## Último teste no PC
 - 2026-12-31 · **1º teste completo da `v0.3.0-preview.1`** no AP4: 83 de 85 casos; as 2 falhas eram do roteiro. Jogo com programa próprio (JR7):
   alvo certo nas 7 aberturas. Overlay: 77 ms na 1ª abertura, p95 até 101 ms
-- 2026-12-28 · **portão da rc.2**, 2 testes completos no AP4: overlay 74 e 75 ms na 1ª abertura, p95 até 105 ms (números no histórico)
+- 2027-01-01 · **teste livre do João no celular** (issue #727): tudo ok; só o cartão de fechar (ADR 0016, adendo 17)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - RV1, RV2 e RV5 · recomendações da revisão 40 · DECISÃO · não bloqueia

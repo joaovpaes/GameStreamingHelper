@@ -16,6 +16,10 @@ public sealed record LiveSession
     /// <summary>The stream in progress; null when there is none.</summary>
     public LiveStreamFacts? Stream { get; init; }
 
+    /// <summary>Whether a curtain says what goes on with a game or with the session, so that no card says it too: the profile of this
+    /// stream has it, and none comes up in the desktop mode (ADR 0070).</summary>
+    public bool HasCurtain => this is { Stream.Curtain: true, Desktop: false };
+
     /// <summary>The last game the app heard of. Its facts do not all last the same time: see
     /// <see cref="LiveSessionRule"/>.</summary>
     public LiveGameFacts Game { get; init; } = new();
