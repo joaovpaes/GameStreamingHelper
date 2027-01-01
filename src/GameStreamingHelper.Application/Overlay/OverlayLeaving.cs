@@ -105,7 +105,7 @@ internal sealed class OverlayLeaving
         }
 
         var alert = _host.CloseGameAlert;
-        alert?.RoundStartedFromOverlay(name);
+        alert?.RoundStartedFromOverlay(name, covered: _host.Live.Current.HasCurtain);
         try
         {
             CloseGameOutcome outcome = await round();
@@ -119,7 +119,7 @@ internal sealed class OverlayLeaving
             if (outcome.Result == CloseGameResult.AwaitingConfirmation
                 && await closeGame.WatchLateExitAsync(CancellationToken.None) is { } late)
             {
-                alert?.ClosedLate(_host.GameNames.Display(late));
+                alert?.ClosedLate(_host.GameNames.Display(late), covered: _host.Live.Current.Screens.HasFlag(LiveScreens.Curtain));
                 LauncherReturned();
             }
         }
@@ -144,7 +144,7 @@ internal sealed class OverlayLeaving
 
         // A curtain covers it from start to end (I43b): the alert does not say it too. In the desktop mode there is none.
         var alert = _host.CloseGameAlert;
-        alert?.EndSessionStarted(covered: _host.Live.Current is { Stream.Curtain: true, Desktop: false });
+        alert?.EndSessionStarted(covered: _host.Live.Current.HasCurtain);
         try
         {
             EndSessionOutcome outcome = await _host.EndSessionAsync(CancellationToken.None);

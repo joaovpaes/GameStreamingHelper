@@ -99,13 +99,20 @@ public sealed class NoticeLiveSessionTests
             [
                 // A hold that just began shows nothing yet.
                 () => model.HoldStarted("Charlie", TimeSpan.FromSeconds(3)),
-                model.HoldCompleted,
+                () => model.HoldCompleted(),
                 model.Reset,
 
                 // The curtain says it is under way, and the card only why it stopped.
                 () => model.EndSessionStarted(covered: true),
                 () => model.EndSessionCompleted(new EndSessionOutcome(EndSessionResult.GameStillOpen, "Charlie")),
                 model.Reset,
+
+                // The same for closing a game (D-CARTAO-FECHAR-CORTINA).
+                () => model.RoundStartedFromOverlay("Charlie", covered: true),
+                () => model.Completed(new CloseGameOutcome(CloseGameResult.Closed, "Charlie")),
+                () => model.RoundStartedFromOverlay("Charlie", covered: true),
+                () => model.Completed(new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, "Charlie")),
+                () => model.ClosedLate("Charlie", covered: true),
             ]);
         }, queued: true);
 
@@ -113,6 +120,11 @@ public sealed class NoticeLiveSessionTests
         [
             LiveScreens.None,
             LiveScreens.CloseGameAlert,
+            LiveScreens.None,
+            LiveScreens.None,
+            LiveScreens.CloseGameAlert,
+            LiveScreens.None,
+            LiveScreens.None,
             LiveScreens.None,
             LiveScreens.None,
             LiveScreens.CloseGameAlert,

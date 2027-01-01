@@ -122,6 +122,7 @@ public sealed class CloseGameAlertModel
             _hold = hold;
             _gameName = gameName;
             _fromOverlay = false;
+            _covered = false;
             _combo = combo;
         }
 
@@ -129,8 +130,9 @@ public sealed class CloseGameAlertModel
     }
 
     /// <summary>A round started from the overlay (E19c-2): there is no hold, so it goes straight to
-    /// "working". <paramref name="gameName"/> is null when the game is not known yet.</summary>
-    public void RoundStartedFromOverlay(string? gameName)
+    /// "working". <paramref name="gameName"/> is null when the game is not known yet. <paramref name="covered"/> is the same as in
+    /// <see cref="HoldCompleted"/>.</summary>
+    public void RoundStartedFromOverlay(string? gameName, bool covered = false)
     {
         lock (_gate)
         {
@@ -138,6 +140,7 @@ public sealed class CloseGameAlertModel
             _since = _time.GetTimestamp();
             _gameName = gameName;
             _fromOverlay = true;
+            _covered = covered;
         }
 
         Changed?.Invoke();
@@ -199,8 +202,10 @@ public sealed class CloseGameAlertModel
         Changed?.Invoke();
     }
 
-    /// <summary>The hold reached its time: the round is running now.</summary>
-    public void HoldCompleted()
+    /// <summary>The hold reached its time: the round is running now. <paramref name="covered"/>: a curtain says that the game is closing
+    /// and that it closed, so this card only comes back with what went wrong. Both windows stay on top, and the one that came last
+    /// covered the other (D-CARTAO-FECHAR-CORTINA).</summary>
+    public void HoldCompleted(bool covered = false)
     {
         lock (_gate)
         {
@@ -210,6 +215,7 @@ public sealed class CloseGameAlertModel
             }
 
             _phase = Phase.Working;
+            _covered = covered;
             _since = _time.GetTimestamp();
         }
 
@@ -228,7 +234,8 @@ public sealed class CloseGameAlertModel
                 return;
             }
 
-            if (outcome.OnCurtain || !IsWorthShowing(outcome.Result, _fromOverlay))
+            bool saidByCurtain = outcome.OnCurtain || (_covered && outcome.Result is CloseGameResult.Closed or CloseGameResult.Forced);
+            if (saidByCurtain || !IsWorthShowing(outcome.Result, _fromOverlay))
             {
                 _phase = Phase.Hidden;
             }
@@ -246,8 +253,9 @@ public sealed class CloseGameAlertModel
 
     /// <summary>The game that "did not close" exited on its own afterwards
     /// (<see cref="CloseGameService.WatchLateExitAsync"/>), or was ended for being stuck
-    /// (<see cref="CloseGameService.StuckSettled"/>): the alert says so, unless a new hold or round is on screen.</summary>
-    public void ClosedLate(string? gameName, CloseGameResult result = CloseGameResult.Closed)
+    /// (<see cref="CloseGameService.StuckSettled"/>): the alert says so, unless a new hold or round is on screen. With a curtain up
+    /// (<paramref name="covered"/>), one that closed only takes the alert away.</summary>
+    public void ClosedLate(string? gameName, CloseGameResult result = CloseGameResult.Closed, bool covered = false)
     {
         lock (_gate)
         {
@@ -256,7 +264,7 @@ public sealed class CloseGameAlertModel
                 return;
             }
 
-            _phase = Phase.Result;
+            _phase = covered && result == CloseGameResult.Closed ? Phase.Hidden : Phase.Result;
             _result = result;
             _since = _time.GetTimestamp();
             _gameName = gameName ?? _gameName;
@@ -319,7 +327,7 @@ public sealed class CloseGameAlertModel
                     return Expire(elapsed, CancelledFor, new CloseGameAlertView(CloseGameAlertKind.Cancelled, _gameName));
 
                 case Phase.Working:
-                    return Expire(elapsed, WorkingFor, new CloseGameAlertView(CloseGameAlertKind.Working, _gameName, 1, FromOverlay: _fromOverlay));
+                    return Expire(elapsed, WorkingFor, _covered ? CloseGameAlertView.Hidden : new CloseGameAlertView(CloseGameAlertKind.Working, _gameName, 1, FromOverlay: _fromOverlay));
 
                 case Phase.Result:
                     return Expire(elapsed, ResultFor, new CloseGameAlertView(CloseGameAlertKind.Result, _gameName, 1, _result, _fromOverlay));

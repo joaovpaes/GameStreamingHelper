@@ -193,7 +193,7 @@ internal sealed partial class AppHost
         {
             if (string.Equals(combo.Id, ControllerSettings.CloseGameComboId, StringComparison.Ordinal))
             {
-                CloseGameAlert.HoldCompleted();
+                CloseGameAlert.HoldCompleted(covered: Live.Current.HasCurtain);
                 Task.Run(() => RunCloseGameAsync(closeGame, token), CancellationToken.None).Observe(_diagnosticLog, "closeGame", "close game combo");
             }
             else if (string.Equals(combo.Id, ControllerSettings.OverlayComboId, StringComparison.Ordinal))
@@ -227,7 +227,7 @@ internal sealed partial class AppHost
             if (outcome.Result == CloseGameResult.AwaitingConfirmation
                 && await closeGame.WatchLateExitAsync(cancellationToken).ConfigureAwait(false) is { } late)
             {
-                CloseGameAlert.ClosedLate(GameNames.Display(late));
+                CloseGameAlert.ClosedLate(GameNames.Display(late), covered: Live.Current.Screens.HasFlag(LiveScreens.Curtain));
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
