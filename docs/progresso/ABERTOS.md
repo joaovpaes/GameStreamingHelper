@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 20**
+**Em aberto: 19**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -26,4 +26,3 @@ cada ID; a história inteira está no log.
 | CI-INSTALADOR-POR-CIMA | 2026-12-30 | 2026-12-30 | 1 | No PR #696, que nao mexe no instalador, a versao seguinte instalada por cima, com o app aberto, saiu com codigo 1 em 4 s. O motivo so fica no log do proprio instalador, que o script nao guardava; ago… | run 52731005055 |
 | CI-RESGATE-PROCESSO-RAPIDO | 2026-12-31 | 2026-12-31 | 1 | WindowsRescueProgram.Start: o programa criado pode terminar antes de Process.GetProcessById, que falha com ArgumentException. Visto 1 vez na conferencia local com o PC ocupado; 5 de 5 passaram sozinh… | WindowsRescueProgramTests.The_answer_of_the_rescue_is_its_exit_code, 2026-12-31 |
 | D-E2E-RESGATE-FUNDO | 2026-12-31 | 2026-12-31 | 1 | So do roteiro do tablet: com o modo resgate ligado, Restaurar o PC pelo menu do Playnite fecha o app e abre outro, e o registro so diz que o modulo session-backdrop foi desfeito; o caso 10d procurava… | e2e-20261231-122532 (briefings/teste-v0.3.0-preview.1-2026-12-31), caso 10d |
-| D-CARTAO-FECHAR-CORTINA | 2027-01-01 | 2027-01-01 | 1 | Menor, so visual (teste livre do Joao, celular): ao fechar um jogo pelo combo, o cartao do canto as vezes aparece e as vezes nao. Causa provada com as janelas reais: o cartao e a cortina ficam sempre… | 48 fechamentos nos app.log: em 6 o cartao acabou ainda sob a cortina, em 34 sobrou ate 1 s, em 8 ma… |
