@@ -438,8 +438,8 @@ Remove-Item $cancelFile -ErrorAction SilentlyContinue
 Get-Device
 $problems = @()
 if (-not (Get-Process GameStreamingHelper -ErrorAction SilentlyContinue)) { $problems += 'the app is not running' }
-$playniteOpen = if ($DesktopFirst) { 'Playnite.FullscreenApp' } else { 'Playnite.*' }
-if (Get-Process $playniteOpen -ErrorAction SilentlyContinue) { $problems += 'close Playnite first (D-STREAM-NAO-PARA)' }
+$playniteProblem = Get-PlayniteStartProblem $DesktopFirst
+if ($playniteProblem) { $problems += $playniteProblem }
 $playniteDesktop = Join-Path $env:LOCALAPPDATA 'Playnite\Playnite.DesktopApp.exe'
 if ($DesktopFirst -and -not (Test-Path $playniteDesktop)) { $problems += 'Playnite.DesktopApp.exe not found' }
 if (Get-Session) { $problems += 'a session is still open on this PC' }
@@ -450,6 +450,8 @@ if (Get-Process steam -ErrorAction SilentlyContinue) { Write-Warning 'Steam is o
 if (-not (Request-Authorization)) { Write-Host 'not authorized: nothing was done.'; return }
 if ($DesktopFirst -and -not (Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue)) {
     Start-Process $playniteDesktop; Start-Sleep 20   # window mode open before the stream (ADR 0062, addendum 10)
+    $playniteProblem = Get-PlayniteStartProblem $true
+    if ($playniteProblem) { throw "cannot start: $playniteProblem." }
 }
 $baseline = Get-PcState
 $personRow = Test-RowView

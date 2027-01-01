@@ -59,6 +59,20 @@ function Reset-PlayniteList {
 $listSettings = Join-Path $env:APPDATA 'Playnite\fullscreenConfig.json'
 function Test-RowView { (Read-Shared $listSettings | ConvertFrom-Json).HorizontalLayout -ne $false }
 
+# What of Playnite keeps the test from starting, or nothing. One that did not close well (a power cut) asks about safe mode when it opens, and
+# until someone answers it ignores both the controller and the request to close: the cases failed with reasons that misled
+# (D-E2E-PLAYNITE-SAFEMODE). The gate clears that mark before it opens Playnite; window mode opened by the test does not go through it.
+function Get-PlayniteStartProblem([bool]$DesktopFirst) {
+    $open = @(Get-Process 'Playnite.*' -ErrorAction SilentlyContinue)
+    if ($open | Where-Object MainWindowTitle -in 'Startup Error', 'Erro de inicialização') {
+        return 'Playnite is stopped on its question about safe mode: answer it on this PC, close Playnite and start again (D-E2E-PLAYNITE-SAFEMODE)'
+    }
+    if ($open | Where-Object { -not $DesktopFirst -or $_.ProcessName -eq 'Playnite.FullscreenApp' }) { return 'close Playnite first (D-STREAM-NAO-PARA)' }
+    if ($DesktopFirst -and -not $open -and (Test-Path (Join-Path $env:APPDATA 'Playnite\safestart.flag'))) {
+        return 'Playnite did not close well last time and will ask about safe mode: open it, answer, close it and start again (D-E2E-PLAYNITE-SAFEMODE)'
+    }
+}
+
 # About 1 s after its library update ends, Playnite opens and closes a window of its own, in less than 0.1 s. The A that unlocks its list or
 # opens a game, pressed in that instant, leaves it deaf to the controller until it is closed (D-PLAYNITE-SURDO-DESBLOQUEIO, 2026-12-27).
 # It is Playnite's defect, and rare: here the press only waits for that window to be gone.

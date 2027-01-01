@@ -323,5 +323,44 @@ function Get-Process { }
 function Check { }
 """
 
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class AntesDeComecar(unittest.TestCase):
+    """O que do Playnite impede o teste de começar (D-E2E-PLAYNITE-SAFEMODE): dito antes, e não por casos que falham com outro motivo."""
+
+    def problema(self, abertos="", marca=False, modo_janela=False):
+        return rodar(f"""
+Get-ToolFunction 'Get-PlayniteStartProblem' | ForEach-Object {{ . ([scriptblock]::Create($_)) }}
+function Get-Process {{ {abertos} }}
+New-Item -ItemType Directory (Join-Path $env:APPDATA 'Playnite') | Out-Null
+if ({'$true' if marca else '$false'}) {{ Set-Content (Join-Path $env:APPDATA (Join-Path 'Playnite' 'safestart.flag')) '' }}
+"[$(Get-PlayniteStartProblem {'$true' if modo_janela else '$false'})]"
+""")
+
+    @staticmethod
+    def aberto(programa, titulo="Playnite"):
+        return f"[pscustomobject]@{{ ProcessName = 'Playnite.{programa}'; MainWindowTitle = '{titulo}' }};"
+
+    def test_fechado_comeca(self):
+        self.assertEqual(self.problema(), "[]")
+        self.assertEqual(self.problema(modo_janela=True), "[]")
+
+    def test_parado_na_pergunta_diz_isso_nos_dois_idiomas(self):
+        for titulo in ("Startup Error", "Erro de inicialização"):
+            for programa, modo_janela in (("FullscreenApp", False), ("DesktopApp", False), ("DesktopApp", True)):
+                with self.subTest(titulo=titulo, programa=programa, modo_janela=modo_janela):
+                    self.assertIn("question about safe mode", self.problema(self.aberto(programa, titulo), modo_janela=modo_janela))
+
+    def test_aberto_pede_para_fechar_como_antes(self):
+        self.assertIn("close Playnite first", self.problema(self.aberto("DesktopApp")))
+        self.assertIn("close Playnite first", self.problema(self.aberto("FullscreenApp"), modo_janela=True))
+        self.assertEqual(self.problema(self.aberto("DesktopApp"), modo_janela=True), "[]")
+
+    def test_a_marca_de_quem_fechou_mal_so_importa_para_o_modo_janela(self):
+        """O porteiro tira a marca antes de abrir a tela cheia; o modo janela o roteiro abre direto."""
+        self.assertIn("will ask about safe mode", self.problema(marca=True, modo_janela=True))
+        self.assertEqual(self.problema(marca=True), "[]")
+        self.assertEqual(self.problema(self.aberto("DesktopApp"), marca=True, modo_janela=True), "[]")
+
+
 if __name__ == "__main__":
     unittest.main()
