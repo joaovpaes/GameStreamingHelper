@@ -489,6 +489,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 
 - `I/Fps/RtssFpsLimitModule.cs`, `I/Fps/RtssProfileAccess.cs`, `I/Fps/RtssInstallLocator.cs`, `I/Fps/RtssHooks.cs`
 - `I/Fps/RtssSharedMemory.cs`: só lê o que o RTSS sabe de um programa (`A/Overlay/RtssGameView.cs`), para o log `overlay#2014`
+- `D/Session/FpsPaceRule.cs` e `App/FpsHintText.cs`: a dica de limites que dividem a frequência do monitor (E55), no overlay e no editor de perfil
 - FL1: alvo `KeepWpfVisibleToRtss` no `App/GameStreamingHelper.App.csproj` (o RTSS não limita o overlay)
 
 **Testes:** `I.T/Fps/`; passo de consumo do `.github/workflows/ci.yml`

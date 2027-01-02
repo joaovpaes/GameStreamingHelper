@@ -34,6 +34,8 @@ public class AdjustModelTests
 
     private static readonly int?[] _expectedOddFps = [null, 0, 30, 40, 45, 60, 75, 90, 120, 144];
 
+    private static readonly int?[] _expected144HzFps = [null, 0, 30, 36, 40, 45, 48, 60, 72, 90, 120, 144];
+
     private static ClientProfile Profile(string id, ProfileValue<Resolution> resolution, ProfileValue<bool> hdr, ProfileValue<int> fps) => new()
     {
         Id = id,
@@ -87,6 +89,22 @@ public class AdjustModelTests
         var model = new AdjustModel(ActiveEnvironment.FromProfile(_phone, odd), [_phone], odd, []);
 
         model.FpsOptions.ShouldBe(_expectedOddFps);
+    }
+
+    [Fact]
+    public void The_limits_that_fall_evenly_on_the_screen_are_choices_too()
+    {
+        var model = new AdjustModel(ActiveEnvironment.FromProfile(_phone, _client), [_phone], _client, _screen, screenRate: 144);
+
+        model.ScreenRate.ShouldBe(144);
+        model.FpsOptions.ShouldBe(_expected144HzFps);
+    }
+
+    [Fact]
+    public void Without_the_rate_of_the_screen_the_choices_stay_as_they_were()
+    {
+        Create().ScreenRate.ShouldBeNull();
+        Create().FpsOptions.ShouldBe(_expectedFps);
     }
 
     [Fact]

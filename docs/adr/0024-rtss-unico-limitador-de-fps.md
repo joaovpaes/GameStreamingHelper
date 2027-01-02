@@ -91,3 +91,21 @@ modelo do perfil global). No `.exe` de um arquivo só, essa DLL ficava embutida 
 
 **Recusado:** um perfil do RTSS só para o `SunshineHelper.exe`, com `EnableHooking=0`. É um caminho oficial, mas grava na pasta do RTSS,
 que exige administrador, e o ADR 0012 só abre o arquivo `Global`.
+
+## Adendo (2027-01-01, aceito pelo autor): a dica de limites regulares (E55)
+
+**Decisão:** embaixo do limite de FPS, no overlay (Ajustes e recursos) e no editor da tela Perfis, o app diz quais limites dividem a frequência do
+monitor do PC. Se o limite escolhido não divide, diz que ele pode tremer sem FreeSync ou G-Sync; se passa da frequência, diz isso. Só informa: nada é
+escolhido nem mudado sozinho (P8).
+
+- **Regra:** `FpsPaceRule`, no Domain. Mostra os 4 maiores limites que dividem a frequência, a partir de 30, e a lista do overlay passa a oferecê-los
+  (72 em 144 Hz, por exemplo). O Windows corta 59,94 para 59: a regra volta ao número real.
+- **Frequência que não dá para ler:** nenhuma dica, em vez de supor 60.
+- **Sem interruptor de recurso:** é um texto e mais opções na lista; o limite aplicado continua sendo o que a pessoa escolheu.
+
+**Não detecta o FreeSync nem o G-Sync.** Não achamos uma forma oficial do Windows de saber se a taxa variável está ligada em um monitor. Só as
+bibliotecas da AMD (ADLX) e da NVIDIA (NVAPI) dizem, cada uma para as suas placas: seriam duas dependências, e só a da AMD poderia ser testada no PC do
+autor. Além disso, o teste de 2027-01-01 teve um jogo irregular com a taxa variável ligada: saber dela não permitiria prometer nada.
+
+**Limites:** fala da tela do PC, não da do aparelho; em "Seguir o cliente", o editor não sabe o número que o aparelho vai pedir, e o aviso sobre ele só
+aparece no overlay.

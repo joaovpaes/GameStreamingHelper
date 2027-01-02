@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using GameStreamingHelper.Application.Diagnostics;
@@ -20,6 +21,9 @@ public partial class MainWindow
     private ClientProfile? _shownProfile;
 
     private ProfileFormInput? _shownInput;
+
+    /// <summary>The refresh rate of the PC's screen, read when the form is filled or a choice changes.</summary>
+    private int? _screenRate;
 
     private void LoadProfiles(string? selectId)
     {
@@ -156,6 +160,20 @@ public partial class MainWindow
         ResolutionBoxRow.Visibility = ModeOf(ResolutionModeBox) == ProfileValueMode.Fixed ? Visibility.Visible : Visibility.Collapsed;
         FpsBoxRow.Visibility = ModeOf(FpsModeBox) == ProfileValueMode.Fixed ? Visibility.Visible : Visibility.Collapsed;
         UpdateFpsPermissionNotice();
+        _screenRate = _environment.ScreenRate();
+        UpdateFpsHint();
+    }
+
+    /// <summary>Which limits run evenly on the PC's screen (E55). In "Follow" the number is the device's, known only when it
+    /// connects.</summary>
+    private void UpdateFpsHint()
+    {
+        var mode = ModeOf(FpsModeBox);
+        int? limit = mode == ProfileValueMode.Fixed && int.TryParse(FpsBox.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int typed)
+            && typed <= ProfileForm.MaxFps ? typed : null;
+        string? hint = mode == ProfileValueMode.Leave ? null : FpsHintText.For(Text, _screenRate, limit);
+        FpsHint.Text = hint ?? string.Empty;
+        FpsHint.Visibility = hint is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Shown only when the profile touches FPS and RTSS is there but not writable.</summary>

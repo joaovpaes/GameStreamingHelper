@@ -2,7 +2,7 @@
 Última atualização: 2027-01-01 · estável `v0.2.0` · preview `v0.3.0-preview.1` **aprovada**
 
 ## Agora
-- **Próximo: E55** (teste do monitor feito, ADR 0024; falta planejar a recomendação de limites de FPS), preview.2, rc e estável. 2º teste completo feito: 85 de 86.
+- **Próximo: preview.2**, depois rc e estável. 2º teste completo feito: 85 de 86. **E55 pronto** (dica de limites de FPS regulares, ADR 0024).
   **E54 saiu da 0.3**
 - **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); Wiki no ar
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite. Testado em 2026-12-30

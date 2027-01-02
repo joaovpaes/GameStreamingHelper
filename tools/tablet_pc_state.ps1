@@ -26,6 +26,7 @@ public static class ShPc {
     static string Size(byte[] mode) { return BitConverter.ToInt32(mode, 172) + "x" + BitConverter.ToInt32(mode, 176); }
     static int Hertz(byte[] mode) { return BitConverter.ToInt32(mode, 184); }
     public static string Resolution() { var now = Mode(-1); return now == null ? "?" : Size(now); }
+    public static int Rate() { var now = Mode(-1); return now == null ? 0 : Hertz(now); }
     // The resolutions the main screen takes at the refresh rate in use, which the app never changes.
     public static string[] Modes() {
         var sizes = new List<string>();
@@ -75,6 +76,8 @@ function Get-RtssLimit {
 function Get-PcState { [pscustomobject]@{ Resolution = [ShPc]::Resolution(); Hdr = [ShPc]::Hdr(); Fps = Get-RtssLimit } }
 
 function Get-ScreenModes { [ShPc]::Modes() }
+
+function Get-ScreenRate { [ShPc]::Rate() }
 
 function Format-PcState($State) { "$($State.Resolution), HDR $($State.Hdr), FPS $($State.Fps)" }
 

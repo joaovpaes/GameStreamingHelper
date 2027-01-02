@@ -530,6 +530,10 @@
     <sys:String x:Key="Profiles.Hdr">HDR</sys:String>
     <sys:String x:Key="Profiles.Hdr.Off">Turn off</sys:String>
     <sys:String x:Key="Profiles.Fps.Hint">1 to 1000 · applied through RTSS</sys:String>
+    <sys:String x:Key="Fps.Hint.One">{0} Hz monitor: {1} runs evenly.</sys:String>
+    <sys:String x:Key="Fps.Hint.Many">{0} Hz monitor: {1} and {2} run evenly.</sys:String>
+    <sys:String x:Key="Fps.Hint.MayStutter">{0} may stutter without FreeSync or G‑Sync.</sys:String>
+    <sys:String x:Key="Fps.Hint.AboveScreen">{0} is more than the monitor shows.</sys:String>
     <sys:String x:Key="Profiles.Revert.Hint">Restore the PC as soon as the device disconnects. Off, the PC waits in case it comes back.</sys:String>
     <sys:String x:Key="Profiles.Curtain">Show the curtain</sys:String>
     <sys:String x:Key="Profiles.Curtain.Hint">Covers the resolution and HDR change so Windows is not seen.</sys:String>

@@ -63,6 +63,7 @@ function Get-Session {
                 hdr = $(if ($script:now[1]) { $script:now[1] -eq 'True' }); fpsLimit = $(if ($script:now[2]) { [int]$script:now[2] }) } } }
 }
 function Get-ScreenModes { $app.offered }
+function Get-ScreenRate { $app.rate }
 function Get-PcState { $script:pc }
 function Get-TabletProfileKey { $script:saved }
 function Get-LogMark { $script:log.Length }
@@ -85,7 +86,7 @@ def maior_primeiro(tamanhos):
 def aba(acao, **muda):
     """Roda $acao na aba falsa; $muda troca partes dela (veja ABA)."""
     app = {"lists": [["", *maior_primeiro([t for t in TELA if t != "640x480"] + [TABLET])], ["", "True", "False"], QUADROS],
-           "offered": TELA, "takes": TELA, "start": PERFIL, "before": ANTES, "warns": "refused",
+           "rate": 60, "offered": TELA, "takes": TELA, "start": PERFIL, "before": ANTES, "warns": "refused",
            "client": {"width": 2000, "height": 1200, "fps": 120}, "settings": {"profiles": []}, **muda}
     codigo = ABA
     for de, para in (("APP", json.dumps(app)), ("ACTION", acao)):
@@ -198,6 +199,12 @@ class ListaDoOverlay(unittest.TestCase):
         self.assertEqual(d["Resolution"], ["", "3840x2160", "3000x1500", TABLET, "1920x1200", "1920x1080", menor])
         self.assertEqual(d["Hdr"], ["", "True", "False"])
         self.assertEqual(d["Fps"], ["", "0", *(str(n) for n in sorted([*passos, 75, 100]))])
+
+    def test_limites_que_dividem_a_frequencia_da_tela(self):
+        """Os mesmos números do FpsPaceRuleTests.cs: a lista do roteiro tem que andar igual à do app."""
+        for frequencia, novos in ((180, [180]), (143, [36, 48, 72]), (144, [36, 48, 72]), (239, [80, 240]), (0, [])):
+            d = aba("Get-OverlayValues", rate=frequencia)["answer"]
+            self.assertEqual(d["Fps"], ["", "0", *(str(n) for n in sorted([30, 40, 45, 60, 90, 120, 144, *novos]))], frequencia)
 
 
 @unittest.skipUnless(SHELL, "sem PowerShell")

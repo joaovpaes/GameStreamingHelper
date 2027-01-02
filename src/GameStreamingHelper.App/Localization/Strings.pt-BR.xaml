@@ -530,6 +530,10 @@
     <sys:String x:Key="Profiles.Hdr">HDR</sys:String>
     <sys:String x:Key="Profiles.Hdr.Off">Desligar</sys:String>
     <sys:String x:Key="Profiles.Fps.Hint">de 1 a 1000 · aplicado pelo RTSS</sys:String>
+    <sys:String x:Key="Fps.Hint.One">Monitor de {0} Hz: {1} fica regular.</sys:String>
+    <sys:String x:Key="Fps.Hint.Many">Monitor de {0} Hz: {1} e {2} ficam regulares.</sys:String>
+    <sys:String x:Key="Fps.Hint.MayStutter">{0} pode tremer sem FreeSync ou G‑Sync.</sys:String>
+    <sys:String x:Key="Fps.Hint.AboveScreen">{0} passa do que o monitor mostra.</sys:String>
     <sys:String x:Key="Profiles.Revert.Hint">Restaurar o PC assim que o aparelho desconectar. Desligado, o PC espera caso ele volte.</sys:String>
     <sys:String x:Key="Profiles.Curtain">Mostrar a cortina</sys:String>
     <sys:String x:Key="Profiles.Curtain.Hint">Cobre a troca de resolução e HDR para o Windows não aparecer.</sys:String>

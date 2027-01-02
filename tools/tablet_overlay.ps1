@@ -165,7 +165,8 @@ function Get-Asked {
 }
 
 # What the overlay offers in each row, in its order (AdjustModel.cs): the resolutions from the biggest, the ones the screen
-# takes (from 800x600) with the tablet's and the profiles'; no FPS limit (0), then the caps from the lowest.
+# takes (from 800x600) with the tablet's and the profiles'; no FPS limit (0), then the caps from the lowest, with the four
+# highest that divide the refresh rate of the screen (FpsPaceRule.cs).
 function Get-OverlayValues {
     $session = Get-Session
     $now = $session.active.environment
@@ -175,7 +176,10 @@ function Get-OverlayValues {
     }
     $sizes = @(Get-ScreenModes | Where-Object { [int]($_ -split 'x')[0] -ge 800 -and [int]($_ -split 'x')[1] -ge 600 }) +
         @($session.client, $now.resolution + $fixed.resolution | ForEach-Object { Format-Size $_ } | Where-Object { $_ })
-    $caps = 30, 40, 45, 60, 90, 120, 144, $session.client.fps, $now.fpsLimit + $fixed.fpsLimit
+    $rate = [int](Get-ScreenRate)
+    if ($rate -gt 1 -and $rate % 5 -and $rate % 12 -and -not (($rate + 1) % 5 -and ($rate + 1) % 12)) { $rate++ }   # 59.94 Hz comes as 59
+    $steady = @(1..20 | Where-Object { $rate % $_ -eq 0 -and $rate / $_ -ge 30 } | Select-Object -First 4 | ForEach-Object { $rate / $_ })
+    $caps = @(30, 40, 45, 60, 90, 120, 144) + $steady + $session.client.fps, $now.fpsLimit + $fixed.fpsLimit
     @{
         Resolution = @('') + @($sizes | Sort-Object { [int]($_ -split 'x')[0] }, { [int]($_ -split 'x')[1] } -Descending -Unique)
         Hdr = '', 'True', 'False'
