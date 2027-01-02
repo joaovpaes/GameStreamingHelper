@@ -49,6 +49,27 @@ aberto, com exceções só em ADR.
   em 60, 90 e 120. **Hipótese:** só o 120 piora sem VRR.
 - Possível recurso (a validar após o teste, no ROADMAP): detectar a frequência e o VRR do monitor e recomendar limites de FPS que dividam a frequência quando não houver VRR. **Não implementar** antes disso.
 
+## Adendo (2027-01-01, só registro): o teste do monitor confirmou a hipótese
+
+Roteiro `docs/testes/e55-monitor-180hz.md`: monitor de 180 Hz, transmissão para o AP2 em 1920x1080, JR6 (DirectX 12), limite do RTSS trocado pelo
+overlay. Uma transmissão com o FreeSync ligado e outra com ele desligado (estado informado pelo João). O intervalo entre os quadros foi lido pela
+cópia de tela do Windows (Desktop Duplication), só nos trechos de jogo com o overlay fechado, de 16 a 38 s cada.
+
+| Limite | FreeSync ligado | FreeSync desligado |
+|---|---|---|
+| 60 | mediana 16,7 ms; 1,6% fora do ritmo | mediana 16,7 ms; 0% |
+| 90 | mediana 11,1 ms; 2,3% | mediana 11,1 ms; 0% e 1,9% (2 trechos) |
+| 120 | **mediana 8,3 ms; 0,6%; desvio 0,9 ms** | **alterna entre 5,5 e 11 ms; 100%; desvio 2,9 ms** (no outro trecho, 99,8% e 4,8 ms) |
+
+"Fora do ritmo" é o intervalo que passa de 25% de diferença do ideal (1000 dividido pelo limite).
+
+- **Conclusão:** sem taxa variável, limite que não divide a frequência do monitor sai irregular, mesmo com o jogo entregando os 120 quadros que o
+  RTSS mostra. Com ela, 120 em 180 Hz sai regular. O E55 (recomendar limites) pode ser planejado.
+- **Limites da prova:** um jogo, um monitor e uma placa AMD, uma transmissão em cada estado; mede o que chega à tela do PC, não o que o aparelho
+  mostra. O que o João sentiu no celular não foi registrado.
+- **Sem explicação:** um segundo jogo (Vulkan) ficou irregular em 120 e 144 já com o FreeSync ligado, e regular em 90. Não entrou na conclusão: a
+  recomendação não pode prometer ritmo regular só porque a taxa variável está ligada.
+
 ## Adendo (2026-12-23, aceito pelo autor no plano do dia): o RTSS não pode limitar o nosso overlay
 
 **Problema (D-RTSS-FREIA-OVERLAY):** o limite do jogo vai no perfil `Global` do RTSS, que vale para todo programa em que ele se
