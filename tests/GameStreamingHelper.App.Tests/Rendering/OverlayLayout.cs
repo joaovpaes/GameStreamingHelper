@@ -81,7 +81,7 @@ internal static class OverlayLayout
         var model = new OverlayModel();
         model.Configure(
             new ProfilesModel(profiles, null, "tv-4k", "tv-4k"),
-            new AdjustModel(ActiveEnvironment.FromProfile(profiles[0], null), profiles, null, [new Resolution(1920, 1080), new Resolution(3840, 2160)]));
+            new AdjustModel(ActiveEnvironment.FromProfile(profiles[0], null), profiles, null, [new Resolution(1920, 1080), new Resolution(3840, 2160)], screenRate: 180));
         if (screenName == "ProfilesCreate")
         {
             model.Configure(

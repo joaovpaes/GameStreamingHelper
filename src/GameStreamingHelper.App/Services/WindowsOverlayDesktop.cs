@@ -37,6 +37,8 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
 
     public IReadOnlyList<Resolution> ScreenResolutions() => WindowsScreenResolutions.List();
 
+    public int? ScreenRate() => WindowsScreenResolutions.ScreenRate();
+
     public Resolution? CurrentResolution()
     {
         try

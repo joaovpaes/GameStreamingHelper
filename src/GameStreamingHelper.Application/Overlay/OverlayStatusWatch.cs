@@ -177,7 +177,7 @@ internal sealed class OverlayStatusWatch
         _changes.SessionFound(status.SessionId);
         _screen.Model.Configure(
             new ProfilesModel(settings.Profiles, client, active.ProfileId, deviceProfile),
-            new AdjustModel(active, settings.Profiles, client, _desktop.ScreenResolutions()));
+            new AdjustModel(active, settings.Profiles, client, _desktop.ScreenResolutions(), _desktop.ScreenRate()));
         _screen.Model.ConfigureNewProfile(settings.DefaultProfileId);
         _newDevice.Offer(client);
     }

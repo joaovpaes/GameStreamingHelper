@@ -44,6 +44,10 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
 
     public bool IsRtssRunning() => false;
 
+    public int? Rate { get; set; } = 180;
+
+    public int? ScreenRate() => Rate;
+
     public IReadOnlyCollection<CurtainLauncher> InstalledStores { get; set; } =
         [CurtainLauncher.Steam, CurtainLauncher.Ea, CurtainLauncher.BattleNet];
 

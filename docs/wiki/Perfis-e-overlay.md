@@ -18,6 +18,10 @@ Cada um tem as mesmas três escolhas: **Seguir o cliente** (o que o Moonlight pe
 Para começar, use **Seguir o cliente** na resolução e um limite de FPS igual à frequência da tela do aparelho: 60 para uma TV de 60 Hz. O app nunca
 muda a frequência do seu monitor.
 
+Embaixo do limite de FPS, o app mostra quais limites ficam regulares no monitor do PC: os que dividem a frequência dele. Em um monitor de 180 Hz, são
+45, 60, 90 e 180. Um limite de 120 pode tremer se o FreeSync ou o G-Sync estiver desligado no PC. É só uma dica: o app não muda o limite sozinho e
+não sabe se o FreeSync ou o G-Sync está ligado. Mesmo com ele ligado, alguns jogos podem tremer.
+
 ### Resolução maior que a do monitor
 
 O app só pede a resolução ao Windows: quem precisa oferecê-la é o driver da placa de vídeo. Na AMD, ligue o **Virtual Super Resolution** no AMD

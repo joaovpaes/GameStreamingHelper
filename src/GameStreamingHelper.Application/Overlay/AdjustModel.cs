@@ -96,7 +96,8 @@ public sealed class AdjustModel
         ActiveEnvironment active,
         IReadOnlyList<ClientProfile> profiles,
         ClientRequest? client,
-        IReadOnlyList<Resolution> screenResolutions)
+        IReadOnlyList<Resolution> screenResolutions,
+        int? screenRate = null)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(profiles);
@@ -105,9 +106,15 @@ public sealed class AdjustModel
         _active = active;
         _profiles = profiles;
         _client = client;
+        ScreenRate = screenRate;
 
         var resolutionValues = new List<Resolution>(screenResolutions);
         var fpsValues = new List<int>(_fpsSteps);
+        if (screenRate is { } rate)
+        {
+            fpsValues.AddRange(FpsPaceRule.SteadyLimits(rate));
+        }
+
         if (client is { Width: { } width, Height: { } height })
         {
             resolutionValues.Add(new Resolution(width, height));
@@ -218,6 +225,9 @@ public sealed class AdjustModel
 
     /// <summary>The FPS caps that can be picked: Original (null), no limit (0), then the caps.</summary>
     public IReadOnlyList<int?> FpsOptions => _fps;
+
+    /// <summary>The refresh rate of the PC's screen, for the hint under the FPS limit (E55); null when it could not be read.</summary>
+    public int? ScreenRate { get; }
 
     public Resolution? PendingResolution => _resolutions[_pending[(int)AdjustField.Resolution]];
 

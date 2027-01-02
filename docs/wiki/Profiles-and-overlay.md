@@ -19,6 +19,10 @@ Each one has the same three choices: **Follow the client** (what Moonlight asked
 To start, use **Follow the client** for the resolution and an FPS limit equal to the refresh rate of the device's screen: 60 for a 60 Hz TV. The app
 never changes the refresh rate of your monitor.
 
+Under the FPS limit, the app shows which limits run evenly on the PC's monitor: the ones that divide its refresh rate. On a 180 Hz monitor, they are
+45, 60, 90 and 180. A limit of 120 may stutter if FreeSync or G-Sync is off on the PC. It is only a hint: the app never changes the limit by itself and
+does not know whether FreeSync or G-Sync is on. Even with it on, some games may stutter.
+
 ### A resolution higher than your monitor's
 
 The app only asks Windows for the resolution: the graphics card's driver has to offer it. On AMD, turn on **Virtual Super Resolution** in AMD

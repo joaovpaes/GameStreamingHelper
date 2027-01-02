@@ -30,7 +30,14 @@ public partial class MainWindow
         _shownDefault,
         _unsavedCopy);
 
-    private void OnProfileTextEdited(object sender, TextChangedEventArgs e) => UpdateEditorState();
+    private void OnProfileTextEdited(object sender, TextChangedEventArgs e)
+    {
+        UpdateEditorState();
+        if (ReferenceEquals(sender, FpsBox) && !_loadingProfiles)
+        {
+            UpdateFpsHint();
+        }
+    }
 
     private void OnProfileCheckEdited(object sender, RoutedEventArgs e) => UpdateEditorState();
 

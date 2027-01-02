@@ -113,6 +113,66 @@ public sealed class ProfileEditorTests : IDisposable
         }
     }
 
+    /// <summary>E55: the hint follows the number and the choice, and says nothing when there is nothing to say.</summary>
+    [Fact]
+    public async Task The_hint_under_the_fps_limit_follows_what_is_typed()
+    {
+        var host = await StartTwoAsync();
+        try
+        {
+            var seen = Sta.Run(() =>
+            {
+                var content = OpenEditor(host);
+                string Hint() => Shown(content, "FpsHint") ? ((TextBlock)content.FindName("FpsHint")).Text : string.Empty;
+                void Choose(int mode) => ((ListBox)content.FindName("FpsModeBox")).SelectedIndex = mode;
+
+                string steady = Hint();
+                Type(content, "FpsBox", "120");
+                string uneven = Hint();
+                Type(content, "FpsBox", "200");
+                string above = Hint();
+                Type(content, "FpsBox", "abc");
+                string wrong = Hint();
+                Choose(0);
+                string follow = Hint();
+                Choose(2);
+                return (steady, uneven, above, wrong, follow, Leave: Hint());
+            });
+
+            seen.steady.ShouldContain("180");
+            seen.steady.ShouldContain("45, 60, 90");
+            seen.uneven.ShouldStartWith(seen.steady + " 120 ");
+            seen.above.ShouldStartWith(seen.steady + " 200 ");
+            seen.above.Replace("200", "120", StringComparison.Ordinal).ShouldNotBe(seen.uneven);
+            seen.wrong.ShouldBe(seen.steady);
+            seen.follow.ShouldBe(seen.steady);
+            seen.Leave.ShouldBeEmpty();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Without_the_rate_of_the_screen_there_is_no_hint()
+    {
+        var host = await StartTwoAsync();
+        try
+        {
+            Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment { Rate = null }, "Profiles");
+                Click(content, "EditProfileButton");
+                return Shown(content, "FpsHint");
+            }).ShouldBeFalse();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
     [Fact]
     public async Task Leaving_with_changes_asks_and_keeps_or_discards_them()
     {

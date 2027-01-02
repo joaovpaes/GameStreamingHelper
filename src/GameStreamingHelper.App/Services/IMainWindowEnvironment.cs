@@ -6,6 +6,7 @@ using GameStreamingHelper.Domain.Launcher;
 using GameStreamingHelper.Domain.Transitions;
 using GameStreamingHelper.Infrastructure.CloseGame;
 using GameStreamingHelper.Infrastructure.Diagnostics;
+using GameStreamingHelper.Infrastructure.Display;
 using GameStreamingHelper.Infrastructure.Launcher;
 using GameStreamingHelper.Infrastructure.Playnite;
 using GameStreamingHelper.Infrastructure.Startup;
@@ -33,6 +34,9 @@ internal interface IMainWindowEnvironment
     Task<ElevatedCloseSetupResult> UninstallElevatedCloseAsync(CancellationToken cancellationToken);
 
     bool IsRtssRunning();
+
+    /// <summary>The refresh rate of the main screen; null when it cannot be read.</summary>
+    int? ScreenRate();
 
     /// <summary>The stores found on the PC, among the ones the app can open silently (E24d). Only reads.</summary>
     IReadOnlyCollection<CurtainLauncher> FindStores();
@@ -103,6 +107,8 @@ internal sealed class WindowsMainWindowEnvironment : IMainWindowEnvironment
 
     public IReadOnlyCollection<CurtainLauncher> FindStores() =>
         [.. LauncherCatalog.All.Select(entry => entry.Launcher).Where(launcher => _stores.PathOf(launcher) is not null)];
+
+    public int? ScreenRate() => WindowsScreenResolutions.ScreenRate();
 
     public bool IsRtssRunning()
     {

@@ -22,6 +22,10 @@ public partial class OverlayWindow
         AddAdjustRow(adjust, AdjustField.Resolution, "Overlay.Adjust.Resolution", ResolutionText(adjust.PendingResolution));
         AddAdjustRow(adjust, AdjustField.Hdr, "Overlay.Adjust.Hdr", HdrText(adjust.PendingHdr));
         AddAdjustRow(adjust, AdjustField.FpsLimit, "Overlay.Adjust.Fps", FpsText(adjust.PendingFpsLimit));
+        if (FpsHintText.For(Text, adjust.ScreenRate, adjust.PendingFpsLimit) is { } hint)
+        {
+            PanelHost.Children.Add(Block(hint, FS.Body, _dim, margin: Mar(24, 8, 24, 8)));
+        }
 
         if (hasFeatures)
         {

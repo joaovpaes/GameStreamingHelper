@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using GameStreamingHelper.Domain.Session;
 using GameStreamingHelper.Domain.Settings;
 using Windows.Win32;
 using Windows.Win32.Graphics.Gdi;
@@ -22,6 +23,11 @@ public static class WindowsScreenResolutions
     /// <summary>The refresh rate of the main screen, or 60 when it cannot be read.</summary>
     public static int RefreshRate() =>
         Query(ENUM_DISPLAY_SETTINGS_MODE.ENUM_CURRENT_SETTINGS) is { dmDisplayFrequency: > 1 } mode ? (int)mode.dmDisplayFrequency : 60;
+
+    /// <summary>The refresh rate of the main screen to tell someone about it: the real one (59.94 Hz is 60), or null when it
+    /// cannot be read.</summary>
+    public static int? ScreenRate() =>
+        Query(ENUM_DISPLAY_SETTINGS_MODE.ENUM_CURRENT_SETTINGS) is { } mode ? FpsPaceRule.ScreenRate((int)mode.dmDisplayFrequency) : null;
 
     /// <summary>What the main screen runs now; null when it cannot be read.</summary>
     public static Resolution? Current() => Query(ENUM_DISPLAY_SETTINGS_MODE.ENUM_CURRENT_SETTINGS) is { dmPelsWidth: > 0 } mode

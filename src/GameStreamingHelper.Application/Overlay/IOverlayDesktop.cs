@@ -33,6 +33,9 @@ public interface IOverlayDesktop
     /// <summary>The resolutions the screen offers.</summary>
     IReadOnlyList<Resolution> ScreenResolutions();
 
+    /// <summary>The refresh rate of the main screen; null when it cannot be read.</summary>
+    int? ScreenRate();
+
     /// <summary>The resolution the main screen is in right now.</summary>
     Resolution? CurrentResolution();
 

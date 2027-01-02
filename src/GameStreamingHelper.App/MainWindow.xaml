@@ -798,6 +798,7 @@
                                         <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Style="{StaticResource Text.Dim}" Text="{DynamicResource Profiles.Fps.Hint}" />
                                     </StackPanel>
                                     <ContentControl x:Name="FpsError" Style="{StaticResource Field.Error}" Visibility="Collapsed" />
+                                    <TextBlock x:Name="FpsHint" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Visibility="Collapsed" />
                                     <StackPanel x:Name="FpsPermissionPanel" Margin="{StaticResource Space.Top.4}" Visibility="Collapsed">
                                         <ContentControl Style="{StaticResource Callout.Warn}">
                                             <TextBlock Style="{StaticResource Text.Body}" Text="{DynamicResource Profiles.Fps.NoPermission}" TextWrapping="Wrap" />

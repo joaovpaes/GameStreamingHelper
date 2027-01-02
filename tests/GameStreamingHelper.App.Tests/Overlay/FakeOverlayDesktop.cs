@@ -91,6 +91,11 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
 
     public IReadOnlyList<Resolution> ScreenResolutions() => [new Resolution(1920, 1080), new Resolution(3840, 2160)];
 
+    /// <summary>The refresh rate of the screen; none, unless a test needs one.</summary>
+    public int? Rate { get; set; }
+
+    public int? ScreenRate() => Rate;
+
     /// <summary>When set, the name of a program cannot be read.</summary>
     public Exception? NameError { get; set; }
 
